@@ -1,0 +1,200 @@
+{
+  "slug": "virtualized-server",
+  "name": "Virtualized server",
+  "summary": "One physical host running several isolated virtual machines through a hypervisor, with virtual devices backed by host CPU, memory, storage and network.",
+  "description": "On a virtualized server a hypervisor divides one physical host into several virtual machines, each with its own guest kernel. On Linux, KVM turns the kernel into a hypervisor that runs guest code directly on the CPU using hardware virtualization extensions, while a user-space virtual machine monitor such as QEMU or Firecracker creates the VM through the KVM API and provides emulated or paravirtual devices. Guest memory is memory of the VMM process; guest disks are files or block devices on the host; guest network interfaces are attached to a virtual switch or bridge on the host. Because each guest runs its own kernel, isolation rests on the hypervisor and the hardware rather than on the guest kernel features alone. A management layer creates, places and monitors VMs.",
+  "diagram": {
+    "nodes": [
+      {
+        "id": "host-hardware",
+        "label": "Physical host",
+        "kind": "hardware",
+        "purpose": "The server hardware whose CPUs, memory, disks and NICs are shared among the virtual machines.",
+        "responsibilities": [
+          "Provide CPU virtualization extensions",
+          "Supply physical memory, storage and network capacity"
+        ],
+        "communication": "Exposes hardware to the host kernel; devices are shared through the hypervisor.",
+        "data_flow": "Guest instructions run on host cores; guest I/O is turned into host I/O.",
+        "depends_on": [],
+        "failure_modes": [
+          "Host hardware failure takes down every VM on it",
+          "Over-commitment of CPU or memory makes all guests slow"
+        ],
+        "technologies": []
+      },
+      {
+        "id": "hypervisor",
+        "label": "Hypervisor (KVM)",
+        "kind": "hypervisor",
+        "purpose": "Kernel component that lets guest code run directly on the CPU and traps privileged operations that need emulation.",
+        "responsibilities": [
+          "Create virtual CPUs and guest memory mappings",
+          "Handle VM exits for privileged instructions and I/O",
+          "Schedule virtual CPUs like host threads"
+        ],
+        "communication": "Controlled from user space through ioctl calls on /dev/kvm; runs guest code in hardware virtualization mode.",
+        "data_flow": "Guest instructions execute natively; I/O accesses exit to the VMM for handling.",
+        "depends_on": [
+          "host-hardware"
+        ],
+        "failure_modes": [
+          "A hypervisor bug could allow a guest to affect the host or other guests",
+          "Missing hardware virtualization support prevents KVM from being used"
+        ],
+        "technologies": [
+          "kvm",
+          "linux-kernel"
+        ]
+      },
+      {
+        "id": "vmm",
+        "label": "Virtual machine monitor",
+        "kind": "vmm",
+        "purpose": "User-space process, such as QEMU or Firecracker, that configures one VM through KVM and provides its devices.",
+        "responsibilities": [
+          "Allocate guest memory and create virtual CPUs",
+          "Emulate or paravirtualize disks, NICs and consoles",
+          "Expose a control interface for start, stop and snapshot"
+        ],
+        "communication": "Calls KVM through ioctls; presents virtio or emulated devices to the guest; talks to host files and tap interfaces.",
+        "data_flow": "Guest device requests are handled by the VMM and mapped to host files, sockets or tap devices.",
+        "depends_on": [
+          "hypervisor"
+        ],
+        "failure_modes": [
+          "A VMM crash kills its guest only, not other VMs",
+          "A device-emulation bug in the VMM is a guest-to-host attack surface"
+        ],
+        "technologies": [
+          "qemu",
+          "firecracker"
+        ]
+      },
+      {
+        "id": "guest-os",
+        "label": "Guest operating system",
+        "kind": "guest",
+        "purpose": "The kernel and user space that run inside each VM, unaware of (or cooperating with, through paravirtual drivers) the hypervisor.",
+        "responsibilities": [
+          "Run applications for the tenant",
+          "Use virtio drivers for disk and network I/O"
+        ],
+        "communication": "Sees virtual devices as if they were hardware; uses its own kernel network and storage stacks.",
+        "data_flow": "Application I/O passes through the guest kernel to a virtual device, which the VMM serves on the host.",
+        "depends_on": [
+          "vmm"
+        ],
+        "failure_modes": [
+          "A guest kernel panic stops that VM only",
+          "Guest memory ballooning or overcommit can cause the guest to swap"
+        ],
+        "technologies": [
+          "linux-kernel"
+        ]
+      },
+      {
+        "id": "virtual-network",
+        "label": "Virtual network",
+        "kind": "network",
+        "purpose": "Host-side switching (bridge, tap devices or an overlay) that connects VM NICs to each other and to the physical network.",
+        "responsibilities": [
+          "Attach each VM NIC to a virtual switch",
+          "Forward frames to the physical NIC or between VMs"
+        ],
+        "communication": "Tap interfaces on a Linux bridge or similar; frames then leave through the physical NIC.",
+        "data_flow": "Guest frames pass through the virtual switch and out of the host NIC, or to another guest on the same host.",
+        "depends_on": [
+          "host-hardware"
+        ],
+        "failure_modes": [
+          "Misconfigured bridging exposes guests to networks they should not reach",
+          "The host CPU becomes the bottleneck for heavy virtual switching"
+        ],
+        "technologies": [
+          "linux-kernel"
+        ]
+      },
+      {
+        "id": "virtual-storage",
+        "label": "Virtual storage",
+        "kind": "storage",
+        "purpose": "Files, logical volumes or network volumes on the host that back each guest disk.",
+        "responsibilities": [
+          "Present a block device to the guest",
+          "Optionally provide snapshots and thin provisioning"
+        ],
+        "communication": "Accessed by the VMM through host file or block I/O; the guest sees a virtio or emulated disk.",
+        "data_flow": "Guest block reads and writes become reads and writes on the backing file or volume.",
+        "depends_on": [
+          "host-hardware"
+        ],
+        "failure_modes": [
+          "The backing store fills up (thin provisioning) and guests see I/O errors",
+          "Backing-store failure affects every VM that uses it"
+        ],
+        "technologies": [
+          "qemu"
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "from": "hypervisor",
+        "to": "host-hardware",
+        "label": "Runs guest code with hardware virtualization",
+        "protocol": "CPU virtualization extensions"
+      },
+      {
+        "from": "vmm",
+        "to": "hypervisor",
+        "label": "Creates and runs VMs",
+        "protocol": "KVM ioctl API"
+      },
+      {
+        "from": "guest-os",
+        "to": "vmm",
+        "label": "Virtual device I/O",
+        "protocol": "virtio / emulated devices"
+      },
+      {
+        "from": "vmm",
+        "to": "virtual-storage",
+        "label": "Guest disk I/O",
+        "protocol": "host file or block I/O"
+      },
+      {
+        "from": "vmm",
+        "to": "virtual-network",
+        "label": "Guest frames",
+        "protocol": "tap device"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "title": "Linux kernel documentation: The Definitive KVM API Documentation",
+      "url": "https://docs.kernel.org/virt/kvm/api.html",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "QEMU documentation: System emulation introduction",
+      "url": "https://qemu-project.gitlab.io/qemu/system/introduction.html",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Firecracker README",
+      "url": "https://raw.githubusercontent.com/firecracker-microvm/firecracker/main/README.md",
+      "kind": "repository",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Wikipedia: Hypervisor",
+      "url": "https://en.wikipedia.org/wiki/Hypervisor",
+      "kind": "wikipedia",
+      "accessed": "2026-12-02"
+    }
+  ]
+}

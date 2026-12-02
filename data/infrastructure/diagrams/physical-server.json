@@ -1,0 +1,246 @@
+{
+  "slug": "physical-server",
+  "name": "Physical server",
+  "summary": "The parts of a single bare-metal server and how work flows between CPU, memory, storage, network interface and the operating system.",
+  "description": "A physical (bare-metal) server is a computer built for continuous service, commonly mounted in a standard 19-inch rack. Inside, one or more CPU sockets execute instructions; memory attached to each socket holds the working set, and on multi-socket machines access cost depends on which socket owns the memory (NUMA). Storage devices such as SATA or NVMe SSDs provide persistence, possibly combined by RAID. A network interface card connects the machine to the top-of-rack switch. The operating system kernel schedules processes on the CPUs, manages memory and drivers, and exposes files and sockets to the applications that provide the service. The diagram is a generic model; real servers add management controllers, redundant power supplies and fans that are not shown here.",
+  "diagram": {
+    "nodes": [
+      {
+        "id": "cpu",
+        "label": "CPU sockets and cores",
+        "kind": "compute",
+        "purpose": "Executes instructions for the kernel and applications on one or more sockets, each with several cores and its own cache hierarchy.",
+        "responsibilities": [
+          "Run threads scheduled by the kernel",
+          "Keep hot data in on-chip caches",
+          "Raise interrupts and handle them when devices need service"
+        ],
+        "communication": "Connected to memory through integrated memory controllers and to devices over PCI Express; sockets are linked to each other by an interconnect.",
+        "data_flow": "Instructions and data are fetched from caches or RAM; results are written back and, for I/O, passed to devices.",
+        "depends_on": [
+          "memory"
+        ],
+        "failure_modes": [
+          "A failing core or socket crashes or degrades the whole machine",
+          "Thermal throttling reduces clock speed under sustained load"
+        ],
+        "technologies": []
+      },
+      {
+        "id": "memory",
+        "label": "RAM",
+        "kind": "memory",
+        "purpose": "Volatile working memory holding the kernel, application heaps and the page cache of recently used file data.",
+        "responsibilities": [
+          "Hold running programs and their data",
+          "Cache file contents to avoid storage reads",
+          "Provide memory local to each socket on NUMA machines"
+        ],
+        "communication": "Accessed by the CPU memory controller; devices such as NICs and NVMe controllers read and write it through DMA.",
+        "data_flow": "Data moves between RAM and CPU caches in cache lines, and between RAM and devices by DMA.",
+        "depends_on": [],
+        "failure_modes": [
+          "Memory exhaustion makes the kernel swap or kill processes",
+          "Uncorrected memory errors can crash the machine; ECC memory corrects many single-bit errors"
+        ],
+        "technologies": [
+          "linux-kernel"
+        ]
+      },
+      {
+        "id": "storage",
+        "label": "Storage devices",
+        "kind": "storage",
+        "purpose": "Persistent block devices (SATA/SAS drives or NVMe SSDs) that keep data across power loss, optionally combined into RAID arrays.",
+        "responsibilities": [
+          "Persist file system and database data",
+          "Serve block reads and writes with a latency set by the device type",
+          "Provide redundancy when arranged as RAID"
+        ],
+        "communication": "NVMe SSDs attach over PCI Express; SATA and SAS drives attach through a host bus adapter; the kernel presents them as block devices.",
+        "data_flow": "Writes flow from the page cache to the device; reads come from the device into RAM on a cache miss.",
+        "depends_on": [
+          "cpu",
+          "memory"
+        ],
+        "failure_modes": [
+          "A drive fails and, without redundancy, data is lost",
+          "Flash wear or a full device makes writes fail or slow down"
+        ],
+        "technologies": [
+          "linux-kernel"
+        ]
+      },
+      {
+        "id": "nic",
+        "label": "Network interface card",
+        "kind": "network",
+        "purpose": "Connects the server to the data-center network and moves frames between the wire and memory.",
+        "responsibilities": [
+          "Send and receive Ethernet frames",
+          "Offload checksums and segmentation where supported",
+          "Raise interrupts or be polled by the driver"
+        ],
+        "communication": "Attached over PCI Express; connected by cable or optics to the top-of-rack switch.",
+        "data_flow": "Received packets are written to RAM by DMA and handed to the kernel network stack; outgoing packets travel the reverse way.",
+        "depends_on": [
+          "memory",
+          "tor-switch"
+        ],
+        "failure_modes": [
+          "A failed NIC, cable or switch port isolates the server unless it is bonded to a second link",
+          "Driver or firmware faults cause packet loss or resets"
+        ],
+        "technologies": [
+          "linux-kernel"
+        ]
+      },
+      {
+        "id": "kernel",
+        "label": "Operating system kernel",
+        "kind": "os",
+        "purpose": "Schedules processes on the CPUs, manages memory, drivers and file systems, and exposes system calls and sockets to applications.",
+        "responsibilities": [
+          "Schedule threads on cores",
+          "Manage virtual memory and the page cache",
+          "Drive storage and network devices and enforce permissions"
+        ],
+        "communication": "Applications call it through system calls; it talks to hardware through drivers, interrupts and DMA.",
+        "data_flow": "Application read and write calls become block I/O or socket operations; completed I/O wakes the waiting process.",
+        "depends_on": [
+          "cpu",
+          "memory",
+          "storage",
+          "nic"
+        ],
+        "failure_modes": [
+          "A driver or kernel bug panics the machine",
+          "Misconfigured limits (file descriptors, memory) cause applications to fail"
+        ],
+        "technologies": [
+          "linux-kernel",
+          "systemd"
+        ]
+      },
+      {
+        "id": "services",
+        "label": "Applications and services",
+        "kind": "application",
+        "purpose": "The programs the server exists to run, such as a web server and a database, started and supervised by the init system.",
+        "responsibilities": [
+          "Serve requests from the network",
+          "Read and write local data",
+          "Be started, restarted and logged by the service manager"
+        ],
+        "communication": "Use sockets provided by the kernel to talk to clients and other services.",
+        "data_flow": "Network requests arrive as socket data and leave as responses; state is persisted through the file system.",
+        "depends_on": [
+          "kernel"
+        ],
+        "failure_modes": [
+          "A service crash is not restarted if supervision is not configured",
+          "Co-located services contend for CPU, memory and disk"
+        ],
+        "technologies": [
+          "nginx",
+          "postgresql",
+          "systemd"
+        ]
+      },
+      {
+        "id": "tor-switch",
+        "label": "Top-of-rack switch",
+        "kind": "network",
+        "purpose": "The switch in the same rack that aggregates the server NICs and uplinks to the rest of the data-center network.",
+        "responsibilities": [
+          "Forward Ethernet frames between servers in the rack",
+          "Provide uplinks to aggregation or spine switches"
+        ],
+        "communication": "Ethernet cabling to each server and uplinks to other switches; routes or bridges traffic by layer 2 or 3 rules.",
+        "data_flow": "Frames from servers are forwarded to other rack members or sent up the network toward other racks and the internet.",
+        "depends_on": [],
+        "failure_modes": [
+          "The switch fails and every server in the rack loses connectivity unless each is dual-homed",
+          "An uplink saturates and adds latency for the whole rack"
+        ],
+        "technologies": []
+      }
+    ],
+    "edges": [
+      {
+        "from": "cpu",
+        "to": "memory",
+        "label": "Load and store through memory controllers",
+        "protocol": "DDR memory bus"
+      },
+      {
+        "from": "storage",
+        "to": "memory",
+        "label": "Block I/O by DMA",
+        "protocol": "NVMe over PCIe / SATA / SAS"
+      },
+      {
+        "from": "nic",
+        "to": "memory",
+        "label": "Packet buffers by DMA",
+        "protocol": "PCIe"
+      },
+      {
+        "from": "nic",
+        "to": "tor-switch",
+        "label": "Ethernet frames",
+        "protocol": "Ethernet"
+      },
+      {
+        "from": "kernel",
+        "to": "services",
+        "label": "System calls and sockets",
+        "protocol": "Syscall / sockets"
+      },
+      {
+        "from": "kernel",
+        "to": "cpu",
+        "label": "Scheduling and interrupts",
+        "protocol": "Hardware interrupts"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "title": "Wikipedia: Server (computing)",
+      "url": "https://en.wikipedia.org/wiki/Server_(computing)",
+      "kind": "wikipedia",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Wikipedia: 19-inch rack",
+      "url": "https://en.wikipedia.org/wiki/19-inch_rack",
+      "kind": "wikipedia",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Wikipedia: Non-uniform memory access",
+      "url": "https://en.wikipedia.org/wiki/Non-uniform_memory_access",
+      "kind": "wikipedia",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Linux kernel documentation: RAID arrays (md)",
+      "url": "https://docs.kernel.org/admin-guide/md.html",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "NVM Express: Specifications",
+      "url": "https://nvmexpress.org/specifications/",
+      "kind": "standard",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Wikipedia: Solid-state drive",
+      "url": "https://en.wikipedia.org/wiki/Solid-state_drive",
+      "kind": "wikipedia",
+      "accessed": "2026-12-02"
+    }
+  ]
+}
