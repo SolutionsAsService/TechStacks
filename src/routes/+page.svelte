@@ -30,7 +30,7 @@
       <div>
         <p class="mono-label m-0 mb-3">{c.technologies} technologies · {c.relationships} recorded relationships</p>
         <h1 id="hero-h" class="text-[clamp(2.3rem,5.4vw,4.4rem)] leading-[1.02]">Explore the Architecture of Technology.</h1>
-        <p class="mt-4 max-w-xl text-[clamp(1.02rem,1.5vw,1.2rem)] leading-snug text-text2">From programming languages and frameworks to operating systems, networks, and distributed infrastructure. See how they connect, and where each claim comes from. <a href="/about" class="text-accent">How this was made and what it leaves out</a>.</p>
+        <p class="mt-4 max-w-xl text-[clamp(1.02rem,1.5vw,1.2rem)] leading-snug text-text2">From programming languages and frameworks to operating systems, networks, and distributed infrastructure. See how they connect, and where each claim comes from. <a href="/about" class="text-accent underline underline-offset-4">How this was made and what it leaves out</a>.</p>
         <p class="mt-5 mb-0 flex flex-wrap gap-3"><a href="/map" class="btn btn-primary">Explore Technology Map</a><a href="/stacks" class="btn">Discover Technology Stacks</a></p>
       </div>
       <div>

@@ -24,3 +24,67 @@ Brief (the owner's words): "Read this [design/master-prompt.md in SolutionsAsSer
 | Data: 205 registry technologies authored by 11 agents; stacks 22, architectures 17, infra 6 diagrams + topics, comparisons 11, glossary ~100, history, 22 lessons | in progress |
 | Logos: none shipped (trademarks); monograms instead | DECIDED |
 | Prompt's dataset targets (hundreds of entries): reduced to a curated 205-technology core | DECIDED (prompt: accuracy over count) |
+
+## Panel Reports (summaries; full verdicts in `design/panel/crit_*.md`)
+Evidence files: `design/panel/evidence-R1.md`, `evidence-R2.md`; screenshots `design/panel/shots/`. Seats were run as independent sub-agents; none saw another seat's file.
+
+**R1 (8 seats): 7 OBJECT, 1 PASS.**
+- Krug (usability): OBJECT, minor. Tagline is happy talk; stat-strip units need decoding; "Explore" was a menu.
+- Debord (provocateur): OBJECT. "Everything/anything" overstates a 205-technology core; "Architecture of the week" claimed a cadence that does not exist; no provenance line; a stack card's chips contradicted its prose.
+- Shklovsky (provocateur): OBJECT. Stat strip is the SaaS pattern; history labels overprint; the strange material (typed, evidenced edges) is buried.
+- Holmes (inclusion): OBJECT. History labels cut mid-word; first screen assumes "stack/relationship"; the "0 failures" claim covered a sample only.
+- Mace (inclusion): PASS. Tab stops all have a visible indicator; 44px controls; reduced motion honoured. Asked for a forced-colors rule.
+- Cairo (evidence): OBJECT. A sentence claimed optional links are never shown as dependencies (5 DEPENDS_ON edges are optional); landing graph drew 55 of 205 with the fraction only in an aria-label; "17 relationship types" vs 16 in use; no visible limits note.
+- Tufte (evidence): OBJECT. Equal halos with five marks each against counts of 11 to 26 (lie factor 0.42); marks outside their halos; timeline without ticks, overprinted labels.
+- Eco (semiotic): OBJECT. Monogram homonyms (AL, AC); the hero graph carries no key; "Kinship" is the author's own heading.
+
+**Resolved after R1:** count-line replaces the tagline; the sub-line links a new About page (scope, who wrote it, confidence definitions with counts, 16 types in use, known limits); stat strip and header reworded ("Menu", "Featured architecture", "Lessons"); landing caption "55 of 205"; halos sized by count with marks held inside; the optional-link sentence corrected; history: 8 label lanes plus an overflow row, decade ticks, staggered period labels; "Kinship" renamed "Similarity and lineage"; `forced-colors` rule; 15px label paragraphs and 16px inputs on phones; hero and history charts hidden on phones where their marks fall under a 44px target, with lists open instead.
+
+**R2 (3 seats, on the changes): Krug, Tufte, Debord, all OBJECT with smaller findings.**
+- Krug: About pointer did not look clickable (now underlined); a graph label clipped (viewBox padded); period labels collided (3 staggered rows, darker ticks).
+- Tufte: the halo radius had an offset (r = 55 + 1.07n), so 26-vs-11 showed as 1.5x not 2.4x; coincident marks. Fixed: r = 16 sqrt(n), zero baseline, marks pushed apart so none hides another; caption now says "area is proportional".
+- Debord: footer still carried the slogan at equal weight; "every claim carries a source" oversold; confidence levels were self-graded; review claims unrecorded. Fixed: footer states the scope instead; wording narrowed to "every relationship and technology record"; About says the levels were assigned by the authoring agents, not independently audited; review record is linked.
+
+No third round was run. The last panel state is OBJECT on three seats, with their findings addressed in the build; I did not re-verify them with those seats. That is an unmet DADA stop condition (the critics did not converge to PASS), disclosed here and in the report.
+
+## Decision Records
+1. **Static site, Postgres schema delivered but not run.** The owner's hosts (Shadw, Vercel) serve a committed folder with no build step or database. The Drizzle schema, migrations and seed are checked against an in-process Postgres (PGlite) with trigram and full-text search.
+2. **Curated 205-technology core, not hundreds.** The prompt says accuracy over count; each record has fetched sources and an uncertain list.
+3. **No logos.** Trademarks; plain coloured monograms, never the sole identifier (the name sits beside them; homonyms disclosed on About).
+4. **Lessons rendered at build with `marked`, not mdsvex.** The mdsvex preprocessor did not run on `.md` through this SvelteKit version's plugin options; rendering in the data build removes the dependency (the prompt named MDsveX; this is a deviation).
+5. **Phone: decorative or hidden charts, lists carry the links.** Marks scaled below 44px cannot meet the Mobile Floor; hiding them is honest, and the same links exist as lists and chips.
+6. **Graph is an illustration, labelled as such.** Five marks per category; halo area follows the count; the chips carry the full numbers.
+7. **Content provenance is on the surface.** About states that model agents wrote the data from fetched sources and that confidence levels are self-assigned.
+8. **Relationship strength is encoded two ways** (colour + dash on the map; text in the list, inspector and evidence rows) so it never rests on colour alone.
+
+## Anchor Ledger
+- Krug (five-second test, trunk test): landing and an inner page tested; reworded labels.
+- Cairo / Tufte (traceable figures, lie factor): halo radius recomputed from counts; caption states the sampling.
+- Debord (the spectacle): slogan demoted to an aim on About-linked footer text; scope claims narrowed.
+- Shklovsky (estrangement): the typed, evidenced edge (requirement, confidence, evidence URL) is the project's own strange material; its visibility on the landing is still thin (carry-forward).
+- Mace / Holmes (perceptible information, mismatch): redundant channels, focus rings, forced-colors, no sideways scroll.
+- Eco (code shared with the reader): map legend headings glossed; key on the hero graph is the caption.
+
+## Stop test
+- Strict static build passes; 17 unit tests pass; `drizzle` schema and seed run on PGlite.
+- e2e on every route (304 at 390px): one h1, no console errors, no sideways scroll; landing figure inside the first screen at 1280x800 and 375x844.
+- Mobile Floor and contrast: a full sweep of every route is recorded in the final report; an earlier sample of one route in four passed 12/12 at 360, 390 and 430px.
+- DADA stop condition NOT met: the critics did not converge to PASS (see Panel Reports).
+
+## Double loop
+- The mdsvex failure was a premise error (assuming the preprocessor ran); rendering moved to the data step.
+- Several panel objections were about the claim made, not the mark: the fix was narrower words, not more decoration.
+- Mobile target size and the information design agreed once the charts were treated as optional views.
+
+## Carry-forward
+- The relationship edge's requirement and confidence are visible on the map and in lists but not on the landing.
+- History's period labels still crowd where periods overlap by design.
+- Glossary and infrastructure records have no `uncertain` field; add one to the schema.
+- First-release dates that are registry lower bounds should be re-sourced.
+- Monograms are non-unique identifiers; consider a unique glyph per technology.
+- Commits are unsigned (no SolutionsAsService key available).
+
+## Compliance Check
+- Owner rules: commits authored and committed as SolutionsAsService; no AI attribution in any commit, file or message.
+- Never fabricated: sources are fetched; unverified items are listed; model authorship is disclosed.
+- Mobile Floor held on the tested routes; hero first screen complete at 1280x800 and 375x844; palette solved by `scripts/palette.py`.

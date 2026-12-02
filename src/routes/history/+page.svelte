@@ -53,10 +53,10 @@
     <div class="panel overflow-hidden rounded-lg hidden md:block">
       <svg bind:this={host} viewBox="0 0 {W} {mH}" class="block h-auto w-full touch-pan-y" role="group" aria-label="Timeline of {H.milestones.length} milestones from {y0} to {y1}. Drag to pan, scroll to zoom, or use the buttons. The list below has the same milestones.">
         <g transform="translate({tx} 0) scale({k} 1)">
-          {#each ticks as t}<line x1={x(t)} y1={mH - 30} x2={x(t)} y2={mH - 22} stroke="var(--color-muted)" stroke-width={1 / k} /><text x={x(t)} y={mH - 8} text-anchor="middle" font-size={12 / k} fill="var(--color-muted)" font-family="var(--font-mono)">{t}</text>{/each}
+          {#each ticks as t}<line x1={x(t)} y1={mH - 30} x2={x(t)} y2={mH - 22} stroke="var(--color-text2)" stroke-width={1.5 / k} /><text x={x(t)} y={mH - 8} text-anchor="middle" font-size={13 / k} fill="var(--color-text2)" font-family="var(--font-mono)">{t}</text>{/each}
           {#each H.periods as p, i}
             <rect x={x(p.start)} y="0" width={Math.max(2, x(p.end) - x(p.start))} height={mH} fill={i % 2 ? 'var(--color-bg2)' : 'var(--color-panel)'} opacity="0.7" />
-            <text x={x(p.start) + 6 / k} y={i % 2 ? 22 : 44} font-size={13 / k} font-weight="600" fill="var(--color-text2)" transform="scale({1}, 1)" style="transform-box: fill-box">{p.label}</text>
+            <text x={x(p.start) + 6 / k} y={[18, 36, 54][i % 3]} font-size={13 / k} font-weight="600" fill="var(--color-text2)" transform="scale({1}, 1)" style="transform-box: fill-box">{p.label}</text>
           {/each}
           {#each shown as m (m.id)}
             {@const lx = x(m.year)} {@const ly = top + (lane.get(m.id) ?? 0) * laneH}

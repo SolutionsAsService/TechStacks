@@ -10,7 +10,7 @@
   const hot = $derived(new Set(active ? hero.edges.filter((e) => e.s === active || e.t === active).flatMap((e) => [e.s, e.t]) : []));
 </script>
 
-<svg viewBox="0 0 {hero.w} {hero.h}" class="block h-auto w-full" role="group" aria-label="A map of {hero.nodes.length} technologies in {hero.centers.length} categories. Each name is a link to its entry." onpointerleave={() => (active = null)}>
+<svg viewBox="0 0 {hero.w} {hero.h + 34}" class="block h-auto w-full" role="group" aria-label="A map of {hero.nodes.length} technologies in {hero.centers.length} categories. Each name is a link to its entry." onpointerleave={() => (active = null)}>
   {#each hero.centers as c}
     <g aria-hidden="true"><circle cx={c.x} cy={c.y} r={c.r} fill={colorOf(c.category as Category)} opacity="0.055" /></g>
   {/each}
@@ -34,7 +34,7 @@
     </a>
   {/each}
 </svg>
-<p class="mt-2 mb-0 text-[0.9375rem] text-muted">Illustration: {hero.nodes.length} of {Object.values(perCat).reduce((a, b) => a + b, 0)} technologies (the five most connected per category). Circle size follows the category count; the chips below give the full counts.</p>
+<p class="mt-2 mb-0 text-[0.9375rem] text-muted">Illustration: {hero.nodes.length} of {Object.values(perCat).reduce((a, b) => a + b, 0)} technologies (the five most connected per category). Circle area is proportional to the category count; the chips below give the full counts.</p>
 
 <style>
   @media (max-width: 767px) { .node-link { display: none; } }

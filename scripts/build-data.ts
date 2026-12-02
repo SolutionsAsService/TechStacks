@@ -79,9 +79,13 @@ const sim = forceSimulation(hn as any).randomSource(() => 0.5).force('link', for
 for (let i = 0; i < 400; i++) sim.tick();
 // halo area follows the category's technology count (radius ~ sqrt), and every mark is held inside its own halo
 const catCount = (c: Category) => graph.nodes.filter((n) => n.category === c).length;
-const haloR = (c: Category) => Math.round(36 + 46 * Math.sqrt(catCount(c) / 26));
-const held = (n: HN) => { const [cx, cy] = centers.get(n.category)!; const r = haloR(n.category) - 12; const dx = n.x - cx, dy = n.y - cy, d = Math.hypot(dx, dy) || 1; const k = d > r ? r / d : 1; return { x: cx + dx * k, y: cy + dy * k }; };
-const hero = { w: W, h: H, centers: CATEGORIES.map((c) => ({ category: c, x: Math.round(centers.get(c)![0]), y: Math.round(centers.get(c)![1]), r: haloR(c), count: catCount(c) })), nodes: hn.map((n) => { const q = held(n); return { slug: n.slug, name: n.name, category: n.category, x: Math.round(q.x), y: Math.round(q.y) }; }), edges: hl.map((l: any) => ({ s: l.source.slug ?? l.source, t: l.target.slug ?? l.target, type: l.type })) };
+const haloR = (c: Category) => Math.round(16 * Math.sqrt(catCount(c)));
+const held = (n: HN) => { const [cx, cy] = centers.get(n.category)!; const r = haloR(n.category) - 9; const dx = n.x - cx, dy = n.y - cy, d = Math.hypot(dx, dy) || 1; const k = d > r ? r / d : 1; return { x: cx + dx * k, y: cy + dy * k }; };
+// held marks are then pushed apart (same category, closer than 20px) and held again, so no mark hides another
+const pts = hn.map((n) => ({ n, ...held(n) }));
+for (let it = 0; it < 60; it++) { for (let i = 0; i < pts.length; i++) for (let j = i + 1; j < pts.length; j++) { const a = pts[i], b = pts[j]; if (a.n.category !== b.n.category) continue; let dx = b.x - a.x, dy = b.y - a.y; let d = Math.hypot(dx, dy); if (d >= 20) continue; if (d < 0.01) { dx = 1; dy = 0.3; d = 1.04; } const push = (20 - d) / 2; a.x -= (dx / d) * push; a.y -= (dy / d) * push; b.x += (dx / d) * push; b.y += (dy / d) * push; } for (const p of pts) { const q = held({ ...p.n, x: p.x, y: p.y }); p.x = q.x; p.y = q.y; } }
+const placed = pts.map((p) => ({ slug: p.n.slug, name: p.n.name, category: p.n.category, x: Math.round(p.x), y: Math.round(p.y) }));
+const hero = { w: W, h: H, centers: CATEGORIES.map((c) => ({ category: c, x: Math.round(centers.get(c)![0]), y: Math.round(centers.get(c)![1]), r: haloR(c), count: catCount(c) })), nodes: placed, edges: hl.map((l: any) => ({ s: l.source.slug ?? l.source, t: l.target.slug ?? l.target, type: l.type })) };
 
 // ---- ELK layouts of diagrams ---------------------------------------------------------------------
 const elk = new ELK();

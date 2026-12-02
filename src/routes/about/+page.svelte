@@ -16,10 +16,11 @@
 <main class="page py-10 grid grid-cols-[minmax(0,1fr)] gap-10">
   <article class="prose-sa">
     <h2>Scope</h2>
-    <p>{data.technologies} technologies in 11 categories, {c.relationships} recorded relationships, {c.stacks} stacks, {c.architectures} architectures, {c.infra} infrastructure diagrams, {c.comparisons} comparisons, {c.glossary} glossary terms, {c.milestones} history milestones and {c.lessons} lessons. The original brief asked for hundreds of entries; this build keeps a smaller core and prefers accuracy to count. A relationship that is not here is <em>not recorded</em>, which is not the same as not existing.</p>
+    <p>{data.technologies} technologies in 11 categories, {c.relationships} recorded relationships, {c.stacks} stacks, {c.architectures} architectures, {c.infra} infrastructure diagrams, {c.comparisons} comparisons, {c.glossary} glossary terms, {c.milestones} history milestones and {c.lessons} lessons. The original brief asked for hundreds of entries; this build keeps a smaller core. A relationship that is not here is <em>not recorded</em>, which is not the same as not existing.</p>
     <h2>Who wrote it</h2>
-    <p>The text and data were written by AI model agents working from sources they fetched, and were then checked by schema validation, cross-reference checks and reviewer passes. They were not individually fact-checked by a person. Each record lists what its author could not verify under “uncertain”, and every claim carries a source link and the date it was read. Treat any single fact as a lead to confirm in the linked source.</p>
+    <p>The text and data were written by AI model agents working from sources they fetched, and were then checked by schema validation (every field, every slug, every cross-reference) and by a design review of the site; the review records are in the project’s design folder on GitHub. The facts were not individually checked by a person. Each record lists what its author could not verify under “uncertain”, and every relationship and technology record carries a source link and the date it was read (glossary and infrastructure entries carry sources too, but with weaker checking, below). Treat any single fact as a lead to confirm in the linked source.</p>
     <h2>Confidence levels</h2>
+    <p>The levels were assigned by the authoring agents from the sources they read; no person re-graded them, so the counts below are as graded by those agents, not an independent audit.</p>
     <dl class="m-0 grid gap-3">
       {#each data.confidence as [k, n]}<div class="panel rounded-lg p-4"><dt class="font-semibold">{k} <span class="text-text2 font-normal">· {n} relationships</span></dt><dd class="m-0 mt-1 text-text2">{DEF[k] ?? ''}</dd></div>{/each}
     </dl>
