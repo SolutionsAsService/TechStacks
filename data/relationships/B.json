@@ -727,5 +727,41 @@
     "requirement": "optional",
     "evidence": "https://www.radix-ui.com/primitives/docs/guides/server-side-rendering",
     "confidence": "documented"
+  },
+  {
+    "source": "astro",
+    "target": "nodejs",
+    "type": "RUNS_ON",
+    "description": "The astro CLI and build run on Node.js, and the package manifest sets a minimum Node.js engine version; Node.js is also an official on-demand rendering adapter target.",
+    "requirement": "required",
+    "evidence": "https://registry.npmjs.org/astro",
+    "confidence": "verified"
+  },
+  {
+    "source": "astro",
+    "target": "typescript",
+    "type": "COMPATIBLE_WITH",
+    "description": "Astro treats component code as TypeScript, can import .ts and .tsx files and ships tsconfig templates; TypeScript use is optional.",
+    "requirement": "optional",
+    "evidence": "https://docs.astro.build/en/guides/typescript/",
+    "confidence": "verified"
+  },
+  {
+    "source": "astro",
+    "target": "vercel",
+    "type": "DEPLOYS_TO",
+    "description": "Astro maintains an official @astrojs/vercel adapter so a project with on-demand rendering can be deployed to Vercel.",
+    "requirement": "optional",
+    "evidence": "https://docs.astro.build/en/guides/on-demand-rendering/",
+    "confidence": "verified"
+  },
+  {
+    "source": "astro",
+    "target": "tailwindcss",
+    "type": "INTEGRATES_WITH",
+    "description": "Astro's own blog announcement lists Tailwind among supported tools, and it is commonly paired with Astro for styling, though Astro does not require it.",
+    "requirement": "common-combination",
+    "evidence": "https://astro.build/blog/introducing-astro/",
+    "confidence": "documented"
   }
 ]

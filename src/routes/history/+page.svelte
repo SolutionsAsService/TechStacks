@@ -38,7 +38,7 @@
 
 <Seo title="Historical atlas" description="An interactive timeline of computing from early machines to AI infrastructure, with the lineage of Linux distributions, languages, web technologies, databases and containers; direct influence is kept separate from conceptual similarity." path="/history" />
 <PageHead eyebrow="{H.milestones.length} milestones · {H.periods.length} periods" title="Historical atlas" lede="How the ecosystem developed. Each milestone cites a source; lineage edges say whether one technology directly influenced another or merely resembles it." crumbs={[{ href: '/', label: 'Home' }]} />
-<main class="page py-10 grid gap-14">
+<main class="page py-10 grid grid-cols-[minmax(0,1fr)] gap-14">
   {#if H.milestones.length}
   <section aria-labelledby="tl">
     <div class="mb-4 flex flex-wrap items-end justify-between gap-3"><h2 id="tl" class="text-3xl">Timeline</h2>

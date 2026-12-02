@@ -8,7 +8,7 @@
 
 <Seo title={c.title} description={c.summary} path="/compare/{c.slug}" type="article" />
 <PageHead eyebrow="Comparison · as of {c.as_of}" title={c.title} lede={c.summary} crumbs={[{ href: '/', label: 'Home' }, { href: '/compare', label: 'Compare' }]} />
-<main class="page py-10 grid gap-12">
+<main class="page py-10 grid grid-cols-[minmax(0,1fr)] gap-12">
   <section aria-labelledby="who"><h2 id="who" class="sr-only">The technologies</h2>
     <div class="cols grid gap-3" style="--n:{c.items.length}">{#each data.techs as t}<a href="/technologies/{t.slug}" class="panel flex items-center gap-3 rounded-lg p-4 no-underline text-text"><Monogram name={t.name} category={t.category} size={44} /><span><span class="block text-lg font-semibold">{t.name}</span><span class="block text-[13px] text-muted">{t.subcategory} · first release {t.first_release} · {t.license}</span></span></a>{/each}</div></section>
   <section aria-labelledby="tbl"><h2 id="tbl" class="text-2xl mb-4">Side by side</h2>
@@ -25,5 +25,6 @@
 </main>
 
 <style>
+  .cols { grid-template-columns: minmax(0, 1fr); }
   @media (min-width: 720px) { .cols { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); } }
 </style>

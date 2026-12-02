@@ -46,3 +46,8 @@ code, pre, kbd { font-family: var(--font-mono); }
 .prose-sa pre code { background: none; padding: 0; }
 .prose-sa blockquote { margin: 1.4rem 0; padding-left: 1rem; border-left: 3px solid var(--color-accent); color: var(--color-text2); }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; } }
+
+/* long URLs and identifiers wrap instead of widening the page */
+.prose-sa a, .prose-sa code, .prose-sa li, .prose-sa p { overflow-wrap: anywhere; }
+.prose-sa table { display: block; max-width: 100%; overflow-x: auto; }
+main code { overflow-wrap: anywhere; }

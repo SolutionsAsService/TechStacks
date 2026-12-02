@@ -136,7 +136,7 @@
             {/each}</tbody></table>
         </div>
       {/if}
-      <p class="mt-3 mb-0 text-[13px] text-muted">Edge colours: {#each [['DEPENDS_ON', 'dependency'], ['COMPILES_TO', 'compilation'], ['ALTERNATIVE_TO', 'alternative'], ['DEPLOYS_TO', 'deployment'], ['STORES_DATA_IN', 'storage'], ['EXTENDS', 'lineage'], ['INTEGRATES_WITH', 'integration']] as [t, l]}<span class="mr-3 whitespace-nowrap"><span aria-hidden="true" style="color:{EDGE_COLOR[t]}">━</span> {l}</span>{/each}</p>
+      <p class="mt-3 mb-0 text-[13px] text-muted">Edge colours: {#each [['DEPENDS_ON', 'dependency'], ['COMPILES_TO', 'compilation'], ['ALTERNATIVE_TO', 'alternative'], ['DEPLOYS_TO', 'deployment'], ['STORES_DATA_IN', 'storage'], ['EXTENDS', 'lineage'], ['INTEGRATES_WITH', 'integration']] as [t, l]}<span class="mr-3 inline-block"><span aria-hidden="true" style="color:{EDGE_COLOR[t]}">━</span> {l}</span>{/each}</p>
     </section>
 
     <aside class="panel rounded-lg p-4 text-[0.9375rem] xl:max-h-[calc(100vh-7rem)] xl:overflow-y-auto" aria-label="Selected technology" aria-live="polite">

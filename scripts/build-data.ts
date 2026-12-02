@@ -5,6 +5,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 
 import { forceSimulation, forceLink, forceManyBody, forceCollide, forceX, forceY } from 'd3-force';
 import ELK from 'elkjs/lib/elk.bundled.js';
 import { z } from 'zod';
+import { marked } from 'marked';
 import { REGISTRY, CATEGORIES, LESSONS, STACK_SLUGS, ARCHITECTURE_SLUGS, INFRA_DIAGRAM_SLUGS, COMPARISON_SLUGS, type Category } from '../src/lib/data/registry';
 import { technology, relationship, stack, architecture, infraDiagram, infraTopic, comparison, glossaryTerm, historyFile, lessonMeta, type Diagram } from '../src/lib/data/schema';
 
@@ -34,13 +35,15 @@ const history = existsSync('data/history.json') ? (() => { const p = historyFile
 
 // lessons: markdown with front matter in src/content/learn/*.md
 const lessonFiles = existsSync('src/content/learn') ? readdirSync('src/content/learn').filter((f) => f.endsWith('.md')) : [];
+const lessonHtml: Record<string, string> = {};
 const lessons = lessonFiles.map((f) => {
   const raw = readFileSync(`src/content/learn/${f}`, 'utf8'); const m = raw.match(/^---\n([\s\S]*?)\n---\n/);
   if (!m) { warn.push(`lesson ${f}: no front matter`); return null; }
   const fm: Record<string, unknown> = {}; let cur = '';
   for (const line of m[1].split('\n')) { const kv = line.match(/^([a-z_]+):\s*(.*)$/); if (kv) { cur = kv[1]; const v = kv[2].trim(); fm[cur] = v === '' ? [] : v.startsWith('[') || v.startsWith('{') || v.startsWith('"') || /^\d+$/.test(v) ? JSON.parse(v) : v; } else if (/^\s+-\s/.test(line) && Array.isArray(fm[cur])) { (fm[cur] as unknown[]).push(JSON.parse(line.replace(/^\s+-\s/, ''))); } }
   const p = lessonMeta.safeParse(fm); if (!p.success) { warn.push(`lesson ${f}: ${p.error.issues[0].path.join('.')} ${p.error.issues[0].message}`); return null; }
-  return { ...p.data, words: raw.slice(m[0].length).split(/\s+/).length };
+  const body = raw.slice(m[0].length); lessonHtml[p.data.slug] = marked.parse(body, { async: false }) as string;
+  return { ...p.data, words: body.split(/\s+/).length };
 }).filter(Boolean) as (z.infer<typeof lessonMeta> & { words: number })[];
 
 // ---- the graph (client), search index, listings -------------------------------------------------
@@ -97,7 +100,7 @@ for (const d of infraDiagrams) layouts[`infra:${d.slug}`] = await layout({ nodes
 for (const s of stacks) layouts[`stack:${s.slug}`] = await layout({ nodes: s.deployment.nodes, edges: s.deployment.links.filter((l) => s.deployment.nodes.some((n) => n.id === l.from) && s.deployment.nodes.some((n) => n.id === l.to)) });
 
 const w = (name: string, v: unknown) => writeFileSync(`${out}/${name}.json`, JSON.stringify(v));
-w('technologies', techs); w('relationships', edges); w('stacks', stacks); w('architectures', archs); w('infra-diagrams', infraDiagrams); w('infra-topics', infraTopics); w('comparisons', comparisons); w('glossary', glossary); w('history', history ?? { periods: [], milestones: [], lineage: [] }); w('lessons', lessons); w('hero', hero); w('layouts', layouts);
+w('technologies', techs); w('relationships', edges); w('stacks', stacks); w('architectures', archs); w('infra-diagrams', infraDiagrams); w('infra-topics', infraTopics); w('comparisons', comparisons); w('glossary', glossary); w('history', history ?? { periods: [], milestones: [], lineage: [] }); w('lessons', lessons); w('lesson-html', lessonHtml); w('hero', hero); w('layouts', layouts);
 void [LESSONS, STACK_SLUGS, ARCHITECTURE_SLUGS, INFRA_DIAGRAM_SLUGS, COMPARISON_SLUGS];
 console.log(`data: ${techs.length} technologies, ${edges.length} relationships, ${stacks.length} stacks, ${archs.length} architectures, ${infraDiagrams.length} infra diagrams (${infraTopics.length} topics), ${comparisons.length} comparisons, ${glossary.length} glossary terms, ${lessons.length} lessons, history ${history ? 'yes' : 'no'}`);
 if (warn.length) console.log(warn.slice(0, 30).map((x) => 'warn: ' + x).join('\n'));
