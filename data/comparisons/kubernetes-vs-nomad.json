@@ -74,7 +74,7 @@
     {
       "criterion": "Licensing",
       "values": {
-        "kubernetes": "Apache-2.0.",
+        "kubernetes": "Apache-2.0 (LICENSE file in the kubernetes/kubernetes repository).",
         "nomad": "BUSL-1.1 for versions 1.7.0 or later; source-available and not an open-source licence, with restrictions on competing hosted offerings."
       }
     },

@@ -1,0 +1,69 @@
+{
+  "slug": "observability",
+  "name": "Observability",
+  "summary": "Metrics, logs and traces let operators ask questions about a running system from the data it emits.",
+  "explanation": "Observability is the ability to understand the internal state of a system from the telemetry it produces. OpenTelemetry names three main signals: traces, which follow one request across services; metrics, numeric measurements aggregated over time; and logs, timestamped records of events. Prometheus is a metrics system that scrapes HTTP endpoints on a schedule (a pull model), stores the series with labels and evaluates alerting rules, passing alerts to Alertmanager; Grafana visualises data from several backends and Grafana Loki stores logs indexed by labels. OpenTelemetry provides vendor-neutral APIs, SDKs and a wire protocol so applications can emit telemetry once and send it to a choice of backends, and Jaeger is a tracing backend. The Twelve-Factor guidance treats logs as an event stream written to standard output and left to the environment to collect. Good alerts target symptoms users feel, as the Google SRE book argues, rather than every possible cause, and every alert should be actionable.",
+  "connects_to": [
+    "ci-cd",
+    "orchestration",
+    "service-mesh",
+    "backups"
+  ],
+  "technologies": [
+    "prometheus",
+    "grafana",
+    "loki",
+    "opentelemetry",
+    "jaeger"
+  ],
+  "sources": [
+    {
+      "title": "OpenTelemetry documentation: Observability primer",
+      "url": "https://opentelemetry.io/docs/concepts/observability-primer/",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "OpenTelemetry documentation: Signals",
+      "url": "https://opentelemetry.io/docs/concepts/signals/",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "OpenTelemetry documentation: What is OpenTelemetry?",
+      "url": "https://opentelemetry.io/docs/what-is-opentelemetry/",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Prometheus documentation: Overview",
+      "url": "https://prometheus.io/docs/introduction/overview/",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Prometheus documentation: Alertmanager overview",
+      "url": "https://prometheus.io/docs/alerting/latest/overview/",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Grafana Loki documentation: Overview",
+      "url": "https://grafana.com/docs/loki/latest/get-started/overview/",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "The Twelve-Factor App: Logs",
+      "url": "https://12factor.net/logs",
+      "kind": "other",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Google SRE book: Monitoring Distributed Systems",
+      "url": "https://sre.google/sre-book/monitoring-distributed-systems/",
+      "kind": "other",
+      "accessed": "2026-12-02"
+    }
+  ]
+}

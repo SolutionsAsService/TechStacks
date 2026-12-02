@@ -75,7 +75,7 @@
       "criterion": "Licensing",
       "values": {
         "docker": "Apache-2.0 for the Moby / Docker Engine source; Docker Desktop and hosted services have separate terms.",
-        "podman": "Apache-2.0."
+        "podman": "Apache-2.0 (LICENSE file in the containers/podman repository)."
       }
     },
     {

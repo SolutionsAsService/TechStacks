@@ -75,7 +75,7 @@
       "criterion": "Licensing",
       "values": {
         "nginx": "BSD-2-Clause for open source nginx; NGINX Plus is proprietary.",
-        "caddy": "Apache-2.0."
+        "caddy": "Apache-2.0 (LICENSE file in the caddyserver/caddy repository)."
       }
     },
     {

@@ -1,0 +1,43 @@
+{
+  "slug": "cdn",
+  "name": "Content delivery networks",
+  "summary": "A CDN is a network of edge servers that cache and serve content close to users, reducing latency and origin load.",
+  "explanation": "A content delivery network places proxy servers in many locations. A user's request is steered to a nearby edge, typically through DNS or anycast routing, where the connection and TLS session terminate. If the edge holds a fresh cached copy of the response it answers directly; otherwise it fetches from the origin, may store the response and serves it. What may be stored and for how long is governed by HTTP caching rules (RFC 9111): the Cache-Control, Vary and validator headers sent by the origin. CDN vendors add their own defaults, for example by file type, and offer purge APIs to remove content before it expires. Besides caching static files, an edge can compress, terminate TLS, absorb traffic spikes and filter requests. Caching personalised responses is the classic mistake: a response that varies by user must be marked so that it is not shared. A CDN adds another hop and another place where stale content can be served, so cache keys and invalidation need design.",
+  "connects_to": [
+    "dns",
+    "tls",
+    "edge",
+    "load-balancing"
+  ],
+  "technologies": [
+    "cloudflare",
+    "http",
+    "http3"
+  ],
+  "sources": [
+    {
+      "title": "RFC 9111: HTTP Caching",
+      "url": "https://www.rfc-editor.org/rfc/rfc9111.txt",
+      "kind": "standard",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Cloudflare docs: Default cache behavior",
+      "url": "https://developers.cloudflare.com/cache/concepts/default-cache-behavior/",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Cloudflare docs: Purge cache",
+      "url": "https://developers.cloudflare.com/cache/how-to/purge-cache/",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Wikipedia: Content delivery network",
+      "url": "https://en.wikipedia.org/wiki/Content_delivery_network",
+      "kind": "wikipedia",
+      "accessed": "2026-12-02"
+    }
+  ]
+}

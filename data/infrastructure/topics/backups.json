@@ -1,0 +1,49 @@
+{
+  "slug": "backups",
+  "name": "Backups and recovery",
+  "summary": "Backups are separate, restorable copies of data; they protect against deletion, corruption and disaster, which replication alone does not.",
+  "explanation": "A backup is a copy of data stored so that it can be restored after loss. It differs from replication or RAID, which copy changes immediately and therefore copy mistakes and corruption too. A backup plan names a recovery point objective (how much recent data can be lost) and a recovery time objective (how long restoration may take), which NIST's contingency planning guidance treats as part of planning for system recovery. Full backups copy everything; incremental or differential backups copy changes since an earlier backup. For PostgreSQL, a base backup combined with continuous archiving of write-ahead log files allows point-in-time recovery to any moment after the base backup. Backup copies should be kept separately from the system they protect, protected from the same failure and from tampering, retained for a defined period and, above all, restored in tests, because an untested backup is an assumption. Managed services such as AWS Backup centralise schedules and retention across resources.",
+  "connects_to": [
+    "storage",
+    "secrets",
+    "observability",
+    "ci-cd"
+  ],
+  "technologies": [
+    "postgresql",
+    "minio",
+    "aws"
+  ],
+  "sources": [
+    {
+      "title": "Wikipedia: Backup",
+      "url": "https://en.wikipedia.org/wiki/Backup",
+      "kind": "wikipedia",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "NIST SP 800-34 Rev. 1: Contingency Planning Guide for Federal Information Systems",
+      "url": "https://csrc.nist.gov/pubs/sp/800/34/r1/upd1/final",
+      "kind": "standard",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "PostgreSQL documentation: Backup and Restore",
+      "url": "https://www.postgresql.org/docs/current/backup.html",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "PostgreSQL documentation: Continuous Archiving and Point-in-Time Recovery",
+      "url": "https://www.postgresql.org/docs/current/continuous-archiving.html",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "AWS Backup Developer Guide: What is AWS Backup?",
+      "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/whatisbackup.html",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    }
+  ]
+}

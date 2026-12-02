@@ -1,0 +1,59 @@
+{
+  "slug": "ci-cd",
+  "name": "CI/CD",
+  "summary": "Continuous integration merges and verifies changes often; continuous delivery keeps every change in a releasable state through an automated pipeline.",
+  "explanation": "Continuous integration, as Martin Fowler describes it, is the practice of team members integrating their work into a shared mainline frequently, at least daily, with each integration verified by an automated build and tests so errors are found quickly. Continuous delivery extends this: every change that passes the pipeline can be released at any time, and the deployment pipeline is the automated path through build, test stages and deployment toward production. Pipelines are defined as code and run by systems such as GitHub Actions, GitLab CI or Jenkins on events like a push. GitOps takes a further step: the desired state of the environment is stored in Git and a controller such as Argo CD or Flux continuously reconciles the cluster to match it, so a deployment is a merge and a rollback is a revert. Pipelines need access to credentials, which makes them a security target; secrets should be injected at run time, scoped narrowly and kept out of logs and repositories.",
+  "connects_to": [
+    "secrets",
+    "orchestration",
+    "observability",
+    "backups"
+  ],
+  "technologies": [
+    "git",
+    "github-actions",
+    "gitlab",
+    "jenkins",
+    "argo-cd",
+    "flux-cd",
+    "docker"
+  ],
+  "sources": [
+    {
+      "title": "Martin Fowler: Continuous Integration",
+      "url": "https://martinfowler.com/articles/continuousIntegration.html",
+      "kind": "other",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Martin Fowler: Deployment Pipeline",
+      "url": "https://martinfowler.com/bliki/DeploymentPipeline.html",
+      "kind": "other",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Martin Fowler: Continuous Delivery",
+      "url": "https://martinfowler.com/bliki/ContinuousDelivery.html",
+      "kind": "other",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "GitHub Docs: Understanding GitHub Actions",
+      "url": "https://docs.github.com/en/actions/about-github-actions/understanding-github-actions",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Argo CD documentation",
+      "url": "https://argo-cd.readthedocs.io/en/stable/",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Argo CD documentation: Core concepts",
+      "url": "https://argo-cd.readthedocs.io/en/stable/core_concepts/",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "slug": "load-balancing",
+  "name": "Load balancing",
+  "summary": "Load balancers distribute connections or requests across several backends and remove unhealthy ones from rotation.",
+  "explanation": "A load balancer receives traffic on one address and spreads it across a pool of backends. A layer 4 balancer forwards TCP or UDP connections without reading the application protocol; a layer 7 balancer understands HTTP and can route by host, path or header, terminate TLS and retry. Algorithms include round robin, least connections and hashing on the client address, all of which nginx documents; the right choice depends on whether requests are similar in cost and whether a client must stick to one backend. Active health checks probe backends and stop sending traffic to those that fail; passive checks react to errors seen on real traffic. The balancer is itself a potential single point of failure, so it is run as a redundant pair sharing a virtual IP (for example with VRRP, RFC 5798) or is provided as a managed service. Stateless application instances make balancing easy; session state held in one instance forces sticky routing or an external session store.",
+  "connects_to": [
+    "dns",
+    "tls",
+    "service-mesh",
+    "networking-basics"
+  ],
+  "technologies": [
+    "haproxy",
+    "nginx",
+    "envoy",
+    "traefik"
+  ],
+  "sources": [
+    {
+      "title": "nginx documentation: Using nginx as HTTP load balancer",
+      "url": "https://nginx.org/en/docs/http/load_balancing.html",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "HAProxy documentation: Load balancing",
+      "url": "https://www.haproxy.com/documentation/haproxy-configuration-tutorials/load-balancing/",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "RFC 5798: Virtual Router Redundancy Protocol (VRRP) Version 3",
+      "url": "https://www.rfc-editor.org/rfc/rfc5798.txt",
+      "kind": "standard",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "RFC 9110: HTTP Semantics",
+      "url": "https://www.rfc-editor.org/rfc/rfc9110.txt",
+      "kind": "standard",
+      "accessed": "2026-12-02"
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "slug": "containers-vs-vms",
+  "name": "Containers versus virtual machines",
+  "summary": "Containers isolate processes using kernel features while sharing one kernel; virtual machines run separate kernels on virtualized hardware.",
+  "explanation": "A virtual machine is a complete guest operating system running on virtual hardware that a hypervisor provides; the isolation boundary is the hypervisor and the hardware virtualization features of the CPU. A container is an ordinary process (or group of processes) on the host kernel that is given its own view of the system through Linux namespaces (process IDs, mounts, network and others) and limits on resources through control groups; the image supplies its file system. Because containers share the host kernel they start quickly and carry no guest kernel, but a kernel vulnerability affects all of them, which is why stronger sandboxes such as gVisor (a user-space kernel) and Firecracker (microVMs built on KVM) exist for untrusted code. The Open Container Initiative specifies the runtime and image formats so that tools like Docker, Podman and containerd interoperate. The two are often combined: containers run inside VMs, and microVMs run containers' workloads with VM-grade isolation.",
+  "connects_to": [
+    "orchestration",
+    "networking-basics",
+    "storage",
+    "service-mesh"
+  ],
+  "technologies": [
+    "docker",
+    "podman",
+    "containerd",
+    "kvm",
+    "firecracker",
+    "gvisor",
+    "qemu",
+    "linux-kernel"
+  ],
+  "sources": [
+    {
+      "title": "Docker documentation: Docker overview",
+      "url": "https://docs.docker.com/get-started/docker-overview/",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Linux man-pages: namespaces(7)",
+      "url": "https://man7.org/linux/man-pages/man7/namespaces.7.html",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Linux man-pages: cgroups(7)",
+      "url": "https://man7.org/linux/man-pages/man7/cgroups.7.html",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Open Container Initiative runtime specification",
+      "url": "https://raw.githubusercontent.com/opencontainers/runtime-spec/main/spec.md",
+      "kind": "specification",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Linux kernel documentation: The Definitive KVM API Documentation",
+      "url": "https://docs.kernel.org/virt/kvm/api.html",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Firecracker README",
+      "url": "https://raw.githubusercontent.com/firecracker-microvm/firecracker/main/README.md",
+      "kind": "repository",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Wikipedia: Hypervisor",
+      "url": "https://en.wikipedia.org/wiki/Hypervisor",
+      "kind": "wikipedia",
+      "accessed": "2026-12-02"
+    }
+  ]
+}

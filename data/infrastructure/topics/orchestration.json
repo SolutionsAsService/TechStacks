@@ -1,0 +1,51 @@
+{
+  "slug": "orchestration",
+  "name": "Orchestration",
+  "summary": "An orchestrator schedules containers onto machines and keeps the running state matching a declared desired state.",
+  "explanation": "Orchestration automates what an operator would otherwise do by hand when running many containers across many machines: choosing where each workload runs, restarting it when it fails, scaling the number of copies, rolling out new versions and wiring up networking and storage. Kubernetes expresses this through declarative objects. A Deployment declares a Pod template and a replica count; controllers compare the declared state with the observed state held in etcd and create or delete Pods until they match, and the scheduler picks nodes for them. A Service gives a set of Pods a stable address, an Ingress or Gateway routes outside traffic in, and PersistentVolumes attach storage. Alternatives exist, such as HashiCorp Nomad, which schedules containers and other workloads with a simpler architecture, and K3s, a lightweight Kubernetes distribution. Orchestration moves the failure surface from single machines to the control plane, adds operational complexity and is not justified for a handful of services on one host.",
+  "connects_to": [
+    "containers-vs-vms",
+    "service-mesh",
+    "storage",
+    "ci-cd"
+  ],
+  "technologies": [
+    "kubernetes",
+    "nomad",
+    "k3s",
+    "etcd",
+    "containerd"
+  ],
+  "sources": [
+    {
+      "title": "Kubernetes documentation: Cluster components",
+      "url": "https://kubernetes.io/docs/concepts/overview/components/",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Kubernetes documentation: Deployments",
+      "url": "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Kubernetes documentation: Service",
+      "url": "https://kubernetes.io/docs/concepts/services-networking/service/",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Kubernetes documentation: Ingress",
+      "url": "https://kubernetes.io/docs/concepts/services-networking/ingress/",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Kubernetes documentation: Nodes",
+      "url": "https://kubernetes.io/docs/concepts/architecture/nodes/",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    }
+  ]
+}

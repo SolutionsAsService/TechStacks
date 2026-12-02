@@ -1,0 +1,57 @@
+{
+  "slug": "tls",
+  "name": "TLS and certificates",
+  "summary": "Transport Layer Security encrypts and authenticates a connection between two endpoints; certificates bind a server name to a public key.",
+  "explanation": "TLS gives a connection confidentiality, integrity and server authentication. In TLS 1.3 (RFC 8446) the client and server agree on cipher parameters and exchange key shares in the handshake, derive shared traffic keys, and the server proves its identity with a certificate and a signature; the rest of the handshake is already encrypted. The client checks that the certificate chains to a trusted certificate authority, covers the requested name and is within its validity period (X.509 profile in RFC 5280). The Server Name Indication extension (RFC 6066) lets the client name the host it wants so one IP address can serve many certificates. Certificates expire, so issuance and renewal are automated with the ACME protocol (RFC 8555), as used by Let's Encrypt and by Caddy's automatic HTTPS. TLS is carried over TCP for HTTP/1.1 and HTTP/2 and is built into QUIC for HTTP/3. TLS terminates wherever the private key lives: at the CDN, the load balancer, the proxy or the application, and traffic behind that point is encrypted only if it is re-encrypted.",
+  "connects_to": [
+    "dns",
+    "cdn",
+    "load-balancing",
+    "secrets"
+  ],
+  "technologies": [
+    "tls",
+    "http",
+    "http3",
+    "caddy",
+    "nginx"
+  ],
+  "sources": [
+    {
+      "title": "RFC 8446: The Transport Layer Security (TLS) Protocol Version 1.3",
+      "url": "https://www.rfc-editor.org/rfc/rfc8446.txt",
+      "kind": "standard",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "RFC 5280: Internet X.509 Public Key Infrastructure Certificate and CRL Profile",
+      "url": "https://www.rfc-editor.org/rfc/rfc5280.txt",
+      "kind": "standard",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "RFC 6066: TLS Extensions: Extension Definitions (Server Name Indication)",
+      "url": "https://www.rfc-editor.org/rfc/rfc6066.txt",
+      "kind": "standard",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "RFC 8555: Automatic Certificate Management Environment (ACME)",
+      "url": "https://www.rfc-editor.org/rfc/rfc8555.txt",
+      "kind": "standard",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Let's Encrypt: How It Works",
+      "url": "https://letsencrypt.org/how-it-works/",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Caddy documentation: Automatic HTTPS",
+      "url": "https://caddyserver.com/docs/automatic-https",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    }
+  ]
+}

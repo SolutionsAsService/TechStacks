@@ -74,8 +74,8 @@
     {
       "criterion": "Licensing",
       "values": {
-        "react": "MIT.",
-        "svelte": "MIT."
+        "react": "MIT, as recorded in the technology record and the npm package metadata.",
+        "svelte": "MIT, as recorded in the technology record and the npm package metadata."
       }
     },
     {

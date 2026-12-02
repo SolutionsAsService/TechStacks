@@ -1,0 +1,75 @@
+{
+  "slug": "networking-basics",
+  "name": "Networking basics",
+  "summary": "IP addressing, routing, TCP and UDP, NAT and ports are the layers on which every internet service is built.",
+  "explanation": "Networks are built in layers. Ethernet moves frames between devices on one link, with ARP (RFC 826) mapping IPv4 addresses to hardware addresses. The Internet Protocol (RFC 791 for IPv4, RFC 8200 for IPv6) carries packets between hosts across networks, and routers forward them toward their destination; BGP (RFC 4271) exchanges reachability between autonomous systems. On top, TCP (RFC 9293) provides a reliable ordered byte stream with connection setup, retransmission and congestion control, while UDP and QUIC (RFC 9000) are used where an application wants datagrams or its own transport features. Ports identify the service on a host. Private address ranges (RFC 1918) are not routed on the public internet and reach it through network address translation (RFC 3022). DHCP (RFC 2131) hands out addresses automatically. Debugging a network problem is usually a matter of working through these layers in order: link, address, route, transport, then the application protocol.",
+  "connects_to": [
+    "dns",
+    "tls",
+    "load-balancing",
+    "containers-vs-vms"
+  ],
+  "technologies": [
+    "tcp",
+    "udp",
+    "quic",
+    "ipv6",
+    "bgp"
+  ],
+  "sources": [
+    {
+      "title": "RFC 791: Internet Protocol",
+      "url": "https://www.rfc-editor.org/rfc/rfc791.txt",
+      "kind": "standard",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "RFC 8200: Internet Protocol, Version 6 (IPv6) Specification",
+      "url": "https://www.rfc-editor.org/rfc/rfc8200.txt",
+      "kind": "standard",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "RFC 9293: Transmission Control Protocol (TCP)",
+      "url": "https://www.rfc-editor.org/rfc/rfc9293.txt",
+      "kind": "standard",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "RFC 9000: QUIC: A UDP-Based Multiplexed and Secure Transport",
+      "url": "https://www.rfc-editor.org/rfc/rfc9000.txt",
+      "kind": "standard",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "RFC 4271: A Border Gateway Protocol 4 (BGP-4)",
+      "url": "https://www.rfc-editor.org/rfc/rfc4271.txt",
+      "kind": "standard",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "RFC 1918: Address Allocation for Private Internets",
+      "url": "https://www.rfc-editor.org/rfc/rfc1918.txt",
+      "kind": "standard",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "RFC 3022: Traditional IP Network Address Translator",
+      "url": "https://www.rfc-editor.org/rfc/rfc3022.txt",
+      "kind": "standard",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "RFC 826: An Ethernet Address Resolution Protocol",
+      "url": "https://www.rfc-editor.org/rfc/rfc826.txt",
+      "kind": "standard",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "RFC 2131: Dynamic Host Configuration Protocol",
+      "url": "https://www.rfc-editor.org/rfc/rfc2131.txt",
+      "kind": "standard",
+      "accessed": "2026-12-02"
+    }
+  ]
+}

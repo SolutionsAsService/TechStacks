@@ -1,0 +1,43 @@
+{
+  "slug": "edge",
+  "name": "Edge computing",
+  "summary": "Edge computing runs code and caches data on servers close to users or devices, reducing latency and backhaul traffic.",
+  "explanation": "Edge computing places computation near where data is produced or consumed, instead of in a few large central data centers. For web applications the edge is the network of points of presence operated by a CDN or platform vendor. Platforms such as Cloudflare Workers run customer code at those locations, typically in lightweight isolates or WebAssembly rather than full virtual machines, so a request is handled in the location nearest the user without a round trip to a central region. Typical uses are redirects, authentication checks, personalisation of cached pages, image resizing and API gateways. The limits are significant: execution time, memory and the available APIs are constrained, and data is the hard part, because state kept in one place cannot be read from every location with low latency; edge platforms therefore offer caches and replicated or single-location stores with specific consistency behaviour. Edge also covers on-premises or device-side computing, such as gateways in a factory, where the reason is latency, bandwidth or connectivity rather than a global audience.",
+  "connects_to": [
+    "cdn",
+    "dns",
+    "observability",
+    "multi-region"
+  ],
+  "technologies": [
+    "cloudflare",
+    "wasmtime",
+    "http3"
+  ],
+  "sources": [
+    {
+      "title": "Wikipedia: Edge computing",
+      "url": "https://en.wikipedia.org/wiki/Edge_computing",
+      "kind": "wikipedia",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Cloudflare Workers documentation",
+      "url": "https://developers.cloudflare.com/workers/",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Cloudflare Workers: How Workers works",
+      "url": "https://developers.cloudflare.com/workers/reference/how-workers-works/",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Cloudflare docs: Default cache behavior",
+      "url": "https://developers.cloudflare.com/cache/concepts/default-cache-behavior/",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    }
+  ]
+}

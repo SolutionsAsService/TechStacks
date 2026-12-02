@@ -1,0 +1,49 @@
+{
+  "slug": "dns",
+  "name": "DNS",
+  "summary": "The Domain Name System maps human-readable names to IP addresses and other records through a distributed, hierarchical, cached database.",
+  "explanation": "DNS is a hierarchical, distributed database. A name such as www.example.com is resolved by asking name servers in order: the root servers point to the servers for the top-level domain, which point to the authoritative servers for the zone that holds the actual records (RFC 1034, RFC 1035). A client normally asks a recursive resolver, which does this walk and caches each answer for the time given by the record's TTL, so most lookups never reach an authoritative server. Common record types are A and AAAA (IPv4 and IPv6 addresses), CNAME (an alias), MX (mail), NS (delegation) and TXT. Plain DNS is sent over UDP, with TCP as a fallback for large answers. Encrypted transports exist: DNS over TLS (RFC 7858) and DNS over HTTPS (RFC 8484). TTLs are the main operational lever: a short TTL speeds up changes at the cost of more queries, and a record change takes effect for a client only when its cached copy expires.",
+  "connects_to": [
+    "networking-basics",
+    "tls",
+    "cdn",
+    "load-balancing"
+  ],
+  "technologies": [
+    "dns",
+    "cloudflare",
+    "aws"
+  ],
+  "sources": [
+    {
+      "title": "RFC 1034: Domain names, concepts and facilities",
+      "url": "https://www.rfc-editor.org/rfc/rfc1034.txt",
+      "kind": "standard",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "RFC 1035: Domain names, implementation and specification",
+      "url": "https://www.rfc-editor.org/rfc/rfc1035.txt",
+      "kind": "standard",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "RFC 7858: Specification for DNS over Transport Layer Security (DoT)",
+      "url": "https://www.rfc-editor.org/rfc/rfc7858.txt",
+      "kind": "standard",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "RFC 8484: DNS Queries over HTTPS (DoH)",
+      "url": "https://www.rfc-editor.org/rfc/rfc8484.txt",
+      "kind": "standard",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Cloudflare docs: DNS",
+      "url": "https://developers.cloudflare.com/dns/",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    }
+  ]
+}

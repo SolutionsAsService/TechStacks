@@ -1,0 +1,49 @@
+{
+  "slug": "service-mesh",
+  "name": "Service mesh",
+  "summary": "A service mesh moves cross-cutting network concerns between services, such as mutual TLS, retries and telemetry, into proxies managed by a control plane.",
+  "explanation": "In a service mesh, each service instance communicates through a proxy that handles the network concerns on its behalf: encrypted and authenticated connections, load balancing, retries and timeouts, traffic splitting and metrics. A control plane distributes configuration and certificates to these proxies, the data plane. Envoy is a widely used proxy, designed to run as a separate process next to each application server so that the network is transparent to the application; Istio builds on Envoy and offers either per-pod sidecars or an ambient mode, and Linkerd is another mesh with its own proxy. The benefits are consistent policy and telemetry across services written in different languages without changing application code. The costs are real: extra proxies add latency and resource use, the control plane is one more critical system to run, and debugging crosses more layers. A mesh is mostly justified when many services need uniform mutual TLS and traffic control; a handful of services often do better with a library or a plain ingress.",
+  "connects_to": [
+    "load-balancing",
+    "orchestration",
+    "observability",
+    "tls"
+  ],
+  "technologies": [
+    "envoy",
+    "kubernetes",
+    "grpc"
+  ],
+  "sources": [
+    {
+      "title": "Envoy documentation: What is Envoy",
+      "url": "https://www.envoyproxy.io/docs/envoy/latest/intro/what_is_envoy",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Istio documentation: What is Istio?",
+      "url": "https://istio.io/latest/docs/concepts/what-is-istio/",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Istio documentation: Architecture",
+      "url": "https://istio.io/latest/docs/ops/deployment/architecture/",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Linkerd documentation: Overview",
+      "url": "https://linkerd.io/2/overview/",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "CNCF blog: Service mesh, a critical component of the cloud native stack",
+      "url": "https://www.cncf.io/blog/2017/04/26/service-mesh-critical-component-cloud-native-stack/",
+      "kind": "other",
+      "accessed": "2026-12-02"
+    }
+  ]
+}

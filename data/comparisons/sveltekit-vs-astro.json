@@ -74,7 +74,7 @@
     {
       "criterion": "Licensing",
       "values": {
-        "sveltekit": "MIT.",
+        "sveltekit": "MIT (LICENSE file in the sveltejs/kit repository).",
         "astro": "MIT (LICENSE file and npm metadata)."
       }
     },

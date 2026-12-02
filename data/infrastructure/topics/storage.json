@@ -1,0 +1,55 @@
+{
+  "slug": "storage",
+  "name": "Storage",
+  "summary": "Persistent data lives on block devices, file systems or object stores, with redundancy, snapshots and replication chosen to match the failure to be survived.",
+  "explanation": "Servers persist data on block devices: spinning disks or flash SSDs, the latter commonly attached over NVMe, a protocol designed for PCI Express flash. RAID combines devices for capacity, speed or redundancy; Linux implements software RAID in the md driver, and levels such as mirroring tolerate the loss of a drive but do not protect against deletion or corruption. File systems turn blocks into files; object stores expose whole objects through an HTTP API and suit large, immutable data. In Kubernetes, a PersistentVolume represents a piece of storage, a PersistentVolumeClaim requests it, and StorageClasses allow dynamic provisioning, so Pods are decoupled from the storage backend. Replication copies data to another device or site to survive failure, trading latency and consistency for durability; databases ship a write-ahead log to standbys for the same reason. Capacity, IOPS and latency are different limits, and a full disk is one of the most common causes of an outage.",
+  "connects_to": [
+    "backups",
+    "containers-vs-vms",
+    "orchestration",
+    "observability"
+  ],
+  "technologies": [
+    "linux-kernel",
+    "minio",
+    "postgresql"
+  ],
+  "sources": [
+    {
+      "title": "Linux kernel documentation: RAID arrays (md)",
+      "url": "https://docs.kernel.org/admin-guide/md.html",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "NVM Express: Specifications",
+      "url": "https://nvmexpress.org/specifications/",
+      "kind": "standard",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Wikipedia: Solid-state drive",
+      "url": "https://en.wikipedia.org/wiki/Solid-state_drive",
+      "kind": "wikipedia",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Wikipedia: RAID",
+      "url": "https://en.wikipedia.org/wiki/RAID",
+      "kind": "wikipedia",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Kubernetes documentation: Persistent Volumes",
+      "url": "https://kubernetes.io/docs/concepts/storage/persistent-volumes/",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Kubernetes documentation: Storage Classes",
+      "url": "https://kubernetes.io/docs/concepts/storage/storage-classes/",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    }
+  ]
+}
