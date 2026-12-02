@@ -2498,7 +2498,7 @@
     "summary": "An open source Java servlet container from the Apache Software Foundation that implements Jakarta Servlet, Pages, Expression Language, WebSocket, Annotations and Authentication specifications.",
     "subcategory": "Java servlet container",
     "description": "Apache Tomcat is an open source implementation of a subset of the Jakarta EE (formerly Java EE) technologies: Jakarta Servlet, Jakarta Pages, Jakarta Expression Language, Jakarta WebSocket, Jakarta Annotations and Jakarta Authentication. It is a web server for Java applications rather than a full application server: you deploy a WAR file or an exploded web application, and Tomcat runs servlets and pages that answer HTTP requests. Different versions of Tomcat track different versions of the specifications: Tomcat 11 corresponds to Servlet 6.1 and needs Java 17 or later, Tomcat 10.1 to Servlet 6.0 and Java 11 or later, and Tomcat 9 to Servlet 4.0 and Java 8 or later.",
-    "origin_history": "James Duncan Davidson authored the original version; the project is developed by the Apache Software Foundation and Wikipedia gives 1999 as the first release. The versions page lists Tomcat 11.0.x, 10.1.x and 9.0.x as supported, with 10.0.x ended in October 2022 after being superseded by 10.1, 8.5.x ending in March 2024 and older lines archived. The Maven Central metadata lists 11.0.29 as latest, updated in November 2026.",
+    "origin_history": "James Duncan Davidson authored the original version; the project is developed by the Apache Software Foundation and Wikipedia gives 1999 as the first release. The versions page lists Tomcat 11.0.x, 10.1.x and 9.0.x as supported, with 10.0.x ended in October 2022 after being superseded by 10.1, 8.5.x ending in March 2024 and older lines archived. The Maven Central metadata lists 11.0.29 as latest, and the Tomcat 11 configuration reference is dated 9 November 2026.",
     "core_concepts": [
       {
         "term": "Servlet container",
@@ -2585,8 +2585,8 @@
     "versions": [
       {
         "version": "11.0.29",
-        "released": "2026-11-14",
-        "note": "Latest in Maven Central maven-metadata for org.apache.tomcat:tomcat (date is its lastUpdated stamp)."
+        "released": "2026-11-09",
+        "note": "Latest 11.0.x per the versions page and Maven Central metadata; the Tomcat 11 configuration reference header reads \"Version 11.0.29, Nov 9 2026\"."
       }
     ],
     "as_of": "2026-12-02",
@@ -2613,6 +2613,12 @@
         "title": "Maven Central metadata for org.apache.tomcat:tomcat",
         "url": "https://repo1.maven.org/maven2/org/apache/tomcat/tomcat/maven-metadata.xml",
         "kind": "other",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Tomcat 11 AJP connector configuration reference",
+        "url": "https://tomcat.apache.org/tomcat-11.0-doc/config/ajp.html",
+        "kind": "official",
         "accessed": "2026-12-02"
       },
       {

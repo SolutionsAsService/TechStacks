@@ -1,0 +1,938 @@
+[
+  {
+    "source": "rhel",
+    "target": "linux-kernel",
+    "type": "DEPENDS_ON",
+    "description": "Each RHEL release is built on the Linux kernel and the release dates page lists the kernel version shipped with every minor release.",
+    "requirement": "required",
+    "evidence": "https://access.redhat.com/articles/red-hat-enterprise-linux-release-dates",
+    "confidence": "verified"
+  },
+  {
+    "source": "rhel",
+    "target": "fedora",
+    "type": "EXTENDS",
+    "description": "RHEL major releases are branched from Fedora via CentOS Stream: Fedora is the upstream, so RHEL is a stabilised downstream of that code.",
+    "requirement": "historical",
+    "evidence": "https://en.wikipedia.org/wiki/Red_Hat_Enterprise_Linux",
+    "confidence": "documented"
+  },
+  {
+    "source": "rhel",
+    "target": "ubuntu",
+    "type": "ALTERNATIVE_TO",
+    "description": "Both are Linux distributions used on servers; RHEL is sold by subscription with a phased life cycle while Ubuntu follows its own release and support model.",
+    "requirement": "conceptual",
+    "evidence": "https://en.wikipedia.org/wiki/Red_Hat_Enterprise_Linux",
+    "confidence": "conceptual"
+  },
+  {
+    "source": "rhel",
+    "target": "systemd",
+    "type": "INTEGRATES_WITH",
+    "description": "RHEL release notes summarised on Wikipedia list the systemd version included with each major release, so systemd is part of the base system.",
+    "requirement": "common-combination",
+    "evidence": "https://en.wikipedia.org/wiki/Red_Hat_Enterprise_Linux",
+    "confidence": "documented"
+  },
+  {
+    "source": "rhel",
+    "target": "bash",
+    "type": "INTEGRATES_WITH",
+    "description": "The RHEL infobox lists Bash as the shell and GNOME Shell as the desktop; Bash is the standard interactive shell of the distribution.",
+    "requirement": "common-combination",
+    "evidence": "https://en.wikipedia.org/wiki/Red_Hat_Enterprise_Linux",
+    "confidence": "documented"
+  },
+  {
+    "source": "almalinux",
+    "target": "rhel",
+    "type": "COMPATIBLE_WITH",
+    "description": "The project describes AlmaLinux OS as binary compatible with RHEL, so software built for RHEL is intended to run on it unchanged.",
+    "requirement": "common-combination",
+    "evidence": "https://almalinux.org/",
+    "confidence": "verified"
+  },
+  {
+    "source": "almalinux",
+    "target": "linux-kernel",
+    "type": "DEPENDS_ON",
+    "description": "AlmaLinux ships a Linux kernel and its release notes list the kernel version for every release, for example 6.12 for version 10.",
+    "requirement": "required",
+    "evidence": "https://wiki.almalinux.org/release-notes/",
+    "confidence": "verified"
+  },
+  {
+    "source": "almalinux",
+    "target": "rocky-linux",
+    "type": "ALTERNATIVE_TO",
+    "description": "Both are community rebuilds of RHEL sources aimed at RHEL compatibility, so a team choosing a free enterprise Linux can pick either.",
+    "requirement": "conceptual",
+    "evidence": "https://en.wikipedia.org/wiki/Red_Hat_Enterprise_Linux",
+    "confidence": "conceptual"
+  },
+  {
+    "source": "almalinux",
+    "target": "centos-stream",
+    "type": "ALTERNATIVE_TO",
+    "description": "AlmaLinux was created as a stable replacement after CentOS Linux stopped; CentOS Stream is the rolling alternative Red Hat pointed CentOS users to.",
+    "requirement": "conceptual",
+    "evidence": "https://almalinux.org/",
+    "confidence": "documented"
+  },
+  {
+    "source": "centos-stream",
+    "target": "fedora",
+    "type": "EXTENDS",
+    "description": "CentOS Stream is a midstream: it is forked from Fedora and sits between Fedora and RHEL, for example Fedora 40 to CentOS Stream 10 to RHEL 10.",
+    "requirement": "historical",
+    "evidence": "https://en.wikipedia.org/wiki/Red_Hat_Enterprise_Linux",
+    "confidence": "documented"
+  },
+  {
+    "source": "centos-stream",
+    "target": "rhel",
+    "type": "COMPATIBLE_WITH",
+    "description": "CentOS Stream tracks just ahead of RHEL and is the public development branch of the next RHEL minor release; it is closely related but not a fixed rebuild of RHEL.",
+    "requirement": "common-combination",
+    "evidence": "https://www.centos.org/centos-stream/",
+    "confidence": "verified"
+  },
+  {
+    "source": "centos-stream",
+    "target": "linux-kernel",
+    "type": "DEPENDS_ON",
+    "description": "Stream is a Linux distribution and its releases are listed with a kernel generation, for example 4.18 for 8, 5.14 for 9 and 6.12 for 10.",
+    "requirement": "required",
+    "evidence": "https://en.wikipedia.org/wiki/CentOS_Stream",
+    "confidence": "documented"
+  },
+  {
+    "source": "apparmor",
+    "target": "linux-kernel",
+    "type": "DEPENDS_ON",
+    "description": "AppArmor is a mandatory access control mechanism built on the Linux Security Module framework and needs the kernel module to enforce profiles.",
+    "requirement": "required",
+    "evidence": "https://gitlab.com/apparmor/apparmor/-/raw/master/README.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "apparmor",
+    "target": "selinux",
+    "type": "ALTERNATIVE_TO",
+    "description": "Both are Linux Security Modules providing mandatory access control; AppArmor uses file paths in per-program profiles while SELinux labels objects.",
+    "requirement": "conceptual",
+    "evidence": "https://en.wikipedia.org/wiki/AppArmor",
+    "confidence": "documented"
+  },
+  {
+    "source": "apparmor",
+    "target": "docker",
+    "type": "INTEGRATES_WITH",
+    "description": "Docker generates and loads a default AppArmor profile named docker-default for containers when AppArmor is enabled on the host.",
+    "requirement": "common-combination",
+    "evidence": "https://docs.docker.com/engine/security/apparmor/",
+    "confidence": "verified"
+  },
+  {
+    "source": "apparmor",
+    "target": "kubernetes",
+    "type": "INTEGRATES_WITH",
+    "description": "Kubernetes documents loading AppArmor profiles on nodes and applying them to containers in pods to restrict their access.",
+    "requirement": "optional",
+    "evidence": "https://kubernetes.io/docs/tutorials/security/apparmor/",
+    "confidence": "verified"
+  },
+  {
+    "source": "apparmor",
+    "target": "ubuntu",
+    "type": "INTEGRATES_WITH",
+    "description": "AppArmor was first packaged for Ubuntu in 2007 and has been a default package since Ubuntu 7.10; Canonical has supported it since 2009.",
+    "requirement": "common-combination",
+    "evidence": "https://en.wikipedia.org/wiki/AppArmor",
+    "confidence": "documented"
+  },
+  {
+    "source": "zsh",
+    "target": "bash",
+    "type": "ALTERNATIVE_TO",
+    "description": "Both are Unix shells for interactive use and scripting; Zsh mostly keeps Bourne shell syntax but departs from POSIX sh in its default configuration.",
+    "requirement": "conceptual",
+    "evidence": "https://en.wikipedia.org/wiki/Z_shell",
+    "confidence": "documented"
+  },
+  {
+    "source": "zsh",
+    "target": "c",
+    "type": "BUILT_WITH",
+    "description": "The Zsh shell is implemented in the C programming language, with optional functionality in loadable C modules.",
+    "requirement": "required",
+    "evidence": "https://en.wikipedia.org/wiki/Z_shell",
+    "confidence": "documented"
+  },
+  {
+    "source": "zsh",
+    "target": "macos",
+    "type": "INTEGRATES_WITH",
+    "description": "Starting with macOS 10.15 the Mac uses zsh as the default login shell and interactive shell, according to Apple support.",
+    "requirement": "common-combination",
+    "evidence": "https://support.apple.com/en-us/102360",
+    "confidence": "verified"
+  },
+  {
+    "source": "nix",
+    "target": "nixos",
+    "type": "INTEGRATES_WITH",
+    "description": "NixOS is a Linux distribution based on Nix: it uses Nix both for package management and to manage the system configuration.",
+    "requirement": "common-combination",
+    "evidence": "https://nixos.org/manual/nix/stable/introduction",
+    "confidence": "verified"
+  },
+  {
+    "source": "nix",
+    "target": "linux-kernel",
+    "type": "RUNS_ON",
+    "description": "The Nix manual states that Nix runs on Linux and macOS, so a Linux system is a primary host platform.",
+    "requirement": "optional",
+    "evidence": "https://nixos.org/manual/nix/stable/introduction",
+    "confidence": "verified"
+  },
+  {
+    "source": "nix",
+    "target": "macos",
+    "type": "RUNS_ON",
+    "description": "The Nix manual states that Nix runs on Linux and macOS, so a macOS system is a supported host platform.",
+    "requirement": "optional",
+    "evidence": "https://nixos.org/manual/nix/stable/introduction",
+    "confidence": "verified"
+  },
+  {
+    "source": "nix",
+    "target": "docker",
+    "type": "INTEGRATES_WITH",
+    "description": "Nixpkgs provides dockerTools functions such as buildImage and pullImage so container images can be produced from Nix expressions.",
+    "requirement": "optional",
+    "evidence": "https://nixos.org/manual/nixpkgs/stable/",
+    "confidence": "verified"
+  },
+  {
+    "source": "wsl",
+    "target": "windows",
+    "type": "RUNS_ON",
+    "description": "WSL is a feature of Windows that lets you run a Linux environment on a Windows machine.",
+    "requirement": "required",
+    "evidence": "https://learn.microsoft.com/en-us/windows/wsl/about",
+    "confidence": "verified"
+  },
+  {
+    "source": "wsl",
+    "target": "linux-kernel",
+    "type": "DEPENDS_ON",
+    "description": "WSL 2 runs a full Linux kernel built by Microsoft from the latest stable branch inside a managed lightweight virtual machine.",
+    "requirement": "required",
+    "evidence": "https://learn.microsoft.com/en-us/windows/wsl/compare-versions",
+    "confidence": "verified"
+  },
+  {
+    "source": "wsl",
+    "target": "ubuntu",
+    "type": "INTEGRATES_WITH",
+    "description": "wsl --install enables the required features and installs the Ubuntu distribution by default, which can be changed.",
+    "requirement": "common-combination",
+    "evidence": "https://learn.microsoft.com/en-us/windows/wsl/install",
+    "confidence": "verified"
+  },
+  {
+    "source": "wsl",
+    "target": "debian",
+    "type": "INTEGRATES_WITH",
+    "description": "Microsoft lists Debian among the Linux distributions that can be installed and run under WSL.",
+    "requirement": "optional",
+    "evidence": "https://learn.microsoft.com/en-us/windows/wsl/about",
+    "confidence": "verified"
+  },
+  {
+    "source": "wsl",
+    "target": "systemd",
+    "type": "INTEGRATES_WITH",
+    "description": "WSL supports systemd, enabled in wsl.conf, so Linux services can be managed the same way as on a regular Linux host.",
+    "requirement": "optional",
+    "evidence": "https://learn.microsoft.com/en-us/windows/wsl/systemd",
+    "confidence": "verified"
+  },
+  {
+    "source": "wsl",
+    "target": "docker",
+    "type": "INTEGRATES_WITH",
+    "description": "Docker Desktop on Windows can use a WSL 2 backend to run its Linux containers.",
+    "requirement": "optional",
+    "evidence": "https://docs.docker.com/desktop/features/wsl/",
+    "confidence": "verified"
+  },
+  {
+    "source": "helm",
+    "target": "kubernetes",
+    "type": "DEPLOYS_TO",
+    "description": "Helm installs and upgrades charts as releases on a Kubernetes cluster; its usage guide is about managing packages on the cluster.",
+    "requirement": "required",
+    "evidence": "https://helm.sh/docs/intro/using_helm/",
+    "confidence": "verified"
+  },
+  {
+    "source": "helm",
+    "target": "go",
+    "type": "BUILT_WITH",
+    "description": "Helm is written in Go and published as Go modules under helm.sh/helm.",
+    "requirement": "required",
+    "evidence": "https://en.wikipedia.org/wiki/Helm_(package_manager)",
+    "confidence": "documented"
+  },
+  {
+    "source": "helm",
+    "target": "kustomize",
+    "type": "ALTERNATIVE_TO",
+    "description": "Both customise Kubernetes manifests: Helm renders templated charts with values, while Kustomize patches template-free YAML with overlays.",
+    "requirement": "conceptual",
+    "evidence": "https://raw.githubusercontent.com/kubernetes-sigs/kustomize/master/README.md",
+    "confidence": "documented"
+  },
+  {
+    "source": "helm",
+    "target": "argo-cd",
+    "type": "INTEGRATES_WITH",
+    "description": "Argo CD has a documented Helm user guide for deploying applications from Helm charts.",
+    "requirement": "optional",
+    "evidence": "https://argo-cd.readthedocs.io/en/stable/user-guide/helm/",
+    "confidence": "documented"
+  },
+  {
+    "source": "helm",
+    "target": "flux-cd",
+    "type": "INTEGRATES_WITH",
+    "description": "Flux ships a Helm controller and a HelmRelease resource for reconciling Helm releases from Git or chart sources.",
+    "requirement": "optional",
+    "evidence": "https://fluxcd.io/flux/components/helm/",
+    "confidence": "documented"
+  },
+  {
+    "source": "kustomize",
+    "target": "kubernetes",
+    "type": "INTEGRATES_WITH",
+    "description": "Kustomize understands Kubernetes-style API objects, and kubectl apply -k applies a kustomization to a cluster.",
+    "requirement": "common-combination",
+    "evidence": "https://kubernetes.io/docs/tasks/manage-kubernetes-objects/kustomization/",
+    "confidence": "verified"
+  },
+  {
+    "source": "kustomize",
+    "target": "go",
+    "type": "BUILT_WITH",
+    "description": "Kustomize is a Go program and library published as Go modules under sigs.k8s.io/kustomize.",
+    "requirement": "required",
+    "evidence": "https://raw.githubusercontent.com/kubernetes-sigs/kustomize/master/README.md",
+    "confidence": "documented"
+  },
+  {
+    "source": "kustomize",
+    "target": "helm",
+    "type": "ALTERNATIVE_TO",
+    "description": "Both customise Kubernetes manifests for different environments; Kustomize does it without templates, using overlays and patches.",
+    "requirement": "conceptual",
+    "evidence": "https://raw.githubusercontent.com/kubernetes-sigs/kustomize/master/README.md",
+    "confidence": "documented"
+  },
+  {
+    "source": "kustomize",
+    "target": "argo-cd",
+    "type": "INTEGRATES_WITH",
+    "description": "Argo CD has a documented Kustomize user guide for rendering applications from kustomization directories.",
+    "requirement": "optional",
+    "evidence": "https://argo-cd.readthedocs.io/en/stable/user-guide/kustomize/",
+    "confidence": "documented"
+  },
+  {
+    "source": "kustomize",
+    "target": "flux-cd",
+    "type": "INTEGRATES_WITH",
+    "description": "Flux has a Kustomize controller and a Kustomization API for applying overlays from a Git source.",
+    "requirement": "optional",
+    "evidence": "https://fluxcd.io/flux/components/kustomize/",
+    "confidence": "documented"
+  },
+  {
+    "source": "istio",
+    "target": "envoy",
+    "type": "DEPENDS_ON",
+    "description": "Istio is built on the Envoy proxy from Lyft, which mediates traffic for the services in the mesh in sidecar mode and in gateways.",
+    "requirement": "required",
+    "evidence": "https://istio.io/latest/news/releases/0.x/announcing-0.1/",
+    "confidence": "verified"
+  },
+  {
+    "source": "istio",
+    "target": "kubernetes",
+    "type": "RUNS_ON",
+    "description": "Istio targets Kubernetes: its documentation covers installation on Kubernetes platforms and its resources are Kubernetes custom resources.",
+    "requirement": "required",
+    "evidence": "https://istio.io/latest/docs/overview/what-is-istio/",
+    "confidence": "documented"
+  },
+  {
+    "source": "istio",
+    "target": "linkerd",
+    "type": "ALTERNATIVE_TO",
+    "description": "Both are service meshes for Kubernetes offering mutual TLS, traffic management and telemetry, with different proxies and feature scope.",
+    "requirement": "conceptual",
+    "evidence": "https://linkerd.io/2/overview/",
+    "confidence": "documented"
+  },
+  {
+    "source": "istio",
+    "target": "prometheus",
+    "type": "INTEGRATES_WITH",
+    "description": "The Istio docs cover querying Istio metrics from Prometheus and securing Prometheus scraping of sidecars and gateways.",
+    "requirement": "optional",
+    "evidence": "https://istio.io/latest/docs/overview/what-is-istio/",
+    "confidence": "documented"
+  },
+  {
+    "source": "istio",
+    "target": "opentelemetry",
+    "type": "INTEGRATES_WITH",
+    "description": "Istio documents configuring distributed tracing with OpenTelemetry among several tracing back ends such as Jaeger and Zipkin.",
+    "requirement": "optional",
+    "evidence": "https://istio.io/latest/docs/overview/what-is-istio/",
+    "confidence": "documented"
+  },
+  {
+    "source": "istio",
+    "target": "go",
+    "type": "BUILT_WITH",
+    "description": "The Istio repository is a Go module (istio.io/istio) and the README points to Go reference documentation.",
+    "requirement": "required",
+    "evidence": "https://raw.githubusercontent.com/istio/istio/master/README.md",
+    "confidence": "documented"
+  },
+  {
+    "source": "linkerd",
+    "target": "kubernetes",
+    "type": "RUNS_ON",
+    "description": "Linkerd is described as a service mesh for Kubernetes; the control plane is installed onto a cluster and workloads are meshed.",
+    "requirement": "required",
+    "evidence": "https://linkerd.io/2/overview/",
+    "confidence": "verified"
+  },
+  {
+    "source": "linkerd",
+    "target": "rust",
+    "type": "BUILT_WITH",
+    "description": "Linkerd's data-plane micro-proxies are written in Rust and specialised for Linkerd.",
+    "requirement": "required",
+    "evidence": "https://linkerd.io/2/overview/",
+    "confidence": "verified"
+  },
+  {
+    "source": "linkerd",
+    "target": "istio",
+    "type": "ALTERNATIVE_TO",
+    "description": "Both are Kubernetes service meshes providing mTLS, traffic features and metrics; Linkerd emphasises a lightweight, security-first design.",
+    "requirement": "conceptual",
+    "evidence": "https://raw.githubusercontent.com/linkerd/linkerd2/main/README.md",
+    "confidence": "documented"
+  },
+  {
+    "source": "linkerd",
+    "target": "prometheus",
+    "type": "INTEGRATES_WITH",
+    "description": "Linkerd exposes metrics for Prometheus and the docs include a task for bringing your own Prometheus.",
+    "requirement": "optional",
+    "evidence": "https://linkerd.io/2/tasks/external-prometheus/",
+    "confidence": "documented"
+  },
+  {
+    "source": "linkerd",
+    "target": "go",
+    "type": "BUILT_WITH",
+    "description": "The linkerd2 repository holding the control plane and CLI is published as a Go module (github.com/linkerd/linkerd2).",
+    "requirement": "required",
+    "evidence": "https://raw.githubusercontent.com/linkerd/linkerd2/main/README.md",
+    "confidence": "documented"
+  },
+  {
+    "source": "cilium",
+    "target": "linux-kernel",
+    "type": "DEPENDS_ON",
+    "description": "Cilium is built on eBPF, a Linux kernel technology that lets it insert networking and security logic into the kernel.",
+    "requirement": "required",
+    "evidence": "https://docs.cilium.io/en/stable/overview/intro/",
+    "confidence": "verified"
+  },
+  {
+    "source": "cilium",
+    "target": "kubernetes",
+    "type": "INTEGRATES_WITH",
+    "description": "Cilium secures network connectivity for workloads on Kubernetes and Docker platforms, acting as the pod network and policy layer.",
+    "requirement": "common-combination",
+    "evidence": "https://docs.cilium.io/en/stable/overview/intro/",
+    "confidence": "verified"
+  },
+  {
+    "source": "cilium",
+    "target": "helm",
+    "type": "INTEGRATES_WITH",
+    "description": "Cilium documents installation using Helm as one of its supported ways to deploy onto a cluster.",
+    "requirement": "optional",
+    "evidence": "https://docs.cilium.io/en/stable/installation/k8s-install-helm/",
+    "confidence": "verified"
+  },
+  {
+    "source": "cilium",
+    "target": "prometheus",
+    "type": "INTEGRATES_WITH",
+    "description": "Cilium and Hubble expose metrics for Prometheus, and the docs cover running Prometheus and Grafana for monitoring.",
+    "requirement": "optional",
+    "evidence": "https://docs.cilium.io/en/stable/observability/metrics/",
+    "confidence": "documented"
+  },
+  {
+    "source": "cilium",
+    "target": "istio",
+    "type": "ALTERNATIVE_TO",
+    "description": "Cilium offers a service mesh and L7 policy through eBPF and a proxy, which overlaps with the traffic and security roles of a sidecar mesh like Istio.",
+    "requirement": "conceptual",
+    "evidence": "https://raw.githubusercontent.com/cilium/cilium/main/README.rst",
+    "confidence": "documented"
+  },
+  {
+    "source": "opa",
+    "target": "go",
+    "type": "BUILT_WITH",
+    "description": "OPA is a Go project and is published as Go modules under github.com/open-policy-agent/opa; it can be embedded as a Go library.",
+    "requirement": "required",
+    "evidence": "https://raw.githubusercontent.com/open-policy-agent/opa/main/README.md",
+    "confidence": "documented"
+  },
+  {
+    "source": "opa",
+    "target": "kubernetes",
+    "type": "INTEGRATES_WITH",
+    "description": "OPA documents Kubernetes admission control as a primary use: the API server asks OPA to allow or deny resources.",
+    "requirement": "optional",
+    "evidence": "https://www.openpolicyagent.org/docs/latest/kubernetes-introduction/",
+    "confidence": "verified"
+  },
+  {
+    "source": "opa",
+    "target": "envoy",
+    "type": "INTEGRATES_WITH",
+    "description": "The OPA-Envoy plugin lets Envoy and Istio call OPA for per-request authorization decisions.",
+    "requirement": "optional",
+    "evidence": "https://www.openpolicyagent.org/docs/latest/envoy-introduction/",
+    "confidence": "verified"
+  },
+  {
+    "source": "opa",
+    "target": "terraform",
+    "type": "INTEGRATES_WITH",
+    "description": "OPA documents a Terraform use case: evaluating policy against Terraform plans before they are applied.",
+    "requirement": "optional",
+    "evidence": "https://www.openpolicyagent.org/docs/latest/terraform/",
+    "confidence": "verified"
+  },
+  {
+    "source": "opa",
+    "target": "jwt",
+    "type": "INTEGRATES_WITH",
+    "description": "Rego has built-in functions such as io.jwt.decode and io.jwt.verify_hs256 for decoding and verifying JSON Web Tokens inside policies.",
+    "requirement": "optional",
+    "evidence": "https://www.openpolicyagent.org/docs/latest/policy-language/",
+    "confidence": "verified"
+  },
+  {
+    "source": "sops",
+    "target": "go",
+    "type": "BUILT_WITH",
+    "description": "SOPS is a Go project published as the module github.com/getsops/sops/v3.",
+    "requirement": "required",
+    "evidence": "https://raw.githubusercontent.com/getsops/sops/main/README.rst",
+    "confidence": "documented"
+  },
+  {
+    "source": "sops",
+    "target": "aws",
+    "type": "INTEGRATES_WITH",
+    "description": "SOPS can encrypt files with AWS KMS keys among its supported key backends.",
+    "requirement": "optional",
+    "evidence": "https://raw.githubusercontent.com/getsops/sops/main/README.rst",
+    "confidence": "verified"
+  },
+  {
+    "source": "sops",
+    "target": "google-cloud",
+    "type": "INTEGRATES_WITH",
+    "description": "SOPS can encrypt files with GCP KMS keys among its supported key backends.",
+    "requirement": "optional",
+    "evidence": "https://raw.githubusercontent.com/getsops/sops/main/README.rst",
+    "confidence": "verified"
+  },
+  {
+    "source": "sops",
+    "target": "azure",
+    "type": "INTEGRATES_WITH",
+    "description": "SOPS can encrypt files with Azure Key Vault keys among its supported key backends.",
+    "requirement": "optional",
+    "evidence": "https://raw.githubusercontent.com/getsops/sops/main/README.rst",
+    "confidence": "verified"
+  },
+  {
+    "source": "sops",
+    "target": "vault",
+    "type": "INTEGRATES_WITH",
+    "description": "The SOPS docs list HashiCorp Vault and OpenBao among the key sources it can use to protect data keys.",
+    "requirement": "optional",
+    "evidence": "https://getsops.io/docs/",
+    "confidence": "verified"
+  },
+  {
+    "source": "sops",
+    "target": "flux-cd",
+    "type": "INTEGRATES_WITH",
+    "description": "Flux documents decrypting SOPS-encrypted Kubernetes secrets during reconciliation.",
+    "requirement": "common-combination",
+    "evidence": "https://fluxcd.io/flux/guides/mozilla-sops/",
+    "confidence": "verified"
+  },
+  {
+    "source": "cosign",
+    "target": "go",
+    "type": "BUILT_WITH",
+    "description": "Cosign is a Go project, installed from release binaries or built with go install, and published as Go modules.",
+    "requirement": "required",
+    "evidence": "https://raw.githubusercontent.com/sigstore/cosign/main/README.md",
+    "confidence": "documented"
+  },
+  {
+    "source": "cosign",
+    "target": "oidc",
+    "type": "INTEGRATES_WITH",
+    "description": "Keyless signing uses an OpenID Connect identity to obtain a short-lived certificate; Sigstore docs include OIDC verification material.",
+    "requirement": "common-combination",
+    "evidence": "https://docs.sigstore.dev/cosign/signing/overview/",
+    "confidence": "documented"
+  },
+  {
+    "source": "cosign",
+    "target": "docker",
+    "type": "INTEGRATES_WITH",
+    "description": "Cosign signs and verifies OCI container images and stores signatures in the same registry as the image.",
+    "requirement": "common-combination",
+    "evidence": "https://docs.sigstore.dev/cosign/signing/signing_with_containers/",
+    "confidence": "verified"
+  },
+  {
+    "source": "cosign",
+    "target": "github-actions",
+    "type": "INTEGRATES_WITH",
+    "description": "The Cosign README lists a GitHub Action among its installation methods for use in CI workflows.",
+    "requirement": "optional",
+    "evidence": "https://raw.githubusercontent.com/sigstore/cosign/main/README.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "cosign",
+    "target": "kubernetes",
+    "type": "INTEGRATES_WITH",
+    "description": "The Cosign README points to installation docs for Kubernetes, and Sigstore provides a Policy Controller for verifying images in clusters.",
+    "requirement": "optional",
+    "evidence": "https://docs.sigstore.dev/about/overview/",
+    "confidence": "documented"
+  },
+  {
+    "source": "keepalived",
+    "target": "linux-kernel",
+    "type": "DEPENDS_ON",
+    "description": "Keepalived load balancing is built on the Linux Virtual Server (IPVS) kernel module, and the daemon targets Linux systems.",
+    "requirement": "required",
+    "evidence": "https://www.keepalived.org/",
+    "confidence": "verified"
+  },
+  {
+    "source": "keepalived",
+    "target": "c",
+    "type": "BUILT_WITH",
+    "description": "The project describes Keepalived as routing software written in C.",
+    "requirement": "required",
+    "evidence": "https://www.keepalived.org/",
+    "confidence": "verified"
+  },
+  {
+    "source": "keepalived",
+    "target": "haproxy",
+    "type": "INTEGRATES_WITH",
+    "description": "The Keepalived ChangeLog notes that configurations frequently use a track script to check that a process, often haproxy, is running so the virtual IP follows a healthy proxy.",
+    "requirement": "common-combination",
+    "evidence": "https://raw.githubusercontent.com/acassen/keepalived/master/ChangeLog",
+    "confidence": "documented"
+  },
+  {
+    "source": "keepalived",
+    "target": "nginx",
+    "type": "INTEGRATES_WITH",
+    "description": "The Keepalived ChangeLog notes that configurations frequently use a track script to check that a process, often nginx, is running so the virtual IP follows a healthy proxy.",
+    "requirement": "common-combination",
+    "evidence": "https://raw.githubusercontent.com/acassen/keepalived/master/ChangeLog",
+    "confidence": "documented"
+  },
+  {
+    "source": "alertmanager",
+    "target": "prometheus",
+    "type": "INTEGRATES_WITH",
+    "description": "Prometheus evaluates alerting rules and sends firing alerts to Alertmanager, which handles deduplication, grouping and routing.",
+    "requirement": "common-combination",
+    "evidence": "https://prometheus.io/docs/alerting/latest/overview/",
+    "confidence": "verified"
+  },
+  {
+    "source": "alertmanager",
+    "target": "go",
+    "type": "BUILT_WITH",
+    "description": "Alertmanager is a Go project published as the module github.com/prometheus/alertmanager.",
+    "requirement": "required",
+    "evidence": "https://raw.githubusercontent.com/prometheus/alertmanager/main/README.md",
+    "confidence": "documented"
+  },
+  {
+    "source": "alertmanager",
+    "target": "loki",
+    "type": "INTEGRATES_WITH",
+    "description": "Loki's ruler can be configured with an Alertmanager URL so log-based alert rules are routed through Alertmanager.",
+    "requirement": "optional",
+    "evidence": "https://grafana.com/docs/loki/latest/alert/",
+    "confidence": "verified"
+  },
+  {
+    "source": "alertmanager",
+    "target": "grafana",
+    "type": "INTEGRATES_WITH",
+    "description": "Grafana documents configuring Alertmanagers for its alerting, so Grafana can send alerts to or manage an Alertmanager.",
+    "requirement": "optional",
+    "evidence": "https://grafana.com/docs/grafana/latest/alerting/set-up/configure-alertmanager/",
+    "confidence": "documented"
+  },
+  {
+    "source": "tempo",
+    "target": "grafana",
+    "type": "INTEGRATES_WITH",
+    "description": "Tempo is described as deeply integrated with Grafana and documents a Grafana data source for querying traces.",
+    "requirement": "common-combination",
+    "evidence": "https://raw.githubusercontent.com/grafana/tempo/main/README.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "tempo",
+    "target": "opentelemetry",
+    "type": "INTEGRATES_WITH",
+    "description": "Tempo's receiver layer, wire format and storage format are based on OpenTelemetry standards, and it ingests OpenTelemetry data.",
+    "requirement": "common-combination",
+    "evidence": "https://raw.githubusercontent.com/grafana/tempo/main/README.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "tempo",
+    "target": "jaeger",
+    "type": "COMPATIBLE_WITH",
+    "description": "Tempo is Jaeger, Zipkin, Kafka and OpenTelemetry compatible: it can ingest trace batches in the Jaeger format.",
+    "requirement": "optional",
+    "evidence": "https://raw.githubusercontent.com/grafana/tempo/main/README.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "tempo",
+    "target": "prometheus",
+    "type": "INTEGRATES_WITH",
+    "description": "Tempo is described as deeply integrated with Prometheus, which the README states without detail.",
+    "requirement": "optional",
+    "evidence": "https://raw.githubusercontent.com/grafana/tempo/main/README.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "tempo",
+    "target": "loki",
+    "type": "INTEGRATES_WITH",
+    "description": "Tempo is described as deeply integrated with Loki as the README states.",
+    "requirement": "optional",
+    "evidence": "https://raw.githubusercontent.com/grafana/tempo/main/README.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "tempo",
+    "target": "go",
+    "type": "BUILT_WITH",
+    "description": "Tempo is a Go project published as the module github.com/grafana/tempo (now a /v3 path).",
+    "requirement": "required",
+    "evidence": "https://raw.githubusercontent.com/grafana/tempo/main/go.mod",
+    "confidence": "documented"
+  },
+  {
+    "source": "gitea",
+    "target": "go",
+    "type": "BUILT_WITH",
+    "description": "Gitea is written in Go, which is why it ships as a single binary across many platforms and architectures.",
+    "requirement": "required",
+    "evidence": "https://raw.githubusercontent.com/go-gitea/gitea/main/README.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "gitea",
+    "target": "github-actions",
+    "type": "COMPATIBLE_WITH",
+    "description": "Gitea Actions is a CI/CD system whose workflows can reuse GitHub Actions; the docs include a comparison to GitHub Actions.",
+    "requirement": "optional",
+    "evidence": "https://docs.gitea.com/usage/actions/overview",
+    "confidence": "verified"
+  },
+  {
+    "source": "gitea",
+    "target": "postgresql",
+    "type": "STORES_DATA_IN",
+    "description": "Gitea can store its data in PostgreSQL; the docs list the pq PostgreSQL driver among its database drivers.",
+    "requirement": "optional",
+    "evidence": "https://docs.gitea.com/",
+    "confidence": "documented"
+  },
+  {
+    "source": "gitea",
+    "target": "mysql",
+    "type": "STORES_DATA_IN",
+    "description": "Gitea can store its data in MySQL; the docs list the go-sql-driver/mysql driver among its database drivers.",
+    "requirement": "optional",
+    "evidence": "https://docs.gitea.com/",
+    "confidence": "documented"
+  },
+  {
+    "source": "gitea",
+    "target": "sqlite",
+    "type": "STORES_DATA_IN",
+    "description": "Gitea can use SQLite, and the FAQ names a default SQLite database path in app.ini.",
+    "requirement": "optional",
+    "evidence": "https://docs.gitea.com/help/faq",
+    "confidence": "documented"
+  },
+  {
+    "source": "gitea",
+    "target": "gitlab",
+    "type": "ALTERNATIVE_TO",
+    "description": "Both provide self-hostable Git hosting with issues, code review and CI; Gitea targets a lightweight single-binary install.",
+    "requirement": "conceptual",
+    "evidence": "https://raw.githubusercontent.com/go-gitea/gitea/main/README.md",
+    "confidence": "conceptual"
+  },
+  {
+    "source": "tomcat",
+    "target": "java",
+    "type": "DEPENDS_ON",
+    "description": "Tomcat runs on a Java runtime; each supported line states a minimum, such as Java 17 or later for Tomcat 11.",
+    "requirement": "required",
+    "evidence": "https://tomcat.apache.org/whichversion.html",
+    "confidence": "verified"
+  },
+  {
+    "source": "tomcat",
+    "target": "websocket",
+    "type": "IMPLEMENTS",
+    "description": "Tomcat implements the Jakarta WebSocket specification, which defines WebSocket support for Java servers.",
+    "requirement": "required",
+    "evidence": "https://tomcat.apache.org/",
+    "confidence": "verified"
+  },
+  {
+    "source": "tomcat",
+    "target": "spring-boot",
+    "type": "INTEGRATES_WITH",
+    "description": "Spring Boot supports embedded Tomcat or Jetty for servlet applications and documents using a starter to get a configured instance.",
+    "requirement": "common-combination",
+    "evidence": "https://docs.spring.io/spring-boot/reference/web/servlet.html",
+    "confidence": "verified"
+  },
+  {
+    "source": "tomcat",
+    "target": "apache-http-server",
+    "type": "COMMUNICATES_WITH",
+    "description": "Tomcat provides an AJP connector and a Tomcat Connectors project so a front-end web server such as Apache HTTP Server can forward requests to it.",
+    "requirement": "optional",
+    "evidence": "https://tomcat.apache.org/tomcat-11.0-doc/config/ajp.html",
+    "confidence": "documented"
+  },
+  {
+    "source": "tomcat",
+    "target": "http",
+    "type": "COMMUNICATES_WITH",
+    "description": "Tomcat accepts HTTP requests through its HTTP/1.1 connector and passes them to servlets.",
+    "requirement": "required",
+    "evidence": "https://tomcat.apache.org/tomcat-11.0-doc/introduction.html",
+    "confidence": "documented"
+  },
+  {
+    "source": "jwt",
+    "target": "oidc",
+    "type": "INTEGRATES_WITH",
+    "description": "OpenID Connect uses JWTs for ID Tokens; RFC 7519 lists OpenID Connect among applications of the JWT media type.",
+    "requirement": "common-combination",
+    "evidence": "https://www.rfc-editor.org/rfc/rfc7519.txt",
+    "confidence": "verified"
+  },
+  {
+    "source": "jwt",
+    "target": "oauth",
+    "type": "INTEGRATES_WITH",
+    "description": "RFC 7519 registers an OAuth token type URN for JWTs, and JWTs are commonly used as OAuth 2.0 access tokens.",
+    "requirement": "common-combination",
+    "evidence": "https://www.rfc-editor.org/rfc/rfc7519.txt",
+    "confidence": "documented"
+  },
+  {
+    "source": "jwt",
+    "target": "http",
+    "type": "COMMUNICATES_WITH",
+    "description": "JWTs are designed to be compact and URL-safe so they can be carried in HTTP headers and query strings.",
+    "requirement": "optional",
+    "evidence": "https://www.rfc-editor.org/rfc/rfc7519.txt",
+    "confidence": "documented"
+  },
+  {
+    "source": "saml",
+    "target": "http",
+    "type": "COMMUNICATES_WITH",
+    "description": "SAML V2.0 defines HTTP Redirect, HTTP POST and HTTP Artifact bindings that carry protocol messages over HTTP.",
+    "requirement": "required",
+    "evidence": "https://docs.oasis-open.org/security/saml/Post2.0/sstc-saml-tech-overview-2.0.html",
+    "confidence": "verified"
+  },
+  {
+    "source": "saml",
+    "target": "oidc",
+    "type": "ALTERNATIVE_TO",
+    "description": "Both support federated single sign-on; SAML uses XML assertions while OpenID Connect uses JWT-based ID Tokens over OAuth 2.0.",
+    "requirement": "conceptual",
+    "evidence": "https://openid.net/specs/openid-connect-core-1_0.html",
+    "confidence": "documented"
+  },
+  {
+    "source": "saml",
+    "target": "keycloak",
+    "type": "INTEGRATES_WITH",
+    "description": "Keycloak's administration guide documents SAML v2.0 identity providers, so it can broker or act as an identity provider for SAML.",
+    "requirement": "optional",
+    "evidence": "https://www.keycloak.org/docs/latest/server_admin/",
+    "confidence": "verified"
+  },
+  {
+    "source": "saml",
+    "target": "tls",
+    "type": "INTEGRATES_WITH",
+    "description": "The SAML technical overview recommends HTTP over SSL 3.0 or TLS 1.0 where message integrity and confidentiality are required, and mutual TLS for some back-channel exchanges.",
+    "requirement": "optional",
+    "evidence": "https://docs.oasis-open.org/security/saml/Post2.0/sstc-saml-tech-overview-2.0.html",
+    "confidence": "documented"
+  }
+]
