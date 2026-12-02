@@ -5,7 +5,7 @@ const req = createRequire(import.meta.url);
 let pw; try { pw = req('playwright'); } catch { pw = createRequire(execSync('npm root -g').toString().trim() + '/')('playwright'); }
 const { chromium } = pw;
 await serve(4182);
-const b = await chromium.launch({ args: ['--no-sandbox'] }); const p = await b.newPage({ viewport: { width: 390, height: 800 } });
+const b = await chromium.launch({ args: ['--no-sandbox'] }); const p = await b.newPage({ viewport: { width: 360, height: 800 } });
 for (const u of process.argv.slice(2)) {
   await p.goto('http://localhost:4182' + u); await p.waitForTimeout(300);
   const r = await p.evaluate(() => { const W = document.documentElement.clientWidth; const out = [];
