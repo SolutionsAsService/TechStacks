@@ -1,0 +1,292 @@
+{
+  "slug": "kubernetes-platform",
+  "name": "Kubernetes platform",
+  "kind": "modern",
+  "era": "2010s to present (Kubernetes was open sourced by Google in 2014 per its documentation)",
+  "summary": "A container platform built on a Kubernetes cluster, plus the add-ons that make it usable: a container runtime, networking, ingress or Gateway API, storage, observability, a registry and delivery tooling.",
+  "description": "Kubernetes is described in its documentation as a portable, extensible, open source platform for managing containerized workloads and services, with declarative configuration and automation. A bare cluster, however, is not a complete platform: the documentation itself lists addons such as DNS, a web dashboard, container resource monitoring and cluster-level logging, and says a cluster may need further software on each node. A platform in practice combines the cluster with choices for networking (a CNI plugin such as Cilium), traffic entry (Ingress, whose API is frozen, or the Gateway API that the project recommends instead), persistent storage, monitoring with Prometheus and Grafana, an image registry such as Harbor, package and release tooling such as Helm and Argo CD, and secrets management. None of these add-ons is part of Kubernetes itself, and different organizations pick different ones.",
+  "architecture": "A Kubernetes cluster has a control plane and worker nodes. The control plane runs kube-apiserver (the HTTP API), etcd (the consistent key-value store behind the API), kube-scheduler (assigns pods to nodes) and kube-controller-manager (runs the controllers), with an optional cloud-controller-manager. Each node runs the kubelet, which ensures pods and their containers are running through a container runtime such as containerd, and optionally kube-proxy for Service rules. Users and tools submit declarative objects to the API server; controllers continually reconcile actual state toward the declared state. Operators extend this pattern with custom resources and custom controllers for specific applications.",
+  "layers": [
+    {
+      "layer": "Infrastructure",
+      "technologies": [
+        "linux-kernel",
+        "hetzner",
+        "aws",
+        "google-cloud",
+        "azure"
+      ],
+      "others": [
+        "Bare-metal servers",
+        "Virtual machines"
+      ]
+    },
+    {
+      "layer": "Container runtime",
+      "technologies": [
+        "containerd",
+        "docker"
+      ],
+      "others": [
+        "runc (low-level runtime, general knowledge)"
+      ]
+    },
+    {
+      "layer": "Control plane",
+      "technologies": [
+        "kubernetes",
+        "etcd"
+      ],
+      "others": [
+        "kube-apiserver",
+        "kube-scheduler",
+        "kube-controller-manager"
+      ]
+    },
+    {
+      "layer": "Networking and traffic",
+      "technologies": [
+        "envoy",
+        "traefik",
+        "nginx"
+      ],
+      "others": [
+        "Cilium (CNI)",
+        "Gateway API",
+        "Ingress controllers"
+      ]
+    },
+    {
+      "layer": "Observability",
+      "technologies": [
+        "prometheus",
+        "grafana",
+        "loki",
+        "opentelemetry"
+      ],
+      "others": [
+        "Prometheus Operator"
+      ]
+    },
+    {
+      "layer": "Delivery and supply chain",
+      "technologies": [
+        "argo-cd",
+        "flux-cd",
+        "harbor",
+        "trivy",
+        "github-actions"
+      ],
+      "others": [
+        "Helm"
+      ]
+    },
+    {
+      "layer": "Security and secrets",
+      "technologies": [
+        "vault",
+        "openbao",
+        "keycloak"
+      ],
+      "others": [
+        "RBAC",
+        "NetworkPolicy"
+      ]
+    }
+  ],
+  "components": [
+    {
+      "technology": "kubernetes",
+      "role": "The orchestrator: API server, scheduler and controllers that keep declared workloads running on the cluster's nodes."
+    },
+    {
+      "technology": "etcd",
+      "role": "The consistent, highly available key-value store that holds all API server data."
+    },
+    {
+      "technology": "containerd",
+      "role": "A container runtime that nodes can use to run containers on behalf of the kubelet."
+    },
+    {
+      "technology": "prometheus",
+      "role": "Collects metrics as time series; commonly deployed in clusters through the Prometheus Operator."
+    },
+    {
+      "technology": "argo-cd",
+      "role": "A GitOps controller that syncs the cluster state to manifests stored in Git."
+    },
+    {
+      "technology": "harbor",
+      "role": "A registry that stores, signs and scans container images and Helm charts."
+    }
+  ],
+  "request_lifecycle": [
+    "A client request reaches the cluster through a cloud load balancer and an ingress controller or Gateway API implementation, which applies host and path routing rules.",
+    "The request is forwarded to a Kubernetes Service, which spreads it across the healthy pods that match its selector; the node's Service rules (kube-proxy or an eBPF replacement) perform the forwarding.",
+    "A pod's containers, started by the kubelet through the container runtime from an image pulled from the registry, process the request and may call other services by cluster DNS name.",
+    "Stateful workloads read and write PersistentVolumes provisioned through storage classes, or external databases.",
+    "Metrics and logs from the workload are scraped or shipped to Prometheus, Loki and Grafana, so operators can observe the request path."
+  ],
+  "data_flow": [
+    "Declared objects flow from kubectl, Helm or a GitOps controller to the API server and are persisted in etcd.",
+    "Controllers watch the API server and compare actual state with declared state, creating or deleting pods to reconcile the difference.",
+    "Container images flow from the registry to nodes when the kubelet starts pods.",
+    "Metrics flow from pods to Prometheus by scraping, and dashboards in Grafana query it."
+  ],
+  "deployment": {
+    "summary": "The platform runs on a set of control-plane nodes and worker nodes, either self-managed or provided by a cloud service. Add-ons run as workloads inside the cluster, while the image registry, CI and secrets store may be inside or outside it.",
+    "nodes": [
+      {
+        "id": "ingress-lb",
+        "label": "Load balancer and ingress or gateway",
+        "technologies": [
+          "envoy",
+          "traefik"
+        ]
+      },
+      {
+        "id": "control-plane",
+        "label": "Control plane nodes",
+        "technologies": [
+          "kubernetes",
+          "etcd"
+        ]
+      },
+      {
+        "id": "worker-nodes",
+        "label": "Worker nodes with kubelet and runtime",
+        "technologies": [
+          "containerd",
+          "linux-kernel"
+        ]
+      },
+      {
+        "id": "registry",
+        "label": "Image registry",
+        "technologies": [
+          "harbor"
+        ]
+      },
+      {
+        "id": "monitoring",
+        "label": "Monitoring stack",
+        "technologies": [
+          "prometheus",
+          "grafana"
+        ]
+      },
+      {
+        "id": "gitops",
+        "label": "GitOps controller",
+        "technologies": [
+          "argo-cd"
+        ]
+      }
+    ],
+    "links": [
+      {
+        "from": "ingress-lb",
+        "to": "worker-nodes",
+        "label": "routes external traffic to pods"
+      },
+      {
+        "from": "control-plane",
+        "to": "worker-nodes",
+        "label": "schedules pods; kubelet reports status"
+      },
+      {
+        "from": "worker-nodes",
+        "to": "registry",
+        "label": "pulls images"
+      },
+      {
+        "from": "monitoring",
+        "to": "worker-nodes",
+        "label": "scrapes metrics"
+      },
+      {
+        "from": "gitops",
+        "to": "control-plane",
+        "label": "applies manifests through the API"
+      }
+    ]
+  },
+  "advantages": [
+    "A declarative API and reconciliation loops give automated rollouts, rollbacks, restarts and scaling, as the Kubernetes overview describes.",
+    "A common API for deploying workloads across clouds and on premises.",
+    "An extensible model (custom resources, operators, the Gateway API) lets platform teams add capabilities in a Kubernetes-native way.",
+    "A large ecosystem of CNCF and other projects covers networking, observability, security and delivery."
+  ],
+  "limitations": [
+    "Kubernetes alone is not a platform; each add-on is a separate project to select, upgrade and secure.",
+    "The operational surface is large: control plane, networking, storage and access control all need expertise.",
+    "Stateful workloads need careful handling of storage, backups and upgrades beyond what the base objects provide.",
+    "The cluster is overkill for a few small services, where a single host or a simpler scheduler may do."
+  ],
+  "alternatives": [
+    "self-hosted-infrastructure",
+    "cloud-native-java",
+    "gitops"
+  ],
+  "use_cases": [
+    "Running many containerized services with automated scaling and recovery",
+    "A shared internal platform for several teams",
+    "Multi-cloud or hybrid deployments with one deployment API",
+    "Hosting machine-learning and batch workloads next to services"
+  ],
+  "sources": [
+    {
+      "title": "Kubernetes documentation: Overview",
+      "url": "https://raw.githubusercontent.com/kubernetes/website/main/content/en/docs/concepts/overview/_index.md",
+      "kind": "repository",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Kubernetes documentation: Components",
+      "url": "https://raw.githubusercontent.com/kubernetes/website/main/content/en/docs/concepts/overview/components.md",
+      "kind": "repository",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Kubernetes documentation: Ingress",
+      "url": "https://raw.githubusercontent.com/kubernetes/website/main/content/en/docs/concepts/services-networking/ingress.md",
+      "kind": "repository",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Kubernetes documentation: Gateway API",
+      "url": "https://raw.githubusercontent.com/kubernetes/website/main/content/en/docs/concepts/services-networking/gateway.md",
+      "kind": "repository",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Kubernetes documentation: Operator pattern",
+      "url": "https://raw.githubusercontent.com/kubernetes/website/main/content/en/docs/concepts/extend-kubernetes/operator.md",
+      "kind": "repository",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Cilium README",
+      "url": "https://raw.githubusercontent.com/cilium/cilium/main/README.rst",
+      "kind": "repository",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Prometheus Operator README",
+      "url": "https://raw.githubusercontent.com/prometheus-operator/prometheus-operator/main/README.md",
+      "kind": "repository",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Harbor README",
+      "url": "https://raw.githubusercontent.com/goharbor/harbor/main/README.md",
+      "kind": "repository",
+      "accessed": "2026-12-02"
+    }
+  ],
+  "uncertain": [
+    "The specific add-on selection (Cilium, Harbor, Argo CD, Loki, Vault) is illustrative of common choices, not a standard; no adoption figures are claimed.",
+    "runc as the low-level runtime is stated from general knowledge and was not verified in a fetched source.",
+    "How each listed cloud provider offers managed Kubernetes was not researched here."
+  ]
+}

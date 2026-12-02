@@ -1,0 +1,302 @@
+{
+  "slug": "ai-ml-infrastructure",
+  "name": "AI and machine learning infrastructure",
+  "kind": "modern",
+  "era": "2010s to present (GPU-accelerated deep learning and large-model serving)",
+  "summary": "The software and hardware used to train, track, package and serve machine-learning models: Python frameworks, GPU toolkits, distributed compute, experiment tracking, model formats, vector stores and Kubernetes.",
+  "description": "AI and ML infrastructure covers how models are trained and served, not a single product. A common software base is Python with PyTorch, which its README describes as providing GPU-accelerated tensor computation and neural networks built on tape-based autograd. NVIDIA GPUs are programmed through CUDA, AMD GPUs through ROCm. Ray is a framework for scaling AI and Python applications, with a distributed runtime and libraries. MLflow handles experiment tracking, evaluation and model management. ONNX is an open format for models that defines a computation graph, operators and data types, focused on inference. vLLM is a library for LLM inference and serving with an OpenAI-compatible API server. Ollama runs open models locally. Retrieval systems add vector search through pgvector, Qdrant or FAISS. Kubeflow describes itself as a Kubernetes-native stack for data and AI workloads. Which pieces are used depends on the workload.",
+  "architecture": "The lifecycle splits into data preparation, training, tracking, packaging and serving. Training jobs run on GPU nodes using PyTorch (or JAX or TensorFlow), distributed with Ray or framework-native parallelism, reading datasets from object storage such as MinIO and recording runs and artifacts in MLflow. Trained weights are stored as artifacts and optionally exported to ONNX. For serving, an inference server such as vLLM loads the model onto one or more GPUs, batches incoming requests and exposes an HTTP API; applications call it and, for retrieval-augmented designs, query a vector store first. Kubernetes can schedule these jobs and servers on GPU nodes, and Kubeflow supplies Kubernetes-native components.",
+  "layers": [
+    {
+      "layer": "Hardware",
+      "technologies": [
+        "cuda",
+        "rocm"
+      ],
+      "others": [
+        "GPUs and accelerators",
+        "High-bandwidth interconnects",
+        "NVMe storage (general)"
+      ]
+    },
+    {
+      "layer": "Frameworks",
+      "technologies": [
+        "pytorch",
+        "jax",
+        "tensorflow",
+        "python"
+      ],
+      "others": [
+        "Hugging Face model hub (as a model source for vLLM)"
+      ]
+    },
+    {
+      "layer": "Distributed compute",
+      "technologies": [
+        "ray",
+        "kubernetes"
+      ],
+      "others": [
+        "Framework-native distributed training"
+      ]
+    },
+    {
+      "layer": "Lifecycle and tracking",
+      "technologies": [
+        "mlflow",
+        "kubeflow",
+        "onnx"
+      ],
+      "others": [
+        "Experiment tracking",
+        "Model registry"
+      ]
+    },
+    {
+      "layer": "Serving",
+      "technologies": [
+        "vllm",
+        "ollama",
+        "onnx"
+      ],
+      "others": [
+        "OpenAI-compatible API servers"
+      ]
+    },
+    {
+      "layer": "Data and retrieval",
+      "technologies": [
+        "minio",
+        "pgvector",
+        "qdrant",
+        "faiss",
+        "postgresql"
+      ],
+      "others": [
+        "Object storage for datasets and checkpoints"
+      ]
+    },
+    {
+      "layer": "Packaging and operations",
+      "technologies": [
+        "docker",
+        "kubernetes",
+        "prometheus",
+        "grafana"
+      ],
+      "others": [
+        "GPU device plugins (project choice)"
+      ]
+    }
+  ],
+  "components": [
+    {
+      "technology": "pytorch",
+      "role": "The tensor and automatic-differentiation library in which many models are defined and trained, with GPU acceleration."
+    },
+    {
+      "technology": "cuda",
+      "role": "NVIDIA's GPU computing platform, the layer through which frameworks use NVIDIA hardware."
+    },
+    {
+      "technology": "ray",
+      "role": "A distributed runtime and AI libraries for scaling Python workloads across machines."
+    },
+    {
+      "technology": "mlflow",
+      "role": "Tracks experiments, evaluations and models, giving a record of what was trained and with which parameters."
+    },
+    {
+      "technology": "vllm",
+      "role": "An LLM inference and serving engine that manages attention memory (PagedAttention), batches requests continuously and exposes an OpenAI-compatible API."
+    },
+    {
+      "technology": "pgvector",
+      "role": "A PostgreSQL extension storing vectors and running exact or approximate nearest-neighbour search next to relational data."
+    },
+    {
+      "technology": "kubernetes",
+      "role": "Schedules training jobs and inference servers on GPU nodes and restarts them on failure."
+    }
+  ],
+  "request_lifecycle": [
+    "A client application sends a prompt or feature request to an inference API, typically over HTTP, through a gateway or load balancer.",
+    "For retrieval-augmented requests, the application first embeds the query and searches a vector store such as pgvector or Qdrant, then adds the retrieved text to the prompt.",
+    "The inference server, for example vLLM, queues the request and batches it continuously with others, running the model on the GPU with the weights already loaded.",
+    "Tokens are generated and streamed back to the client, and the server records latency and throughput metrics.",
+    "Operators observe GPU and request metrics through Prometheus and Grafana, and scale the number of server replicas on Kubernetes."
+  ],
+  "data_flow": [
+    "Training data flows from object storage or databases into data loaders, then into the model on the GPU.",
+    "Checkpoints, metrics and parameters flow from training jobs to artifact storage and the tracking server.",
+    "Trained weights flow to the serving layer, optionally after export to a portable format such as ONNX.",
+    "At inference time, requests flow in, optional retrieved context is added, and generated output flows back."
+  ],
+  "deployment": {
+    "summary": "Training and serving usually run on GPU machines, in a cloud or on premises, often scheduled by Kubernetes. Tracking, object storage and vector databases run as supporting services. The vLLM project documents deployment on Kubernetes with CPUs and GPUs.",
+    "nodes": [
+      {
+        "id": "client-app",
+        "label": "Client application",
+        "technologies": [
+          "python"
+        ]
+      },
+      {
+        "id": "inference-service",
+        "label": "Inference service on GPU nodes",
+        "technologies": [
+          "vllm",
+          "cuda",
+          "docker"
+        ]
+      },
+      {
+        "id": "vector-store",
+        "label": "Vector store",
+        "technologies": [
+          "pgvector",
+          "qdrant"
+        ]
+      },
+      {
+        "id": "training-cluster",
+        "label": "Training cluster",
+        "technologies": [
+          "pytorch",
+          "ray",
+          "kubernetes"
+        ]
+      },
+      {
+        "id": "tracking-storage",
+        "label": "Tracking server and object storage",
+        "technologies": [
+          "mlflow",
+          "minio"
+        ]
+      },
+      {
+        "id": "monitoring",
+        "label": "Monitoring",
+        "technologies": [
+          "prometheus",
+          "grafana"
+        ]
+      }
+    ],
+    "links": [
+      {
+        "from": "client-app",
+        "to": "inference-service",
+        "label": "HTTP (OpenAI-compatible API)"
+      },
+      {
+        "from": "client-app",
+        "to": "vector-store",
+        "label": "similarity search"
+      },
+      {
+        "from": "training-cluster",
+        "to": "tracking-storage",
+        "label": "logs runs and stores artifacts"
+      },
+      {
+        "from": "tracking-storage",
+        "to": "inference-service",
+        "label": "supplies model weights"
+      },
+      {
+        "from": "monitoring",
+        "to": "inference-service",
+        "label": "scrapes metrics"
+      }
+    ]
+  },
+  "advantages": [
+    "Mostly open-source components (PyTorch, Ray, MLflow, vLLM, ONNX) can be combined without a single vendor, though hardware and some model licenses are separate.",
+    "Standard formats and APIs such as ONNX and OpenAI-compatible servers reduce coupling between training and serving.",
+    "Reusing Kubernetes, Prometheus and object storage lets ML workloads share operations tooling with other services.",
+    "Serving engines apply specialised techniques (continuous batching, quantization) that the vLLM README lists to raise utilisation."
+  ],
+  "limitations": [
+    "GPUs are scarce and costly, and driver, CUDA or ROCm and framework versions must match, which complicates images and upgrades.",
+    "Model formats such as ONNX do not cover every model or operator, so exports can fail or need adaptation.",
+    "Distributed training and serving add failure modes (network, stragglers, out-of-memory) that general web operations do not meet.",
+    "Model, data and weights licensing is separate from the license of the software that runs them."
+  ],
+  "alternatives": [
+    "kubernetes-platform",
+    "fastapi-stack",
+    "self-hosted-infrastructure"
+  ],
+  "use_cases": [
+    "Serving large language models behind an OpenAI-compatible API",
+    "Training and fine-tuning models on GPU clusters",
+    "Retrieval-augmented applications with a vector store",
+    "Tracking experiments and promoting models to production"
+  ],
+  "sources": [
+    {
+      "title": "PyTorch README",
+      "url": "https://raw.githubusercontent.com/pytorch/pytorch/main/README.md",
+      "kind": "repository",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "vLLM README",
+      "url": "https://raw.githubusercontent.com/vllm-project/vllm/main/README.md",
+      "kind": "repository",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "vLLM documentation: Using Kubernetes",
+      "url": "https://raw.githubusercontent.com/vllm-project/vllm/main/docs/deployment/k8s.md",
+      "kind": "repository",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Ray README",
+      "url": "https://raw.githubusercontent.com/ray-project/ray/master/README.md",
+      "kind": "repository",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "MLflow README",
+      "url": "https://raw.githubusercontent.com/mlflow/mlflow/master/README.md",
+      "kind": "repository",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "ONNX README",
+      "url": "https://raw.githubusercontent.com/onnx/onnx/main/README.md",
+      "kind": "repository",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Kubeflow README",
+      "url": "https://raw.githubusercontent.com/kubeflow/kubeflow/master/README.md",
+      "kind": "repository",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "pgvector README",
+      "url": "https://raw.githubusercontent.com/pgvector/pgvector/master/README.md",
+      "kind": "repository",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Ollama README",
+      "url": "https://raw.githubusercontent.com/ollama/ollama/main/README.md",
+      "kind": "repository",
+      "accessed": "2026-12-02"
+    }
+  ],
+  "uncertain": [
+    "CUDA and ROCm as the NVIDIA and AMD GPU computing platforms, and the roles of JAX, TensorFlow, Qdrant, FAISS and MinIO, are stated from general knowledge in this entry; their own pages were not fetched here.",
+    "Hugging Face is mentioned as a model source because the vLLM README states integration with Hugging Face models.",
+    "Library versions (for example the vLLM, Ray, MLflow, PyTorch and ONNX releases read from PyPI) are not stated, and no performance numbers are claimed.",
+    "Exact GPU scheduling on Kubernetes (device plugins) is project-specific and was not researched."
+  ]
+}

@@ -1,0 +1,239 @@
+{
+  "slug": "gitops",
+  "name": "GitOps",
+  "kind": "modern",
+  "era": "2010s to present (OpenGitOps principles published by the GitOps working group)",
+  "summary": "An operating model in which the desired state of a system is declared in versioned storage such as Git and software agents pull it and continuously reconcile the running system toward it.",
+  "description": "GitOps is, in the words of the OpenGitOps documents, a set of principles for operating and managing software systems. They say the desired state of a GitOps-managed system must be declarative, versioned and immutable, pulled automatically by software agents, and continuously reconciled against the actual state. The principles do not name Git or Kubernetes, although most tooling targets Kubernetes. In the common arrangement, a Git repository holds manifests, Helm charts or similar declarations, CI builds and pushes images, and an in-cluster agent such as Argo CD or Flux pulls the declarations and applies them. Argo CD calls itself a declarative GitOps continuous delivery tool for Kubernetes; Flux describes itself as a tool for keeping Kubernetes clusters in sync with sources of configuration such as Git repositories and OCI artifacts. This entry describes that common arrangement.",
+  "architecture": "Two loops are separated. The continuous integration loop builds, tests and scans an application and publishes an image to a registry, then proposes a change to the repository holding the desired state. The delivery loop is run by an agent inside or next to the target cluster: Argo CD's application controller continuously compares the live state with the target state in Git and detects an OutOfSync condition, with its repository server producing manifests from a revision and path, and Flux is built from the GitOps Toolkit, composable controllers using Kubernetes' API extension system. Because the agent pulls, the cluster needs no inbound credentials for CI.",
+  "layers": [
+    {
+      "layer": "Source of truth",
+      "technologies": [
+        "git",
+        "github",
+        "gitlab",
+        "forgejo"
+      ],
+      "others": [
+        "Config repository with manifests, Helm charts or Kustomize overlays"
+      ]
+    },
+    {
+      "layer": "Continuous integration",
+      "technologies": [
+        "github-actions",
+        "jenkins",
+        "gitlab"
+      ],
+      "others": [
+        "Build and test pipelines"
+      ]
+    },
+    {
+      "layer": "Artifacts",
+      "technologies": [
+        "harbor",
+        "docker"
+      ],
+      "others": [
+        "OCI registries",
+        "OCI artifacts (which Flux can use as a source)"
+      ]
+    },
+    {
+      "layer": "Reconciliation agents",
+      "technologies": [
+        "argo-cd",
+        "flux-cd"
+      ],
+      "others": [
+        "Kubernetes controllers"
+      ]
+    },
+    {
+      "layer": "Target platform",
+      "technologies": [
+        "kubernetes"
+      ],
+      "others": [
+        "Kubernetes clusters, one or more"
+      ]
+    },
+    {
+      "layer": "Supply-chain checks and secrets",
+      "technologies": [
+        "trivy",
+        "vault",
+        "openbao"
+      ],
+      "others": [
+        "Sealed or external secrets tooling (project choice)"
+      ]
+    }
+  ],
+  "components": [
+    {
+      "technology": "git",
+      "role": "Stores the declared desired state with full history, which the OpenGitOps principles describe as versioned and immutable."
+    },
+    {
+      "technology": "argo-cd",
+      "role": "An in-cluster agent whose controller compares live state with the Git-declared state, reports OutOfSync and can apply corrections."
+    },
+    {
+      "technology": "flux-cd",
+      "role": "A CNCF graduated project that keeps clusters in sync with Git repositories and OCI artifacts, built from composable GitOps Toolkit controllers."
+    },
+    {
+      "technology": "kubernetes",
+      "role": "The target whose API accepts the declared objects and whose controllers realise them."
+    },
+    {
+      "technology": "github-actions",
+      "role": "A typical CI system that builds images and updates the config repository; it is one of several options."
+    },
+    {
+      "technology": "trivy",
+      "role": "A scanner for container images, repositories, Kubernetes resources and IaC that can be run as a pipeline check."
+    }
+  ],
+  "request_lifecycle": [
+    "A developer merges a change to the application repository, and the CI system builds, tests and scans a new container image and pushes it to a registry.",
+    "The new image tag is written to the config repository, through an automated commit or a pull request that a person reviews and merges.",
+    "The GitOps agent running in the cluster detects the new revision, either by polling or by a webhook, and generates the manifests for it.",
+    "The agent compares the generated manifests with the live objects, finds them OutOfSync and applies the difference through the Kubernetes API.",
+    "Kubernetes controllers roll out the new pods, and the agent reports the application's health and sync status, which operators can see in its UI or CLI."
+  ],
+  "data_flow": [
+    "Desired state flows one way: from authors to the repository to the agent to the cluster.",
+    "Actual state flows back to the agent as watched Kubernetes object status, used to detect drift between what was declared and what runs.",
+    "Rollback is a revert of a commit in the repository, which the agent then reconciles.",
+    "Images flow from CI to the registry independently of manifests; only a reference (tag or digest) is written to Git."
+  ],
+  "deployment": {
+    "summary": "A config repository lives on a Git host, CI runs on separate runners, and the GitOps agent is installed in each target cluster (or in a management cluster that reaches workload clusters). Argo CD in particular can manage the clusters whose credentials it holds.",
+    "nodes": [
+      {
+        "id": "git-host",
+        "label": "Git host with app and config repositories",
+        "technologies": [
+          "git",
+          "github"
+        ]
+      },
+      {
+        "id": "ci-runner",
+        "label": "CI runner",
+        "technologies": [
+          "github-actions"
+        ]
+      },
+      {
+        "id": "image-registry",
+        "label": "Container registry",
+        "technologies": [
+          "harbor"
+        ]
+      },
+      {
+        "id": "gitops-agent",
+        "label": "GitOps agent in the cluster",
+        "technologies": [
+          "argo-cd",
+          "flux-cd"
+        ]
+      },
+      {
+        "id": "cluster",
+        "label": "Kubernetes cluster",
+        "technologies": [
+          "kubernetes"
+        ]
+      }
+    ],
+    "links": [
+      {
+        "from": "git-host",
+        "to": "ci-runner",
+        "label": "triggers builds on push"
+      },
+      {
+        "from": "ci-runner",
+        "to": "image-registry",
+        "label": "pushes images"
+      },
+      {
+        "from": "gitops-agent",
+        "to": "git-host",
+        "label": "pulls desired state"
+      },
+      {
+        "from": "gitops-agent",
+        "to": "cluster",
+        "label": "applies and watches objects"
+      }
+    ]
+  },
+  "advantages": [
+    "Every change to the running system is a reviewable, auditable commit with a history that can be reverted.",
+    "Continuous reconciliation detects and corrects drift between declared and actual state.",
+    "A pull-based agent means the CI system does not need credentials to the cluster.",
+    "The same workflow applies to many clusters and environments through different paths or branches."
+  ],
+  "limitations": [
+    "The model fits declarative targets best; imperative steps such as database migrations and one-off jobs need a separate story.",
+    "Secrets cannot be stored in plain text in Git, so a secrets mechanism is needed in addition.",
+    "Two repositories and two loops (CI and CD) add structure to design and maintain, and image-tag updates need automation.",
+    "Eventual reconciliation means a change is not instantly applied, and failed syncs need monitoring."
+  ],
+  "alternatives": [
+    "kubernetes-platform",
+    "self-hosted-infrastructure",
+    "jamstack"
+  ],
+  "use_cases": [
+    "Continuous delivery to Kubernetes clusters",
+    "Managing many environments or clusters from a single repository",
+    "Audited change control where every deploy is a reviewed commit",
+    "Platform teams that offer self-service deployments through pull requests"
+  ],
+  "sources": [
+    {
+      "title": "OpenGitOps: GitOps Principles",
+      "url": "https://raw.githubusercontent.com/open-gitops/documents/main/PRINCIPLES.md",
+      "kind": "specification",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Argo CD README",
+      "url": "https://raw.githubusercontent.com/argoproj/argo-cd/master/README.md",
+      "kind": "repository",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Argo CD architectural overview",
+      "url": "https://raw.githubusercontent.com/argoproj/argo-cd/master/docs/operator-manual/architecture.md",
+      "kind": "repository",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Flux README",
+      "url": "https://raw.githubusercontent.com/fluxcd/flux2/main/README.md",
+      "kind": "repository",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Trivy README",
+      "url": "https://raw.githubusercontent.com/aquasecurity/trivy/main/README.md",
+      "kind": "repository",
+      "accessed": "2026-12-02"
+    }
+  ],
+  "uncertain": [
+    "Whether the OpenGitOps principles require Git is not stated in the fetched page; the text speaks of versioned and immutable storage.",
+    "How a particular agent detects new commits (polling interval or webhook) was only partly verified; Argo CD's architecture page lists a webhook listener.",
+    "The two-repository layout and automated image-tag commits are common practice, not part of the principles.",
+    "Which secrets tool is used with GitOps varies; none is claimed here."
+  ]
+}
