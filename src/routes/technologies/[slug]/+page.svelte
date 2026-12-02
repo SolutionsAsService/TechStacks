@@ -44,7 +44,7 @@
     <section id="relations" class="mb-10">
       <h2 class="text-2xl mb-2">Relationships</h2>
       <p class="mt-0 mb-5 text-text2 text-[0.9375rem]">Each edge states how it is evidenced. Optional integrations and common combinations are never shown as dependencies.</p>
-      {#if data.ego.length}<div class="panel rounded-lg p-3 mb-6"><EgoGraph center={t.slug} name={t.name} category={t.category} neighbors={data.ego} /></div>{/if}
+      {#if data.ego.length}<div class="panel rounded-lg p-3 mb-6 hidden md:block"><EgoGraph center={t.slug} name={t.name} category={t.category} neighbors={data.ego} /></div>{/if}
       {#each [['Depends on, built with, runs on', data.dependencies], ['Used by', data.usedBy], ['Integrations', data.integrations], ['Compatible with and lineage', data.compatible]] as [label, rows]}
         {#if (rows as any[]).length}
           <h3 class="text-lg mt-6 mb-2">{label}</h3>
@@ -52,12 +52,12 @@
             {#each rows as r}
               <li class="panel rounded-lg p-3">
                 <p class="m-0 flex flex-wrap items-center gap-x-3 gap-y-1">
-                  {#if r.linked}<a href="/technologies/{r.other}" class="font-semibold no-underline" style="color: {colorOf(r.otherCat)}">{r.otherName}</a>{:else}<span class="font-semibold">{r.otherName}</span>{/if}
+                  {#if r.linked}<a href="/technologies/{r.other}" class="font-semibold no-underline tap" style="color: {colorOf(r.otherCat)}">{r.otherName}</a>{:else}<span class="font-semibold">{r.otherName}</span>{/if}
                   <span class="mono-label !text-[13px]">{r.out ? '' : 'is the '}{typeLabel(r.type)}{r.out ? '' : ' of this'}</span>
                   <span class="rounded border hair px-1.5 text-[13px] text-text2">{REQ[r.requirement]}</span>
                   <span class="text-[13px] text-muted">{r.confidence}</span>
                 </p>
-                <p class="m-0 mt-1 text-[0.9375rem] text-text2">{r.description} <a href={r.evidence} rel="noopener" class="text-accent">Evidence</a></p>
+                <p class="m-0 mt-1 text-[0.9375rem] text-text2">{r.description} <a href={r.evidence} rel="noopener" class="text-accent tap">Evidence</a></p>
               </li>
             {/each}
           </ul>

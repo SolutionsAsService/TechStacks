@@ -19,7 +19,7 @@
     <div class="grid gap-2" role="list">
       {#each s.layers as l}
         <div role="listitem" class="panel rounded-lg p-3 grid gap-3 sm:grid-cols-[11rem_1fr] items-center">
-          <p class="m-0 mono-label">{l.layer}</p>
+          <p class="m-0 mono-label !text-[0.9375rem]">{l.layer}</p>
           <p class="m-0 flex flex-wrap gap-2">
             {#each l.technologies as t}<a href="/technologies/{t}" class="btn !min-h-[44px]" style="border-color: {colorOf(cat(t))}">{data.names[t]}</a>{/each}
             {#each l.others as o}<span class="inline-flex min-h-[44px] items-center rounded-md border hair px-3 text-text2 text-[0.9375rem]">{o}</span>{/each}

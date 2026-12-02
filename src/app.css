@@ -20,7 +20,7 @@
 
 :root { color-scheme: dark; }
 html { background: var(--color-bg); color: var(--color-text); -webkit-text-size-adjust: 100%; scroll-padding-top: 4.5rem; }
-body { margin: 0; font-family: var(--font-sans); font-size: 1rem; line-height: 1.6; min-height: 100vh; font-feature-settings: 'ss01', 'cv11'; }
+body { margin: 0; background: var(--color-bg); font-family: var(--font-sans); font-size: 1rem; line-height: 1.6; min-height: 100vh; font-feature-settings: 'ss01', 'cv11'; }
 h1, h2, h3, h4 { letter-spacing: -0.022em; line-height: 1.1; margin: 0; font-weight: 600; text-wrap: balance; }
 a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
 :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; border-radius: 2px; }
@@ -51,3 +51,11 @@ code, pre, kbd { font-family: var(--font-mono); }
 .prose-sa a, .prose-sa code, .prose-sa li, .prose-sa p { overflow-wrap: anywhere; }
 .prose-sa table { display: block; max-width: 100%; overflow-x: auto; }
 main code { overflow-wrap: anywhere; }
+
+/* phone: links that stand alone in a list or table cell get a 44px tap height (inline links inside a sentence keep their line) */
+@media (max-width: 767px) { main li > a, main td > a, main dt > a, main dd > a, .tap { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; } }
+/* phone: inputs at 16px so iOS does not zoom the page on focus */
+@media (max-width: 767px) { input, select, textarea { font-size: max(16px, 1em); } }
+/* phone: label paragraphs are read as body copy, so they get the 15px floor */
+@media (max-width: 767px) { p.mono-label { font-size: 0.9375rem; } }
+@media (max-width: 767px) { a.inline-flex { min-width: 44px; justify-content: center; } }

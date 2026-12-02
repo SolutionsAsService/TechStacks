@@ -19,20 +19,24 @@
     {#if a && b}<line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={active && (e.s === active || e.t === active) ? 'var(--color-accent)' : 'var(--color-line)'} stroke-width={active && (e.s === active || e.t === active) ? 1.8 : 1} opacity={active && !(e.s === active || e.t === active) ? 0.25 : 0.9} class="edge" style="animation-delay: {(i % 9) * 0.35}s" />{/if}
   {/each}
   {#each hero.nodes as n}
-    <a href="/technologies/{n.slug}" aria-label="{n.name}, {CAT[n.category as Category].short}" onpointerenter={() => (active = n.slug)} onfocus={() => (active = n.slug)} onblur={() => (active = null)}>
-      <circle cx={n.x} cy={n.y} r={active === n.slug ? 11 : 8} fill="var(--color-bg)" stroke={colorOf(n.category as Category)} stroke-width="2.6" opacity={active && active !== n.slug && !hot.has(n.slug) ? 0.4 : 1} />
+    {@const dim = active && active !== n.slug && !hot.has(n.slug)}
+    <circle cx={n.x} cy={n.y} r={active === n.slug ? 11 : 8} fill="var(--color-bg)" stroke={colorOf(n.category as Category)} stroke-width="2.6" opacity={dim ? 0.4 : 1} aria-hidden="true" />
+    <!-- the link is only the hit area and the hover label; on a phone the SVG is scaled below a tap size, so the link is hidden there (.node-link) and the chips and doors below carry the navigation -->
+    <a class="node-link" href="/technologies/{n.slug}" aria-label="{n.name}, {CAT[n.category as Category].short}" onpointerenter={() => (active = n.slug)} onfocus={() => (active = n.slug)} onblur={() => (active = null)}>
       <circle cx={n.x} cy={n.y} r="26" fill="transparent" />
       {#if active === n.slug || hot.has(n.slug)}<text x={n.x} y={n.y - 15} text-anchor="middle" font-size="14" font-weight="600" fill="var(--color-text)" paint-order="stroke" stroke="var(--color-bg)" stroke-width="4">{n.name}</text>{/if}
     </a>
   {/each}
   {#each hero.centers as c}
-    <a href="/technologies?category={c.category}" aria-label="{CAT[c.category as Category].label}: {perCat[c.category]} technologies">
-      <text x={c.x} y={c.y + 66} text-anchor="middle" font-size="14" font-weight="600" fill={colorOf(c.category as Category)} paint-order="stroke" stroke="var(--color-bg)" stroke-width="4" class="cat-label">{CAT[c.category as Category].short} · {perCat[c.category]}</text>
+    <text x={c.x} y={c.y + 66} text-anchor="middle" font-size="14" font-weight="600" fill={colorOf(c.category as Category)} paint-order="stroke" stroke="var(--color-bg)" stroke-width="4" class="cat-label static-label" aria-hidden="true">{CAT[c.category as Category].short} · {perCat[c.category]}</text>
+    <a class="node-link" href="/technologies?category={c.category}" aria-label="{CAT[c.category as Category].label}: {perCat[c.category]} technologies">
+      <rect x={c.x - 60} y={c.y + 48} width="120" height="26" fill="transparent" />
     </a>
   {/each}
 </svg>
 
 <style>
+  @media (max-width: 767px) { .node-link { display: none; } }
   .edge { stroke-dasharray: 3 7; animation: flow 9s linear infinite; }
   @keyframes flow { to { stroke-dashoffset: -80; } }
 </style>

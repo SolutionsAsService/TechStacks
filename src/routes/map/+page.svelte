@@ -104,7 +104,7 @@
       {#each TYPE_GROUPS as [g, list]}
         <div class="mb-2"><p class="m-0 text-[13px] text-muted">{g}</p><div class="flex flex-wrap gap-1.5" role="group" aria-label="{g} relationship types">{#each list as t}<button type="button" class="btn !min-h-[44px] !px-2.5 !text-[13px]" aria-pressed={types.includes(t)} style="border-color:{types.includes(t) ? EDGE_COLOR[t] : ''}" onclick={() => (types = toggle(types, t))}>{t.replace(/_/g, ' ').toLowerCase()}</button>{/each}</div></div>
       {/each}
-      <p class="mt-3 mb-1 text-[13px] text-muted">Line style = strength: solid required, dashed optional, dotted common combination or convention.</p>
+      <p class="mt-3 mb-1 text-[0.9375rem] text-muted">Line style = strength: solid required, dashed optional, dotted common combination or convention.</p>
       <div class="flex flex-wrap gap-2 mt-4">
         <button type="button" class="btn" onclick={save}><Save size={16} aria-hidden="true" />Save view</button>
         <button type="button" class="btn" onclick={png}><Download size={16} aria-hidden="true" />PNG</button>
@@ -130,13 +130,13 @@
           <table class="w-full text-left text-[0.9375rem]"><caption class="sr-only">Technologies currently on the map and how they connect</caption>
             <thead><tr class="border-b hair"><th class="p-3 mono-label">Technology</th><th class="p-3 mono-label">Category</th><th class="p-3 mono-label">Connected to</th><th class="p-3"></th></tr></thead>
             <tbody>{#each shown.nodes as n (n.slug)}
-              <tr class="border-b hair align-top"><td class="p-3"><button type="button" class="min-h-[44px] bg-transparent border-0 text-accent cursor-pointer text-left text-[1rem] font-semibold" onclick={() => select(n.slug)}>{n.name}</button></td><td class="p-3"><CategoryTag category={n.category} /></td>
+              <tr class="border-b hair align-top"><td class="p-3"><button type="button" class="min-h-[44px] min-w-[44px] bg-transparent border-0 text-accent cursor-pointer text-left text-[1rem] font-semibold" onclick={() => select(n.slug)}>{n.name}</button></td><td class="p-3"><CategoryTag category={n.category} /></td>
                 <td class="p-3 text-text2">{shown.edges.filter((e) => e.s === n.slug || e.t === n.slug).map((e) => `${e.s === n.slug ? '' : '← '}${e.type.replace(/_/g, ' ').toLowerCase()} ${idx?.nodes.get(e.s === n.slug ? e.t : e.s)?.name}`).join('; ') || 'no visible relationships'}</td>
                 <td class="p-3"><button type="button" class="btn" onclick={() => expand(n.slug)}><Plus size={14} aria-hidden="true" />Expand</button></td></tr>
             {/each}</tbody></table>
         </div>
       {/if}
-      <p class="mt-3 mb-0 text-[13px] text-muted">Edge colours: {#each [['DEPENDS_ON', 'dependency'], ['COMPILES_TO', 'compilation'], ['ALTERNATIVE_TO', 'alternative'], ['DEPLOYS_TO', 'deployment'], ['STORES_DATA_IN', 'storage'], ['EXTENDS', 'lineage'], ['INTEGRATES_WITH', 'integration']] as [t, l]}<span class="mr-3 inline-block"><span aria-hidden="true" style="color:{EDGE_COLOR[t]}">━</span> {l}</span>{/each}</p>
+      <p class="mt-3 mb-0 text-[0.9375rem] text-muted">Edge colours: {#each [['DEPENDS_ON', 'dependency'], ['COMPILES_TO', 'compilation'], ['ALTERNATIVE_TO', 'alternative'], ['DEPLOYS_TO', 'deployment'], ['STORES_DATA_IN', 'storage'], ['EXTENDS', 'lineage'], ['INTEGRATES_WITH', 'integration']] as [t, l]}<span class="mr-3 inline-block"><span aria-hidden="true" style="color:{EDGE_COLOR[t]}">━</span> {l}</span>{/each}</p>
     </section>
 
     <aside class="panel rounded-lg p-4 text-[0.9375rem] xl:max-h-[calc(100vh-7rem)] xl:overflow-y-auto" aria-label="Selected technology" aria-live="polite">
@@ -155,8 +155,8 @@
         <ul class="m-0 p-0 list-none grid gap-2">
           {#each selEdges as { e, o }}
             <li class="rounded-md border hair p-2.5">
-              <p class="m-0 flex flex-wrap items-baseline gap-x-2"><span style="color:{EDGE_COLOR[e.type]}" class="text-[13px] font-mono">{e.s === sel.slug ? '→' : '←'} {e.type.replace(/_/g, ' ').toLowerCase()}</span><button type="button" class="min-h-[44px] bg-transparent border-0 p-0 font-semibold text-text cursor-pointer text-[0.9375rem]" onclick={() => o && select(o.slug)}>{o?.name}</button></p>
-              <p class="m-0 text-[0.875rem] text-text2">{e.desc} <span class="text-muted">({e.req}, {e.conf})</span> <a href={e.ev} rel="noopener" class="text-accent">Evidence</a></p>
+              <p class="m-0 flex flex-wrap items-baseline gap-x-2"><span style="color:{EDGE_COLOR[e.type]}" class="text-[13px] font-mono">{e.s === sel.slug ? '→' : '←'} {e.type.replace(/_/g, ' ').toLowerCase()}</span><button type="button" class="min-h-[44px] min-w-[44px] bg-transparent border-0 p-0 font-semibold text-text cursor-pointer text-[0.9375rem]" onclick={() => o && select(o.slug)}>{o?.name}</button></p>
+              <p class="m-0 text-[0.875rem] text-text2">{e.desc} <span class="text-muted">({e.req}, {e.conf})</span> <a href={e.ev} rel="noopener" class="text-accent tap">Evidence</a></p>
             </li>
           {/each}
         </ul>

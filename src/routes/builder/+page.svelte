@@ -128,7 +128,7 @@
               {/if}
             {/each}
           </svg>
-        {:else}<p class="m-0 grid min-h-[22rem] place-items-center p-8 text-center text-text2">Add a technology from the palette, or start from <a href="/builder?preset=sveltekit-go" class="text-accent mx-1">SvelteKit + Go</a> or <a href="/builder?preset=lamp" class="text-accent mx-1">LAMP</a>.</p>{/if}
+        {:else}<p class="m-0 grid min-h-[22rem] place-items-center p-8 text-center text-text2">Add a technology from the palette, or start from <a href="/builder?preset=sveltekit-go" class="text-accent mx-1 tap">SvelteKit + Go</a> or <a href="/builder?preset=lamp" class="text-accent mx-1 tap">LAMP</a>.</p>{/if}
       </div>
       <div class="mt-2 flex flex-wrap items-center gap-2">
         <button type="button" class="btn" onclick={exportSvgFile} disabled={!project.items.length}><Download size={16} aria-hidden="true" />Export SVG</button>
@@ -138,7 +138,7 @@
         <button type="button" class="btn" onclick={share} disabled={!project.items.length}><Link2 size={16} aria-hidden="true" />Share link</button>
         <p class="m-0 ml-auto text-[0.9375rem] text-text2" role="status">{project.items.length} components · {edges.length} evidenced connections{msg ? ' · ' + msg : ''}</p>
       </div>
-      <p class="mt-2 mb-0 text-[13px] text-muted">Solid line: a required relationship in the data. Dashed: optional or a common combination. Dotted: a connection you drew. The data decides the lines; the builder does not guess.</p>
+      <p class="mt-2 mb-0 text-[0.9375rem] text-muted">Solid line: a required relationship in the data. Dashed: optional or a common combination. Dotted: a connection you drew. The data decides the lines; the builder does not guess.</p>
     </section>
 
     <aside class="grid content-start gap-4 xl:max-h-[calc(100vh-7rem)] xl:overflow-y-auto" aria-label="Inspector">

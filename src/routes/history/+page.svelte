@@ -1,4 +1,7 @@
 <script lang="ts">
+  // on a phone the drag-and-zoom charts are hidden (their marks are scaled below a tap size) and the lists below them open by default
+  let narrow = $state(false);
+  $effect(() => { const m = matchMedia('(max-width: 767px)'); const f = () => (narrow = m.matches); f(); m.addEventListener('change', f); return () => m.removeEventListener('change', f); });
   import { scaleLinear } from 'd3-scale';
   import { onMount } from 'svelte';
   import PageHead from '$lib/components/PageHead.svelte';
@@ -42,11 +45,11 @@
   {#if H.milestones.length}
   <section aria-labelledby="tl">
     <div class="mb-4 flex flex-wrap items-end justify-between gap-3"><h2 id="tl" class="text-3xl">Timeline</h2>
-      <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Timeline controls">
+      <div class="hidden md:flex flex-wrap items-center gap-2" role="group" aria-label="Timeline controls">
         {#each Object.keys(KIND_COLOR) as kd}<button type="button" class="btn !text-[0.9375rem]" aria-pressed={kinds.includes(kd)} style="border-color: {kinds.includes(kd) ? KIND_COLOR[kd] : ''}" onclick={() => (kinds = kinds.includes(kd) ? kinds.filter((x) => x !== kd) : [...kinds, kd])}>{kd}</button>{/each}
         <button type="button" class="btn" onclick={() => step(1.5)} aria-label="Zoom in">+</button><button type="button" class="btn" onclick={() => step(1 / 1.5)} aria-label="Zoom out">−</button><button type="button" class="btn" onclick={() => pan(80)} aria-label="Pan earlier">←</button><button type="button" class="btn" onclick={() => pan(-80)} aria-label="Pan later">→</button>
       </div></div>
-    <div class="panel overflow-hidden rounded-lg">
+    <div class="panel overflow-hidden rounded-lg hidden md:block">
       <svg bind:this={host} viewBox="0 0 {W} {mH}" class="block h-auto w-full touch-pan-y" role="group" aria-label="Timeline of {H.milestones.length} milestones from {y0} to {y1}. Drag to pan, scroll to zoom, or use the buttons. The list below has the same milestones.">
         <g transform="translate({tx} 0) scale({k} 1)">
           {#each H.periods as p, i}
@@ -65,11 +68,11 @@
         </g>
       </svg>
     </div>
-    <div class="mt-4 panel rounded-lg p-5" aria-live="polite">
+    <div class="mt-4 panel rounded-lg p-5 hidden md:block" aria-live="polite">
       {#if sel}<p class="mono-label m-0 mb-1">{sel.year} · {sel.kind}</p><h3 class="text-xl m-0">{sel.title}</h3><p class="mt-2 mb-3 max-w-3xl leading-relaxed text-text2">{sel.summary}</p><p class="m-0 flex flex-wrap items-center gap-4 text-[0.9375rem]"><a href={sel.source.url} rel="noopener" class="text-accent">{sel.source.title}</a>{#if sel.technology && data.linked.includes(sel.technology)}<a href="/technologies/{sel.technology}" class="btn">Open {data.names[sel.technology]} →</a>{/if}</p>
       {:else}<p class="m-0 text-text2">Select a milestone on the timeline to read what happened and where the claim comes from.</p>{/if}
     </div>
-    <details class="mt-4"><summary class="cursor-pointer min-h-[44px] inline-flex items-center text-accent">Milestones as a list</summary>
+    <details class="mt-4" open={narrow}><summary class="cursor-pointer min-h-[44px] inline-flex items-center text-accent">Milestones as a list</summary>
       <ol class="mt-3 grid gap-2 pl-0 list-none">{#each [...H.milestones].sort((a, b) => a.year - b.year) as m}<li class="panel rounded-lg p-3"><span class="font-mono text-text2 mr-2">{m.year}</span><strong>{m.title}</strong> <span class="text-text2">{m.summary}</span> <a href={m.source.url} rel="noopener" class="text-accent">Source</a></li>{/each}</ol></details>
   </section>
 
@@ -78,14 +81,14 @@
     <p class="mt-0 mb-5 max-w-3xl text-text2">Solid lines are direct historical influence; dashed lines are forks or derivatives; dotted lines are conceptual similarity only, which is not the same thing as descent.</p>
     <div role="tablist" aria-label="Lineage domain" class="mb-4 flex flex-wrap gap-2">{#each DOMAINS as [id, label]}{#if data.lineage[id]}<button role="tab" type="button" class="btn" aria-selected={dom === id} class:!border-accent={dom === id} onclick={() => { dom = id; hot = null; }}>{label}</button>{/if}{/each}</div>
     {#if lin}
-      <div class="panel overflow-x-auto rounded-lg p-2">
+      <div class="panel overflow-x-auto rounded-lg p-2 hidden md:block">
         <svg viewBox="0 0 {lin.w} {lin.h}" width={lin.w} class="block max-w-none lg:max-w-full h-auto" role="group" aria-label="Lineage of {DOMAINS.find((d) => d[0] === dom)?.[1]}: {lin.nodes.length} items, {lin.edges.length} relationships. The list below has the same content.">
           <defs><marker id="la" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="var(--color-text2)" /></marker></defs>
           {#each lin.edges as e}<path d={e.points.map((p: number[], i: number) => `${i ? 'L' : 'M'}${p[0]} ${p[1]}`).join(' ')} fill="none" stroke={hot && (e.from === hot || e.to === hot) ? 'var(--color-accent)' : 'var(--color-line)'} stroke-width={hot && (e.from === hot || e.to === hot) ? 2.2 : 1.5} stroke-dasharray={dash(e.kind)} marker-end="url(#la)" opacity={hot && !(e.from === hot || e.to === hot) ? 0.25 : 1} />{/each}
           {#each lin.nodes as n}<g tabindex="0" role="button" aria-label={n.id} aria-pressed={hot === n.id} class="cursor-pointer" onclick={() => (hot = hot === n.id ? null : n.id)} onkeydown={(ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); hot = hot === n.id ? null : n.id; } }}><rect x={n.x} y={n.y} width={n.w} height={n.h} rx="6" fill="var(--color-panel)" stroke={hot === n.id ? 'var(--color-accent)' : 'var(--color-line)'} stroke-width="1.6" /><text x={n.x + n.w / 2} y={n.y + n.h / 2 + 5} text-anchor="middle" font-size="13" font-weight="600" fill="var(--color-text)">{n.id}</text></g>{/each}
         </svg>
       </div>
-      <details class="mt-4"><summary class="cursor-pointer min-h-[44px] inline-flex items-center text-accent">Lineage as a list, with evidence</summary>
+      <details class="mt-4" open={narrow}><summary class="cursor-pointer min-h-[44px] inline-flex items-center text-accent">Lineage as a list, with evidence</summary>
         <ul class="mt-3 grid gap-2 pl-0 list-none">{#each lin.edges as e}<li class="panel rounded-lg p-3 text-[0.9375rem]"><strong>{e.from}</strong> → <strong>{e.to}</strong> <span class="mono-label !text-[13px]">{e.kind.replace(/-/g, ' ')}</span><br /><span class="text-text2">{e.note}</span> <a href={e.evidence} rel="noopener" class="text-accent">Evidence</a></li>{/each}</ul></details>
     {/if}
   </section>
