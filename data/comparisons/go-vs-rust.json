@@ -1,0 +1,144 @@
+{
+  "slug": "go-vs-rust",
+  "title": "Go vs Rust",
+  "items": [
+    "go",
+    "rust"
+  ],
+  "summary": "Go and Rust are both compiled, statically typed languages used for network services and tools. They differ mainly in memory management, language size and how much the compiler checks.",
+  "as_of": "2026-12-02",
+  "rows": [
+    {
+      "criterion": "Purpose",
+      "values": {
+        "go": "A compiled, statically typed language from Google aimed at networked services and command-line tools, with fast builds and a small language.",
+        "rust": "A compiled, statically typed systems language that enforces memory safety at compile time through ownership and borrowing, without a garbage collector."
+      }
+    },
+    {
+      "criterion": "Architecture",
+      "values": {
+        "go": "Packages are compiled together with a runtime that supplies the goroutine scheduler, the concurrent garbage collector and channels; the linker emits one executable.",
+        "rust": "Code is organised into crates compiled by rustc through intermediate representations to LLVM; the standard library is layered (core, alloc, std) so it can target systems without an OS."
+      }
+    },
+    {
+      "criterion": "Language",
+      "values": {
+        "go": "Small feature set, built-in concurrency (goroutines and channels), garbage collection, verbose explicit error returns and a comparatively simple type system.",
+        "rust": "Ownership, borrowing and lifetimes, traits, generics monomorphised per type, pattern matching and an expressive type system; unsafe blocks exist for low-level work."
+      }
+    },
+    {
+      "criterion": "Performance considerations",
+      "values": {
+        "go": "Garbage collection adds some latency and memory overhead compared with manual management; the project documents a concurrent collector with short pauses. Actual results depend on the workload.",
+        "rust": "No garbage collector, so no collection pauses; generics are specialised per type, which helps speed but grows binaries. Any head-to-head figure depends on the benchmark, the author and the code written."
+      }
+    },
+    {
+      "criterion": "Complexity",
+      "values": {
+        "go": "Quick to learn and to read; builds are fast. The cost is repetition (explicit error handling) and a less expressive type system.",
+        "rust": "Steeper learning curve around ownership and lifetimes, and compile times can be long on large projects; in exchange the compiler rejects classes of memory errors."
+      }
+    },
+    {
+      "criterion": "Ecosystem",
+      "values": {
+        "go": "Modules fetched through a proxy and checksum database; a rich standard library for networking; gofmt and table-driven tests are community conventions; much cloud infrastructure software is written in it.",
+        "rust": "Crates on crates.io managed by Cargo; rustfmt and Clippy are the usual formatter and linter by convention; C interoperation through a foreign function interface is a common way to adopt it gradually."
+      }
+    },
+    {
+      "criterion": "Deployment",
+      "values": {
+        "go": "Cross-compiles by setting target OS and architecture variables and produces a single binary that embeds the runtime, which suits containers and serverless functions.",
+        "rust": "Produces native binaries and can also target WebAssembly and embedded firmware; cross-compilation needs the target toolchain installed."
+      }
+    },
+    {
+      "criterion": "Scalability",
+      "values": {
+        "go": "Many goroutines are multiplexed over a smaller set of threads by the runtime scheduler, so one process can handle many concurrent connections without manual thread management.",
+        "rust": "Scales through threads, async runtimes from the ecosystem and the compiler-checked absence of data races in safe code; the concurrency model is chosen by libraries rather than built into the language runtime."
+      }
+    },
+    {
+      "criterion": "Maintenance",
+      "values": {
+        "go": "Active: go.dev reported go1.27.4 on 2026-12-02 (released 2026-11-02 per the version endpoint).",
+        "rust": "Active: the repository RELEASES.md listed 1.100.1 (2026-11-27) as its newest entry when read on 2026-12-02."
+      }
+    },
+    {
+      "criterion": "Licensing",
+      "values": {
+        "go": "BSD-3-Clause, as written in the LICENSE file of the golang/go repository.",
+        "rust": "MIT OR Apache-2.0 dual licence for the project (the repository ships LICENSE-MIT and LICENSE-APACHE)."
+      }
+    },
+    {
+      "criterion": "Use cases",
+      "values": {
+        "go": "Network services, APIs, command-line tools and cloud infrastructure tooling where quick builds and simple deployment matter.",
+        "rust": "Performance- and safety-sensitive components, systems software, embedded targets and WebAssembly modules, and incremental replacement of C or C++ code."
+      }
+    }
+  ],
+  "choose": {
+    "go": [
+      "The team values a small language and quick onboarding",
+      "You are building networked services or tools and want single-binary deployment with fast compile cycles",
+      "A garbage-collected runtime is acceptable for the latency you need"
+    ],
+    "rust": [
+      "You need memory safety without a garbage collector, or predictable latency without collection pauses",
+      "You target embedded systems, WebAssembly or code that links into C/C++ projects",
+      "The team accepts a longer learning curve and compile times for stronger compile-time checks"
+    ]
+  },
+  "balance_note": "This comparison does not rank the languages or settle which is faster: performance depends on the program, the benchmark and the engineer. It also does not weigh hiring, existing code or library availability in a particular domain, which often decide the choice.",
+  "sources": [
+    {
+      "title": "Go home page",
+      "url": "https://go.dev/",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Go LICENSE file",
+      "url": "https://raw.githubusercontent.com/golang/go/master/LICENSE",
+      "kind": "repository",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Rust home page",
+      "url": "https://www.rust-lang.org/",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Rust MIT licence file",
+      "url": "https://raw.githubusercontent.com/rust-lang/rust/master/LICENSE-MIT",
+      "kind": "repository",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Go (programming language) on Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Go_(programming_language)",
+      "kind": "wikipedia",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Rust (programming language) on Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Rust_(programming_language)",
+      "kind": "wikipedia",
+      "accessed": "2026-12-02"
+    }
+  ],
+  "uncertain": [
+    "The Apache-2.0 half of the Rust dual licence is taken from the registry record and the repository file layout, not re-read this session.",
+    "No benchmark numbers are given because none were reproduced."
+  ]
+}

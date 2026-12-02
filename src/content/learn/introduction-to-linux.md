@@ -84,7 +84,7 @@ sudo systemctl restart nginx
 journalctl -u nginx --since "1 hour ago"
 ```
 
-Not every distribution uses systemd: Alpine Linux, for example, uses a different init system by default, so check before copying commands. Logs are either in `/var/log` as text files or in the systemd journal.
+Not every distribution uses systemd: Alpine Linux, for example, is understood to use a different init system by default (not verified here), so check before copying commands. Logs are either in `/var/log` as text files or in the systemd journal.
 
 ## Installing software
 

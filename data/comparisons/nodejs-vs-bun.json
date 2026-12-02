@@ -1,0 +1,144 @@
+{
+  "slug": "nodejs-vs-bun",
+  "title": "Node.js vs Bun",
+  "items": [
+    "nodejs",
+    "bun"
+  ],
+  "summary": "Node.js and Bun both run JavaScript and TypeScript outside the browser. Node.js uses V8 and relies on separate tools; Bun uses JavaScriptCore and bundles a package manager, bundler and test runner.",
+  "as_of": "2026-12-02",
+  "rows": [
+    {
+      "criterion": "Purpose",
+      "values": {
+        "nodejs": "A cross-platform JavaScript runtime with an event loop and non-blocking I/O, designed for scalable network applications.",
+        "bun": "An all-in-one toolkit shipped as one executable: a JavaScript and TypeScript runtime plus package manager, bundler and test runner, positioned as a Node.js replacement."
+      }
+    },
+    {
+      "criterion": "Architecture",
+      "values": {
+        "nodejs": "Embeds the V8 engine with a native layer for operating-system access; the event loop is part of that layer, and npm is distributed with the standard installers.",
+        "bun": "One dependency-free executable on JavaScriptCore with a built-in transpiler, module loader, package manager and bundler; the docs state it is written in Rust."
+      }
+    },
+    {
+      "criterion": "Language",
+      "values": {
+        "nodejs": "Runs JavaScript (CommonJS and ES modules); the runtime itself is mainly C++, and it does not type check TypeScript by itself.",
+        "bun": "Runs TypeScript and JSX directly through its transpiler, with Web-standard and Bun-specific APIs; it aims for compatibility with Node.js globals and built-in modules."
+      }
+    },
+    {
+      "criterion": "Performance considerations",
+      "values": {
+        "nodejs": "V8 compiles JavaScript just in time; CPU-heavy work on the main thread blocks the event loop unless moved to workers or other processes. Results depend on the workload.",
+        "bun": "The Bun documentation claims faster startup and package installs than existing tools; those are the project's own claims and depend on the workload, so check them on your code."
+      }
+    },
+    {
+      "criterion": "Complexity",
+      "values": {
+        "nodejs": "Familiar and widely documented, but a TypeScript, bundling and test setup is assembled from separate tools, and CommonJS/ESM interoperability causes friction.",
+        "bun": "Fewer tools to install and configure because they are built in; compatibility with Node.js is an ongoing effort, so edge cases in built-in modules or native add-ons can differ."
+      }
+    },
+    {
+      "criterion": "Ecosystem",
+      "values": {
+        "nodejs": "The npm registry and most JavaScript tooling target Node.js first; common frameworks include Express, Fastify, NestJS and Hono.",
+        "bun": "Consumes npm packages and works with many Node.js frameworks through compatibility; whether a given framework is officially supported varies and should be checked in that project's docs."
+      }
+    },
+    {
+      "criterion": "Deployment",
+      "values": {
+        "nodejs": "Runs as a local process, in containers, in serverless functions and on managed platforms; long-term-support release lines follow a published schedule.",
+        "bun": "Runs as a local process or in containers and can compile an application to a single executable; hosting support is less universal than for Node.js."
+      }
+    },
+    {
+      "criterion": "Scalability",
+      "values": {
+        "nodejs": "Single main thread per process, scaled by running several processes or worker threads; I/O-bound workloads are handled efficiently by the event loop.",
+        "bun": "Implemented with a different engine and threading approach, but the documentation does not give a scaling model beyond running more processes; verify against your own load."
+      }
+    },
+    {
+      "criterion": "Maintenance",
+      "values": {
+        "nodejs": "Active: nodejs.org/dist/index.json listed v26.14.0 (2026-11-30) as a long-term-support line when read on 2026-12-02.",
+        "bun": "Active: the npm registry listed bun 1.4.5 (released 2026-11-19) as latest when read on 2026-12-02."
+      }
+    },
+    {
+      "criterion": "Licensing",
+      "values": {
+        "nodejs": "MIT, with third-party component licences listed in the repository LICENSE file.",
+        "bun": "MIT for Bun itself; the statically linked JavaScriptCore/WebKit parts are LGPL-2 licensed according to LICENSE.md."
+      }
+    },
+    {
+      "criterion": "Use cases",
+      "values": {
+        "nodejs": "Production servers, APIs, tooling and build pipelines where long-term-support lines and broad hosting support are priorities.",
+        "bun": "Projects that want a faster-installing, single-binary toolchain, or want to run TypeScript without extra setup, and can test their dependencies against Bun."
+      }
+    }
+  ],
+  "choose": {
+    "nodejs": [
+      "You need long-term-support release lines and the widest hosting and tooling support",
+      "Your dependencies include native add-ons or rely on exact Node.js behaviour",
+      "Your organisation already standardises on Node.js tooling and documentation"
+    ],
+    "bun": [
+      "You want runtime, package manager, bundler and test runner in one executable",
+      "You write TypeScript or JSX and want to run it without a separate compile step",
+      "You can adopt it piece by piece, for example only as a package manager, and test compatibility"
+    ]
+  },
+  "balance_note": "This comparison does not state which is faster in general: the speed claims on the Bun site are its own and were not reproduced here. It also does not test compatibility of any particular package or framework, which is the usual deciding factor.",
+  "sources": [
+    {
+      "title": "About Node.js",
+      "url": "https://nodejs.org/en/about",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Node.js release index",
+      "url": "https://nodejs.org/dist/index.json",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Bun documentation",
+      "url": "https://bun.sh/docs",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Bun LICENSE.md",
+      "url": "https://raw.githubusercontent.com/oven-sh/bun/main/LICENSE.md",
+      "kind": "repository",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "bun package on the npm registry",
+      "url": "https://registry.npmjs.org/bun",
+      "kind": "other",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Node.js LICENSE file",
+      "url": "https://raw.githubusercontent.com/nodejs/node/main/LICENSE",
+      "kind": "repository",
+      "accessed": "2026-12-02"
+    }
+  ],
+  "uncertain": [
+    "Speed claims for Bun are the project's own and were not reproduced.",
+    "Node.js and Bun version numbers are as of 2026-12-02 and change quickly."
+  ]
+}

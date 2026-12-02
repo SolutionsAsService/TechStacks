@@ -104,7 +104,7 @@ The executable file is mostly a header plus machine code and data. A C program i
 
 ## Related technologies
 
-The [Linux kernel](/technology/linux-kernel), Microsoft Windows and macOS are the operating systems you will meet most often. The C language is the traditional language of kernels and of much systems software, which makes it a useful way to see how programs relate to memory and system calls.
+The Linux kernel, Microsoft Windows and macOS are the operating systems you will meet most often. The C language is the traditional language of kernels and of much systems software, which makes it a useful way to see how programs relate to memory and system calls.
 
 ## Sources
 

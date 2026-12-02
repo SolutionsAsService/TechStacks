@@ -1,0 +1,138 @@
+{
+  "slug": "postgresql-vs-mongodb",
+  "title": "PostgreSQL vs MongoDB",
+  "items": [
+    "postgresql",
+    "mongodb"
+  ],
+  "summary": "PostgreSQL is a relational SQL database; MongoDB stores JSON-like documents. They differ in data model, licensing and how they scale writes, and each can cover some of the other's workloads.",
+  "as_of": "2026-12-02",
+  "rows": [
+    {
+      "criterion": "Purpose",
+      "values": {
+        "postgresql": "An open source object-relational database server speaking SQL, with transactional integrity, MVCC concurrency and an extension mechanism.",
+        "mongodb": "A document-oriented database storing JSON-like BSON documents, with built-in replication and sharding."
+      }
+    },
+    {
+      "criterion": "Architecture",
+      "values": {
+        "postgresql": "A postmaster forks one backend process per client connection; backends share a buffer cache and write through a write-ahead log, with background processes for checkpointing and vacuum.",
+        "mongodb": "A mongod server with a storage engine interface and an operation log for replication; larger deployments use replica sets and sharded clusters with config servers and mongos routers."
+      }
+    },
+    {
+      "criterion": "Language",
+      "values": {
+        "postgresql": "Queried in SQL; the server is written in C and extensions can add types, functions and index methods.",
+        "mongodb": "Queried through a driver API and an aggregation pipeline over BSON documents, and the mongosh shell; the server is mainly C++ (not re-checked this session)."
+      }
+    },
+    {
+      "criterion": "Performance considerations",
+      "values": {
+        "postgresql": "The planner chooses plans from table statistics and indexes; many direct connections are costly because of process-per-connection, so poolers are commonly used. Results depend on schema, indexes and workload.",
+        "mongodb": "Reads and writes depend on index design, document size, write concern and shard key choice; a poor shard key can create hotspots. No general speed ranking is supported by sources fetched here."
+      }
+    },
+    {
+      "criterion": "Complexity",
+      "values": {
+        "postgresql": "Schema design, vacuum tuning and major-version upgrades need attention; the rich type system and SQL standards conformance reward the effort.",
+        "mongodb": "A flexible document model is close to application objects, but joins and cross-document constraints are weaker, so data modelling needs discipline."
+      }
+    },
+    {
+      "criterion": "Ecosystem",
+      "values": {
+        "postgresql": "Client libraries for nearly every language; PgBouncer, pgBackRest, PostGIS, TimescaleDB and pgvector are common companions by convention; managed offerings come from many providers.",
+        "mongodb": "Official drivers for major languages, Compass and mongosh tools, and a managed cloud service; compatible-API products from other vendors exist but should not be assumed fully compatible."
+      }
+    },
+    {
+      "criterion": "Deployment",
+      "values": {
+        "postgresql": "Self-hosted, in containers or as a managed cloud service.",
+        "mongodb": "Self-hosted, in containers or as a managed cloud service."
+      }
+    },
+    {
+      "criterion": "Scalability",
+      "values": {
+        "postgresql": "Vertical scaling and read replicas are standard; horizontal write scaling is not built in, and sharding needs extensions or external systems.",
+        "mongodb": "Horizontal scaling by sharding and replica sets is built in, with the trade-off of careful shard key design that is hard to undo."
+      }
+    },
+    {
+      "criterion": "Maintenance",
+      "values": {
+        "postgresql": "Active: the project home page announced PostgreSQL 19 on 2026-11-19 (minor release number not verified).",
+        "mongodb": "Active: the mongodb/mongo repository and manual were current on 2026-12-02; the exact current server version was not verified."
+      }
+    },
+    {
+      "criterion": "Licensing",
+      "values": {
+        "postgresql": "PostgreSQL License, a permissive BSD/MIT-style licence (repository COPYRIGHT file).",
+        "mongodb": "SSPL-1.0 for the community server (LICENSE-Community.txt); source-available and not OSI open source, and some files carry other licences."
+      }
+    },
+    {
+      "criterion": "Use cases",
+      "values": {
+        "postgresql": "Transactional applications with relational data, reporting, geospatial or vector search via extensions, and systems needing strict constraints.",
+        "mongodb": "Applications whose data is naturally nested documents with varying shape, and systems that need built-in sharding."
+      }
+    }
+  ],
+  "choose": {
+    "postgresql": [
+      "Your data is relational and you want constraints, joins and SQL",
+      "You want a permissively licensed database with vendor-neutral development",
+      "You plan to use extensions such as PostGIS or pgvector"
+    ],
+    "mongodb": [
+      "Your records are self-contained documents whose fields vary between records",
+      "You expect to shard data across machines and can choose a good shard key",
+      "The SSPL terms are acceptable for how you will run or offer the database"
+    ]
+  },
+  "balance_note": "This comparison does not settle which performs better, since that depends on schema, indexing and access pattern. Both systems can store JSON-like data and both have transactions, so the choice is rarely forced by one feature.",
+  "sources": [
+    {
+      "title": "PostgreSQL about page",
+      "url": "https://www.postgresql.org/about/",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "PostgreSQL COPYRIGHT file",
+      "url": "https://raw.githubusercontent.com/postgres/postgres/master/COPYRIGHT",
+      "kind": "repository",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "MongoDB manual",
+      "url": "https://www.mongodb.com/docs/manual/",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "MongoDB LICENSE-Community.txt",
+      "url": "https://raw.githubusercontent.com/mongodb/mongo/master/LICENSE-Community.txt",
+      "kind": "repository",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "MongoDB on Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/MongoDB",
+      "kind": "wikipedia",
+      "accessed": "2026-12-02"
+    }
+  ],
+  "uncertain": [
+    "MongoDB implementation language and default storage engine are from general knowledge in the technology record.",
+    "Current MongoDB server version and PostgreSQL 19 minor release not verified."
+  ]
+}

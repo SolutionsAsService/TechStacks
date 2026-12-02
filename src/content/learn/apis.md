@@ -55,7 +55,7 @@ curl -X POST https://api.example.com/v1/orders \
 
 ## REST style
 
-**REST** (representational state transfer) is an architectural style from Roy Fielding's doctoral dissertation, built on resources identified by URLs and a uniform set of operations. In everyday use, "REST API" often means something looser: resource-oriented URLs plus HTTP methods and JSON. A typical layout:
+**REST** (representational state transfer) is an architectural style from Roy Fielding's doctoral dissertation (I did not fetch it for this lesson, so check the original), built on resources identified by URLs and a uniform set of operations. In everyday use, "REST API" often means something looser: resource-oriented URLs plus HTTP methods and JSON. A typical layout:
 
 ```
 GET    /v1/orders          list

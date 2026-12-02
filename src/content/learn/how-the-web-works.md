@@ -106,7 +106,7 @@ Knowing which step failed narrows a problem quickly, and `curl -v` often shows i
 
 ## Related technologies
 
-The protocols in this lesson are [HTTP](/technology/http), [DNS](/technology/dns), [TLS](/technology/tls) and [TCP](/technology/tcp). Nginx is one widely used web server and reverse proxy. The infrastructure section includes a request-path diagram that follows the same route through CDN, load balancer and application.
+The protocols in this lesson are HTTP, DNS, TLS and TCP. Nginx is one widely used web server and reverse proxy. The infrastructure section includes a request-path diagram that follows the same route through CDN, load balancer and application.
 
 ## Sources
 

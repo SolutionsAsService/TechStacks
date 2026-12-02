@@ -127,7 +127,7 @@ Run the Python examples with `python3 file.py` and the JavaScript ones with `nod
 
 ## Related technologies
 
-[Python](/technology/python) and [JavaScript](/technology/javascript) are the examples above. TypeScript adds static types to JavaScript, and Go is a statically typed compiled language often used for servers. The stack pages on this site show which languages tend to be paired with which frameworks.
+Python and JavaScript are the examples above. TypeScript adds static types to JavaScript, and Go is a statically typed compiled language often used for servers. The stack pages on this site show which languages tend to be paired with which frameworks.
 
 ## Sources
 
