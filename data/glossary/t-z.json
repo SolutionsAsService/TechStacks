@@ -1,0 +1,444 @@
+[
+ {
+  "slug": "tcp-handshake",
+  "term": "TCP three-way handshake",
+  "definition": "The exchange of SYN, SYN-ACK and ACK segments by which two hosts establish a TCP connection, agreeing on initial sequence numbers before any application data flows.",
+  "detail": "The handshake costs one round trip before data is sent, which is one reason for TLS session resumption, connection reuse and QUIC.",
+  "technologies": [
+   "tcp"
+  ],
+  "see_also": [
+   "tls",
+   "http",
+   "ip-address"
+  ],
+  "lessons": [
+   "networking-basics",
+   "networking-protocols"
+  ],
+  "sources": [
+   {
+    "title": "RFC 9293: Transmission Control Protocol (TCP)",
+    "url": "https://www.rfc-editor.org/rfc/rfc9293",
+    "kind": "specification",
+    "accessed": "2026-12-02"
+   }
+  ]
+ },
+ {
+  "slug": "thread",
+  "term": "Thread",
+  "definition": "A unit of execution within a process; threads of one process share its address space and resources but each has its own stack and register state, and the kernel or a runtime schedules them.",
+  "detail": "Shared memory makes communication cheap and makes race conditions possible. Some runtimes schedule lightweight threads, such as goroutines, in user space.",
+  "technologies": [
+   "go",
+   "java",
+   "linux-kernel"
+  ],
+  "see_also": [
+   "process",
+   "mutual-exclusion",
+   "race-condition",
+   "event-loop"
+  ],
+  "lessons": [
+   "programming-fundamentals",
+   "operating-systems-internals"
+  ],
+  "sources": [
+   {
+    "title": "Thread (computing)",
+    "url": "https://en.wikipedia.org/wiki/Thread_(computing)",
+    "kind": "wikipedia",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Linux man-pages: pthreads(7)",
+    "url": "https://man7.org/linux/man-pages/man7/pthreads.7.html",
+    "kind": "other",
+    "accessed": "2026-12-02"
+   }
+  ]
+ },
+ {
+  "slug": "tls",
+  "term": "TLS (Transport Layer Security)",
+  "definition": "A protocol that provides confidentiality, integrity and server (optionally client) authentication for communication over a network, using a handshake that negotiates keys and certificates.",
+  "detail": "TLS 1.3 is the current version. It secures HTTPS and many other protocols. Certificates issued by trusted authorities bind a name to a public key.",
+  "technologies": [
+   "tls",
+   "http"
+  ],
+  "see_also": [
+   "tcp-handshake",
+   "http",
+   "jwt",
+   "dns"
+  ],
+  "lessons": [
+   "security-engineering",
+   "networking-protocols"
+  ],
+  "sources": [
+   {
+    "title": "RFC 8446: The Transport Layer Security (TLS) Protocol Version 1.3",
+    "url": "https://www.rfc-editor.org/rfc/rfc8446",
+    "kind": "specification",
+    "accessed": "2026-12-02"
+   }
+  ]
+ },
+ {
+  "slug": "transaction",
+  "term": "Transaction",
+  "definition": "A unit of work in a database made of one or more operations that is applied as a whole or not at all, and that is isolated from other concurrent transactions to a configured degree.",
+  "detail": "Transactions begin and end with commit or rollback. Isolation levels such as read committed and serializable define which anomalies are allowed.",
+  "technologies": [
+   "postgresql",
+   "mysql",
+   "sqlite"
+  ],
+  "see_also": [
+   "acid",
+   "mvcc",
+   "write-ahead-log"
+  ],
+  "lessons": [
+   "sql-in-practice",
+   "database-internals"
+  ],
+  "sources": [
+   {
+    "title": "PostgreSQL documentation: Transactions",
+    "url": "https://www.postgresql.org/docs/current/tutorial-transactions.html",
+    "kind": "official",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "PostgreSQL documentation: Transaction Isolation",
+    "url": "https://www.postgresql.org/docs/current/transaction-iso.html",
+    "kind": "official",
+    "accessed": "2026-12-02"
+   }
+  ]
+ },
+ {
+  "slug": "transpiler",
+  "term": "Transpiler",
+  "definition": "A source-to-source compiler that translates code from one programming language or language version to another at a similar level of abstraction, for example TypeScript or modern JavaScript to older JavaScript.",
+  "detail": "Babel, SWC and the TypeScript compiler are used this way. The output is still source code that needs a runtime.",
+  "technologies": [
+   "babel",
+   "swc",
+   "typescript"
+  ],
+  "see_also": [
+   "compiler",
+   "ast",
+   "bundler"
+  ],
+  "lessons": [
+   "compiler-architecture",
+   "frontend-architecture"
+  ],
+  "sources": [
+   {
+    "title": "Source-to-source compiler",
+    "url": "https://en.wikipedia.org/wiki/Source-to-source_compiler",
+    "kind": "wikipedia",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Babel documentation: Usage guide",
+    "url": "https://babeljs.io/docs/usage",
+    "kind": "official",
+    "accessed": "2026-12-02"
+   }
+  ]
+ },
+ {
+  "slug": "tree-shaking",
+  "term": "Tree shaking",
+  "definition": "Removing code that is imported but never used from a bundle, by analysing the static import and export structure of ES modules.",
+  "detail": "It relies on static module syntax and on code being free of side effects at import time; the package.json \"sideEffects\" field helps tools decide.",
+  "technologies": [
+   "rollup",
+   "webpack",
+   "esbuild"
+  ],
+  "see_also": [
+   "bundler",
+   "transpiler"
+  ],
+  "lessons": [
+   "frontend-architecture"
+  ],
+  "sources": [
+   {
+    "title": "MDN glossary: Tree shaking",
+    "url": "https://developer.mozilla.org/en-US/docs/Glossary/Tree_shaking",
+    "kind": "official",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "webpack: Tree Shaking",
+    "url": "https://webpack.js.org/guides/tree-shaking/",
+    "kind": "official",
+    "accessed": "2026-12-02"
+   }
+  ]
+ },
+ {
+  "slug": "vector-clock",
+  "term": "Vector clock",
+  "definition": "A mechanism for tracking causality in a distributed system in which each node keeps a vector of logical counters, so events can be ordered as happening before, after or concurrently.",
+  "detail": "Vector clocks detect concurrent updates that must be merged, and are used by some eventually consistent stores.",
+  "technologies": [
+   "cassandra"
+  ],
+  "see_also": [
+   "eventual-consistency",
+   "crdt",
+   "consensus"
+  ],
+  "lessons": [
+   "distributed-systems-fundamentals"
+  ],
+  "sources": [
+   {
+    "title": "Vector clock",
+    "url": "https://en.wikipedia.org/wiki/Vector_clock",
+    "kind": "wikipedia",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Lamport, \"Time, Clocks, and the Ordering of Events in a Distributed System\"",
+    "url": "https://lamport.azurewebsites.net/pubs/time-clocks.pdf",
+    "kind": "paper",
+    "accessed": "2026-12-02"
+   }
+  ]
+ },
+ {
+  "slug": "virtual-machine",
+  "term": "Virtual machine",
+  "definition": "A software emulation of a computer that runs its own operating system and applications on virtualised hardware; also, a process-level VM that executes bytecode, such as the JVM.",
+  "detail": "System virtual machines run under a hypervisor and provide stronger isolation than containers, at greater resource cost.",
+  "technologies": [
+   "kvm",
+   "qemu",
+   "java"
+  ],
+  "see_also": [
+   "hypervisor",
+   "microvm",
+   "container",
+   "bytecode"
+  ],
+  "lessons": [
+   "cloud-infrastructure",
+   "operating-systems-internals"
+  ],
+  "sources": [
+   {
+    "title": "Virtual machine",
+    "url": "https://en.wikipedia.org/wiki/Virtual_machine",
+    "kind": "wikipedia",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "QEMU documentation",
+    "url": "https://www.qemu.org/docs/master/",
+    "kind": "official",
+    "accessed": "2026-12-02"
+   }
+  ]
+ },
+ {
+  "slug": "vpn",
+  "term": "VPN (virtual private network)",
+  "definition": "A network that uses tunnelling and encryption over another network, typically the internet, to connect hosts or sites as if they were on a private network.",
+  "detail": "WireGuard and IPsec are protocols used for VPNs. A VPN protects traffic on the tunnel path but does not by itself make a client trusted.",
+  "technologies": [
+   "wireguard",
+   "ssh"
+  ],
+  "see_also": [
+   "firewall",
+   "nat",
+   "zero-trust",
+   "tls"
+  ],
+  "lessons": [
+   "networking-basics",
+   "security-engineering"
+  ],
+  "sources": [
+   {
+    "title": "Virtual private network",
+    "url": "https://en.wikipedia.org/wiki/Virtual_private_network",
+    "kind": "wikipedia",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "WireGuard: Protocol & Cryptography",
+    "url": "https://www.wireguard.com/protocol/",
+    "kind": "official",
+    "accessed": "2026-12-02"
+   }
+  ]
+ },
+ {
+  "slug": "webassembly",
+  "term": "WebAssembly",
+  "definition": "A portable binary instruction format for a stack-based virtual machine, designed as a compilation target for languages such as C, C++ and Rust, running in browsers and in standalone runtimes at near-native speed within a sandbox.",
+  "detail": "Modules have no direct access to the host; they reach it only through imports. WASI defines system interfaces for use outside browsers.",
+  "technologies": [
+   "wasmtime",
+   "rust",
+   "javascript"
+  ],
+  "see_also": [
+   "bytecode",
+   "virtual-machine",
+   "compiler"
+  ],
+  "lessons": [
+   "compiler-architecture",
+   "frontend-architecture"
+  ],
+  "sources": [
+   {
+    "title": "WebAssembly Core Specification",
+    "url": "https://webassembly.github.io/spec/core/intro/introduction.html",
+    "kind": "specification",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "MDN: WebAssembly",
+    "url": "https://developer.mozilla.org/en-US/docs/WebAssembly",
+    "kind": "official",
+    "accessed": "2026-12-02"
+   }
+  ]
+ },
+ {
+  "slug": "websocket",
+  "term": "WebSocket",
+  "definition": "A protocol that provides a persistent, full-duplex channel between a client and server over a single TCP connection, established by upgrading an HTTP request.",
+  "detail": "After the handshake, either side can send messages at any time. It suits chat, live updates and games, and needs handling of reconnection and load balancing of long-lived connections.",
+  "technologies": [
+   "websocket",
+   "http",
+   "tcp"
+  ],
+  "see_also": [
+   "http",
+   "tls",
+   "pub-sub"
+  ],
+  "lessons": [
+   "how-the-web-works",
+   "networking-protocols"
+  ],
+  "sources": [
+   {
+    "title": "RFC 6455: The WebSocket Protocol",
+    "url": "https://www.rfc-editor.org/rfc/rfc6455",
+    "kind": "specification",
+    "accessed": "2026-12-02"
+   }
+  ]
+ },
+ {
+  "slug": "write-ahead-log",
+  "term": "Write-ahead log (WAL)",
+  "definition": "A durability technique in which changes are appended to a sequential log and flushed to disk before the changed data pages are written, so the database can recover after a crash by replaying the log.",
+  "detail": "PostgreSQL also streams WAL records to replicas, which makes the log the basis of physical replication and point-in-time recovery.",
+  "technologies": [
+   "postgresql",
+   "sqlite"
+  ],
+  "see_also": [
+   "acid",
+   "transaction",
+   "replication",
+   "lsm-tree"
+  ],
+  "lessons": [
+   "database-internals"
+  ],
+  "sources": [
+   {
+    "title": "PostgreSQL documentation: Write-Ahead Logging",
+    "url": "https://www.postgresql.org/docs/current/wal-intro.html",
+    "kind": "official",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Write-ahead logging",
+    "url": "https://en.wikipedia.org/wiki/Write-ahead_logging",
+    "kind": "wikipedia",
+    "accessed": "2026-12-02"
+   }
+  ]
+ },
+ {
+  "slug": "xss",
+  "term": "XSS (cross-site scripting)",
+  "definition": "A vulnerability in which an attacker gets a web application to include attacker-controlled script in pages served to other users, so the script runs with that site's privileges in the victim's browser.",
+  "detail": "Defences are context-aware output encoding, avoiding unsafe DOM sinks and a Content Security Policy.",
+  "technologies": [
+   "javascript",
+   "http"
+  ],
+  "see_also": [
+   "csrf",
+   "cors",
+   "cookie"
+  ],
+  "lessons": [
+   "security-engineering"
+  ],
+  "sources": [
+   {
+    "title": "OWASP: Cross Site Scripting (XSS)",
+    "url": "https://owasp.org/www-community/attacks/xss/",
+    "kind": "other",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "MDN: Content Security Policy",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP",
+    "kind": "official",
+    "accessed": "2026-12-02"
+   }
+  ]
+ },
+ {
+  "slug": "zero-trust",
+  "term": "Zero trust",
+  "definition": "A security model that treats no network location as trusted, and requires every request to be authenticated, authorised and evaluated against policy using identity and context.",
+  "detail": "NIST SP 800-207 describes the architecture. It shifts defence from the network perimeter to resources, identities and devices.",
+  "technologies": [
+   "wireguard",
+   "keycloak"
+  ],
+  "see_also": [
+   "firewall",
+   "vpn",
+   "oauth"
+  ],
+  "lessons": [
+   "security-engineering"
+  ],
+  "sources": [
+   {
+    "title": "NIST SP 800-207: Zero Trust Architecture",
+    "url": "https://csrc.nist.gov/pubs/sp/800/207/final",
+    "kind": "standard",
+    "accessed": "2026-12-02"
+   }
+  ]
+ }
+]

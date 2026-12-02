@@ -1,0 +1,308 @@
+[
+ {
+  "source": "ethereum",
+  "target": "solana",
+  "type": "ALTERNATIVE_TO",
+  "description": "Both are public proof-of-stake blockchains with smart contract functionality, so a team choosing where to deploy contracts may consider either.",
+  "requirement": "conceptual",
+  "evidence": "https://en.wikipedia.org/wiki/Solana_(blockchain_platform)",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "ethereum",
+  "target": "libp2p",
+  "type": "INTEGRATES_WITH",
+  "description": "Ethereum's consensus layer uses libp2p for its peer-to-peer networking, according to Wikipedia's libp2p article.",
+  "requirement": "common-combination",
+  "evidence": "https://en.wikipedia.org/wiki/Libp2p",
+  "confidence": "documented"
+ },
+ {
+  "source": "ethereum",
+  "target": "solidity",
+  "type": "INTEGRATES_WITH",
+  "description": "Solidity is the language Foundry and Hardhat target when building contracts for the Ethereum Virtual Machine, and the usual way contracts are written.",
+  "requirement": "common-combination",
+  "evidence": "https://raw.githubusercontent.com/foundry-rs/foundry/master/README.md",
+  "confidence": "documented"
+ },
+ {
+  "source": "ethereum",
+  "target": "geth",
+  "type": "INTEGRATES_WITH",
+  "description": "A node runs an execution client and a consensus client; Geth is one execution client, one of several independent implementations.",
+  "requirement": "common-combination",
+  "evidence": "https://ethereum.org/en/developers/docs/nodes-and-clients/",
+  "confidence": "documented"
+ },
+ {
+  "source": "geth",
+  "target": "ethereum",
+  "type": "IMPLEMENTS",
+  "description": "Geth is described by its README as a Go implementation of the Ethereum protocol's execution layer.",
+  "requirement": "required",
+  "evidence": "https://raw.githubusercontent.com/ethereum/go-ethereum/master/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "geth",
+  "target": "go",
+  "type": "BUILT_WITH",
+  "description": "Geth is written in Go; building it requires Go and a C compiler, per the README.",
+  "requirement": "required",
+  "evidence": "https://raw.githubusercontent.com/ethereum/go-ethereum/master/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "geth",
+  "target": "http",
+  "type": "COMMUNICATES_WITH",
+  "description": "Geth can serve its JSON-RPC API over HTTP once the --http flag is enabled; the default listen address is localhost port 8545.",
+  "requirement": "optional",
+  "evidence": "https://raw.githubusercontent.com/ethereum/go-ethereum/master/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "geth",
+  "target": "websocket",
+  "type": "COMMUNICATES_WITH",
+  "description": "Besides HTTP and IPC, Geth can expose JSON-RPC over WebSocket transports, as its README states.",
+  "requirement": "optional",
+  "evidence": "https://raw.githubusercontent.com/ethereum/go-ethereum/master/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "cosmos-sdk",
+  "target": "cometbft",
+  "type": "INTEGRATES_WITH",
+  "description": "The SDK is described as working with any consensus engine, and its README recommends CometBFT, developed alongside the SDK.",
+  "requirement": "common-combination",
+  "evidence": "https://raw.githubusercontent.com/cosmos/cosmos-sdk/main/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "cosmos-sdk",
+  "target": "go",
+  "type": "BUILT_WITH",
+  "description": "The SDK is a Go module (pkg.go.dev reference in its README) and chains built with it are Go programs.",
+  "requirement": "required",
+  "evidence": "https://raw.githubusercontent.com/cosmos/cosmos-sdk/main/README.md",
+  "confidence": "documented"
+ },
+ {
+  "source": "cosmos-sdk",
+  "target": "substrate",
+  "type": "ALTERNATIVE_TO",
+  "description": "Both are frameworks for building application-specific blockchains from reusable modules, in Go and Rust respectively.",
+  "requirement": "conceptual",
+  "evidence": "https://raw.githubusercontent.com/paritytech/polkadot-sdk/master/README.md",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "cometbft",
+  "target": "go",
+  "type": "BUILT_WITH",
+  "description": "CometBFT is a Go project; its README lists a minimum Go version for each release line.",
+  "requirement": "required",
+  "evidence": "https://raw.githubusercontent.com/cometbft/cometbft/main/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "cometbft",
+  "target": "cosmos-sdk",
+  "type": "INTEGRATES_WITH",
+  "description": "The Cosmos SDK README recommends CometBFT as its consensus engine, and says its releases are updated alongside the SDK.",
+  "requirement": "common-combination",
+  "evidence": "https://raw.githubusercontent.com/cosmos/cosmos-sdk/main/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "substrate",
+  "target": "rust",
+  "type": "BUILT_WITH",
+  "description": "Substrate is a Rust code base in the Polkadot SDK repository, built with cargo and with RUSTFLAGS settings for runtime builds.",
+  "requirement": "required",
+  "evidence": "https://raw.githubusercontent.com/paritytech/polkadot-sdk/master/README.md",
+  "confidence": "documented"
+ },
+ {
+  "source": "substrate",
+  "target": "libp2p",
+  "type": "DEPENDS_ON",
+  "description": "Substrate's networking crate sc-network lists libp2p among its dependencies in its Cargo manifest, alongside litep2p.",
+  "requirement": "required",
+  "evidence": "https://raw.githubusercontent.com/paritytech/polkadot-sdk/master/substrate/client/network/Cargo.toml",
+  "confidence": "verified"
+ },
+ {
+  "source": "substrate",
+  "target": "cosmos-sdk",
+  "type": "ALTERNATIVE_TO",
+  "description": "Both let a team build its own application-specific chain from composable modules rather than deploying contracts on a shared platform.",
+  "requirement": "conceptual",
+  "evidence": "https://raw.githubusercontent.com/cosmos/cosmos-sdk/main/README.md",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "solana",
+  "target": "rust",
+  "type": "BUILT_WITH",
+  "description": "The Agave validator client is a Rust workspace built with cargo, according to its README.",
+  "requirement": "required",
+  "evidence": "https://raw.githubusercontent.com/anza-xyz/agave/master/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "solana",
+  "target": "ethereum",
+  "type": "ALTERNATIVE_TO",
+  "description": "Both are public proof-of-stake blockchains with smart contracts, with different programming models: programs and accounts versus EVM contracts.",
+  "requirement": "conceptual",
+  "evidence": "https://en.wikipedia.org/wiki/Solana_(blockchain_platform)",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "solana",
+  "target": "quic",
+  "type": "COMMUNICATES_WITH",
+  "description": "Agave's workspace manifest lists a vendored QUIC library and a QUIC client crate, showing QUIC is used in the validator's networking.",
+  "requirement": "optional",
+  "evidence": "https://raw.githubusercontent.com/anza-xyz/agave/master/Cargo.toml",
+  "confidence": "documented"
+ },
+ {
+  "source": "foundry",
+  "target": "rust",
+  "type": "BUILT_WITH",
+  "description": "The README describes Foundry as a toolkit written in Rust.",
+  "requirement": "required",
+  "evidence": "https://raw.githubusercontent.com/foundry-rs/foundry/master/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "foundry",
+  "target": "solidity",
+  "type": "INTEGRATES_WITH",
+  "description": "Forge builds, tests, fuzzes and deploys Solidity contracts, and Chisel is a Solidity REPL, per the README.",
+  "requirement": "common-combination",
+  "evidence": "https://raw.githubusercontent.com/foundry-rs/foundry/master/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "foundry",
+  "target": "ethereum",
+  "type": "INTEGRATES_WITH",
+  "description": "Cast queries chain data and sends transactions, and Anvil is a local Ethereum node that can fork a live network by RPC URL.",
+  "requirement": "common-combination",
+  "evidence": "https://raw.githubusercontent.com/foundry-rs/foundry/master/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "foundry",
+  "target": "hardhat",
+  "type": "ALTERNATIVE_TO",
+  "description": "Both are development environments for compiling, testing and deploying Solidity contracts; Hardhat's docs include a guide for migrating from Foundry.",
+  "requirement": "conceptual",
+  "evidence": "https://hardhat.org/docs",
+  "confidence": "documented"
+ },
+ {
+  "source": "hardhat",
+  "target": "nodejs",
+  "type": "RUNS_ON",
+  "description": "Hardhat is an npm package started with npx, so it runs on a Node.js installation.",
+  "requirement": "required",
+  "evidence": "https://registry.npmjs.org/hardhat",
+  "confidence": "documented"
+ },
+ {
+  "source": "hardhat",
+  "target": "solidity",
+  "type": "INTEGRATES_WITH",
+  "description": "Hardhat's documentation covers compiling, testing and fuzz-testing Solidity contracts.",
+  "requirement": "common-combination",
+  "evidence": "https://hardhat.org/docs",
+  "confidence": "documented"
+ },
+ {
+  "source": "hardhat",
+  "target": "ethereum",
+  "type": "INTEGRATES_WITH",
+  "description": "The README presents Hardhat as an Ethereum development environment for running tests and interacting with smart contracts.",
+  "requirement": "common-combination",
+  "evidence": "https://raw.githubusercontent.com/NomicFoundation/hardhat/main/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "hardhat",
+  "target": "foundry",
+  "type": "ALTERNATIVE_TO",
+  "description": "Both cover the compile, test and deploy workflow for Solidity projects; Hardhat documents a migration path from Foundry.",
+  "requirement": "conceptual",
+  "evidence": "https://hardhat.org/docs",
+  "confidence": "documented"
+ },
+ {
+  "source": "ipfs",
+  "target": "libp2p",
+  "type": "DEPENDS_ON",
+  "description": "Kubo, the first IPFS implementation, lists go-libp2p in its go.mod, and libp2p was modularised out of the IPFS project.",
+  "requirement": "required",
+  "evidence": "https://raw.githubusercontent.com/ipfs/kubo/master/go.mod",
+  "confidence": "verified"
+ },
+ {
+  "source": "ipfs",
+  "target": "go",
+  "type": "BUILT_WITH",
+  "description": "Kubo, the first IPFS implementation, is a Go module.",
+  "requirement": "required",
+  "evidence": "https://raw.githubusercontent.com/ipfs/kubo/master/go.mod",
+  "confidence": "verified"
+ },
+ {
+  "source": "ipfs",
+  "target": "http",
+  "type": "INTEGRATES_WITH",
+  "description": "Kubo provides HTTP gateways so web browsers can fetch IPFS content, and supports HTTP for verifiable data transfer.",
+  "requirement": "optional",
+  "evidence": "https://raw.githubusercontent.com/ipfs/kubo/master/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "libp2p",
+  "target": "ipfs",
+  "type": "INSPIRED_BY",
+  "description": "libp2p was modularised out of the IPFS project and later became a standalone networking stack.",
+  "requirement": "historical",
+  "evidence": "https://raw.githubusercontent.com/libp2p/go-libp2p/master/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "libp2p",
+  "target": "quic",
+  "type": "INTEGRATES_WITH",
+  "description": "The libp2p specifications include a QUIC handshake specification alongside Noise and TLS handshakes.",
+  "requirement": "optional",
+  "evidence": "https://raw.githubusercontent.com/libp2p/specs/master/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "libp2p",
+  "target": "tcp",
+  "type": "INTEGRATES_WITH",
+  "description": "The libp2p crate offers a tcp feature, which the sc-network manifest enables, so TCP is a supported libp2p transport.",
+  "requirement": "optional",
+  "evidence": "https://raw.githubusercontent.com/paritytech/polkadot-sdk/master/substrate/client/network/Cargo.toml",
+  "confidence": "documented"
+ },
+ {
+  "source": "libp2p",
+  "target": "websocket",
+  "type": "INTEGRATES_WITH",
+  "description": "The libp2p crate offers a websocket transport feature, which the sc-network manifest enables.",
+  "requirement": "optional",
+  "evidence": "https://raw.githubusercontent.com/paritytech/polkadot-sdk/master/substrate/client/network/Cargo.toml",
+  "confidence": "documented"
+ }
+]

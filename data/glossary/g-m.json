@@ -1,0 +1,909 @@
+[
+ {
+  "slug": "garbage-collection",
+  "term": "Garbage collection",
+  "definition": "Automatic memory management in which a runtime finds objects that the program can no longer reach and reclaims their memory, so the programmer does not free it explicitly.",
+  "detail": "Strategies include tracing (mark and sweep, generational, compacting) and reference counting. Collectors trade throughput, pause time and memory overhead. Go, Java and JavaScript engines use tracing collectors; Rust and C do not use a collector.",
+  "technologies": [
+   "java",
+   "go",
+   "javascript",
+   "python"
+  ],
+  "see_also": [
+   "runtime",
+   "jit",
+   "virtual-machine"
+  ],
+  "lessons": [
+   "programming-fundamentals",
+   "compiler-architecture"
+  ],
+  "sources": [
+   {
+    "title": "Garbage collection (computer science)",
+    "url": "https://en.wikipedia.org/wiki/Garbage_collection_(computer_science)",
+    "kind": "wikipedia",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Go: A Guide to the Go Garbage Collector",
+    "url": "https://go.dev/doc/gc-guide",
+    "kind": "official",
+    "accessed": "2026-12-02"
+   }
+  ]
+ },
+ {
+  "slug": "gitops",
+  "term": "GitOps",
+  "definition": "An operating model in which the desired state of a system is declared in version control, and an automated agent continuously reconciles the running system to match it.",
+  "detail": "The OpenGitOps principles are declarative, versioned and immutable, pulled automatically, and continuously reconciled. Argo CD and Flux implement it for Kubernetes.",
+  "technologies": [
+   "argo-cd",
+   "flux-cd",
+   "git",
+   "kubernetes"
+  ],
+  "see_also": [
+   "infrastructure-as-code",
+   "ci-cd",
+   "container-orchestration"
+  ],
+  "lessons": [
+   "ci-cd",
+   "kubernetes-in-depth"
+  ],
+  "sources": [
+   {
+    "title": "OpenGitOps principles",
+    "url": "https://opengitops.dev/",
+    "kind": "official",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Argo CD documentation",
+    "url": "https://argo-cd.readthedocs.io/en/stable/",
+    "kind": "official",
+    "accessed": "2026-12-02"
+   }
+  ]
+ },
+ {
+  "slug": "graphql",
+  "term": "GraphQL",
+  "definition": "A query language for APIs and a server-side runtime in which clients send a query describing exactly the fields they want, against a typed schema, and receive a response of the same shape.",
+  "detail": "Requests normally go to a single endpoint. The schema defines types, queries, mutations and subscriptions. Caching and query cost control need explicit design.",
+  "technologies": [
+   "javascript"
+  ],
+  "see_also": [
+   "api",
+   "rest",
+   "rpc"
+  ],
+  "lessons": [
+   "apis"
+  ],
+  "sources": [
+   {
+    "title": "GraphQL Specification",
+    "url": "https://spec.graphql.org/",
+    "kind": "specification",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "graphql.org: Learn",
+    "url": "https://graphql.org/learn/",
+    "kind": "official",
+    "accessed": "2026-12-02"
+   }
+  ]
+ },
+ {
+  "slug": "grpc",
+  "term": "gRPC",
+  "definition": "A remote procedure call framework that defines services in Protocol Buffers and carries calls over HTTP/2, supporting unary calls and streaming in either direction.",
+  "detail": "Code generation produces client and server stubs for many languages. Browsers need a proxy layer such as gRPC-Web.",
+  "technologies": [
+   "grpc",
+   "protobuf",
+   "http2"
+  ],
+  "see_also": [
+   "rpc",
+   "serialization",
+   "api"
+  ],
+  "lessons": [
+   "apis",
+   "networking-protocols"
+  ],
+  "sources": [
+   {
+    "title": "gRPC: Introduction",
+    "url": "https://grpc.io/docs/what-is-grpc/introduction/",
+    "kind": "official",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "gRPC over HTTP/2 protocol",
+    "url": "https://github.com/grpc/grpc/blob/master/doc/PROTOCOL-HTTP2.md",
+    "kind": "repository",
+    "accessed": "2026-12-02"
+   }
+  ]
+ },
+ {
+  "slug": "hash-function",
+  "term": "Hash function",
+  "definition": "A function that maps data of arbitrary size to a fixed-size value; cryptographic hash functions are additionally designed so that finding a preimage or a collision is computationally infeasible.",
+  "detail": "Non-cryptographic hashes serve hash tables and checksums. Cryptographic ones such as SHA-256 serve integrity checks, signatures and content addressing.",
+  "technologies": [
+   "ipfs"
+  ],
+  "see_also": [
+   "jwt",
+   "tls",
+   "container-image"
+  ],
+  "lessons": [
+   "security-engineering"
+  ],
+  "sources": [
+   {
+    "title": "Hash function",
+    "url": "https://en.wikipedia.org/wiki/Hash_function",
+    "kind": "wikipedia",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "NIST FIPS 180-4: Secure Hash Standard",
+    "url": "https://csrc.nist.gov/pubs/fips/180-4/upd1/final",
+    "kind": "standard",
+    "accessed": "2026-12-02"
+   }
+  ]
+ },
+ {
+  "slug": "high-availability",
+  "term": "High availability",
+  "definition": "A design goal and set of techniques, such as redundancy, health checks and failover, that keep a service operating with minimal downtime when components fail.",
+  "detail": "Availability is commonly stated as a percentage of time a service meets its objective. Removing single points of failure matters more than any one tool.",
+  "technologies": [
+   "postgresql",
+   "haproxy"
+  ],
+  "see_also": [
+   "replication",
+   "load-balancer",
+   "slo"
+  ],
+  "lessons": [
+   "distributed-systems-fundamentals",
+   "cloud-infrastructure"
+  ],
+  "sources": [
+   {
+    "title": "High availability",
+    "url": "https://en.wikipedia.org/wiki/High_availability",
+    "kind": "wikipedia",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Google SRE book: Embracing Risk",
+    "url": "https://sre.google/sre-book/embracing-risk/",
+    "kind": "official",
+    "accessed": "2026-12-02"
+   }
+  ]
+ },
+ {
+  "slug": "http",
+  "term": "HTTP (Hypertext Transfer Protocol)",
+  "definition": "A stateless application-layer request and response protocol in which clients send requests with a method, target, headers and optional body, and servers return a status code, headers and optional body.",
+  "detail": "HTTP semantics are shared across HTTP/1.1, HTTP/2 and HTTP/3, which differ in how messages are framed and carried over TCP or QUIC.",
+  "technologies": [
+   "http",
+   "http2",
+   "http3"
+  ],
+  "see_also": [
+   "rest",
+   "http-caching",
+   "idempotency",
+   "tls"
+  ],
+  "lessons": [
+   "how-the-web-works",
+   "networking-protocols"
+  ],
+  "sources": [
+   {
+    "title": "RFC 9110: HTTP Semantics",
+    "url": "https://www.rfc-editor.org/rfc/rfc9110",
+    "kind": "specification",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "RFC 9112: HTTP/1.1",
+    "url": "https://www.rfc-editor.org/rfc/rfc9112",
+    "kind": "specification",
+    "accessed": "2026-12-02"
+   }
+  ]
+ },
+ {
+  "slug": "http-caching",
+  "term": "HTTP caching",
+  "definition": "The rules by which HTTP responses may be stored and reused by browsers and intermediaries, controlled by headers such as Cache-Control, ETag, Last-Modified and Vary.",
+  "detail": "A stored response is fresh until its lifetime expires and can then be revalidated with a conditional request, which the server may answer with 304 Not Modified.",
+  "technologies": [
+   "http"
+  ],
+  "see_also": [
+   "cache",
+   "cdn",
+   "http"
+  ],
+  "lessons": [
+   "how-the-web-works"
+  ],
+  "sources": [
+   {
+    "title": "RFC 9111: HTTP Caching",
+    "url": "https://www.rfc-editor.org/rfc/rfc9111",
+    "kind": "specification",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "MDN: HTTP caching",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Caching",
+    "kind": "official",
+    "accessed": "2026-12-02"
+   }
+  ]
+ },
+ {
+  "slug": "hypervisor",
+  "term": "Hypervisor",
+  "definition": "Software, firmware or hardware-assisted software that creates and runs virtual machines by allocating them virtualised CPU, memory and devices, and isolating them from each other.",
+  "detail": "A type 1 hypervisor runs directly on hardware; a type 2 runs under a host operating system. KVM turns the Linux kernel into a hypervisor using hardware virtualisation extensions.",
+  "technologies": [
+   "kvm",
+   "qemu",
+   "firecracker"
+  ],
+  "see_also": [
+   "virtual-machine",
+   "microvm",
+   "kernel"
+  ],
+  "lessons": [
+   "cloud-infrastructure",
+   "operating-systems-internals"
+  ],
+  "sources": [
+   {
+    "title": "Hypervisor",
+    "url": "https://en.wikipedia.org/wiki/Hypervisor",
+    "kind": "wikipedia",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Linux kernel documentation: KVM",
+    "url": "https://docs.kernel.org/virt/kvm/index.html",
+    "kind": "official",
+    "accessed": "2026-12-02"
+   }
+  ]
+ },
+ {
+  "slug": "idempotency",
+  "term": "Idempotency",
+  "definition": "The property of an operation whose effect is the same whether it is performed once or many times with the same input, so repeating it after a failure or timeout is safe.",
+  "detail": "In HTTP, GET, PUT and DELETE are defined as idempotent and POST is not. APIs often add an idempotency key so a retried POST is applied once.",
+  "technologies": [
+   "http"
+  ],
+  "see_also": [
+   "http",
+   "rest",
+   "message-queue"
+  ],
+  "lessons": [
+   "apis",
+   "distributed-systems-fundamentals"
+  ],
+  "sources": [
+   {
+    "title": "RFC 9110: Idempotent Methods",
+    "url": "https://www.rfc-editor.org/rfc/rfc9110#name-idempotent-methods",
+    "kind": "specification",
+    "accessed": "2026-12-02"
+   }
+  ]
+ },
+ {
+  "slug": "infrastructure-as-code",
+  "term": "Infrastructure as code",
+  "definition": "The practice of defining servers, networks and cloud resources in machine-readable files that are versioned, reviewed and applied by tools, instead of configuring them by hand.",
+  "detail": "Declarative tools such as Terraform and OpenTofu compute the difference between the described and actual state; Ansible is commonly used for configuration of hosts.",
+  "technologies": [
+   "terraform",
+   "opentofu",
+   "ansible"
+  ],
+  "see_also": [
+   "gitops",
+   "ci-cd"
+  ],
+  "lessons": [
+   "cloud-infrastructure"
+  ],
+  "sources": [
+   {
+    "title": "Infrastructure as code",
+    "url": "https://en.wikipedia.org/wiki/Infrastructure_as_code",
+    "kind": "wikipedia",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Terraform documentation: Introduction",
+    "url": "https://developer.hashicorp.com/terraform/intro",
+    "kind": "official",
+    "accessed": "2026-12-02"
+   }
+  ]
+ },
+ {
+  "slug": "ingress",
+  "term": "Ingress (Kubernetes)",
+  "definition": "A Kubernetes API object that describes how external HTTP and HTTPS traffic is routed to Services in a cluster, by host and path, implemented by an ingress controller.",
+  "detail": "The Ingress API is feature-frozen; the Gateway API is its more expressive successor. Without a controller installed, an Ingress object has no effect.",
+  "technologies": [
+   "kubernetes",
+   "nginx",
+   "traefik",
+   "envoy"
+  ],
+  "see_also": [
+   "reverse-proxy",
+   "load-balancer",
+   "pod"
+  ],
+  "lessons": [
+   "kubernetes-in-depth"
+  ],
+  "sources": [
+   {
+    "title": "Kubernetes documentation: Ingress",
+    "url": "https://kubernetes.io/docs/concepts/services-networking/ingress/",
+    "kind": "official",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Kubernetes Gateway API",
+    "url": "https://gateway-api.sigs.k8s.io/",
+    "kind": "official",
+    "accessed": "2026-12-02"
+   }
+  ]
+ },
+ {
+  "slug": "interpreter",
+  "term": "Interpreter",
+  "definition": "A program that executes source code or an intermediate form directly, instruction by instruction, instead of first translating the whole program into a separate machine code executable.",
+  "detail": "Many language implementations mix techniques: CPython compiles to bytecode and interprets it, and JavaScript engines add a JIT for hot code.",
+  "technologies": [
+   "python",
+   "javascript",
+   "ruby"
+  ],
+  "see_also": [
+   "compiler",
+   "bytecode",
+   "jit"
+  ],
+  "lessons": [
+   "programming-fundamentals",
+   "compiler-architecture"
+  ],
+  "sources": [
+   {
+    "title": "Interpreter (computing)",
+    "url": "https://en.wikipedia.org/wiki/Interpreter_(computing)",
+    "kind": "wikipedia",
+    "accessed": "2026-12-02"
+   }
+  ]
+ },
+ {
+  "slug": "ip-address",
+  "term": "IP address",
+  "definition": "A numeric label that identifies a network interface and locates it for routing in an Internet Protocol network: 32 bits in IPv4, 128 bits in IPv6.",
+  "detail": "Addresses are grouped into prefixes written in CIDR notation, such as 192.0.2.0/24. NAT lets many private hosts share one public address.",
+  "technologies": [
+   "ipv6"
+  ],
+  "see_also": [
+   "nat",
+   "bgp",
+   "dns"
+  ],
+  "lessons": [
+   "networking-basics"
+  ],
+  "sources": [
+   {
+    "title": "RFC 791: Internet Protocol",
+    "url": "https://www.rfc-editor.org/rfc/rfc791",
+    "kind": "specification",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "RFC 8200: Internet Protocol, Version 6 (IPv6) Specification",
+    "url": "https://www.rfc-editor.org/rfc/rfc8200",
+    "kind": "specification",
+    "accessed": "2026-12-02"
+   }
+  ]
+ },
+ {
+  "slug": "jit",
+  "term": "JIT compilation (just-in-time)",
+  "definition": "Compilation of code to machine code at run time, typically for frequently executed paths identified by profiling, so a program can start in an interpreter or bytecode and become faster as it runs.",
+  "detail": "The V8 JavaScript engine and the JVM use JIT compilers. The cost is warm-up time, memory use and a more complex runtime.",
+  "technologies": [
+   "javascript",
+   "java",
+   "nodejs"
+  ],
+  "see_also": [
+   "bytecode",
+   "interpreter",
+   "compiler",
+   "garbage-collection"
+  ],
+  "lessons": [
+   "compiler-architecture"
+  ],
+  "sources": [
+   {
+    "title": "Just-in-time compilation",
+    "url": "https://en.wikipedia.org/wiki/Just-in-time_compilation",
+    "kind": "wikipedia",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "V8: Ignition and TurboFan",
+    "url": "https://v8.dev/blog/launching-ignition-and-turbofan",
+    "kind": "official",
+    "accessed": "2026-12-02"
+   }
+  ]
+ },
+ {
+  "slug": "json",
+  "term": "JSON (JavaScript Object Notation)",
+  "definition": "A text data interchange format built from objects (name and value pairs), arrays, strings, numbers, booleans and null, defined independently of any programming language.",
+  "detail": "JSON has no comment syntax, no date type and no distinction between integers and floats beyond how a parser reads numbers.",
+  "technologies": [
+   "javascript",
+   "http"
+  ],
+  "see_also": [
+   "serialization",
+   "api",
+   "rest"
+  ],
+  "lessons": [
+   "apis"
+  ],
+  "sources": [
+   {
+    "title": "RFC 8259: The JavaScript Object Notation (JSON) Data Interchange Format",
+    "url": "https://www.rfc-editor.org/rfc/rfc8259",
+    "kind": "specification",
+    "accessed": "2026-12-02"
+   }
+  ]
+ },
+ {
+  "slug": "jwt",
+  "term": "JWT (JSON Web Token)",
+  "definition": "A compact, URL-safe format for claims, encoded as JSON and protected by a JSON Web Signature or JSON Web Encryption, widely used to carry identity and authorisation data between parties.",
+  "detail": "A signed JWT can be verified without a lookup, but cannot easily be revoked before it expires. Verifiers must check the algorithm and claims such as issuer, audience and expiry.",
+  "technologies": [
+   "oauth",
+   "oidc",
+   "keycloak"
+  ],
+  "see_also": [
+   "oauth",
+   "tls",
+   "hash-function"
+  ],
+  "lessons": [
+   "security-engineering",
+   "apis"
+  ],
+  "sources": [
+   {
+    "title": "RFC 7519: JSON Web Token (JWT)",
+    "url": "https://www.rfc-editor.org/rfc/rfc7519",
+    "kind": "specification",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "RFC 8725: JSON Web Token Best Current Practices",
+    "url": "https://www.rfc-editor.org/rfc/rfc8725",
+    "kind": "specification",
+    "accessed": "2026-12-02"
+   }
+  ]
+ },
+ {
+  "slug": "kernel",
+  "term": "Kernel",
+  "definition": "The core of an operating system, running with full hardware privilege, that manages CPU scheduling, memory, devices and file systems and offers services to programs through system calls.",
+  "detail": "Monolithic kernels such as Linux run most services in kernel space; microkernels move many of them to user space. Programs run unprivileged in user space.",
+  "technologies": [
+   "linux-kernel",
+   "freebsd",
+   "windows"
+  ],
+  "see_also": [
+   "syscall",
+   "process",
+   "hypervisor",
+   "filesystem"
+  ],
+  "lessons": [
+   "operating-systems-internals",
+   "introduction-to-linux"
+  ],
+  "sources": [
+   {
+    "title": "Kernel (operating system)",
+    "url": "https://en.wikipedia.org/wiki/Kernel_(operating_system)",
+    "kind": "wikipedia",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "The Linux Kernel documentation",
+    "url": "https://docs.kernel.org/",
+    "kind": "official",
+    "accessed": "2026-12-02"
+   }
+  ]
+ },
+ {
+  "slug": "leader-election",
+  "term": "Leader election",
+  "definition": "A coordination procedure by which a group of nodes chooses one of them to act as leader for a task such as ordering writes, and chooses another if the leader fails.",
+  "detail": "Safe election needs agreement under failures, often via a consensus protocol or a lease in a coordination store such as etcd or ZooKeeper. Poor handling causes split brain.",
+  "technologies": [
+   "etcd",
+   "zookeeper",
+   "kubernetes"
+  ],
+  "see_also": [
+   "consensus",
+   "raft",
+   "split-brain"
+  ],
+  "lessons": [
+   "distributed-systems-fundamentals"
+  ],
+  "sources": [
+   {
+    "title": "Leader election",
+    "url": "https://en.wikipedia.org/wiki/Leader_election",
+    "kind": "wikipedia",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Kubernetes documentation: Leases",
+    "url": "https://kubernetes.io/docs/concepts/architecture/leases/",
+    "kind": "official",
+    "accessed": "2026-12-02"
+   }
+  ]
+ },
+ {
+  "slug": "linker",
+  "term": "Linker",
+  "definition": "A tool that combines compiled object files and libraries into one executable or library, resolving the symbols one file refers to and another defines and assigning final addresses.",
+  "detail": "Static linking copies library code into the output; dynamic linking defers it to load time, when the dynamic loader maps shared libraries.",
+  "technologies": [
+   "c",
+   "cpp",
+   "rust",
+   "glibc"
+  ],
+  "see_also": [
+   "compiler",
+   "abi"
+  ],
+  "lessons": [
+   "compiler-architecture",
+   "operating-systems-internals"
+  ],
+  "sources": [
+   {
+    "title": "Linker (computing)",
+    "url": "https://en.wikipedia.org/wiki/Linker_(computing)",
+    "kind": "wikipedia",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Linux man-pages: ld.so(8)",
+    "url": "https://man7.org/linux/man-pages/man8/ld.so.8.html",
+    "kind": "other",
+    "accessed": "2026-12-02"
+   }
+  ]
+ },
+ {
+  "slug": "load-balancer",
+  "term": "Load balancer",
+  "definition": "A component that distributes incoming requests or connections across several backend servers, using an algorithm such as round robin or least connections and health checks to avoid failed servers.",
+  "detail": "Layer 4 balancers act on connections (TCP or UDP); layer 7 balancers understand HTTP and can route by host, path or header.",
+  "technologies": [
+   "haproxy",
+   "nginx",
+   "envoy",
+   "traefik"
+  ],
+  "see_also": [
+   "reverse-proxy",
+   "high-availability",
+   "anycast"
+  ],
+  "lessons": [
+   "cloud-infrastructure",
+   "backend-architecture"
+  ],
+  "sources": [
+   {
+    "title": "Load balancing (computing)",
+    "url": "https://en.wikipedia.org/wiki/Load_balancing_(computing)",
+    "kind": "wikipedia",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "HAProxy documentation",
+    "url": "https://docs.haproxy.org/",
+    "kind": "official",
+    "accessed": "2026-12-02"
+   }
+  ]
+ },
+ {
+  "slug": "lsm-tree",
+  "term": "LSM-tree (log-structured merge-tree)",
+  "definition": "A storage structure that buffers writes in memory, flushes them as immutable sorted files, and merges those files in the background through compaction.",
+  "detail": "It favours write throughput and sequential I/O, at the cost of read and space amplification. Cassandra and many embedded key-value stores use it.",
+  "technologies": [
+   "cassandra",
+   "scylladb"
+  ],
+  "see_also": [
+   "b-tree",
+   "database-index",
+   "write-ahead-log"
+  ],
+  "lessons": [
+   "database-internals"
+  ],
+  "sources": [
+   {
+    "title": "Log-structured merge-tree",
+    "url": "https://en.wikipedia.org/wiki/Log-structured_merge-tree",
+    "kind": "wikipedia",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "O'Neil et al., \"The Log-Structured Merge-Tree\"",
+    "url": "https://www.cs.umb.edu/~poneil/lsmtree.pdf",
+    "kind": "paper",
+    "accessed": "2026-12-02"
+   }
+  ]
+ },
+ {
+  "slug": "message-queue",
+  "term": "Message queue",
+  "definition": "A component that stores messages sent by producers until consumers process them, decoupling the sender and receiver in time and rate, commonly with acknowledgements and retries.",
+  "detail": "Delivery guarantees are at most once, at least once or, with additional coordination, effectively once. Kafka is a log-based system; RabbitMQ is a broker with queues.",
+  "technologies": [
+   "rabbitmq",
+   "kafka",
+   "nats",
+   "pulsar"
+  ],
+  "see_also": [
+   "pub-sub",
+   "idempotency",
+   "event-sourcing"
+  ],
+  "lessons": [
+   "distributed-systems-fundamentals",
+   "backend-architecture"
+  ],
+  "sources": [
+   {
+    "title": "Message queue",
+    "url": "https://en.wikipedia.org/wiki/Message_queue",
+    "kind": "wikipedia",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "RabbitMQ documentation: Queues",
+    "url": "https://www.rabbitmq.com/docs/queues",
+    "kind": "official",
+    "accessed": "2026-12-02"
+   }
+  ]
+ },
+ {
+  "slug": "microservices",
+  "term": "Microservices",
+  "definition": "An architectural style that structures an application as a suite of small services, each running in its own process, built around a business capability and deployed independently, communicating over lightweight protocols.",
+  "detail": "It trades the simplicity of one deployable unit for independent scaling and release, with costs in distributed failure, data consistency and operations.",
+  "technologies": [
+   "kubernetes",
+   "grpc"
+  ],
+  "see_also": [
+   "domain-driven-design",
+   "api-gateway",
+   "service-mesh"
+  ],
+  "lessons": [
+   "backend-architecture",
+   "distributed-systems-fundamentals"
+  ],
+  "sources": [
+   {
+    "title": "Fowler and Lewis: Microservices",
+    "url": "https://martinfowler.com/articles/microservices.html",
+    "kind": "other",
+    "accessed": "2026-12-02"
+   }
+  ]
+ },
+ {
+  "slug": "microvm",
+  "term": "MicroVM",
+  "definition": "A minimal virtual machine with a stripped-down device model and fast boot, intended to run isolated workloads such as functions or containers with stronger isolation than a shared kernel gives.",
+  "detail": "Firecracker, built on KVM, is a microVM monitor that offers a small set of emulated devices to reduce attack surface and start time.",
+  "technologies": [
+   "firecracker",
+   "kvm"
+  ],
+  "see_also": [
+   "hypervisor",
+   "virtual-machine",
+   "container"
+  ],
+  "lessons": [
+   "cloud-infrastructure"
+  ],
+  "sources": [
+   {
+    "title": "Firecracker project",
+    "url": "https://firecracker-microvm.github.io/",
+    "kind": "official",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Agache et al., \"Firecracker: Lightweight Virtualization for Serverless Applications\" (NSDI 2020)",
+    "url": "https://www.usenix.org/conference/nsdi20/presentation/agache",
+    "kind": "paper",
+    "accessed": "2026-12-02"
+   }
+  ]
+ },
+ {
+  "slug": "monorepo",
+  "term": "Monorepo",
+  "definition": "A single version-control repository that holds the code of many projects or packages, usually with tooling to build, test and cache only what a change affects.",
+  "detail": "Monorepos ease atomic cross-project changes and shared tooling, and need build caching and ownership rules to scale. Nx and Turborepo provide such tooling for JavaScript.",
+  "technologies": [
+   "turborepo",
+   "nx",
+   "pnpm",
+   "git"
+  ],
+  "see_also": [
+   "package-manager",
+   "bundler",
+   "ci-cd"
+  ],
+  "lessons": [
+   "git-in-practice"
+  ],
+  "sources": [
+   {
+    "title": "monorepo.tools",
+    "url": "https://monorepo.tools/",
+    "kind": "other",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Turborepo documentation",
+    "url": "https://turborepo.com/docs",
+    "kind": "official",
+    "accessed": "2026-12-02"
+   }
+  ]
+ },
+ {
+  "slug": "mutual-exclusion",
+  "term": "Mutex (mutual exclusion)",
+  "definition": "A synchronisation primitive that lets only one thread at a time hold a lock and enter a critical section, protecting shared data from concurrent modification.",
+  "detail": "Misuse leads to deadlock, where threads wait on each other, or to contention that serialises work.",
+  "technologies": [
+   "go",
+   "rust",
+   "linux-kernel"
+  ],
+  "see_also": [
+   "thread",
+   "race-condition",
+   "process"
+  ],
+  "lessons": [
+   "programming-fundamentals",
+   "operating-systems-internals"
+  ],
+  "sources": [
+   {
+    "title": "Lock (computer science)",
+    "url": "https://en.wikipedia.org/wiki/Lock_(computer_science)",
+    "kind": "wikipedia",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Linux man-pages: pthread_mutex_lock(3)",
+    "url": "https://man7.org/linux/man-pages/man3/pthread_mutex_lock.3p.html",
+    "kind": "other",
+    "accessed": "2026-12-02"
+   }
+  ]
+ },
+ {
+  "slug": "mvcc",
+  "term": "MVCC (multiversion concurrency control)",
+  "definition": "A concurrency technique in which a database keeps several versions of a row so readers see a consistent snapshot without blocking writers, and writers do not block readers.",
+  "detail": "PostgreSQL stores row versions in the table and removes dead ones with vacuum; other engines keep old versions in undo logs.",
+  "technologies": [
+   "postgresql",
+   "mysql"
+  ],
+  "see_also": [
+   "transaction",
+   "acid",
+   "write-ahead-log"
+  ],
+  "lessons": [
+   "database-internals"
+  ],
+  "sources": [
+   {
+    "title": "PostgreSQL documentation: Concurrency Control",
+    "url": "https://www.postgresql.org/docs/current/mvcc-intro.html",
+    "kind": "official",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Multiversion concurrency control",
+    "url": "https://en.wikipedia.org/wiki/Multiversion_concurrency_control",
+    "kind": "wikipedia",
+    "accessed": "2026-12-02"
+   }
+  ]
+ }
+]

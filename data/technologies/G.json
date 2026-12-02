@@ -1,0 +1,1939 @@
+[
+  {
+    "slug": "linux-kernel",
+    "name": "Linux kernel",
+    "category": "os",
+    "summary": "The Linux kernel is a monolithic, Unix-like operating system kernel started by Linus Torvalds in 1991; distributions combine it with user-space software to form complete systems.",
+    "subcategory": "operating system kernel",
+    "description": "The Linux kernel is the core of Linux-based operating systems. It manages the CPU, memory, devices and file systems, and exposes system calls that user-space programs use to ask for these services. By itself it is not a usable system: a distribution such as Debian or Fedora adds a C library, an init system, a shell, core utilities and a package manager. The kernel is also the base of Android and of most container runtimes, because features such as namespaces and control groups, which isolate and limit processes, are implemented inside it. It is a monolithic kernel, meaning drivers, file systems and the network stack run in kernel space, and loadable modules allow parts of it to be added or removed at run time. It is developed in public by a very large community of contributors, and Linus Torvalds remains its lead maintainer.",
+    "origin_history": "Linus Torvalds, then a computer science student at the University of Helsinki, began the kernel in 1991 as a side project inspired by UNIX; Wikipedia gives version 0.02 as the first publicly released version, dated 5 October 1991. It was soon adopted as the kernel of the GNU operating system, which was meant to be a free replacement for Unix and lacked a working kernel. Since the late 1990s it has been shipped in many distributions. The licence is GPL version 2 only, with an explicit exception for the system-call interface.",
+    "core_concepts": [
+      {
+        "term": "System calls",
+        "explanation": "The stable interface through which user-space programs request kernel services such as opening files or creating processes."
+      },
+      {
+        "term": "Loadable modules",
+        "explanation": "Pieces of kernel code, typically drivers, that can be loaded or unloaded without rebooting."
+      },
+      {
+        "term": "Namespaces and cgroups",
+        "explanation": "Kernel features that give processes isolated views of resources and enforce limits on them; container runtimes are built on them."
+      },
+      {
+        "term": "Virtual file systems",
+        "explanation": "Pseudo file systems such as /proc and /sys expose kernel state as files."
+      },
+      {
+        "term": "Security modules",
+        "explanation": "A framework (LSM) that lets modules such as SELinux enforce access-control policy at decision points inside the kernel."
+      }
+    ],
+    "architecture": "A monolithic design: the scheduler, memory manager, virtual file system layer, network stack and device drivers all run in a single privileged address space. Architecture-specific code lives under per-CPU directories, while most subsystems are shared. A system-call layer separates user space from kernel space, and a module mechanism extends the running kernel. The source tree is organised by subsystem, each with its own maintainers who forward patches upward to Linus Torvalds.",
+    "how_it_works": "On boot a bootloader loads the kernel image, which initialises hardware, mounts a root file system and starts the first user-space process (PID 1, usually an init system such as systemd). From then on user programs run in unprivileged mode and enter the kernel through system calls, interrupts or faults. The scheduler time-slices runnable tasks across CPUs, the memory manager maps virtual pages to physical memory, and drivers translate generic requests into device operations. Changes flow through mailing-list review and subsystem trees into periodic releases.",
+    "applications": [
+      "Servers and cloud virtual machines",
+      "Container hosts, as the shared kernel under Docker, Podman and Kubernetes nodes",
+      "Android phones and embedded devices",
+      "Desktop systems through Linux distributions"
+    ],
+    "advantages": [
+      "Runs on a very wide range of hardware architectures",
+      "Open source under GPL-2.0, so it can be audited and modified",
+      "Large driver and file-system coverage",
+      "Mature isolation primitives (namespaces, cgroups) used by container platforms"
+    ],
+    "limitations": [
+      "The monolithic design means a driver bug runs with full kernel privilege",
+      "Kernel internals, unlike the system-call interface, are not stable, so out-of-tree drivers must track releases",
+      "GPL-2.0 licensing conditions apply to distributed modifications",
+      "Its large, fast-moving code base makes configuring and hardening it a specialist task"
+    ],
+    "ecosystem": "The kernel is almost always consumed through a distribution, which chooses the configuration and backports fixes. Development is coordinated through public mailing lists and subsystem maintainers, and long-term support branches are maintained for stable use (community convention: distributions often pick one). Related user-space projects such as glibc, systemd and BusyBox are separate from the kernel itself.",
+    "alternatives": [
+      "freebsd",
+      "windows",
+      "macos"
+    ],
+    "example_code": {
+      "language": "bash",
+      "caption": "Inspect the running kernel and the namespaces of the current process.",
+      "code": "uname -sr\ncat /proc/sys/kernel/osrelease\nls /proc/self/ns"
+    },
+    "configuration_example": {
+      "file": "/etc/sysctl.d/90-example.conf",
+      "language": "ini",
+      "caption": "Kernel parameters set at boot through sysctl.",
+      "code": "net.ipv4.ip_forward = 1\nvm.swappiness = 10"
+    },
+    "learning_resources": [
+      {
+        "title": "Linux kernel documentation",
+        "url": "https://www.kernel.org/doc/html/latest/"
+      },
+      {
+        "title": "Submitting patches and process (howto)",
+        "url": "https://docs.kernel.org/process/howto.html"
+      }
+    ],
+    "meta": {
+      "first_release": "1991",
+      "maintenance_status": "active",
+      "license": "GPL-2.0 WITH Linux-syscall-note",
+      "primary_language": "C",
+      "official_url": "https://www.kernel.org/",
+      "documentation_url": "https://docs.kernel.org/",
+      "repository_url": null,
+      "deployment_models": [
+        "bare metal",
+        "virtual machine",
+        "embedded"
+      ]
+    },
+    "sources": [
+      {
+        "title": "Linux kernel (Wikipedia)",
+        "url": "https://en.wikipedia.org/wiki/Linux_kernel",
+        "kind": "wikipedia",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Linux COPYING file",
+        "url": "https://raw.githubusercontent.com/torvalds/linux/master/COPYING",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "The Linux Kernel documentation",
+        "url": "https://www.kernel.org/doc/html/latest/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "Current stable kernel version not verified.",
+      "The kernel's primary language is stated as C from general knowledge; the licence text was read from COPYING."
+    ],
+    "versions": [],
+    "as_of": "2026-12-02"
+  },
+  {
+    "slug": "debian",
+    "name": "Debian",
+    "category": "os",
+    "summary": "Debian is a community-run Linux distribution founded in 1993 that publishes free software through the dpkg and APT package system and is the base of many derivatives, including Ubuntu.",
+    "subcategory": "Linux distribution",
+    "description": "Debian is a general-purpose operating system produced by the Debian Project, an association of volunteers. Its packages are distributed as .deb files managed by dpkg and the APT tools, and its default archive area, main, contains only software that meets the Debian Free Software Guidelines. Debian is known for its Social Contract, a long release cycle with stable, testing and unstable branches, and a large package archive. It is mostly used on servers and as a base image for containers, and it forms the parent of a large family of derivative distributions. Debian is a distribution lineage in its own right: other systems that reuse its packages or package format are derivatives or compatible, not Debian itself.",
+    "origin_history": "Ian Murdock founded the Debian Project on 16 August 1993, according to Wikipedia, which also calls it the second-oldest Linux distribution still maintained after Slackware. The project is governed by a constitution and two foundational documents, the Social Contract and the Debian Free Software Guidelines. Debian 8 'Jessie', released in April 2015, was the first release to use systemd by default, after a Technical Committee vote in 2014 that caused debate in the community. Debian 13 'Trixie' was released in August 2025.",
+    "core_concepts": [
+      {
+        "term": "Stable, testing, unstable",
+        "explanation": "Release branches through which packages move; stable is the supported release and unstable receives new uploads first."
+      },
+      {
+        "term": "dpkg and APT",
+        "explanation": "dpkg installs individual .deb packages; APT resolves dependencies and fetches packages from repositories."
+      },
+      {
+        "term": "Archive areas",
+        "explanation": "main, contrib and non-free hold software by licensing status; only main is part of Debian proper."
+      },
+      {
+        "term": "Social Contract and DFSG",
+        "explanation": "Foundational documents that define the project's commitment to free software."
+      },
+      {
+        "term": "Derivatives",
+        "explanation": "Distributions built on Debian packages, such as Ubuntu."
+      }
+    ],
+    "architecture": "Debian is a distribution: it packages a kernel (Linux on most ports), the GNU C library, an init system, core utilities and tens of thousands of other packages, built from source by maintainers and distributed through mirrors. Packages declare dependencies and are signed by archive keys. The project is organised around volunteer maintainers, teams and an elected Project Leader.",
+    "how_it_works": "Maintainers upload source packages that are built for each supported architecture. Built packages enter unstable, migrate to testing when they pass automatic checks, and are frozen and released as the next stable. On a system, APT reads repository metadata, solves dependencies and calls dpkg to unpack and configure packages, while maintainer scripts run configuration steps. Security updates are issued as separate repository entries for stable.",
+    "applications": [
+      "Servers and long-lived infrastructure",
+      "Base images for container builds",
+      "Desktop and workstation systems",
+      "Parent distribution for derivatives such as Ubuntu"
+    ],
+    "advantages": [
+      "Large package archive with a documented policy",
+      "Conservative stable releases suit servers",
+      "Strong free-software commitment documented in the project's contract",
+      "Widely used as a base, so many tools and documents assume it"
+    ],
+    "limitations": [
+      "Stable releases ship older software versions by design",
+      "Freedom policy means some firmware and drivers live outside main",
+      "Release timing is when it is ready, not on a fixed schedule",
+      "Changes are decided by consensus and vote, which can be slow"
+    ],
+    "ecosystem": "Debian's archive is mirrored worldwide and its .deb/APT format is reused by derivatives and by container tooling. Community conventions include the Debian Policy Manual for packagers and the debian.org mailing lists and wiki. Debian-based images are common on container registries, and Ubuntu imports much of its package base from Debian.",
+    "alternatives": [
+      "ubuntu",
+      "fedora",
+      "rocky-linux",
+      "arch-linux",
+      "alpine-linux"
+    ],
+    "example_code": {
+      "language": "bash",
+      "caption": "Install a package and inspect its package metadata.",
+      "code": "sudo apt update\nsudo apt install -y nginx\ndpkg -l nginx\napt-cache policy nginx"
+    },
+    "configuration_example": {
+      "file": "/etc/apt/sources.list.d/debian.sources",
+      "language": "ini",
+      "caption": "Repository definition in the deb822 format.",
+      "code": "Types: deb\nURIs: http://deb.debian.org/debian\nSuites: trixie trixie-updates\nComponents: main\nSigned-By: /usr/share/keyrings/debian-archive-keyring.gpg"
+    },
+    "learning_resources": [
+      {
+        "title": "Debian project home",
+        "url": "https://www.debian.org/"
+      },
+      {
+        "title": "About Debian",
+        "url": "https://www.debian.org/intro/about"
+      }
+    ],
+    "meta": {
+      "first_release": "1993-08-16",
+      "maintenance_status": "active",
+      "license": "Free software licences compliant with the DFSG (per package)",
+      "primary_language": null,
+      "official_url": "https://www.debian.org/",
+      "documentation_url": "https://www.debian.org/doc/",
+      "repository_url": null,
+      "deployment_models": [
+        "bare metal",
+        "virtual machine",
+        "container image",
+        "cloud image"
+      ]
+    },
+    "versions": [
+      {
+        "version": "13 (Trixie)",
+        "released": "2025-08-09",
+        "note": "Release stated by Wikipedia, which cites debian.org; not re-read at the primary source."
+      }
+    ],
+    "sources": [
+      {
+        "title": "Debian (Wikipedia)",
+        "url": "https://en.wikipedia.org/wiki/Debian",
+        "kind": "wikipedia",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "About Debian",
+        "url": "https://www.debian.org/intro/about",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "Current point release and the date of the next release not verified.",
+      "The Debian Policy Manual URL was not fetched, so it is not linked."
+    ],
+    "as_of": "2026-12-02"
+  },
+  {
+    "slug": "ubuntu",
+    "name": "Ubuntu",
+    "category": "os",
+    "summary": "Ubuntu is a Debian-based Linux distribution made by Canonical, released every six months with long-term support versions every two years, and widely used on cloud servers and desktops.",
+    "subcategory": "Linux distribution",
+    "description": "Ubuntu is a Linux distribution developed by Canonical Ltd. and a community of contributors. It is based on Debian, which means it takes its packaging format (.deb), dpkg and APT from there, while adding its own release process, installer, defaults and additional package formats such as Snap. It is published in Desktop, Server and Core editions. Releases appear every six months, and long-term support (LTS) releases appear every two years, with Canonical offering extended security maintenance through Ubuntu Pro. Ubuntu is common on public cloud images, on developer machines and as a base for containers. The distinction to keep in mind is lineage versus ecosystem: Ubuntu descends from Debian, and it still shares the .deb and APT ecosystem, but it is a separate project with a different release cadence and policy.",
+    "origin_history": "Wikipedia records that in April 2004 Mark Shuttleworth invited a dozen Debian developers to his London flat to plan what became Ubuntu, and that he created Canonical Ltd. to fund the project. The first release was on 20 October 2004. The name comes from a Nguni philosophy often translated as humanity to others. Ubuntu is developed under a meritocratic governance model with Canonical as the commercial sponsor.",
+    "core_concepts": [
+      {
+        "term": "LTS release",
+        "explanation": "A release supported for a longer period, issued every two years, intended for production use."
+      },
+      {
+        "term": "Interim release",
+        "explanation": "A release published every six months with shorter support."
+      },
+      {
+        "term": "APT and dpkg",
+        "explanation": "The Debian package tools Ubuntu inherits and uses for most software."
+      },
+      {
+        "term": "Snap",
+        "explanation": "A containerised package format maintained by Canonical, installed alongside .deb packages."
+      },
+      {
+        "term": "Ubuntu Pro",
+        "explanation": "Optional paid extended security maintenance and support from Canonical."
+      }
+    ],
+    "architecture": "Ubuntu packages the Linux kernel, a user space with a GNOME desktop in the desktop edition, and a large archive of .deb packages organised into components. Many source packages are derived from Debian's unstable and testing archives and rebuilt for Ubuntu, with Ubuntu-specific changes layered on top. Snap packages are mounted from separate images and are updated independently of the base system.",
+    "how_it_works": "Ubuntu developers import or merge packages from Debian, apply changes, and build them into the development release, which is frozen and stabilised before a release on a six-month schedule. Installed systems use APT to fetch packages from Ubuntu mirrors, and Snap to fetch snaps from the Snap Store. Security updates are published to the same archive and delivered by routine updates.",
+    "applications": [
+      "Cloud and server images on public clouds",
+      "Developer workstations and desktops",
+      "Base images for container builds",
+      "IoT and embedded devices through Ubuntu Core"
+    ],
+    "advantages": [
+      "Predictable release cadence and published LTS support windows",
+      "Large community documentation base",
+      "Broad cloud-provider availability",
+      "Shares the Debian package ecosystem and its tooling"
+    ],
+    "limitations": [
+      "Snap packaging is Canonical-specific and adds a second packaging path",
+      "Extended security maintenance beyond the standard window is an optional paid service",
+      "Interim releases have short support periods",
+      "Some design choices are driven by Canonical rather than community vote"
+    ],
+    "ecosystem": "Ubuntu inherits Debian's .deb and APT ecosystem, so many Debian-oriented tools and packages work on it, though packages built for one are not guaranteed to install on the other. Common community conventions include using an LTS release for servers and personal package archives (PPAs) for extra software. Ubuntu has spawned many community flavours and derivatives.",
+    "alternatives": [
+      "debian",
+      "fedora",
+      "rocky-linux",
+      "arch-linux"
+    ],
+    "example_code": {
+      "language": "bash",
+      "caption": "Check the release and list installed snaps.",
+      "code": "lsb_release -a\nsudo apt update && sudo apt upgrade -y\nsnap list"
+    },
+    "configuration_example": {
+      "file": "user-data",
+      "language": "yaml",
+      "caption": "A cloud-init file, a common way to configure Ubuntu cloud images at first boot.",
+      "code": "#cloud-config\npackage_update: true\npackages:\n  - nginx\nruncmd:\n  - systemctl enable --now nginx"
+    },
+    "learning_resources": [
+      {
+        "title": "Ubuntu home",
+        "url": "https://ubuntu.com/"
+      },
+      {
+        "title": "Ubuntu Server documentation",
+        "url": "https://ubuntu.com/server/docs"
+      }
+    ],
+    "meta": {
+      "first_release": "2004-10-20",
+      "maintenance_status": "active",
+      "license": "Free software plus some proprietary device drivers; trademarks excluded",
+      "primary_language": null,
+      "official_url": "https://ubuntu.com/",
+      "documentation_url": "https://ubuntu.com/server/docs",
+      "repository_url": null,
+      "deployment_models": [
+        "bare metal",
+        "virtual machine",
+        "container image",
+        "cloud image"
+      ]
+    },
+    "sources": [
+      {
+        "title": "Ubuntu (Wikipedia)",
+        "url": "https://en.wikipedia.org/wiki/Ubuntu",
+        "kind": "wikipedia",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Ubuntu Server documentation",
+        "url": "https://ubuntu.com/server/docs",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "Current LTS and interim version numbers not verified.",
+      "The use of cloud-init as the cloud-image first-boot mechanism is stated from general knowledge and was not verified in a fetched page."
+    ],
+    "versions": [],
+    "as_of": "2026-12-02"
+  },
+  {
+    "slug": "fedora",
+    "name": "Fedora",
+    "category": "os",
+    "summary": "Fedora Linux is a community distribution sponsored by Red Hat that ships recent software and serves as the upstream for CentOS Stream and Red Hat Enterprise Linux.",
+    "subcategory": "Linux distribution",
+    "description": "Fedora Linux is developed by the Fedora Project and aims to be on the leading edge of open-source technology. It uses the RPM package format with the DNF package manager, enables SELinux by default, and typically adopts new technologies early. It contains software under various free and open-source licences, plus some proprietary firmware files. Fedora is the upstream source for CentOS Stream and Red Hat Enterprise Linux (RHEL): features proven in Fedora are later taken into the RHEL line. This is a lineage fact about a source relationship, not a claim that Fedora and RHEL are the same product. Fedora is used on developer workstations and as a testbed for new system components.",
+    "origin_history": "Fedora began in 2003 as a continuation of Red Hat Linux: Wikipedia says Fedora Linux and Red Hat Linux merged to create the Fedora Project and its distribution, Fedora Core, and the Red Hat Linux product was discontinued so the company could focus on its paid offering. The first release listed by Wikipedia is dated 4 November 2003. In May 2011 Fedora was the first major distribution to enable systemd by default, replacing Upstart.",
+    "core_concepts": [
+      {
+        "term": "RPM and DNF",
+        "explanation": "RPM is the package format; DNF resolves dependencies and installs from repositories."
+      },
+      {
+        "term": "Upstream",
+        "explanation": "Fedora feeds changes into CentOS Stream and RHEL, so it sits upstream of the enterprise line."
+      },
+      {
+        "term": "SELinux by default",
+        "explanation": "Mandatory access control is enabled in enforcing mode out of the box."
+      },
+      {
+        "term": "Editions",
+        "explanation": "Variants such as Workstation and Server target different uses."
+      },
+      {
+        "term": "Short release cycle",
+        "explanation": "New versions appear regularly and each is supported for a limited time."
+      }
+    ],
+    "architecture": "Fedora packages the Linux kernel, systemd, a GNU userland and a large package collection as RPMs built in a central build system. Spins and editions select different package sets and defaults. The distribution is designed so that changes can flow from Fedora into the enterprise downstream distributions, so its policies cover packaging, licensing and the pace of change.",
+    "how_it_works": "Package maintainers submit changes to the build system, which produces RPMs for each architecture. Releases are branched from a rawhide development tree. On a system, DNF reads repository metadata, resolves dependencies and installs RPMs, while SELinux policy confines services. Updates arrive continuously within each release's support period.",
+    "applications": [
+      "Developer workstations needing recent toolchains",
+      "A testing ground for new Linux system components",
+      "Servers and containers where RPM tooling is preferred",
+      "Upstream contribution toward RHEL-family systems"
+    ],
+    "advantages": [
+      "Recent software and early adoption of new technologies",
+      "SELinux enabled by default",
+      "Backed by an active community and a corporate sponsor",
+      "Close alignment with the RHEL family's tooling"
+    ],
+    "limitations": [
+      "Short support lifetime per release compared with enterprise distributions",
+      "Rapid change can break workflows",
+      "Contains some proprietary firmware despite its free-software focus",
+      "Not itself a binary-compatible RHEL clone"
+    ],
+    "ecosystem": "The RPM/DNF ecosystem is shared with CentOS Stream, RHEL and rebuilds such as Rocky Linux, although package versions and compatibility differ. Fedora's source packages are available at src.fedoraproject.org.",
+    "alternatives": [
+      "ubuntu",
+      "debian",
+      "arch-linux",
+      "rocky-linux"
+    ],
+    "example_code": {
+      "language": "bash",
+      "caption": "Update the system, install a package and check SELinux mode.",
+      "code": "sudo dnf upgrade --refresh\nsudo dnf install -y htop\nrpm -q htop\ngetenforce"
+    },
+    "configuration_example": {
+      "file": "/etc/dnf/dnf.conf",
+      "language": "ini",
+      "caption": "DNF settings to download several packages in parallel.",
+      "code": "[main]\nmax_parallel_downloads=10\ndefaultyes=True"
+    },
+    "learning_resources": [
+      {
+        "title": "Fedora Project",
+        "url": "https://fedoraproject.org/"
+      },
+      {
+        "title": "Fedora documentation",
+        "url": "https://docs.fedoraproject.org/en-US/docs/"
+      }
+    ],
+    "meta": {
+      "first_release": "2003-11-04",
+      "maintenance_status": "active",
+      "license": "GPL and various free software licences, plus proprietary firmware files",
+      "primary_language": null,
+      "official_url": "https://fedoraproject.org/",
+      "documentation_url": "https://docs.fedoraproject.org/en-US/docs/",
+      "repository_url": "https://src.fedoraproject.org",
+      "deployment_models": [
+        "bare metal",
+        "virtual machine",
+        "container image",
+        "cloud image"
+      ]
+    },
+    "sources": [
+      {
+        "title": "Fedora Linux (Wikipedia)",
+        "url": "https://en.wikipedia.org/wiki/Fedora_Linux",
+        "kind": "wikipedia",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Fedora documentation",
+        "url": "https://docs.fedoraproject.org/en-US/docs/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "Current Fedora release number not verified.",
+      "Config options in dnf.conf were not checked against DNF 5 documentation."
+    ],
+    "versions": [],
+    "as_of": "2026-12-02"
+  },
+  {
+    "slug": "rocky-linux",
+    "name": "Rocky Linux",
+    "category": "os",
+    "summary": "Rocky Linux is a community enterprise Linux distribution that rebuilds Red Hat Enterprise Linux source code to be binary compatible, created after CentOS Linux was discontinued.",
+    "subcategory": "Linux distribution",
+    "description": "Rocky Linux is a free, open-source distribution developed by the Rocky Enterprise Software Foundation. It is intended to be a downstream, complete binary-compatible release built from the Red Hat Enterprise Linux (RHEL) source code, giving organisations a community-supported, production-grade enterprise system without a vendor subscription. Its lineage runs through RHEL rather than through Fedora: Fedora is upstream of RHEL, and Rocky rebuilds RHEL. It therefore shares the RPM/DNF package ecosystem with Fedora and RHEL, but the shared ecosystem is not a direct derivation from Fedora. Rocky is typically chosen where long support windows and RHEL compatibility matter.",
+    "origin_history": "On 8 December 2020 Red Hat announced it would discontinue CentOS Linux, which had been a downstream rebuild of RHEL, in favour of CentOS Stream, an upstream development variant. In response Gregory Kurtzer, a co-founder of CentOS, announced a project to achieve CentOS's original goals; the name honours early CentOS co-founder Rocky McGaugh. Wikipedia reports a first release candidate on 30 April 2021 and general availability on 21 June 2021.",
+    "core_concepts": [
+      {
+        "term": "Binary compatibility",
+        "explanation": "Packages built for the corresponding RHEL major version are intended to run unmodified."
+      },
+      {
+        "term": "Downstream rebuild",
+        "explanation": "Rocky is built from RHEL sources rather than developed independently."
+      },
+      {
+        "term": "Major version tracks RHEL",
+        "explanation": "The version numbers follow RHEL's major versions, for example 8, 9 and 10."
+      },
+      {
+        "term": "RPM and DNF",
+        "explanation": "The package format and manager shared across the RHEL family."
+      },
+      {
+        "term": "Long support window",
+        "explanation": "Each major version is supported for years; Wikipedia lists dates through 2035 for version 10."
+      }
+    ],
+    "architecture": "Rocky Linux consists of the Linux kernel, systemd-era user space and RPM packages rebuilt from RHEL sources, with the project's own branding and build infrastructure. Repositories are split into areas such as BaseOS and AppStream, following the RHEL layout. The Rocky Enterprise Software Foundation runs the build system and release process.",
+    "how_it_works": "When a RHEL release or update is published as source, the Rocky build system rebuilds the packages, removes branding that cannot be reused, and publishes them to Rocky repositories. Systems install and update them with DNF. Because the rebuild aims for binary compatibility, software certified or tested for RHEL is expected to behave the same, though the project, not Red Hat, provides support.",
+    "applications": [
+      "Production servers replacing CentOS Linux",
+      "Hosting and enterprise workloads needing RHEL compatibility",
+      "HPC and academic clusters preferring a free RHEL-compatible base",
+      "Container base images from the RHEL family"
+    ],
+    "advantages": [
+      "RHEL-compatible with no subscription",
+      "Long support windows per major version",
+      "Community governance by a foundation",
+      "Familiar RPM/DNF tooling"
+    ],
+    "limitations": [
+      "Depends on RHEL source availability and its publication policy",
+      "Does not itself innovate on package versions, so software stays older",
+      "Commercial support comes from third parties",
+      "Compatibility is the project's goal and not a Red Hat guarantee"
+    ],
+    "ecosystem": "Rocky shares the RPM ecosystem with RHEL, Fedora and other rebuilds. The EPEL repository from the Fedora community is a common add-on (community convention). Rocky documentation lives at docs.rockylinux.org, and the project's repositories are at git.rockylinux.org.",
+    "alternatives": [
+      "ubuntu",
+      "debian",
+      "fedora"
+    ],
+    "example_code": {
+      "language": "bash",
+      "caption": "Identify the release and add EPEL.",
+      "code": "cat /etc/os-release\nsudo dnf install -y epel-release\nsudo dnf install -y htop"
+    },
+    "configuration_example": {
+      "file": "/etc/yum.repos.d/example.repo",
+      "language": "ini",
+      "caption": "A custom repository definition for Rocky Linux 9 (an internal mirror is assumed).",
+      "code": "[example-local]\nname=Example local mirror\nbaseurl=http://mirror.example.internal/rocky/9/BaseOS/$basearch/os/\nenabled=1\ngpgcheck=1\ngpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-9"
+    },
+    "learning_resources": [
+      {
+        "title": "Rocky Linux",
+        "url": "https://rockylinux.org/"
+      },
+      {
+        "title": "Rocky Linux documentation",
+        "url": "https://docs.rockylinux.org/"
+      }
+    ],
+    "meta": {
+      "first_release": "2021",
+      "maintenance_status": "active",
+      "license": "3-clause BSD and various free software licences, plus proprietary firmware files",
+      "primary_language": null,
+      "official_url": "https://rockylinux.org/",
+      "documentation_url": "https://docs.rockylinux.org/",
+      "repository_url": "https://git.rockylinux.org/",
+      "deployment_models": [
+        "bare metal",
+        "virtual machine",
+        "container image",
+        "cloud image"
+      ]
+    },
+    "sources": [
+      {
+        "title": "Rocky Linux (Wikipedia)",
+        "url": "https://en.wikipedia.org/wiki/Rocky_Linux",
+        "kind": "wikipedia",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Rocky Linux documentation",
+        "url": "https://docs.rockylinux.org/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "Current Rocky Linux version not verified.",
+      "Wikipedia's infobox and body give different first dates (May and June 2021); only the year is used.",
+      "The GPG key file name in the repository example was written from the Rocky 9 convention and not verified against a fetched page."
+    ],
+    "versions": [],
+    "as_of": "2026-12-02"
+  },
+  {
+    "slug": "arch-linux",
+    "name": "Arch Linux",
+    "category": "os",
+    "summary": "Arch Linux is an independent, minimal, rolling-release distribution built around the pacman package manager and the Arch User Repository, configured by the user at install time.",
+    "subcategory": "Linux distribution",
+    "description": "Arch Linux is an open-source, rolling-release distribution: instead of numbered versions, individual packages are updated continuously, and installation media are issued as monthly snapshots. It is intentionally minimal and expects the user to add only the components they need during installation. Packages are managed with pacman, a package manager written for Arch, and the community-driven Arch User Repository (AUR) supplies build recipes for software not in the official repositories. The ArchWiki is a community-run documentation resource that is widely used outside Arch itself. Arch is an independent lineage: it is not derived from Debian or Fedora, though it uses many of the same upstream components.",
+    "origin_history": "Judd Vinet began the Arch Linux project in March 2002, inspired by CRUX, another minimalist distribution. Wikipedia gives the first release date as 11 March 2002. Vinet led the project until 1 October 2007, when control passed to Aaron Griffin. Package signing became mandatory for new builds in November 2011, and the migration to systemd began in August 2012 and became the default on new installations in October 2012.",
+    "core_concepts": [
+      {
+        "term": "Rolling release",
+        "explanation": "There are no major version upgrades; installed systems follow the repositories continuously."
+      },
+      {
+        "term": "pacman",
+        "explanation": "The native package manager, with signed packages and a simple repository format."
+      },
+      {
+        "term": "AUR",
+        "explanation": "User-submitted build recipes (PKGBUILDs) that are built locally, not binary packages from Arch."
+      },
+      {
+        "term": "Keep it simple",
+        "explanation": "The project's design stance favours minimal, user-configured systems."
+      },
+      {
+        "term": "ArchWiki",
+        "explanation": "A community-maintained documentation wiki."
+      }
+    ],
+    "architecture": "Arch ships a minimal base system and relies on the user to assemble the rest. Binary packages are built from PKGBUILD recipes and served from official repositories such as core and extra, plus the AUR for user-contributed recipes that are built locally. The install medium provides a command-line environment from which the user partitions disks and installs the chosen packages.",
+    "how_it_works": "Package maintainers build packages from PKGBUILD files and upload them to the repositories, which pacman synchronises with. A routine update upgrades every package to the latest version in the repositories, so the system moves forward continuously. AUR packages are downloaded as recipes and built on the user's machine, often with a helper tool.",
+    "applications": [
+      "Developer and enthusiast desktops",
+      "Learning how a Linux system is assembled",
+      "Custom or minimal systems",
+      "Reference documentation through the ArchWiki"
+    ],
+    "advantages": [
+      "Current software through rolling updates",
+      "Simple, documented package tooling",
+      "The AUR offers a very wide software selection",
+      "Extensive community documentation"
+    ],
+    "limitations": [
+      "Rolling updates can introduce breakage, so the user must read announcements and manage upgrades",
+      "Manual installation requires more expertise",
+      "AUR packages are unvetted user content that users must review",
+      "No long-term-support release line"
+    ],
+    "ecosystem": "The AUR and its helper tools are a community convention, not part of the official repositories. The ArchWiki is a broadly used reference. Derivative distributions exist that repackage Arch with a graphical installer, but they are separate projects.",
+    "alternatives": [
+      "debian",
+      "fedora",
+      "nixos",
+      "ubuntu"
+    ],
+    "example_code": {
+      "language": "bash",
+      "caption": "Synchronise and upgrade, search for a package and find which package owns a file.",
+      "code": "sudo pacman -Syu\npacman -Ss htop\npacman -Qo /usr/bin/bash"
+    },
+    "configuration_example": {
+      "file": "/etc/pacman.conf",
+      "language": "ini",
+      "caption": "Selected options in the pacman configuration.",
+      "code": "[options]\nHoldPkg = pacman glibc\nParallelDownloads = 5\nSigLevel = Required DatabaseOptional\n\n[core]\nInclude = /etc/pacman.d/mirrorlist"
+    },
+    "learning_resources": [
+      {
+        "title": "Arch Linux",
+        "url": "https://archlinux.org/"
+      },
+      {
+        "title": "ArchWiki",
+        "url": "https://wiki.archlinux.org/title/Main_page"
+      }
+    ],
+    "meta": {
+      "first_release": "2002-03-11",
+      "maintenance_status": "active",
+      "license": "Various free software licences (per package)",
+      "primary_language": null,
+      "official_url": "https://archlinux.org/",
+      "documentation_url": "https://wiki.archlinux.org/title/Main_page",
+      "repository_url": "https://gitlab.archlinux.org",
+      "deployment_models": [
+        "bare metal",
+        "virtual machine",
+        "container image"
+      ]
+    },
+    "sources": [
+      {
+        "title": "Arch Linux (Wikipedia)",
+        "url": "https://en.wikipedia.org/wiki/Arch_Linux",
+        "kind": "wikipedia",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "ArchWiki main page",
+        "url": "https://wiki.archlinux.org/title/Main_page",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "Licence of Arch's own packaging files not verified; the licence field describes packaged software in general.",
+      "Current ISO snapshot not verified."
+    ],
+    "versions": [],
+    "as_of": "2026-12-02"
+  },
+  {
+    "slug": "nixos",
+    "name": "NixOS",
+    "category": "os",
+    "summary": "NixOS is a Linux distribution built on the Nix package manager, where the whole system is described declaratively in configuration files, enabling reproducible builds and rollbacks.",
+    "subcategory": "Linux distribution",
+    "description": "NixOS is a Linux distribution built around the Nix package manager. Instead of installing packages and editing files imperatively, an administrator writes declarations in the Nix expression language, and the system builds itself from those files. NixOS generates complete system profiles from the configuration, which supports reproducible deployments, atomic upgrades and rollbacks to earlier generations. Packages and options come from the Nixpkgs collection. The model suits administrators who want infrastructure described as code, but it departs from the traditional filesystem layout and has a steep learning curve. NixOS is an independent lineage; it does not derive from Debian or Fedora.",
+    "origin_history": "Nix originated in 2003 as a research project by Eelco Dolstra at Utrecht University; his 2006 doctoral thesis, The Purely Functional Software Deployment Model, describes the approach. The first NixOS prototype was created by Armijn Hemel in 2006 as part of his master's thesis, and the first stable release, 13.10, came in 2013. The NixOS Foundation, a Dutch non-profit, was established in 2015.",
+    "core_concepts": [
+      {
+        "term": "Declarative configuration",
+        "explanation": "The system is defined by configuration.nix or equivalent files and rebuilt from them."
+      },
+      {
+        "term": "Generations",
+        "explanation": "Each rebuild produces a new system generation, and an earlier one can be selected or rolled back to."
+      },
+      {
+        "term": "Nix store",
+        "explanation": "Packages are installed under hashed paths in an immutable store so that versions coexist."
+      },
+      {
+        "term": "Nixpkgs",
+        "explanation": "The package-definition collection that provides software and NixOS modules."
+      },
+      {
+        "term": "Reproducibility",
+        "explanation": "The same configuration and inputs are meant to produce the same system."
+      }
+    ],
+    "architecture": "NixOS uses the Nix package manager and the Nixpkgs collection as its base. System configuration is expressed as modules in the Nix language; evaluating them produces a derivation for the entire system, including services. Built outputs live in the Nix store under paths that include a hash of their inputs, and the active system is a set of symbolic links into the store.",
+    "how_it_works": "The administrator edits the configuration and runs nixos-rebuild. Nix evaluates the modules, builds or fetches any missing derivations, creates a new system generation, and switches to it, activating changed services. Earlier generations stay in the boot menu and can be restored. Because outputs are addressed by input hash, unchanged parts are reused.",
+    "applications": [
+      "Reproducible server and developer environments",
+      "Declaratively managed fleets",
+      "CI and build machines",
+      "Systems that need easy rollback"
+    ],
+    "advantages": [
+      "Rollbacks to earlier system generations",
+      "Configuration kept in version-controllable files",
+      "Multiple versions of a package can coexist",
+      "Reproducible builds from pinned inputs"
+    ],
+    "limitations": [
+      "Steep learning curve, including the Nix language",
+      "Software that assumes a conventional filesystem layout may need patching or wrappers",
+      "Documentation and community practice are evolving and uneven",
+      "The store can grow large without garbage collection"
+    ],
+    "ecosystem": "Nixpkgs is a large package collection, and community conventions include flakes for pinning inputs and home-manager for user configuration. The NixOS Foundation supports community infrastructure. Nix can also run on other operating systems, independent of NixOS.",
+    "alternatives": [
+      "debian",
+      "ubuntu",
+      "arch-linux",
+      "fedora"
+    ],
+    "example_code": {
+      "language": "bash",
+      "caption": "Apply a configuration, list generations and roll back.",
+      "code": "sudo nixos-rebuild switch\nnixos-rebuild list-generations\nsudo nixos-rebuild switch --rollback"
+    },
+    "configuration_example": {
+      "file": "/etc/nixos/configuration.nix",
+      "language": "nix",
+      "caption": "A minimal declaration enabling SSH and installing git.",
+      "code": "{ config, pkgs, ... }:\n{\n  services.openssh.enable = true;\n  environment.systemPackages = [ pkgs.git ];\n  system.stateVersion = \"24.11\";\n}"
+    },
+    "learning_resources": [
+      {
+        "title": "NixOS",
+        "url": "https://nixos.org/"
+      },
+      {
+        "title": "NixOS manual",
+        "url": "https://nixos.org/manual/nixos/stable/"
+      }
+    ],
+    "meta": {
+      "first_release": "2006",
+      "maintenance_status": "active",
+      "license": "MIT (Nixpkgs and NixOS)",
+      "primary_language": null,
+      "official_url": "https://nixos.org/",
+      "documentation_url": "https://nixos.org/manual/nixos/stable/",
+      "repository_url": null,
+      "deployment_models": [
+        "bare metal",
+        "virtual machine",
+        "container image",
+        "cloud image"
+      ]
+    },
+    "versions": [
+      {
+        "version": "26.05",
+        "released": "2026-05-30",
+        "note": "Stable release stated by Wikipedia's infobox; not re-read at nixos.org."
+      }
+    ],
+    "sources": [
+      {
+        "title": "NixOS (Wikipedia)",
+        "url": "https://en.wikipedia.org/wiki/NixOS",
+        "kind": "wikipedia",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Nixpkgs COPYING",
+        "url": "https://raw.githubusercontent.com/NixOS/nixpkgs/master/COPYING",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "NixOS manual",
+        "url": "https://nixos.org/manual/nixos/stable/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "The stateVersion string in the example is a placeholder and must match the install release.",
+      "Wikipedia dates the first prototype and the 2013 stable release differently from some project pages; only years are used."
+    ],
+    "as_of": "2026-12-02"
+  },
+  {
+    "slug": "alpine-linux",
+    "name": "Alpine Linux",
+    "category": "os",
+    "summary": "Alpine Linux is a small Linux distribution built on musl libc and BusyBox with the apk package manager, widely used as a base for container images and embedded devices.",
+    "subcategory": "Linux distribution",
+    "description": "Alpine Linux is a distribution designed for security, simplicity and resource efficiency. It uses musl instead of glibc, BusyBox instead of the GNU core utilities, and OpenRC instead of systemd, which makes it one of the few distributions not based on systemd. User-space binaries are compiled as position-independent executables with stack-smashing protection. Packages are managed with the Alpine Package Keeper (apk). Because it is small and starts quickly, it is a common choice for container images, virtual machines and embedded devices such as routers and NAS boxes. The use of musl means that binaries built against glibc may not run unmodified, which is the main practical trade-off.",
+    "origin_history": "Alpine began as an embedded-first distribution for devices such as wireless routers, originally based on Gentoo Linux and inspired by GNAP and the Bering-uClibc branch of the LEAF Project, according to Wikipedia. The founder, Natanael Copa, has said the name is a backronym for a Linux-powered network engine. Wikipedia dates its first release to August 2005. In 2014 it switched from uClibc to musl, and APKv3 began shipping by default in v3.23 in December 2025.",
+    "core_concepts": [
+      {
+        "term": "musl libc",
+        "explanation": "The small C standard library Alpine uses in place of glibc."
+      },
+      {
+        "term": "BusyBox",
+        "explanation": "A single executable providing the basic command-line utilities."
+      },
+      {
+        "term": "apk",
+        "explanation": "The Alpine Package Keeper, a fast package manager."
+      },
+      {
+        "term": "OpenRC",
+        "explanation": "The init system used instead of systemd."
+      },
+      {
+        "term": "Hardened defaults",
+        "explanation": "Position-independent executables and stack protection are enabled for user-space builds."
+      }
+    ],
+    "architecture": "Alpine consists of the Linux kernel, musl, BusyBox, OpenRC and the apk tooling, with a minimal package set. A container image of the distribution is only a root file system with those components and no kernel. Repositories provide main and community areas of packages built against musl.",
+    "how_it_works": "On a full installation the kernel boots OpenRC, which starts services from scripts. In a container, the image supplies only the user space and the host's kernel does the rest. apk installs packages as signed archives and can add or remove them very quickly; the same tool is used when building images, where installing with a no-cache option keeps layers small.",
+    "applications": [
+      "Base images for containers",
+      "Routers, firewalls and embedded appliances",
+      "Minimal virtual machines",
+      "Security-conscious small servers"
+    ],
+    "advantages": [
+      "Very small footprint and fast start-up",
+      "Security-oriented build defaults",
+      "Simple package manager",
+      "Widely supported as a container base"
+    ],
+    "limitations": [
+      "Binaries built against glibc may not run on musl without extra compatibility layers",
+      "musl differs from glibc in some behaviours, which can surface in language runtimes and DNS handling",
+      "Smaller package selection than larger distributions",
+      "Not based on systemd, so systemd-specific tooling does not apply"
+    ],
+    "ecosystem": "Alpine images are published on Docker Hub by Docker, Inc. and by the Alpine project. Wikipedia notes that the Nura mobile distribution is based on Alpine and that OpenWrt uses apk as its package manager as of 25.12, without being based on Alpine. Common practice is multi-stage container builds that copy a compiled binary into an Alpine image.",
+    "alternatives": [
+      "debian",
+      "ubuntu",
+      "busybox"
+    ],
+    "example_code": {
+      "language": "bash",
+      "caption": "Update the index, install a package without caching and list installed packages.",
+      "code": "apk update\napk add --no-cache curl\napk info -v | head"
+    },
+    "configuration_example": {
+      "file": "Dockerfile",
+      "language": "dockerfile",
+      "caption": "A container image that installs certificates on an Alpine base.",
+      "code": "FROM alpine\nRUN apk add --no-cache ca-certificates\nCMD [\"/bin/sh\"]"
+    },
+    "learning_resources": [
+      {
+        "title": "Alpine Linux",
+        "url": "https://alpinelinux.org/"
+      },
+      {
+        "title": "Alpine documentation",
+        "url": "https://docs.alpinelinux.org/"
+      }
+    ],
+    "meta": {
+      "first_release": "2005",
+      "maintenance_status": "active",
+      "license": "Various free software licences (per package)",
+      "primary_language": null,
+      "official_url": "https://alpinelinux.org/",
+      "documentation_url": "https://docs.alpinelinux.org/",
+      "repository_url": null,
+      "deployment_models": [
+        "container image",
+        "virtual machine",
+        "embedded",
+        "bare metal"
+      ]
+    },
+    "versions": [
+      {
+        "version": "3.23",
+        "released": "2025-12",
+        "note": "Release in which APKv3 became the default, stated by Wikipedia; not re-read at alpinelinux.org."
+      }
+    ],
+    "sources": [
+      {
+        "title": "Alpine Linux (Wikipedia)",
+        "url": "https://en.wikipedia.org/wiki/Alpine_Linux",
+        "kind": "wikipedia",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Alpine Linux documentation",
+        "url": "https://docs.alpinelinux.org/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "The Alpine project's own licence statement was not fetched; the licence field is general.",
+      "The Alpine wiki returned HTTP 403 and was not used."
+    ],
+    "as_of": "2026-12-02"
+  },
+  {
+    "slug": "freebsd",
+    "name": "FreeBSD",
+    "category": "os",
+    "summary": "FreeBSD is a complete Unix-like operating system descended from the Berkeley Software Distribution, delivering kernel and userland together under a permissive BSD licence.",
+    "subcategory": "Unix-like operating system",
+    "description": "FreeBSD is a free and open-source Unix-like operating system descended from the Berkeley Software Distribution (BSD). Unlike a Linux distribution, which combines a separately developed kernel with third-party user space, FreeBSD delivers the kernel, device drivers, userland utilities and documentation as one system maintained by one project. Third-party software is installed through the pkg package manager or built from source with the Ports collection. Its source is generally under a permissive BSD licence rather than the copyleft GPL. FreeBSD includes features such as jails for OS-level isolation and is used on servers, network appliances and storage systems. It is a separate operating system lineage, not a Linux distribution.",
+    "origin_history": "FreeBSD traces back to the University of California, Berkeley's Computer Systems Research Group, which modified AT&T Research Unix as the Berkeley Software Distribution from the 1970s. Wikipedia reports that the first FreeBSD version was released in 1993, developed from 386BSD, and that the project is supported by the FreeBSD Foundation. Much of its code became part of other systems, including Darwin, the basis of macOS, and the system software of several PlayStation consoles.",
+    "core_concepts": [
+      {
+        "term": "Base system",
+        "explanation": "Kernel, userland and documentation developed and released together."
+      },
+      {
+        "term": "Ports and pkg",
+        "explanation": "A source-based ports collection and a binary package manager for third-party software."
+      },
+      {
+        "term": "Jails",
+        "explanation": "An OS-level virtualisation mechanism that confines processes in separate environments."
+      },
+      {
+        "term": "BSD licence",
+        "explanation": "A permissive licence that allows reuse in proprietary products."
+      },
+      {
+        "term": "rc.conf",
+        "explanation": "The central text file that enables services and sets system options."
+      }
+    ],
+    "architecture": "FreeBSD is a monolithic Unix-like kernel with a C library, utilities and system services in one source tree, separate from the optional third-party software in Ports. Services are started by the rc system and configured through rc.conf. Isolation is provided by jails, and the project's security team oversees what ships in the base distribution.",
+    "how_it_works": "At boot the loader starts the kernel, which mounts the root file system and runs init, which executes the rc scripts to start services enabled in rc.conf. Administrators install binary packages with pkg or build from Ports. The base system is upgraded as a unit, while third-party packages update separately.",
+    "applications": [
+      "Servers and network appliances",
+      "Storage systems",
+      "Embedded and console system software, as noted for several consoles",
+      "Isolated workloads via jails"
+    ],
+    "advantages": [
+      "Integrated, coherent base system with strong documentation",
+      "Permissive licence",
+      "Jails for lightweight isolation",
+      "Stable long-lived releases"
+    ],
+    "limitations": [
+      "Smaller software and hardware support than Linux",
+      "Fewer vendors ship drivers or support for it",
+      "Container tooling designed for Linux does not run natively",
+      "Smaller community and fewer commercial integrations"
+    ],
+    "ecosystem": "Third-party software comes from the Ports tree and pkg repositories. The FreeBSD Handbook is the main documentation. Community conventions include running services in jails and managing them with tools built on the base system.",
+    "alternatives": [
+      "linux-kernel",
+      "debian",
+      "ubuntu"
+    ],
+    "example_code": {
+      "language": "bash",
+      "caption": "Install a package, enable the service and start it.",
+      "code": "pkg install -y nginx\nsysrc nginx_enable=YES\nservice nginx start"
+    },
+    "configuration_example": {
+      "file": "/etc/rc.conf",
+      "language": "sh",
+      "caption": "Service and host settings in rc.conf.",
+      "code": "hostname=\"host.example.org\"\nsshd_enable=\"YES\"\nnginx_enable=\"YES\""
+    },
+    "learning_resources": [
+      {
+        "title": "FreeBSD Project",
+        "url": "https://www.freebsd.org/"
+      },
+      {
+        "title": "FreeBSD Handbook",
+        "url": "https://docs.freebsd.org/en/books/handbook/"
+      }
+    ],
+    "meta": {
+      "first_release": "1993",
+      "maintenance_status": "active",
+      "license": "BSD 2-clause (software) and FreeBSD Documentation License",
+      "primary_language": "C",
+      "official_url": "https://www.freebsd.org/",
+      "documentation_url": "https://docs.freebsd.org/en/books/handbook/",
+      "repository_url": null,
+      "deployment_models": [
+        "bare metal",
+        "virtual machine",
+        "jail",
+        "embedded"
+      ]
+    },
+    "sources": [
+      {
+        "title": "FreeBSD (Wikipedia)",
+        "url": "https://en.wikipedia.org/wiki/FreeBSD",
+        "kind": "wikipedia",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "FreeBSD Handbook",
+        "url": "https://docs.freebsd.org/en/books/handbook/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "Current FreeBSD release number not verified.",
+      "The primary language is stated from general knowledge."
+    ],
+    "versions": [],
+    "as_of": "2026-12-02"
+  },
+  {
+    "slug": "windows",
+    "name": "Microsoft Windows",
+    "category": "os",
+    "summary": "Windows is Microsoft's proprietary operating system family, spanning desktop, server and embedded editions, built on the Windows NT line since the mid 1990s.",
+    "subcategory": "proprietary operating system",
+    "description": "Windows is a proprietary operating system developed by Microsoft, grouped into families for personal computers, servers (Windows Server) and embedded systems (Windows IoT). Editions such as Home, Professional, Education and Enterprise target different users. It is sold as a retail product and licensed to manufacturers who preinstall it. Every current member of the family is based on Windows NT, whose first version, Windows NT 3.1, targeted servers and corporate workstations. Windows is the most widely used desktop operating system, according to Wikipedia, which gives a 77% desktop market share and about 74% of Windows desktops on Windows 11 as of October 2026. It is proprietary software, not open source.",
+    "origin_history": "Windows 1.0 was released on 20 November 1985 as a graphical shell for MS-DOS, a response to growing interest in graphical user interfaces. Windows 2.0 followed in December 1987, and the 1990 release of Windows 3.0 drove the product's market success. The NT line, begun with Windows NT 3.1, became the base for every current Windows version. Windows 11 is the most recent desktop release named in the sources read.",
+    "core_concepts": [
+      {
+        "term": "Windows NT",
+        "explanation": "The kernel and architecture lineage that all current Windows versions share."
+      },
+      {
+        "term": "Editions",
+        "explanation": "Variants for home, professional, education and enterprise use."
+      },
+      {
+        "term": "Windows Server",
+        "explanation": "The server product line sharing the same NT base."
+      },
+      {
+        "term": "Win32 and Windows API",
+        "explanation": "The application programming interface most Windows software targets."
+      },
+      {
+        "term": "Registry",
+        "explanation": "A hierarchical configuration database used by the system and applications."
+      }
+    ],
+    "architecture": "Windows NT has a layered architecture with a kernel, a hardware abstraction layer, executive services and user-mode subsystems. Applications call the Windows API, which is implemented by user-mode libraries over native system calls. Configuration is stored in the registry and services are managed by a service control manager.",
+    "how_it_works": "After boot, the kernel starts session and service processes, and the shell provides the graphical environment. Applications run as processes with access tokens that determine what they can do, and services run in the background. Updates are delivered through Windows Update and, in managed environments, by management tooling.",
+    "applications": [
+      "Desktop and laptop computing",
+      "Enterprise workstations and servers",
+      "Embedded and IoT devices through Windows IoT",
+      "Gaming and general consumer use"
+    ],
+    "advantages": [
+      "Very broad application and hardware compatibility",
+      "Dominant desktop market share, so most commercial software supports it",
+      "Extensive enterprise management tooling",
+      "Long backward-compatibility record"
+    ],
+    "limitations": [
+      "Proprietary and licensed, with source not generally available",
+      "Licence cost is bundled into hardware or paid separately",
+      "Many server and container tools are Linux-first",
+      "A large installed base makes it a frequent malware target"
+    ],
+    "ecosystem": "Microsoft publishes documentation on Microsoft Learn, and a large third-party software and driver ecosystem targets the Windows API. PowerShell is the scripting shell used in the example here.",
+    "alternatives": [
+      "macos",
+      "ubuntu",
+      "freebsd"
+    ],
+    "example_code": {
+      "language": "powershell",
+      "caption": "Show the product name and version, list some running services.",
+      "code": "Get-ComputerInfo -Property WindowsProductName, OsVersion\nGet-Service | Where-Object Status -eq 'Running' | Select-Object -First 5"
+    },
+    "configuration_example": {
+      "file": "(command)",
+      "language": "bat",
+      "caption": "Read the product name from the registry.",
+      "code": "reg query \"HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\" /v ProductName"
+    },
+    "learning_resources": [
+      {
+        "title": "Windows (Microsoft)",
+        "url": "https://www.microsoft.com/windows"
+      },
+      {
+        "title": "Windows documentation",
+        "url": "https://learn.microsoft.com/en-us/windows/"
+      }
+    ],
+    "meta": {
+      "first_release": "1985-11-20",
+      "maintenance_status": "active",
+      "license": "Proprietary commercial software",
+      "primary_language": null,
+      "official_url": "https://www.microsoft.com/windows",
+      "documentation_url": "https://learn.microsoft.com/en-us/windows/",
+      "repository_url": null,
+      "deployment_models": [
+        "bare metal",
+        "virtual machine",
+        "cloud image",
+        "embedded"
+      ]
+    },
+    "sources": [
+      {
+        "title": "Microsoft Windows (Wikipedia)",
+        "url": "https://en.wikipedia.org/wiki/Microsoft_Windows",
+        "kind": "wikipedia",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Windows documentation",
+        "url": "https://learn.microsoft.com/en-us/windows/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "Current build numbers not verified.",
+      "The primary language is left null."
+    ],
+    "versions": [],
+    "as_of": "2026-12-02"
+  },
+  {
+    "slug": "macos",
+    "name": "macOS",
+    "category": "os",
+    "summary": "macOS is Apple's proprietary Unix operating system for Mac computers, derived from NeXT's OPENSTEP and FreeBSD, and the base from which Apple's other operating systems derive.",
+    "subcategory": "proprietary operating system",
+    "description": "macOS, previously called OS X and originally Mac OS X, is a proprietary Unix operating system developed by Apple for its Mac computers. It is derived from OPENSTEP for Mach and FreeBSD, and Apple's other contemporary operating systems, including iOS, iPadOS, watchOS, tvOS and visionOS, are derivatives of it. Its kernel is XNU, a hybrid design, and its user interface is Aqua. Wikipedia notes that all releases from Mac OS X Leopard onward, except OS X Lion, are UNIX 03 certified. It has run on PowerPC, Intel and Apple silicon processors. It is proprietary with some open-source components, so it is not a Linux distribution and does not share the Linux kernel.",
+    "origin_history": "Mac OS X succeeded the classic Mac OS, the primary Macintosh system from 1984 to 2001. Its architecture came from NeXT's NeXTSTEP after Apple acquired NeXT, which also brought Steve Jobs back to Apple. Mac OS X 10.0 was released on 24 March 2001. The major version number stayed at 10 for almost two decades; since 2020 Apple has incremented the major version. Wikipedia reports macOS 27 as the most recent release as of 2026, and that support for Intel-based Macs ended with it.",
+    "core_concepts": [
+      {
+        "term": "XNU kernel",
+        "explanation": "A hybrid kernel combining Mach and BSD components."
+      },
+      {
+        "term": "Darwin",
+        "explanation": "The open-source core of the system, including FreeBSD-derived code."
+      },
+      {
+        "term": "Aqua",
+        "explanation": "The graphical user interface of macOS."
+      },
+      {
+        "term": "Apple silicon",
+        "explanation": "The ARM processors supported since macOS Big Sur."
+      },
+      {
+        "term": "UNIX 03 certification",
+        "explanation": "Most releases since Leopard are certified to the Single UNIX Specification."
+      }
+    ],
+    "architecture": "macOS layers the Aqua interface and Apple frameworks over a Unix core. The XNU hybrid kernel combines Mach and BSD functionality, and the Darwin base provides POSIX-compatible system services and command-line tools. Applications use Apple's frameworks, with launchd managing system and user services.",
+    "how_it_works": "At boot, the firmware loads the kernel, which starts launchd as the first process; launchd then starts daemons and agents defined by property-list files. Applications run in sandboxes with permission prompts for protected resources. System updates are delivered by Apple, and each major release is named and numbered.",
+    "applications": [
+      "Desktop and laptop computing",
+      "Software development, notably for Apple platforms",
+      "Creative and media production",
+      "Unix command-line development on a consumer machine"
+    ],
+    "advantages": [
+      "Certified Unix environment with a polished desktop",
+      "Tight integration with Apple hardware and platforms",
+      "Primary platform for developing iOS and other Apple apps",
+      "Consistent software update path"
+    ],
+    "limitations": [
+      "Proprietary and restricted to Apple hardware",
+      "Hardware and software lifecycle controlled by one vendor",
+      "Intel Mac support has ended in the latest release, per Wikipedia",
+      "Container tooling relies on virtual machines because the kernel is not Linux"
+    ],
+    "ecosystem": "Developers use Apple's tools and frameworks, and many open-source Unix tools are installed through community package managers (a community convention). Apple publishes release notes and developer documentation. Other Apple operating systems derive from macOS.",
+    "alternatives": [
+      "windows",
+      "ubuntu",
+      "freebsd"
+    ],
+    "example_code": {
+      "language": "bash",
+      "caption": "Show the macOS version, CPU and a few launchd jobs.",
+      "code": "sw_vers\nsysctl -n machdep.cpu.brand_string\nlaunchctl list | head -5"
+    },
+    "configuration_example": {
+      "file": "~/Library/LaunchAgents/com.example.job.plist",
+      "language": "xml",
+      "caption": "A launchd agent that runs a command at login.",
+      "code": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<plist version=\"1.0\">\n<dict>\n  <key>Label</key><string>com.example.job</string>\n  <key>ProgramArguments</key><array><string>/usr/bin/true</string></array>\n  <key>RunAtLoad</key><true/>\n</dict>\n</plist>"
+    },
+    "learning_resources": [
+      {
+        "title": "macOS (Apple)",
+        "url": "https://www.apple.com/macos/"
+      },
+      {
+        "title": "macOS release notes",
+        "url": "https://developer.apple.com/documentation/macos-release-notes"
+      }
+    ],
+    "meta": {
+      "first_release": "2001-03-24",
+      "maintenance_status": "active",
+      "license": "Proprietary, with open-source components",
+      "primary_language": null,
+      "official_url": "https://www.apple.com/macos/",
+      "documentation_url": "https://developer.apple.com/documentation/macos-release-notes",
+      "repository_url": null,
+      "deployment_models": [
+        "bare metal",
+        "virtual machine"
+      ]
+    },
+    "sources": [
+      {
+        "title": "macOS (Wikipedia)",
+        "url": "https://en.wikipedia.org/wiki/MacOS",
+        "kind": "wikipedia",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "macOS release notes",
+        "url": "https://developer.apple.com/documentation/macos-release-notes",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "The newest macOS version and its release date are taken from Wikipedia only.",
+      "launchd details come from general knowledge, not a fetched Apple page."
+    ],
+    "versions": [],
+    "as_of": "2026-12-02"
+  },
+  {
+    "slug": "systemd",
+    "name": "systemd",
+    "category": "os",
+    "summary": "systemd is a Linux system and service manager whose main component is an init system that boots user space, alongside daemons for logging, device, login and network management.",
+    "subcategory": "init system and service manager",
+    "description": "systemd is a software suite for system and service management on Linux. Its main component is an init system that bootstraps user space and manages processes, and it also provides daemons and utilities for device management, login management, network connection management and event logging. It replaced Sysvinit and other init systems in most Linux distributions after 2015 by offering parallel start-up and centralised dependency-based management of services and mount points. Critics argue it suffers from feature creep, reduces interoperability with non-Linux Unix systems because it does not run on BSD or Solaris, and enlarges the attack surface. Some small distributions therefore use OpenRC or SysVinit instead.",
+    "origin_history": "Lennart Poettering and Kay Sievers, then at Red Hat, began the project in 2010 to replace the System V init, and an April 2010 blog post titled Rethinking PID 1 introduced an early version. Fedora Linux became the first major distribution to enable it by default in May 2011, replacing Upstart. Arch Linux made it the default in October 2012, and Debian 8 adopted it in April 2015 after a Technical Committee vote. It is licensed under the LGPL 2.1 or later.",
+    "core_concepts": [
+      {
+        "term": "Unit",
+        "explanation": "A configuration file that describes a service, socket, mount, timer or other managed object."
+      },
+      {
+        "term": "Dependency ordering",
+        "explanation": "Units declare ordering and requirement relationships so that boot can run in parallel."
+      },
+      {
+        "term": "Targets",
+        "explanation": "Named groups of units that stand in for runlevels, such as multi-user.target."
+      },
+      {
+        "term": "journald",
+        "explanation": "The logging daemon that collects structured logs from services."
+      },
+      {
+        "term": "cgroups",
+        "explanation": "Services are tracked using Linux control groups, so all of a service's processes can be managed together."
+      }
+    ],
+    "architecture": "systemd runs as PID 1 and is a suite of cooperating binaries and daemons rather than one program. Units are described in declarative files and loaded from system and user directories, with drop-in files able to override settings. It depends on Linux-specific kernel features, including control groups, and so does not run on other kernels.",
+    "how_it_works": "After the kernel starts PID 1, systemd reads unit files, builds a dependency graph and activates the default target, starting independent units in parallel. Services can be socket- or bus-activated so they start on first use. The systemctl tool controls units at run time and journalctl reads logs. Resource limits and sandboxing options in unit files are enforced through kernel features.",
+    "applications": [
+      "Service management on most mainstream Linux distributions",
+      "Defining timers instead of cron jobs",
+      "Per-service resource limits and sandboxing",
+      "Boot and login session management"
+    ],
+    "advantages": [
+      "Parallel, dependency-aware boot",
+      "Declarative unit files are consistent across distributions",
+      "Integrated logging and service supervision",
+      "Built-in resource control through cgroups"
+    ],
+    "limitations": [
+      "Tied to Linux and not portable to BSD or Solaris",
+      "A broad feature set concentrates many roles in one project",
+      "Debated by parts of the community on design grounds",
+      "Large attack surface compared with minimal init systems"
+    ],
+    "ecosystem": "Almost all mainstream distributions ship it, and administrators write unit files and drop-ins as a common practice. Alternative init systems such as OpenRC and SysVinit remain in use on a few distributions. Documentation is on systemd.io and in the freedesktop.org manual pages.",
+    "alternatives": [],
+    "example_code": {
+      "language": "ini",
+      "caption": "A service unit that runs a web application and restarts it on failure.",
+      "code": "[Unit]\nDescription=Example web app\nAfter=network-online.target\nWants=network-online.target\n\n[Service]\nExecStart=/usr/local/bin/webapp --port 8080\nRestart=on-failure\nUser=webapp\n\n[Install]\nWantedBy=multi-user.target"
+    },
+    "configuration_example": {
+      "file": "/etc/systemd/system/webapp.service.d/override.conf",
+      "language": "ini",
+      "caption": "A drop-in that adds limits without editing the unit.",
+      "code": "[Service]\nMemoryMax=512M\nNoNewPrivileges=yes"
+    },
+    "learning_resources": [
+      {
+        "title": "systemd project site",
+        "url": "https://systemd.io/"
+      },
+      {
+        "title": "systemd manual",
+        "url": "https://www.freedesktop.org/software/systemd/man/latest/systemd.html"
+      }
+    ],
+    "meta": {
+      "first_release": "2010",
+      "maintenance_status": "active",
+      "license": "LGPL-2.1-or-later",
+      "primary_language": "C",
+      "official_url": "https://systemd.io/",
+      "documentation_url": "https://www.freedesktop.org/software/systemd/man/latest/systemd.html",
+      "repository_url": null,
+      "deployment_models": [
+        "bare metal",
+        "virtual machine",
+        "container image"
+      ]
+    },
+    "sources": [
+      {
+        "title": "systemd (Wikipedia)",
+        "url": "https://en.wikipedia.org/wiki/Systemd",
+        "kind": "wikipedia",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "systemd README",
+        "url": "https://raw.githubusercontent.com/systemd/systemd/main/README.md",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "systemd LGPL 2.1 licence file",
+        "url": "https://raw.githubusercontent.com/systemd/systemd/main/LICENSE.LGPL2.1",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "Current systemd version not verified.",
+      "The LGPL-2.1-or-later wording is from Wikipedia; the repository holds an LGPL 2.1 licence file, but the full licence structure (some files under other licences) was not read.",
+      "The primary language is stated from general knowledge."
+    ],
+    "versions": [],
+    "as_of": "2026-12-02"
+  },
+  {
+    "slug": "glibc",
+    "name": "glibc",
+    "category": "os",
+    "summary": "glibc is the GNU Project's implementation of the C standard library, wrapping Linux system calls and providing the core libraries for the GNU system and most Linux distributions.",
+    "subcategory": "C standard library",
+    "description": "The GNU C Library, known as glibc, is the GNU Project's implementation of the C standard library. It wraps the system calls of the Linux kernel and other kernels for use by applications, and also directly supports C++. It provides foundational facilities such as open, read, write, malloc, printf, getaddrinfo, dlopen and pthread_create, along with ISO C11, POSIX and BSD APIs. It is free software under the LGPL, and most mainstream Linux distributions use it as their C library. It is also the library whose symbol-versioned ABI many pre-built binaries depend on, which is why a binary built against a newer glibc may fail on an older system. Alternatives such as musl trade some compatibility for size and simplicity.",
+    "origin_history": "The Free Software Foundation started glibc in the 1980s for the GNU operating system; Wikipedia gives 1987 as the first release year, with Roland McGrath as author and Ulrich Drepper as the author of most contributions. The licence has been LGPL-2.1-or-later since version 2.2.4 in 2001. Version 2.0 appeared in January 1997, as shown in the project's version history.",
+    "core_concepts": [
+      {
+        "term": "System call wrappers",
+        "explanation": "Functions that call into the kernel on behalf of applications."
+      },
+      {
+        "term": "Dynamic loader",
+        "explanation": "The component that loads shared libraries and resolves symbols at program start."
+      },
+      {
+        "term": "Symbol versioning",
+        "explanation": "A mechanism that keeps old binaries working while newer interfaces are added."
+      },
+      {
+        "term": "NSS",
+        "explanation": "The name service switch used to look up hosts and users from multiple sources."
+      },
+      {
+        "term": "POSIX threads",
+        "explanation": "The pthread interface for multithreaded programs."
+      }
+    ],
+    "architecture": "glibc is organised into the C library proper, the dynamic linker/loader, the math library and several auxiliary libraries. It sits between applications and the kernel, mapping standard C and POSIX calls onto system calls, and loads additional modules such as NSS plug-ins at run time.",
+    "how_it_works": "A dynamically linked program asks the loader at start-up to find and map the shared libraries it needs, resolving symbols using versioned names. When the program calls a function such as open, glibc prepares arguments and enters the kernel, then translates results and error codes back. Services like name resolution consult configuration such as nsswitch.conf.",
+    "applications": [
+      "Standard C library on most Linux distributions",
+      "Runtime for programs written in C, C++ and languages with C bindings",
+      "Providing POSIX and GNU extensions",
+      "Basis for building userland tools and toolchains"
+    ],
+    "advantages": [
+      "Broad standards coverage and compatibility",
+      "Mature, widely tested implementation",
+      "Maintained alongside the GNU toolchain",
+      "Binary compatibility across distributions that use it"
+    ],
+    "limitations": [
+      "Larger than minimal alternatives",
+      "Newer glibc versions can break binaries on older systems when they use newer symbols",
+      "LGPL terms apply to distribution of static linking",
+      "Not designed for small footprint use"
+    ],
+    "ecosystem": "Most mainstream Linux distributions ship glibc, while musl-based ones such as Alpine do not. Related community conventions include building on the oldest glibc you need to support. Documentation lives in the GNU C Library manual and the sourceware.org project page.",
+    "alternatives": [
+      "musl"
+    ],
+    "example_code": {
+      "language": "c",
+      "caption": "Print the glibc version at run time.",
+      "code": "#include <stdio.h>\n#include <gnu/libc-version.h>\n\nint main(void) {\n    printf(\"glibc %s\\n\", gnu_get_libc_version());\n    return 0;\n}"
+    },
+    "configuration_example": {
+      "file": "/etc/nsswitch.conf",
+      "language": "ini",
+      "caption": "How name lookups consult files and DNS.",
+      "code": "hosts: files dns\npasswd: files"
+    },
+    "learning_resources": [
+      {
+        "title": "GNU C Library project",
+        "url": "https://sourceware.org/glibc/"
+      }
+    ],
+    "meta": {
+      "first_release": "1987",
+      "maintenance_status": "active",
+      "license": "LGPL-2.1-or-later",
+      "primary_language": "C",
+      "official_url": "https://sourceware.org/glibc/",
+      "documentation_url": null,
+      "repository_url": null,
+      "deployment_models": [
+        "embedded in distributions"
+      ]
+    },
+    "sources": [
+      {
+        "title": "glibc (Wikipedia)",
+        "url": "https://en.wikipedia.org/wiki/Glibc",
+        "kind": "wikipedia",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "GNU C Library project",
+        "url": "https://sourceware.org/glibc/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "Current glibc version not verified.",
+      "The GNU manual pages on gnu.org were unreachable, so no documentation URL is given.",
+      "That most Linux distributions ship glibc is common knowledge and not from a fetched page beyond the Wikipedia summary."
+    ],
+    "versions": [],
+    "as_of": "2026-12-02"
+  },
+  {
+    "slug": "musl",
+    "name": "musl libc",
+    "category": "os",
+    "summary": "musl is a small, standards-focused C standard library for Linux-based systems, MIT licensed and designed for static linking, and the default libc of Alpine Linux.",
+    "subcategory": "C standard library",
+    "description": "musl is a C standard library for operating systems based on the Linux kernel, released under the MIT licence. Rich Felker wrote it to be a clean, efficient and standards-conformant implementation. It was designed from scratch to allow efficient static linking and to avoid race conditions and failure on resource exhaustion, and its dynamic runtime is a single file with a stable ABI. It claims compatibility with POSIX 2008 and C11 and implements many widely used non-standard Linux, BSD and glibc functions. Distributions that use it include Alpine Linux, OpenWrt, Void Linux, Chimera Linux and Gentoo as an option. Programs built for glibc may need adaptation or compatibility shims.",
+    "origin_history": "Wikipedia dates musl's first release to 11 February 2011, and attributes its development to Rich Felker and others. Its licence is the MIT licence, so, unlike glibc's LGPL, it does not require distributors of statically linked applications to provide relinkable object files. Version 1.2.1 introduced the mallocng allocator, replacing a dlmalloc-like one. The latest version listed by Wikipedia is 1.2.6, dated 20 March 2026.",
+    "core_concepts": [
+      {
+        "term": "Static linking",
+        "explanation": "Programs can be linked into a single self-contained binary without much size overhead."
+      },
+      {
+        "term": "Stable ABI",
+        "explanation": "The dynamic runtime is a single file with a stable ABI, allowing safe updates."
+      },
+      {
+        "term": "Standards conformance",
+        "explanation": "The library aims at strict POSIX and C11 behaviour."
+      },
+      {
+        "term": "MIT licence",
+        "explanation": "A permissive licence that does not impose relinking obligations."
+      },
+      {
+        "term": "Compatibility shims",
+        "explanation": "Layers such as gcompat can help run glibc-linked binaries on musl systems."
+      }
+    ],
+    "architecture": "musl is a single library implementing the C standard library, POSIX interfaces and many extensions, and it includes the dynamic loader in the same shared object. It targets the Linux system-call interface and is designed so that statically linked programs are practical. It is not a drop-in replacement for glibc's ABI.",
+    "how_it_works": "Applications link against musl at build time, either statically or dynamically with a single runtime file. The library maps library calls onto Linux system calls with a smaller code base and simpler behaviour than glibc. A musl-gcc wrapper (provided in many distributions) lets a regular compiler produce musl-linked programs.",
+    "applications": [
+      "Alpine Linux and other small distributions",
+      "Statically linked single-binary deployments",
+      "Embedded Linux and routers",
+      "Toolchains that need predictable libc behaviour"
+    ],
+    "advantages": [
+      "Small and simple, with a permissive licence",
+      "Efficient static linking",
+      "Conformance-focused design",
+      "Stable ABI for the dynamic runtime"
+    ],
+    "limitations": [
+      "Not binary-compatible with glibc, so some prebuilt software does not run",
+      "Some glibc-specific behaviours or extensions are missing or differ",
+      "Less commonly tested by upstream projects than glibc",
+      "Fewer Linux-specific features than glibc offers"
+    ],
+    "ecosystem": "Alpine Linux uses musl as its libc and OpenWrt and several small distributions do likewise. Compatibility layers such as gcompat exist for glibc binaries.",
+    "alternatives": [
+      "glibc"
+    ],
+    "example_code": {
+      "language": "bash",
+      "caption": "Build a statically linked program with the musl-gcc wrapper.",
+      "code": "musl-gcc -static -o hello hello.c\nfile hello\n./hello"
+    },
+    "configuration_example": null,
+    "learning_resources": [
+      {
+        "title": "musl libc",
+        "url": "https://musl.libc.org/"
+      }
+    ],
+    "meta": {
+      "first_release": "2011-02-11",
+      "maintenance_status": "active",
+      "license": "MIT",
+      "primary_language": "C",
+      "official_url": "https://musl.libc.org/",
+      "documentation_url": null,
+      "repository_url": null,
+      "deployment_models": [
+        "embedded in distributions"
+      ]
+    },
+    "versions": [
+      {
+        "version": "1.2.6",
+        "released": "2026-03-20",
+        "note": "Latest release stated by Wikipedia's infobox; not re-read at musl.libc.org."
+      }
+    ],
+    "sources": [
+      {
+        "title": "musl (Wikipedia)",
+        "url": "https://en.wikipedia.org/wiki/Musl",
+        "kind": "wikipedia",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "musl COPYRIGHT file",
+        "url": "https://git.musl-libc.org/cgit/musl/plain/COPYRIGHT",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "musl libc",
+        "url": "https://musl.libc.org/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "musl-gcc availability varies by distribution."
+    ],
+    "as_of": "2026-12-02"
+  },
+  {
+    "slug": "busybox",
+    "name": "BusyBox",
+    "category": "os",
+    "summary": "BusyBox combines tiny versions of many Unix utilities into a single executable, and is the de facto core user-space toolset of embedded Linux and container images such as Alpine.",
+    "subcategory": "Unix utilities collection",
+    "description": "BusyBox is an implementation of many Unix commands in a single executable file. It runs in various POSIX environments, including Linux, Android and FreeBSD, although many tools are designed around Linux kernel interfaces. It was created for embedded systems with very limited resources, and its authors call it the Swiss Army knife of embedded Linux: one binary stands in for the basic functions of more than 300 common commands. Each applet is selected by the name it is invoked with, usually through symbolic links, and the build can include only the applets needed. It is released under GPL version 2 only. BusyBox is a collection of simplified tools, not a replacement for every GNU option.",
+    "origin_history": "Bruce Perens wrote BusyBox in 1995 and declared it complete for his purposes in 1996. It originally aimed to put a complete bootable system on a single floppy disk that could serve as both a rescue disk and an installer for Debian. Enrique Zanardi maintained it until early 1998, when Dave Cinege took it over for the Linux Router Project, and Erik Andersen of Lineo was official maintainer from December 1999 to March 2006.",
+    "core_concepts": [
+      {
+        "term": "Applets",
+        "explanation": "Each command is an applet inside the one binary."
+      },
+      {
+        "term": "Symlink dispatch",
+        "explanation": "The applet is chosen from the name used to invoke the binary."
+      },
+      {
+        "term": "Configurable build",
+        "explanation": "Only selected applets are compiled in, reducing size."
+      },
+      {
+        "term": "Ash shell",
+        "explanation": "BusyBox uses the Almquist shell as its shell."
+      },
+      {
+        "term": "Embedded focus",
+        "explanation": "Designed for small devices and installer environments."
+      }
+    ],
+    "architecture": "A single executable contains a table of applets, each a compact reimplementation of a standard tool, plus shared helper code. A configuration step chooses which applets and options are built. A shell, init and utilities for networking and file operations are among the applets.",
+    "how_it_works": "When started, the binary reads the name it was invoked as, looks it up in the applet table and runs that applet; if invoked as busybox, the first argument names the applet. Symbolic links from /bin and /sbin names to the binary make it appear as the separate commands. Sharing code across applets reduces total size.",
+    "applications": [
+      "Embedded Linux devices",
+      "Container base images such as Alpine Linux",
+      "Installers and rescue environments",
+      "Initramfs environments"
+    ],
+    "advantages": [
+      "Very small total footprint",
+      "One binary, simple to deploy",
+      "Configurable at build time",
+      "GPL-2.0 source is widely available"
+    ],
+    "limitations": [
+      "Applets support fewer options than GNU tools, so scripts may break",
+      "Some behaviours differ from GNU equivalents",
+      "GPL-2.0 only, with no later-version option",
+      "Not intended for full desktop or server userlands"
+    ],
+    "ecosystem": "BusyBox is the userland of Alpine Linux and many embedded Linux build systems. Community conventions include using it with a small libc such as musl. Documentation and source are on busybox.net.",
+    "alternatives": [
+      "bash"
+    ],
+    "example_code": {
+      "language": "bash",
+      "caption": "List applets and serve a directory over HTTP in the foreground.",
+      "code": "busybox --list | head\nbusybox httpd -f -p 8080 -h /srv/www"
+    },
+    "configuration_example": {
+      "file": "/etc/inittab",
+      "language": "ini",
+      "caption": "A BusyBox init table that runs a startup script and an interactive shell.",
+      "code": "::sysinit:/etc/init.d/rcS\n::respawn:-/bin/sh\n::ctrlaltdel:/sbin/reboot\n::shutdown:/bin/umount -a -r"
+    },
+    "learning_resources": [
+      {
+        "title": "BusyBox",
+        "url": "https://busybox.net/"
+      }
+    ],
+    "meta": {
+      "first_release": "1995",
+      "maintenance_status": "unknown",
+      "license": "GPL-2.0-only",
+      "primary_language": "C",
+      "official_url": "https://busybox.net/",
+      "documentation_url": null,
+      "repository_url": null,
+      "deployment_models": [
+        "embedded",
+        "container image",
+        "initramfs"
+      ]
+    },
+    "sources": [
+      {
+        "title": "BusyBox (Wikipedia)",
+        "url": "https://en.wikipedia.org/wiki/BusyBox",
+        "kind": "wikipedia",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "BusyBox LICENSE",
+        "url": "https://raw.githubusercontent.com/mirror/busybox/master/LICENSE",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "BusyBox",
+        "url": "https://busybox.net/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "Maintenance status not verified against recent releases or commits.",
+      "First release year follows Wikipedia (written in 1995; completed 1996).",
+      "Primary language is stated from general knowledge."
+    ],
+    "versions": [],
+    "as_of": "2026-12-02"
+  },
+  {
+    "slug": "bash",
+    "name": "Bash",
+    "category": "os",
+    "summary": "Bash, the Bourne Again SHell, is the GNU Project's command interpreter and scripting language, a superset of the Bourne shell and the default login shell of many Linux distributions.",
+    "subcategory": "shell and command language",
+    "description": "Bash is an interactive command interpreter and command language for Unix-like systems, created in 1989 by Brian Fox for the GNU Project and supported by the Free Software Foundation. It was designed as a completely free replacement for the Bourne shell and other proprietary Unix shells. Its syntax is a superset of the Bourne shell's, so most Bourne scripts run unmodified, and it borrows ideas from the C shell, tcsh and the Korn shell. It is used both interactively and to run shell scripts for automation, and it is the default login shell on many Linux distributions. Compared with minimal shells such as BusyBox's ash, Bash has more features, which also means that Bash-specific scripts are less portable.",
+    "origin_history": "Brian Fox created Bash in 1989 for the GNU Project; Wikipedia gives 8 June 1989 as its first release. Chet Ramey became the developer who maintains it. Releases from version 4.0 are licensed under GPL-3.0-or-later; versions 1.11 to 3.2 were GPL-2.0-or-later, and 0.99 to 1.05 were GPL-1.0-or-later.",
+    "core_concepts": [
+      {
+        "term": "Pipelines",
+        "explanation": "Commands are connected so that the output of one becomes the input of the next."
+      },
+      {
+        "term": "Variables and expansions",
+        "explanation": "Parameters, command substitution and globbing are expanded before commands run."
+      },
+      {
+        "term": "Exit status",
+        "explanation": "Every command returns a status that scripts can test."
+      },
+      {
+        "term": "Job control",
+        "explanation": "Interactive use includes background and suspended jobs."
+      },
+      {
+        "term": "Readline and history",
+        "explanation": "Line editing and command history in interactive mode."
+      }
+    ],
+    "architecture": "Bash is a single program with an interactive front end using the readline library and a script interpreter. It parses a line into commands, performs expansions in a defined order, sets up redirections and then runs built-ins directly or starts external programs as processes. It can be used as a login shell or invoked to run a script.",
+    "how_it_works": "For each command line, Bash tokenizes the input, expands variables, command substitutions and globs, applies redirections, and either executes a built-in or forks and executes a program. Control structures such as if, for and case are interpreted by the shell. Startup files such as .bashrc are read according to whether the shell is a login or interactive shell.",
+    "applications": [
+      "Interactive command line on Linux and other Unix-like systems",
+      "Automation scripts and glue code",
+      "Build and deployment scripts",
+      "System administration tasks"
+    ],
+    "advantages": [
+      "Ubiquitous on Unix-like systems",
+      "Compatible with most Bourne shell scripts",
+      "Rich interactive features",
+      "Free software under GPL"
+    ],
+    "limitations": [
+      "Quoting and word-splitting rules cause common script bugs",
+      "Not suited to complex data structures or large programs",
+      "Bash-specific features are not portable to POSIX sh",
+      "Slower than compiled programs for heavy computation"
+    ],
+    "ecosystem": "Chet Ramey's Bash page documents the current maintainer's releases and the GNU Bash manual documents its behaviour. Many systems also provide a smaller sh, so portable scripts target POSIX sh rather than Bash.",
+    "alternatives": [
+      "busybox"
+    ],
+    "example_code": {
+      "language": "bash",
+      "caption": "Compress each log file in the current directory, failing on errors.",
+      "code": "#!/usr/bin/env bash\nset -euo pipefail\nfor f in *.log; do\n  [[ -e $f ]] || continue\n  gzip -- \"$f\"\ndone"
+    },
+    "configuration_example": {
+      "file": "~/.bashrc",
+      "language": "bash",
+      "caption": "History settings read by interactive shells.",
+      "code": "export HISTSIZE=10000\nshopt -s histappend\nPROMPT_COMMAND='history -a'"
+    },
+    "learning_resources": [
+      {
+        "title": "Bash home page (Chet Ramey)",
+        "url": "https://tiswww.case.edu/php/chet/bash/bashtop.html"
+      }
+    ],
+    "meta": {
+      "first_release": "1989-06-08",
+      "maintenance_status": "active",
+      "license": "GPL-3.0-or-later (version 4.0 and later)",
+      "primary_language": "C",
+      "official_url": "https://tiswww.case.edu/php/chet/bash/bashtop.html",
+      "documentation_url": null,
+      "repository_url": null,
+      "deployment_models": [
+        "embedded in distributions"
+      ]
+    },
+    "sources": [
+      {
+        "title": "Bash (Unix shell) (Wikipedia)",
+        "url": "https://en.wikipedia.org/wiki/Bash_(Unix_shell)",
+        "kind": "wikipedia",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Bash home page",
+        "url": "https://tiswww.case.edu/php/chet/bash/bashtop.html",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "Current Bash version not verified.",
+      "gnu.org pages were unreachable from this environment, so the GNU manual is not linked.",
+      "The primary language is stated from general knowledge."
+    ],
+    "versions": [],
+    "as_of": "2026-12-02"
+  },
+  {
+    "slug": "selinux",
+    "name": "SELinux",
+    "category": "security",
+    "summary": "SELinux is a Linux kernel security module that provides mandatory access control policies, confining programs and services independently of ordinary file permissions.",
+    "subcategory": "mandatory access control",
+    "description": "Security-Enhanced Linux (SELinux) is a Linux kernel security module that supports access control security policies, including mandatory access control (MAC). It is a set of kernel modifications and user-space tools added to various Linux distributions. Its architecture separates the enforcement of security decisions from the security policy, and it confines user programs and system services as well as access to files and network resources. This mechanism operates independently of traditional discretionary Unix permissions and has no concept of an all-powerful root superuser. It limits what a faulty or compromised daemon can do. It is enabled by default in Fedora, and its policy is a serious configuration task that administrators must learn.",
+    "origin_history": "SELinux was developed by the United States National Security Agency (NSA) and Red Hat; its key concepts trace back to earlier NSA projects. Wikipedia gives its first release as 22 December 2000. It is released under the GNU GPL. Fedora enables it by default, and it is integrated into the mainline Linux kernel as a security module.",
+    "core_concepts": [
+      {
+        "term": "Mandatory access control",
+        "explanation": "Policy set by the administrator decides access, not just file owners."
+      },
+      {
+        "term": "Labels and contexts",
+        "explanation": "Every process and object has a security context used in policy decisions."
+      },
+      {
+        "term": "Type enforcement",
+        "explanation": "Policy rules allow specific domains to act on specific types."
+      },
+      {
+        "term": "Modes",
+        "explanation": "Enforcing applies policy; permissive logs violations without blocking."
+      },
+      {
+        "term": "Policy",
+        "explanation": "A set of rules, commonly the targeted policy that confines selected services."
+      }
+    ],
+    "architecture": "SELinux has an in-kernel enforcement part, implemented as a Linux security module, and user-space tools and policy. The kernel asks the security server for decisions at access points and caches results, and the policy loaded from disk defines allowed interactions. Separating enforcement from policy is an explicit design goal.",
+    "how_it_works": "Files and processes carry security contexts. When a process requests an access, the kernel's SELinux hooks check the policy for whether the process's domain may perform the operation on the object's type. Denials are logged, and administrators adjust contexts or policy, using tools such as restorecon, semanage and audit log analysis.",
+    "applications": [
+      "Confining network services on enterprise Linux systems",
+      "Hardening servers and containers",
+      "Compliance-driven environments",
+      "Limiting the damage from compromised daemons"
+    ],
+    "advantages": [
+      "Policy independent of user permissions",
+      "Confines compromised services",
+      "Mature and mainline in the kernel",
+      "Enabled by default on some distributions"
+    ],
+    "limitations": [
+      "Policy complexity and a steep learning curve",
+      "Misconfigured contexts cause hard-to-diagnose denials",
+      "Not available or not default on every distribution",
+      "Requires filesystem labelling support"
+    ],
+    "ecosystem": "SELinux is used heavily in Fedora and the RHEL family; Fedora uses it by default. The project publishes userspace tools on GitHub and a project site at selinuxproject.github.io. Community conventions include starting in permissive mode to build policy.",
+    "alternatives": [],
+    "example_code": {
+      "language": "bash",
+      "caption": "Check the mode, label a path and restore default labels.",
+      "code": "getenforce\nls -Z /var/www\nsudo semanage fcontext -a -t httpd_sys_content_t \"/srv/web(/.*)?\"\nsudo restorecon -Rv /srv/web"
+    },
+    "configuration_example": {
+      "file": "/etc/selinux/config",
+      "language": "ini",
+      "caption": "Set the mode and policy type applied at boot.",
+      "code": "SELINUX=enforcing\nSELINUXTYPE=targeted"
+    },
+    "learning_resources": [
+      {
+        "title": "SELinux Project",
+        "url": "https://selinuxproject.github.io/"
+      },
+      {
+        "title": "SELinux in the Linux kernel documentation",
+        "url": "https://docs.kernel.org/admin-guide/LSM/SELinux.html"
+      }
+    ],
+    "meta": {
+      "first_release": "2000-12-22",
+      "maintenance_status": "active",
+      "license": "GPL",
+      "primary_language": "C",
+      "official_url": "https://selinuxproject.github.io/",
+      "documentation_url": "https://docs.kernel.org/admin-guide/LSM/SELinux.html",
+      "repository_url": null,
+      "deployment_models": [
+        "embedded in distributions"
+      ]
+    },
+    "sources": [
+      {
+        "title": "Security-Enhanced Linux (Wikipedia)",
+        "url": "https://en.wikipedia.org/wiki/SELinux",
+        "kind": "wikipedia",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "SELinux userspace README",
+        "url": "https://raw.githubusercontent.com/SELinuxProject/selinux/main/README.md",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "SELinux in the kernel documentation",
+        "url": "https://docs.kernel.org/admin-guide/LSM/SELinux.html",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "Current userspace version not verified.",
+      "The primary language is stated from general knowledge.",
+      "No alternative (for example AppArmor) is listed because it is not in the registry."
+    ],
+    "versions": [],
+    "as_of": "2026-12-02"
+  }
+]

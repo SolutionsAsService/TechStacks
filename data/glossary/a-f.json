@@ -1,0 +1,1176 @@
+[
+ {
+  "slug": "abi",
+  "term": "ABI (application binary interface)",
+  "definition": "The binary-level contract between compiled program components or between a program and the operating system: data type sizes and layout, calling conventions, register use, symbol naming and system call numbers.",
+  "detail": "An ABI break means code compiled against one version no longer links or runs correctly against another, even when the source-level API is unchanged. Examples are the System V AMD64 ABI and the Linux kernel system call ABI.",
+  "technologies": [
+   "c",
+   "rust",
+   "linux-kernel",
+   "glibc"
+  ],
+  "see_also": [
+   "api",
+   "syscall",
+   "linker"
+  ],
+  "lessons": [
+   "operating-systems-internals",
+   "compiler-architecture"
+  ],
+  "sources": [
+   {
+    "title": "Application binary interface",
+    "url": "https://en.wikipedia.org/wiki/Application_binary_interface",
+    "kind": "wikipedia",
+    "accessed": "2026-12-02"
+   }
+  ]
+ },
+ {
+  "slug": "acid",
+  "term": "ACID",
+  "definition": "A set of four properties of database transactions: atomicity (all or nothing), consistency (constraints hold before and after), isolation (concurrent transactions do not see each other's partial work) and durability (committed data survives crashes).",
+  "detail": "Isolation is usually offered at several levels (such as read committed or serializable) that trade anomalies against concurrency. Durability is normally implemented with a write-ahead log.",
+  "technologies": [
+   "postgresql",
+   "mysql",
+   "sqlite"
+  ],
+  "see_also": [
+   "transaction",
+   "write-ahead-log",
+   "mvcc"
+  ],
+  "lessons": [
+   "database-internals",
+   "sql-in-practice"
+  ],
+  "sources": [
+   {
+    "title": "ACID",
+    "url": "https://en.wikipedia.org/wiki/ACID",
+    "kind": "wikipedia",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "PostgreSQL documentation: Transactions",
+    "url": "https://www.postgresql.org/docs/current/tutorial-transactions.html",
+    "kind": "official",
+    "accessed": "2026-12-02"
+   }
+  ]
+ },
+ {
+  "slug": "anycast",
+  "term": "Anycast",
+  "definition": "A routing arrangement in which the same IP address is announced from several locations and each packet is delivered to one of them, typically the topologically nearest by routing metric.",
+  "detail": "Anycast is used for DNS root and resolver services and by CDNs. Because routing can change mid-connection, long-lived stateful connections need care.",
+  "technologies": [
+   "bgp",
+   "dns",
+   "cloudflare"
+  ],
+  "see_also": [
+   "bgp",
+   "cdn",
+   "dns"
+  ],
+  "lessons": [
+   "networking-protocols"
+  ],
+  "sources": [
+   {
+    "title": "RFC 4786: Operation of Anycast Services",
+    "url": "https://www.rfc-editor.org/rfc/rfc4786",
+    "kind": "specification",
+    "accessed": "2026-12-02"
+   }
+  ]
+ },
+ {
+  "slug": "api",
+  "term": "API (application programming interface)",
+  "definition": "A defined interface through which one piece of software requests behaviour or data from another: the operations offered, their inputs and outputs, errors and behavioural rules, independent of how they are implemented.",
+  "detail": "The term covers library functions, operating system calls and network services. A web API is exposed over a protocol such as HTTP; stability of the interface is what lets both sides change independently.",
+  "technologies": [],
+  "see_also": [
+   "abi",
+   "rest",
+   "rpc",
+   "openapi"
+  ],
+  "lessons": [
+   "apis"
+  ],
+  "sources": [
+   {
+    "title": "API",
+    "url": "https://en.wikipedia.org/wiki/API",
+    "kind": "wikipedia",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "MDN: Introduction to web APIs",
+    "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Client-side_APIs/Introduction",
+    "kind": "official",
+    "accessed": "2026-12-02"
+   }
+  ]
+ },
+ {
+  "slug": "api-gateway",
+  "term": "API gateway",
+  "definition": "A server that sits in front of one or more backend services and acts as the single entry point for API requests, handling routing, authentication, rate limiting and request or response transformation.",
+  "detail": "A gateway is a specialised reverse proxy. Its position makes it convenient for cross-cutting policy and also a shared dependency whose failure affects every API behind it.",
+  "technologies": [
+   "kong",
+   "envoy",
+   "nginx"
+  ],
+  "see_also": [
+   "reverse-proxy",
+   "rate-limiting",
+   "load-balancer"
+  ],
+  "lessons": [
+   "apis",
+   "backend-architecture"
+  ],
+  "sources": [
+   {
+    "title": "Microservices.io: API Gateway pattern",
+    "url": "https://microservices.io/patterns/apigateway.html",
+    "kind": "other",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "API management",
+    "url": "https://en.wikipedia.org/wiki/API_management",
+    "kind": "wikipedia",
+    "accessed": "2026-12-02"
+   }
+  ]
+ },
+ {
+  "slug": "ast",
+  "term": "AST (abstract syntax tree)",
+  "definition": "A tree representation of the syntactic structure of source code in which each node stands for a construct such as an expression, statement or declaration, with punctuation and layout details left out.",
+  "detail": "Compilers, interpreters, linters, formatters and transpilers parse text into an AST, analyse or rewrite it, and then emit code or further representations.",
+  "technologies": [
+   "babel",
+   "swc",
+   "eslint",
+   "prettier",
+   "biome"
+  ],
+  "see_also": [
+   "compiler",
+   "transpiler",
+   "interpreter"
+  ],
+  "lessons": [
+   "compiler-architecture"
+  ],
+  "sources": [
+   {
+    "title": "Abstract syntax tree",
+    "url": "https://en.wikipedia.org/wiki/Abstract_syntax_tree",
+    "kind": "wikipedia",
+    "accessed": "2026-12-02"
+   }
+  ]
+ },
+ {
+  "slug": "b-tree",
+  "term": "B-tree",
+  "definition": "A self-balancing tree data structure that keeps keys sorted and stores many keys per node, so lookups, inserts and deletes take logarithmic time with few disk or page reads.",
+  "detail": "B-trees and the B+tree variant are the default index structure in most relational databases and in many file systems.",
+  "technologies": [
+   "postgresql",
+   "mysql",
+   "sqlite"
+  ],
+  "see_also": [
+   "database-index",
+   "lsm-tree"
+  ],
+  "lessons": [
+   "database-internals"
+  ],
+  "sources": [
+   {
+    "title": "B-tree",
+    "url": "https://en.wikipedia.org/wiki/B-tree",
+    "kind": "wikipedia",
+    "accessed": "2026-12-02"
+   }
+  ]
+ },
+ {
+  "slug": "bgp",
+  "term": "BGP (Border Gateway Protocol)",
+  "definition": "The path-vector routing protocol used between autonomous systems on the internet: each network announces which IP prefixes it can reach, and routers choose routes using path attributes and local policy.",
+  "detail": "BGP carries reachability, not performance, information, and it relies largely on operators to filter announcements correctly. Mistaken or malicious announcements can redirect traffic.",
+  "technologies": [
+   "bgp"
+  ],
+  "see_also": [
+   "anycast",
+   "dns"
+  ],
+  "lessons": [
+   "networking-protocols"
+  ],
+  "sources": [
+   {
+    "title": "RFC 4271: A Border Gateway Protocol 4 (BGP-4)",
+    "url": "https://www.rfc-editor.org/rfc/rfc4271",
+    "kind": "specification",
+    "accessed": "2026-12-02"
+   }
+  ]
+ },
+ {
+  "slug": "blue-green-deployment",
+  "term": "Blue-green deployment",
+  "definition": "A release technique that keeps two production environments, one serving traffic and one idle; a new version is deployed to the idle one and traffic is switched over, with the old one kept for quick rollback.",
+  "detail": "The switch is typically done at a load balancer or router. Database schema changes need extra care because both environments may share one datastore.",
+  "technologies": [
+   "kubernetes"
+  ],
+  "see_also": [
+   "canary-release",
+   "load-balancer",
+   "ci-cd"
+  ],
+  "lessons": [
+   "ci-cd"
+  ],
+  "sources": [
+   {
+    "title": "Martin Fowler: BlueGreenDeployment",
+    "url": "https://martinfowler.com/bliki/BlueGreenDeployment.html",
+    "kind": "other",
+    "accessed": "2026-12-02"
+   }
+  ]
+ },
+ {
+  "slug": "bundler",
+  "term": "Bundler",
+  "definition": "A build tool that follows the import graph of a program and combines its modules and assets into one or a few output files, usually with minification, code splitting and tree shaking.",
+  "detail": "JavaScript bundlers exist because browsers historically loaded scripts poorly in large numbers and because source modules often need transformation before they run.",
+  "technologies": [
+   "webpack",
+   "rollup",
+   "esbuild",
+   "vite",
+   "turbopack"
+  ],
+  "see_also": [
+   "tree-shaking",
+   "transpiler",
+   "package-manager"
+  ],
+  "lessons": [
+   "frontend-architecture"
+  ],
+  "sources": [
+   {
+    "title": "webpack: Concepts",
+    "url": "https://webpack.js.org/concepts/",
+    "kind": "official",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Rollup documentation",
+    "url": "https://rollupjs.org/introduction/",
+    "kind": "official",
+    "accessed": "2026-12-02"
+   }
+  ]
+ },
+ {
+  "slug": "bytecode",
+  "term": "Bytecode",
+  "definition": "A compact, instruction-set-like representation of a program designed to be executed by a virtual machine or interpreter, or further compiled, rather than run directly by a physical processor.",
+  "detail": "Examples are Java class file bytecode run by the JVM, CPython bytecode and WebAssembly. Bytecode is portable across hardware that has a suitable VM.",
+  "technologies": [
+   "java",
+   "python"
+  ],
+  "see_also": [
+   "virtual-machine",
+   "jit",
+   "interpreter",
+   "compiler"
+  ],
+  "lessons": [
+   "compiler-architecture",
+   "programming-fundamentals"
+  ],
+  "sources": [
+   {
+    "title": "Bytecode",
+    "url": "https://en.wikipedia.org/wiki/Bytecode",
+    "kind": "wikipedia",
+    "accessed": "2026-12-02"
+   }
+  ]
+ },
+ {
+  "slug": "cache",
+  "term": "Cache",
+  "definition": "A smaller, faster store that keeps copies of data likely to be needed again so later requests can be served without repeating a slower operation such as a disk read, database query or remote fetch.",
+  "detail": "Caches exist at every level: CPU, operating system page cache, application, CDN and browser. The hard parts are deciding what to evict and when a cached copy is stale.",
+  "technologies": [
+   "redis",
+   "valkey"
+  ],
+  "see_also": [
+   "cdn",
+   "http-caching"
+  ],
+  "lessons": [
+   "how-computers-work",
+   "backend-architecture"
+  ],
+  "sources": [
+   {
+    "title": "Cache (computing)",
+    "url": "https://en.wikipedia.org/wiki/Cache_(computing)",
+    "kind": "wikipedia",
+    "accessed": "2026-12-02"
+   }
+  ]
+ },
+ {
+  "slug": "canary-release",
+  "term": "Canary release",
+  "definition": "A release technique that sends a small share of production traffic to a new version first, watches its behaviour, and widens the share only if it stays healthy.",
+  "detail": "Traffic can be split by percentage, user group or region. It limits the blast radius of a faulty release at the cost of running two versions side by side.",
+  "technologies": [
+   "kubernetes",
+   "envoy"
+  ],
+  "see_also": [
+   "blue-green-deployment",
+   "observability",
+   "ci-cd"
+  ],
+  "lessons": [
+   "ci-cd"
+  ],
+  "sources": [
+   {
+    "title": "Martin Fowler: CanaryRelease",
+    "url": "https://martinfowler.com/bliki/CanaryRelease.html",
+    "kind": "other",
+    "accessed": "2026-12-02"
+   }
+  ]
+ },
+ {
+  "slug": "cap-theorem",
+  "term": "CAP theorem",
+  "definition": "A result stating that a distributed data store cannot at once guarantee consistency (linearizability), availability of every request and tolerance to network partitions; when a partition occurs it must give up one of the first two.",
+  "detail": "The theorem is often misread as a three-way choice. Partitions are not optional in a real network, so the practical choice is behaviour during a partition. PACELC extends the discussion to the no-partition case.",
+  "technologies": [
+   "cassandra",
+   "cockroachdb"
+  ],
+  "see_also": [
+   "eventual-consistency",
+   "consensus",
+   "replication"
+  ],
+  "lessons": [
+   "distributed-systems-fundamentals"
+  ],
+  "sources": [
+   {
+    "title": "CAP theorem",
+    "url": "https://en.wikipedia.org/wiki/CAP_theorem",
+    "kind": "wikipedia",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Brewer, \"CAP Twelve Years Later\" (IEEE Computer, via InfoQ)",
+    "url": "https://www.infoq.com/articles/cap-twelve-years-later-how-the-rules-have-changed/",
+    "kind": "other",
+    "accessed": "2026-12-02"
+   }
+  ]
+ },
+ {
+  "slug": "cdn",
+  "term": "CDN (content delivery network)",
+  "definition": "A geographically distributed set of servers that cache and deliver content from locations close to users, reducing latency and load on the origin server.",
+  "detail": "CDNs commonly use DNS or anycast to direct a client to a nearby edge node and obey HTTP caching headers to decide what to store.",
+  "technologies": [
+   "cloudflare",
+   "nginx"
+  ],
+  "see_also": [
+   "http-caching",
+   "anycast",
+   "dns"
+  ],
+  "lessons": [
+   "how-the-web-works",
+   "cloud-infrastructure"
+  ],
+  "sources": [
+   {
+    "title": "Content delivery network",
+    "url": "https://en.wikipedia.org/wiki/Content_delivery_network",
+    "kind": "wikipedia",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "RFC 9111: HTTP Caching",
+    "url": "https://www.rfc-editor.org/rfc/rfc9111",
+    "kind": "specification",
+    "accessed": "2026-12-02"
+   }
+  ]
+ },
+ {
+  "slug": "cgroup",
+  "term": "cgroup (control group)",
+  "definition": "A Linux kernel feature that organises processes into hierarchical groups and applies accounting and resource limits (CPU, memory, I/O, process count) to each group.",
+  "detail": "Container runtimes use cgroups to enforce resource limits, and namespaces to limit what a container can see. The current interface is cgroup v2 with a single unified hierarchy.",
+  "technologies": [
+   "linux-kernel",
+   "docker",
+   "kubernetes",
+   "systemd"
+  ],
+  "see_also": [
+   "namespace",
+   "container",
+   "process"
+  ],
+  "lessons": [
+   "operating-systems-internals",
+   "docker-in-practice"
+  ],
+  "sources": [
+   {
+    "title": "Linux kernel documentation: Control Group v2",
+    "url": "https://docs.kernel.org/admin-guide/cgroup-v2.html",
+    "kind": "official",
+    "accessed": "2026-12-02"
+   }
+  ]
+ },
+ {
+  "slug": "ci-cd",
+  "term": "CI/CD",
+  "definition": "Continuous integration (merging and automatically building and testing changes frequently) together with continuous delivery or deployment (automatically preparing or releasing each passing change).",
+  "detail": "The pipeline definition usually lives in the repository alongside the code. Continuous delivery keeps a manual release gate; continuous deployment removes it.",
+  "technologies": [
+   "github-actions",
+   "jenkins",
+   "gitlab",
+   "argo-cd"
+  ],
+  "see_also": [
+   "gitops",
+   "blue-green-deployment",
+   "canary-release"
+  ],
+  "lessons": [
+   "ci-cd"
+  ],
+  "sources": [
+   {
+    "title": "Martin Fowler: Continuous Integration",
+    "url": "https://martinfowler.com/articles/continuousIntegration.html",
+    "kind": "other",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "CI/CD",
+    "url": "https://en.wikipedia.org/wiki/CI/CD",
+    "kind": "wikipedia",
+    "accessed": "2026-12-02"
+   }
+  ]
+ },
+ {
+  "slug": "circuit-breaker",
+  "term": "Circuit breaker",
+  "definition": "A resilience pattern in which calls to a failing dependency are stopped after repeated errors, failing fast for a period and then probing with trial calls before resuming normal traffic.",
+  "detail": "It prevents a slow or broken dependency from tying up threads and connections in its callers. Typical states are closed, open and half-open.",
+  "technologies": [
+   "envoy"
+  ],
+  "see_also": [
+   "rate-limiting",
+   "service-mesh"
+  ],
+  "lessons": [
+   "distributed-systems-fundamentals"
+  ],
+  "sources": [
+   {
+    "title": "Martin Fowler: CircuitBreaker",
+    "url": "https://martinfowler.com/bliki/CircuitBreaker.html",
+    "kind": "other",
+    "accessed": "2026-12-02"
+   }
+  ]
+ },
+ {
+  "slug": "compiler",
+  "term": "Compiler",
+  "definition": "A program that translates source code written in one language into another form, usually lower-level code such as machine code or bytecode, typically in stages that include parsing, analysis, optimisation and code generation.",
+  "detail": "Compilers may translate ahead of time or at run time (see JIT). A compiler differs from an interpreter in that it produces output to be executed later rather than executing the source directly.",
+  "technologies": [
+   "c",
+   "cpp",
+   "rust",
+   "go",
+   "java"
+  ],
+  "see_also": [
+   "ast",
+   "interpreter",
+   "jit",
+   "transpiler",
+   "linker"
+  ],
+  "lessons": [
+   "compiler-architecture",
+   "programming-fundamentals"
+  ],
+  "sources": [
+   {
+    "title": "Compiler",
+    "url": "https://en.wikipedia.org/wiki/Compiler",
+    "kind": "wikipedia",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "LLVM: Architecture of the LLVM project (AOSA)",
+    "url": "https://aosabook.org/en/v1/llvm.html",
+    "kind": "other",
+    "accessed": "2026-12-02"
+   }
+  ]
+ },
+ {
+  "slug": "consensus",
+  "term": "Consensus",
+  "definition": "The problem, and the algorithms that solve it, of getting a set of distributed nodes to agree on a single value or sequence of values even when some nodes fail or messages are delayed.",
+  "detail": "Paxos and Raft solve it for crash faults; Byzantine fault tolerant protocols also handle nodes that behave arbitrarily. Consensus underlies replicated logs, leader election and coordination stores.",
+  "technologies": [
+   "etcd",
+   "zookeeper",
+   "cockroachdb",
+   "cometbft"
+  ],
+  "see_also": [
+   "raft",
+   "leader-election",
+   "replication",
+   "cap-theorem"
+  ],
+  "lessons": [
+   "distributed-systems-fundamentals"
+  ],
+  "sources": [
+   {
+    "title": "Consensus (computer science)",
+    "url": "https://en.wikipedia.org/wiki/Consensus_(computer_science)",
+    "kind": "wikipedia",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Ongaro and Ousterhout, \"In Search of an Understandable Consensus Algorithm\"",
+    "url": "https://raft.github.io/raft.pdf",
+    "kind": "paper",
+    "accessed": "2026-12-02"
+   }
+  ]
+ },
+ {
+  "slug": "container",
+  "term": "Container",
+  "definition": "An isolated process, or group of processes, that runs on a shared host kernel with its own view of the file system, process table and network, created with kernel features such as namespaces and cgroups.",
+  "detail": "A container shares the host kernel, unlike a virtual machine, so it starts quickly and has less overhead but a weaker isolation boundary. A container is run from a container image.",
+  "technologies": [
+   "docker",
+   "podman",
+   "containerd",
+   "kubernetes"
+  ],
+  "see_also": [
+   "container-image",
+   "namespace",
+   "cgroup",
+   "virtual-machine",
+   "microvm"
+  ],
+  "lessons": [
+   "docker-in-practice",
+   "operating-systems-internals"
+  ],
+  "sources": [
+   {
+    "title": "OS-level virtualization",
+    "url": "https://en.wikipedia.org/wiki/OS-level_virtualization",
+    "kind": "wikipedia",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Kubernetes documentation: Containers",
+    "url": "https://kubernetes.io/docs/concepts/containers/",
+    "kind": "official",
+    "accessed": "2026-12-02"
+   }
+  ]
+ },
+ {
+  "slug": "container-image",
+  "term": "Container image",
+  "definition": "An immutable, layered package containing a file system snapshot, configuration and metadata needed to start a container, distributed through a registry and addressed by tag or content digest.",
+  "detail": "The Open Container Initiative image specification standardises the format, so one image can be built by one tool and run by another.",
+  "technologies": [
+   "docker",
+   "podman",
+   "harbor"
+  ],
+  "see_also": [
+   "container",
+   "container-orchestration"
+  ],
+  "lessons": [
+   "docker-in-practice"
+  ],
+  "sources": [
+   {
+    "title": "Docker documentation: What is an image?",
+    "url": "https://docs.docker.com/get-started/docker-concepts/the-basics/what-is-an-image/",
+    "kind": "official",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "OCI Image Format Specification",
+    "url": "https://specs.opencontainers.org/image-spec/",
+    "kind": "specification",
+    "accessed": "2026-12-02"
+   }
+  ]
+ },
+ {
+  "slug": "container-orchestration",
+  "term": "Container orchestration",
+  "definition": "Automation of the deployment, scheduling, scaling, networking and health management of many containers across a cluster of machines.",
+  "detail": "Kubernetes is the most widely deployed orchestrator; Nomad is another. Orchestrators reconcile a declared desired state against the observed state.",
+  "technologies": [
+   "kubernetes",
+   "nomad",
+   "k3s"
+  ],
+  "see_also": [
+   "container",
+   "pod",
+   "gitops"
+  ],
+  "lessons": [
+   "kubernetes-in-depth"
+  ],
+  "sources": [
+   {
+    "title": "Container orchestration",
+    "url": "https://en.wikipedia.org/wiki/Container_orchestration",
+    "kind": "wikipedia",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Kubernetes documentation: Overview",
+    "url": "https://kubernetes.io/docs/concepts/overview/",
+    "kind": "official",
+    "accessed": "2026-12-02"
+   }
+  ]
+ },
+ {
+  "slug": "cookie",
+  "term": "Cookie (HTTP)",
+  "definition": "A small piece of state that a server sends in a Set-Cookie header and a browser stores and returns in later requests to the same site, used for sessions, preferences and tracking.",
+  "detail": "Attributes such as Secure, HttpOnly and SameSite limit how a cookie is sent and exposed to scripts.",
+  "technologies": [
+   "http"
+  ],
+  "see_also": [
+   "csrf",
+   "xss",
+   "http"
+  ],
+  "lessons": [
+   "how-the-web-works",
+   "security-engineering"
+  ],
+  "sources": [
+   {
+    "title": "RFC 6265: HTTP State Management Mechanism",
+    "url": "https://www.rfc-editor.org/rfc/rfc6265",
+    "kind": "specification",
+    "accessed": "2026-12-02"
+   }
+  ]
+ },
+ {
+  "slug": "cors",
+  "term": "CORS (cross-origin resource sharing)",
+  "definition": "A browser mechanism based on HTTP headers by which a server states which other origins may read its responses, relaxing the same-origin policy for approved cross-origin requests.",
+  "detail": "The browser enforces CORS; it does not stop non-browser clients. Some requests trigger a preflight OPTIONS request first.",
+  "technologies": [
+   "http",
+   "javascript"
+  ],
+  "see_also": [
+   "xss",
+   "csrf",
+   "http"
+  ],
+  "lessons": [
+   "how-the-web-works",
+   "security-engineering"
+  ],
+  "sources": [
+   {
+    "title": "MDN: Cross-Origin Resource Sharing (CORS)",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS",
+    "kind": "official",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "WHATWG Fetch Standard",
+    "url": "https://fetch.spec.whatwg.org/",
+    "kind": "standard",
+    "accessed": "2026-12-02"
+   }
+  ]
+ },
+ {
+  "slug": "cqrs",
+  "term": "CQRS (command query responsibility segregation)",
+  "definition": "A pattern that uses separate models for updating information (commands) and reading it (queries), instead of one model for both.",
+  "detail": "The read side can be a denormalised store tuned for queries and fed from the write side, often through events. It adds complexity and eventual consistency and is not advisable for simple CRUD domains.",
+  "technologies": [],
+  "see_also": [
+   "event-sourcing",
+   "eventual-consistency",
+   "domain-driven-design"
+  ],
+  "lessons": [
+   "backend-architecture",
+   "distributed-systems-fundamentals"
+  ],
+  "sources": [
+   {
+    "title": "Martin Fowler: CQRS",
+    "url": "https://martinfowler.com/bliki/CQRS.html",
+    "kind": "other",
+    "accessed": "2026-12-02"
+   }
+  ]
+ },
+ {
+  "slug": "crdt",
+  "term": "CRDT (conflict-free replicated data type)",
+  "definition": "A data type designed so that replicas can be updated independently and concurrently, and any two replicas that have received the same updates converge to the same state without coordination.",
+  "detail": "CRDTs are state-based or operation-based and underpin some collaborative editors and eventually consistent stores. Convergence is guaranteed; whether the merged result suits the application is a design question.",
+  "technologies": [],
+  "see_also": [
+   "eventual-consistency",
+   "vector-clock",
+   "replication"
+  ],
+  "lessons": [
+   "distributed-systems-fundamentals"
+  ],
+  "sources": [
+   {
+    "title": "Conflict-free replicated data type",
+    "url": "https://en.wikipedia.org/wiki/Conflict-free_replicated_data_type",
+    "kind": "wikipedia",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Shapiro et al., \"Conflict-free Replicated Data Types\"",
+    "url": "https://inria.hal.science/inria-00609399",
+    "kind": "paper",
+    "accessed": "2026-12-02"
+   }
+  ]
+ },
+ {
+  "slug": "csrf",
+  "term": "CSRF (cross-site request forgery)",
+  "definition": "An attack in which a malicious site causes a victim's browser to send an authenticated request to another site where the victim is logged in, so the request is performed with the victim's credentials.",
+  "detail": "Defences include anti-CSRF tokens, SameSite cookies and checking the Origin header.",
+  "technologies": [
+   "http"
+  ],
+  "see_also": [
+   "cookie",
+   "xss",
+   "cors"
+  ],
+  "lessons": [
+   "security-engineering"
+  ],
+  "sources": [
+   {
+    "title": "OWASP: Cross Site Request Forgery",
+    "url": "https://owasp.org/www-community/attacks/csrf",
+    "kind": "other",
+    "accessed": "2026-12-02"
+   }
+  ]
+ },
+ {
+  "slug": "database-index",
+  "term": "Database index",
+  "definition": "An auxiliary data structure that lets a database find rows matching a condition without scanning the whole table, at the cost of extra storage and slower writes.",
+  "detail": "Common types are B-tree, hash, GIN and LSM-based indexes. The query planner decides whether an index is worth using.",
+  "technologies": [
+   "postgresql",
+   "mysql",
+   "sqlite"
+  ],
+  "see_also": [
+   "b-tree",
+   "lsm-tree",
+   "query-planner"
+  ],
+  "lessons": [
+   "database-internals",
+   "sql-in-practice"
+  ],
+  "sources": [
+   {
+    "title": "PostgreSQL documentation: Indexes",
+    "url": "https://www.postgresql.org/docs/current/indexes-intro.html",
+    "kind": "official",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Database index",
+    "url": "https://en.wikipedia.org/wiki/Database_index",
+    "kind": "wikipedia",
+    "accessed": "2026-12-02"
+   }
+  ]
+ },
+ {
+  "slug": "dependency-injection",
+  "term": "Dependency injection",
+  "definition": "A technique in which an object receives the other objects or values it depends on from the outside (a constructor, setter or container) rather than creating or locating them itself.",
+  "detail": "It makes dependencies explicit and lets tests or configurations substitute implementations. Frameworks such as Spring and NestJS provide containers that perform it.",
+  "technologies": [
+   "spring-boot",
+   "nestjs",
+   "angular"
+  ],
+  "see_also": [
+   "api"
+  ],
+  "lessons": [
+   "backend-architecture"
+  ],
+  "sources": [
+   {
+    "title": "Martin Fowler: Inversion of Control Containers and the Dependency Injection pattern",
+    "url": "https://martinfowler.com/articles/injection.html",
+    "kind": "other",
+    "accessed": "2026-12-02"
+   }
+  ]
+ },
+ {
+  "slug": "distributed-tracing",
+  "term": "Distributed tracing",
+  "definition": "Recording the path of a request as it crosses services, as a trace made of timed spans linked by propagated identifiers, to show where time is spent and where errors occur.",
+  "detail": "Context is propagated in headers such as the W3C traceparent. OpenTelemetry defines the data model and APIs, and Jaeger is a backend for storing and viewing traces.",
+  "technologies": [
+   "opentelemetry",
+   "jaeger"
+  ],
+  "see_also": [
+   "observability",
+   "slo",
+   "rpc"
+  ],
+  "lessons": [
+   "distributed-systems-fundamentals",
+   "cloud-infrastructure"
+  ],
+  "sources": [
+   {
+    "title": "OpenTelemetry: Traces",
+    "url": "https://opentelemetry.io/docs/concepts/signals/traces/",
+    "kind": "official",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "W3C Trace Context",
+    "url": "https://www.w3.org/TR/trace-context/",
+    "kind": "standard",
+    "accessed": "2026-12-02"
+   }
+  ]
+ },
+ {
+  "slug": "dns",
+  "term": "DNS (Domain Name System)",
+  "definition": "A hierarchical, distributed naming system that maps domain names to resource records such as IP addresses, mail servers and text data, answered by authoritative servers and cached by recursive resolvers.",
+  "detail": "Records carry a time to live that controls caching. DNS is also used for service discovery and, with DNSSEC, can sign its answers.",
+  "technologies": [
+   "dns"
+  ],
+  "see_also": [
+   "cdn",
+   "anycast",
+   "tls"
+  ],
+  "lessons": [
+   "how-the-web-works",
+   "networking-basics"
+  ],
+  "sources": [
+   {
+    "title": "RFC 1034: Domain Names - Concepts and Facilities",
+    "url": "https://www.rfc-editor.org/rfc/rfc1034",
+    "kind": "specification",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "RFC 1035: Domain Names - Implementation and Specification",
+    "url": "https://www.rfc-editor.org/rfc/rfc1035",
+    "kind": "specification",
+    "accessed": "2026-12-02"
+   }
+  ]
+ },
+ {
+  "slug": "domain-driven-design",
+  "term": "Domain-driven design",
+  "definition": "An approach to software design that organises code around a model of the business domain, using a shared language, bounded contexts, entities, value objects and aggregates.",
+  "detail": "A bounded context defines where one model and its vocabulary apply, which is a frequent way to choose service boundaries.",
+  "technologies": [],
+  "see_also": [
+   "cqrs",
+   "event-sourcing"
+  ],
+  "lessons": [
+   "backend-architecture"
+  ],
+  "sources": [
+   {
+    "title": "Martin Fowler: DomainDrivenDesign",
+    "url": "https://martinfowler.com/bliki/DomainDrivenDesign.html",
+    "kind": "other",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Martin Fowler: BoundedContext",
+    "url": "https://martinfowler.com/bliki/BoundedContext.html",
+    "kind": "other",
+    "accessed": "2026-12-02"
+   }
+  ]
+ },
+ {
+  "slug": "ebpf",
+  "term": "eBPF",
+  "definition": "A Linux kernel technology that runs small, verified programs inside the kernel at hooks such as system calls, network events and tracepoints, without changing kernel source or loading a module.",
+  "detail": "The verifier checks that a program terminates and is memory safe before loading. eBPF is used for networking, observability and security tooling.",
+  "technologies": [
+   "linux-kernel"
+  ],
+  "see_also": [
+   "kernel",
+   "syscall",
+   "observability"
+  ],
+  "lessons": [
+   "operating-systems-internals"
+  ],
+  "sources": [
+   {
+    "title": "ebpf.io: What is eBPF?",
+    "url": "https://ebpf.io/what-is-ebpf/",
+    "kind": "official",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Linux kernel documentation: BPF",
+    "url": "https://docs.kernel.org/bpf/",
+    "kind": "official",
+    "accessed": "2026-12-02"
+   }
+  ]
+ },
+ {
+  "slug": "event-loop",
+  "term": "Event loop",
+  "definition": "A programming construct that waits for events or completed operations and dispatches each to its handler, letting a single thread manage many concurrent I/O tasks.",
+  "detail": "Node.js and browsers run JavaScript on an event loop; a handler that blocks the thread delays everything else queued behind it.",
+  "technologies": [
+   "nodejs",
+   "javascript"
+  ],
+  "see_also": [
+   "thread",
+   "process"
+  ],
+  "lessons": [
+   "programming-fundamentals",
+   "backend-architecture"
+  ],
+  "sources": [
+   {
+    "title": "MDN: The event loop",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Event_loop",
+    "kind": "official",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Node.js: The Node.js Event Loop",
+    "url": "https://nodejs.org/en/learn/asynchronous-work/event-loop-timers-and-nexttick",
+    "kind": "official",
+    "accessed": "2026-12-02"
+   }
+  ]
+ },
+ {
+  "slug": "event-sourcing",
+  "term": "Event sourcing",
+  "definition": "A pattern that stores the state of an entity as an append-only sequence of the events that changed it, so current state is derived by replaying events.",
+  "detail": "It gives a full audit trail and the ability to rebuild read models, but needs event versioning and snapshots. It is often paired with CQRS.",
+  "technologies": [
+   "kafka"
+  ],
+  "see_also": [
+   "cqrs",
+   "eventual-consistency",
+   "message-queue"
+  ],
+  "lessons": [
+   "distributed-systems-fundamentals",
+   "backend-architecture"
+  ],
+  "sources": [
+   {
+    "title": "Martin Fowler: Event Sourcing",
+    "url": "https://martinfowler.com/eaaDev/EventSourcing.html",
+    "kind": "other",
+    "accessed": "2026-12-02"
+   }
+  ]
+ },
+ {
+  "slug": "eventual-consistency",
+  "term": "Eventual consistency",
+  "definition": "A consistency model in which, if no new updates are made, all replicas of a data item will eventually return the same value, though reads in the meantime may return older values.",
+  "detail": "It lets a system stay available and fast across partitions or regions, and pushes handling of stale reads and conflicting writes to the application or to merge rules such as CRDTs.",
+  "technologies": [
+   "cassandra"
+  ],
+  "see_also": [
+   "cap-theorem",
+   "replication",
+   "crdt"
+  ],
+  "lessons": [
+   "distributed-systems-fundamentals"
+  ],
+  "sources": [
+   {
+    "title": "Eventual consistency",
+    "url": "https://en.wikipedia.org/wiki/Eventual_consistency",
+    "kind": "wikipedia",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Vogels, \"Eventually Consistent\" (ACM Queue)",
+    "url": "https://queue.acm.org/detail.cfm?id=1466448",
+    "kind": "paper",
+    "accessed": "2026-12-02"
+   }
+  ]
+ },
+ {
+  "slug": "filesystem",
+  "term": "File system",
+  "definition": "The part of an operating system, or a storage format, that organises data on a storage device into named files and directories and tracks their locations, sizes, permissions and metadata.",
+  "detail": "Examples are ext4, XFS, Btrfs, NTFS and APFS. Journaling or copy-on-write designs protect against inconsistency after a crash.",
+  "technologies": [
+   "linux-kernel",
+   "windows"
+  ],
+  "see_also": [
+   "kernel",
+   "process",
+   "syscall"
+  ],
+  "lessons": [
+   "how-computers-work",
+   "operating-systems-internals"
+  ],
+  "sources": [
+   {
+    "title": "File system",
+    "url": "https://en.wikipedia.org/wiki/File_system",
+    "kind": "wikipedia",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Linux kernel documentation: Filesystems",
+    "url": "https://docs.kernel.org/filesystems/index.html",
+    "kind": "official",
+    "accessed": "2026-12-02"
+   }
+  ]
+ },
+ {
+  "slug": "firewall",
+  "term": "Firewall",
+  "definition": "A network security system that permits or blocks traffic according to rules based on addresses, ports, protocols, connection state or, for application-layer firewalls, request content.",
+  "detail": "On Linux, packet filtering is done by the kernel with netfilter, configured through iptables or nftables.",
+  "technologies": [
+   "linux-kernel"
+  ],
+  "see_also": [
+   "nat",
+   "vpn",
+   "zero-trust"
+  ],
+  "lessons": [
+   "networking-basics",
+   "security-engineering"
+  ],
+  "sources": [
+   {
+    "title": "Firewall (computing)",
+    "url": "https://en.wikipedia.org/wiki/Firewall_(computing)",
+    "kind": "wikipedia",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "netfilter.org project",
+    "url": "https://www.netfilter.org/",
+    "kind": "official",
+    "accessed": "2026-12-02"
+   }
+  ]
+ }
+]

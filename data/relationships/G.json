@@ -1,0 +1,317 @@
+[
+  {
+    "source": "debian",
+    "target": "linux-kernel",
+    "type": "RUNS_ON",
+    "description": "Debian's main releases use the Linux kernel, although the project has also maintained a GNU/Hurd port, so the kernel is the usual choice, not an absolute requirement.",
+    "requirement": "optional",
+    "evidence": "https://en.wikipedia.org/wiki/Debian",
+    "confidence": "documented"
+  },
+  {
+    "source": "debian",
+    "target": "systemd",
+    "type": "INTEGRATES_WITH",
+    "description": "Debian 8 'Jessie', released in April 2015, was the first Debian release to use systemd as the default init system, after a 2014 Technical Committee vote.",
+    "requirement": "common-combination",
+    "evidence": "https://en.wikipedia.org/wiki/Debian",
+    "confidence": "documented"
+  },
+  {
+    "source": "debian",
+    "target": "alpine-linux",
+    "type": "ALTERNATIVE_TO",
+    "description": "Both are common container base images; Debian uses glibc and a larger package set, Alpine uses musl and BusyBox for a smaller footprint.",
+    "requirement": "conceptual",
+    "evidence": "https://en.wikipedia.org/wiki/Alpine_Linux",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "ubuntu",
+    "target": "debian",
+    "type": "EXTENDS",
+    "description": "Lineage: Ubuntu is a Debian-based distribution, built from Debian packages that Canonical and contributors adapt and rebuild. It is a separate project with its own releases.",
+    "requirement": "historical",
+    "evidence": "https://en.wikipedia.org/wiki/Ubuntu",
+    "confidence": "documented"
+  },
+  {
+    "source": "ubuntu",
+    "target": "debian",
+    "type": "COMPATIBLE_WITH",
+    "description": "Ecosystem, distinct from lineage: Ubuntu and Debian share the .deb format, dpkg and APT, so tooling carries over, though packages are not guaranteed to be interchangeable.",
+    "requirement": "common-combination",
+    "evidence": "https://en.wikipedia.org/wiki/Ubuntu",
+    "confidence": "documented"
+  },
+  {
+    "source": "ubuntu",
+    "target": "linux-kernel",
+    "type": "RUNS_ON",
+    "description": "Ubuntu is a Linux distribution with a monolithic Linux kernel, and a kernel is required to run it.",
+    "requirement": "required",
+    "evidence": "https://en.wikipedia.org/wiki/Ubuntu",
+    "confidence": "documented"
+  },
+  {
+    "source": "ubuntu",
+    "target": "rocky-linux",
+    "type": "ALTERNATIVE_TO",
+    "description": "Both are server operating systems with long-term support releases; Ubuntu follows the Debian package ecosystem, Rocky follows the RHEL RPM ecosystem.",
+    "requirement": "conceptual",
+    "evidence": "https://en.wikipedia.org/wiki/Rocky_Linux",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "fedora",
+    "target": "linux-kernel",
+    "type": "RUNS_ON",
+    "description": "Fedora Linux is a Linux distribution; the monolithic Linux kernel is its kernel.",
+    "requirement": "required",
+    "evidence": "https://en.wikipedia.org/wiki/Fedora_Linux",
+    "confidence": "documented"
+  },
+  {
+    "source": "fedora",
+    "target": "selinux",
+    "type": "INTEGRATES_WITH",
+    "description": "Fedora Linux uses Security-Enhanced Linux by default, applying mandatory access control policies to confine services.",
+    "requirement": "common-combination",
+    "evidence": "https://en.wikipedia.org/wiki/Fedora_Linux",
+    "confidence": "documented"
+  },
+  {
+    "source": "fedora",
+    "target": "systemd",
+    "type": "INTEGRATES_WITH",
+    "description": "In May 2011 Fedora was the first major distribution to enable systemd by default, replacing Upstart.",
+    "requirement": "common-combination",
+    "evidence": "https://en.wikipedia.org/wiki/Systemd",
+    "confidence": "documented"
+  },
+  {
+    "source": "rocky-linux",
+    "target": "fedora",
+    "type": "COMPATIBLE_WITH",
+    "description": "Shared package ecosystem, not direct lineage: Rocky rebuilds RHEL, and Fedora is RHEL's upstream, so both use RPM and DNF but are not derived from each other.",
+    "requirement": "common-combination",
+    "evidence": "https://en.wikipedia.org/wiki/Fedora_Linux",
+    "confidence": "documented"
+  },
+  {
+    "source": "rocky-linux",
+    "target": "linux-kernel",
+    "type": "RUNS_ON",
+    "description": "Rocky Linux is a Linux distribution, rebuilt from RHEL sources, and uses the Linux kernel.",
+    "requirement": "required",
+    "evidence": "https://en.wikipedia.org/wiki/Rocky_Linux",
+    "confidence": "documented"
+  },
+  {
+    "source": "rocky-linux",
+    "target": "debian",
+    "type": "ALTERNATIVE_TO",
+    "description": "Both are enterprise-oriented server distributions with stable release lines; Rocky tracks RHEL and uses RPM, Debian uses .deb packages.",
+    "requirement": "conceptual",
+    "evidence": "https://en.wikipedia.org/wiki/Rocky_Linux",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "arch-linux",
+    "target": "linux-kernel",
+    "type": "RUNS_ON",
+    "description": "Arch Linux is a Linux distribution and uses the Linux kernel, installed as a package.",
+    "requirement": "required",
+    "evidence": "https://en.wikipedia.org/wiki/Arch_Linux",
+    "confidence": "documented"
+  },
+  {
+    "source": "arch-linux",
+    "target": "systemd",
+    "type": "INTEGRATES_WITH",
+    "description": "Arch Linux began migrating to systemd in August 2012 and made it the default on new installations in October 2012.",
+    "requirement": "common-combination",
+    "evidence": "https://en.wikipedia.org/wiki/Arch_Linux",
+    "confidence": "documented"
+  },
+  {
+    "source": "arch-linux",
+    "target": "debian",
+    "type": "ALTERNATIVE_TO",
+    "description": "An independent rolling-release lineage with pacman, in contrast to Debian's stable release lines and dpkg/APT; neither derives from the other.",
+    "requirement": "conceptual",
+    "evidence": "https://en.wikipedia.org/wiki/Arch_Linux",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "nixos",
+    "target": "linux-kernel",
+    "type": "RUNS_ON",
+    "description": "NixOS is a Linux distribution, so its systems boot the Linux kernel configured through the NixOS modules.",
+    "requirement": "required",
+    "evidence": "https://en.wikipedia.org/wiki/NixOS",
+    "confidence": "documented"
+  },
+  {
+    "source": "nixos",
+    "target": "systemd",
+    "type": "INTEGRATES_WITH",
+    "description": "NixOS uses systemd to run services defined in its modules; Wikipedia's NixOS article cites a 2013 NixOS merge of the systemd branch.",
+    "requirement": "common-combination",
+    "evidence": "https://en.wikipedia.org/wiki/NixOS",
+    "confidence": "documented"
+  },
+  {
+    "source": "nixos",
+    "target": "ubuntu",
+    "type": "ALTERNATIVE_TO",
+    "description": "A declarative, reproducible alternative to a conventional imperative distribution; it uses Nix packages and generations and is not derived from Ubuntu or Debian.",
+    "requirement": "conceptual",
+    "evidence": "https://en.wikipedia.org/wiki/NixOS",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "alpine-linux",
+    "target": "musl",
+    "type": "DEPENDS_ON",
+    "description": "Alpine uses musl as its C standard library instead of glibc; its packages are built against musl.",
+    "requirement": "required",
+    "evidence": "https://en.wikipedia.org/wiki/Alpine_Linux",
+    "confidence": "documented"
+  },
+  {
+    "source": "alpine-linux",
+    "target": "busybox",
+    "type": "DEPENDS_ON",
+    "description": "Alpine uses BusyBox in place of the GNU core utilities for its basic command-line tools.",
+    "requirement": "required",
+    "evidence": "https://en.wikipedia.org/wiki/Alpine_Linux",
+    "confidence": "documented"
+  },
+  {
+    "source": "alpine-linux",
+    "target": "linux-kernel",
+    "type": "RUNS_ON",
+    "description": "Alpine Linux is a Linux distribution; in containers it relies on the host kernel and ships only user space.",
+    "requirement": "required",
+    "evidence": "https://en.wikipedia.org/wiki/Alpine_Linux",
+    "confidence": "documented"
+  },
+  {
+    "source": "freebsd",
+    "target": "linux-kernel",
+    "type": "ALTERNATIVE_TO",
+    "description": "A different Unix-like operating system lineage, descended from BSD: FreeBSD ships kernel and userland together, while Linux supplies only a kernel.",
+    "requirement": "conceptual",
+    "evidence": "https://en.wikipedia.org/wiki/FreeBSD",
+    "confidence": "documented"
+  },
+  {
+    "source": "macos",
+    "target": "freebsd",
+    "type": "INSPIRED_BY",
+    "description": "macOS is derived from OPENSTEP for Mach and FreeBSD, and FreeBSD code is part of Darwin, the base of macOS.",
+    "requirement": "historical",
+    "evidence": "https://en.wikipedia.org/wiki/MacOS",
+    "confidence": "documented"
+  },
+  {
+    "source": "windows",
+    "target": "macos",
+    "type": "ALTERNATIVE_TO",
+    "description": "The two main desktop operating systems; Windows is NT-based and proprietary, macOS is Unix-based and proprietary and restricted to Apple hardware.",
+    "requirement": "conceptual",
+    "evidence": "https://en.wikipedia.org/wiki/Microsoft_Windows",
+    "confidence": "documented"
+  },
+  {
+    "source": "windows",
+    "target": "ubuntu",
+    "type": "ALTERNATIVE_TO",
+    "description": "Windows names Linux as one of its main competitors; Ubuntu is a widely used Linux distribution for desktops and servers.",
+    "requirement": "conceptual",
+    "evidence": "https://en.wikipedia.org/wiki/Microsoft_Windows",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "systemd",
+    "target": "linux-kernel",
+    "type": "DEPENDS_ON",
+    "description": "systemd relies on Linux-specific kernel features such as control groups and does not run on non-Linux kernels such as the BSDs.",
+    "requirement": "required",
+    "evidence": "https://en.wikipedia.org/wiki/Systemd",
+    "confidence": "documented"
+  },
+  {
+    "source": "glibc",
+    "target": "linux-kernel",
+    "type": "INTEGRATES_WITH",
+    "description": "glibc wraps the system calls of the Linux kernel and other kernels, so applications call glibc functions rather than the kernel directly.",
+    "requirement": "common-combination",
+    "evidence": "https://en.wikipedia.org/wiki/Glibc",
+    "confidence": "documented"
+  },
+  {
+    "source": "musl",
+    "target": "glibc",
+    "type": "ALTERNATIVE_TO",
+    "description": "musl is an alternative C library for Linux, smaller and MIT-licensed, with partial compatibility but not the same ABI as glibc.",
+    "requirement": "conceptual",
+    "evidence": "https://en.wikipedia.org/wiki/Musl",
+    "confidence": "documented"
+  },
+  {
+    "source": "musl",
+    "target": "linux-kernel",
+    "type": "DEPENDS_ON",
+    "description": "musl is a C standard library intended for operating systems based on the Linux kernel and targets its system-call interface.",
+    "requirement": "required",
+    "evidence": "https://en.wikipedia.org/wiki/Musl",
+    "confidence": "documented"
+  },
+  {
+    "source": "busybox",
+    "target": "linux-kernel",
+    "type": "RUNS_ON",
+    "description": "BusyBox runs in several POSIX environments including Linux and FreeBSD, but many applets are designed around Linux kernel interfaces.",
+    "requirement": "optional",
+    "evidence": "https://en.wikipedia.org/wiki/BusyBox",
+    "confidence": "documented"
+  },
+  {
+    "source": "busybox",
+    "target": "debian",
+    "type": "INTEGRATES_WITH",
+    "description": "Historical: BusyBox was first written to fit a Debian rescue and installer system on one floppy disk.",
+    "requirement": "historical",
+    "evidence": "https://en.wikipedia.org/wiki/BusyBox",
+    "confidence": "documented"
+  },
+  {
+    "source": "busybox",
+    "target": "bash",
+    "type": "ALTERNATIVE_TO",
+    "description": "BusyBox bundles the Almquist shell (ash) as a small alternative to a full-featured shell such as Bash, with fewer features.",
+    "requirement": "conceptual",
+    "evidence": "https://en.wikipedia.org/wiki/BusyBox",
+    "confidence": "documented"
+  },
+  {
+    "source": "bash",
+    "target": "linux-kernel",
+    "type": "RUNS_ON",
+    "description": "Bash is commonly the default login shell on Linux, running on top of the kernel's process and terminal interfaces, but it also runs on other Unix-like systems.",
+    "requirement": "optional",
+    "evidence": "https://en.wikipedia.org/wiki/Bash_(Unix_shell)",
+    "confidence": "documented"
+  },
+  {
+    "source": "selinux",
+    "target": "linux-kernel",
+    "type": "DEPENDS_ON",
+    "description": "SELinux is a Linux kernel security module with user-space tools, so it requires a kernel built with it.",
+    "requirement": "required",
+    "evidence": "https://en.wikipedia.org/wiki/SELinux",
+    "confidence": "documented"
+  }
+]

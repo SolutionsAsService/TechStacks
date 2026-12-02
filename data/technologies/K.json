@@ -1,0 +1,1294 @@
+[
+ {
+  "slug": "ethereum",
+  "name": "Ethereum",
+  "category": "distributed",
+  "subcategory": "smart-contract blockchain protocol",
+  "summary": "Ethereum is a public blockchain protocol with a programmable state machine, the Ethereum Virtual Machine, whose state every participating node computes and agrees on.",
+  "description": "Ethereum is a network and a protocol rather than a single program. Many independent nodes run client software that verifies transactions and blocks against shared protocol rules, so that all of them hold the same replicated state. That state includes account balances and the code and storage of smart contracts, programs that are executed by the Ethereum Virtual Machine (EVM) when a transaction calls them. The protocol is specified separately from any client, which is why several independently written implementations can interoperate on one network. Since the 2022 upgrade known as The Merge, a node runs two cooperating pieces of software: an execution client, which executes transactions in the EVM and holds the state, and a consensus client, which implements the proof-of-stake consensus protocol. Application developers normally reach the network through the JSON-RPC interface that execution clients expose.",
+  "origin_history": "Ethereum's first live network phase, called Frontier, began on 30 July 2015 according to the fork timeline on ethereum.org. The timeline also records the later upgrades, including the transition to proof-of-stake consensus in 2022 (The Merge) and the Fusaka upgrade of 3 December 2025. After The Merge, execution-layer and consensus-layer upgrades have been deployed together and are given combined names. Details of the original proposal and early governance are not covered here because they were not checked against a primary source in this session.",
+  "core_concepts": [
+   {
+    "term": "Ethereum Virtual Machine (EVM)",
+    "explanation": "The single, canonical virtual computer whose state all nodes compute; smart contract code is executed by it as the result of transactions."
+   },
+   {
+    "term": "Execution client and consensus client",
+    "explanation": "A node runs both. The execution client executes transactions and stores state; the consensus client runs the proof-of-stake algorithm over data validated by the execution client."
+   },
+   {
+    "term": "Smart contract",
+    "explanation": "A program stored on the chain with its own storage, run by the EVM when called by a transaction or by another contract."
+   },
+   {
+    "term": "Transaction and gas",
+    "explanation": "State changes happen through signed transactions; each executed operation consumes gas, which bounds the work a transaction can do."
+   },
+   {
+    "term": "Network upgrade (fork)",
+    "explanation": "Protocol changes are deployed as coordinated upgrades at a chosen point, listed with dates in the ethereum.org upgrade history."
+   }
+  ],
+  "architecture": "A node is a pair of clients connected through a local interface: the execution client holds the state database and the transaction pool and exposes JSON-RPC to applications, and the consensus client follows the proof-of-stake protocol and tells the execution client which blocks are canonical. An optional third piece, the validator software, can be added to the consensus client to participate in block production. Execution clients such as Geth are written independently of consensus clients, and the specification fixes the behaviour they share rather than the implementation.",
+  "how_it_works": "A user signs a transaction and sends it to a node, which gossips it to peers. Block proposers include transactions in blocks; each execution client re-executes every transaction in the EVM and checks the resulting state against the block. The consensus layer determines which blocks are accepted as canonical through proof-of-stake. Because every honest node executes the same deterministic code on the same inputs, they arrive at the same state without a central operator. Applications read state and submit transactions through JSON-RPC calls to a node.",
+  "applications": [
+   "Running smart contracts that hold and move digital assets under programmed rules",
+   "Decentralized applications whose back-end logic lives in contracts",
+   "A shared, replicated ledger of state that parties who do not trust one operator can verify independently"
+  ],
+  "advantages": [
+   "The protocol is specified independently of one client, and several execution and consensus clients exist",
+   "Any participant can run a node and verify state themselves instead of trusting a hosted service",
+   "A large body of tooling, languages and documentation exists around the EVM",
+   "A single deterministic execution model makes contract behaviour reproducible on every node"
+  ],
+  "limitations": [
+   "Running a full node requires operating two client programs and storing the state database",
+   "Every node re-executes every transaction, which limits how much computation a block can contain",
+   "State changes are public by default, so confidential logic needs additional techniques",
+   "Contract bugs are hard to correct after deployment because deployed code is generally immutable",
+   "Protocol upgrades need coordination among client teams and node operators"
+  ],
+  "ecosystem": "Execution clients (for example Geth) and consensus clients implement the protocol, and development toolchains such as Foundry and Hardhat compile, test and deploy contracts, usually written in Solidity. The consensus layer's peer-to-peer networking uses libp2p according to Wikipedia. Block explorers, wallets and RPC services are common conventions around the network rather than parts of the protocol.",
+  "alternatives": [
+   "solana",
+   "cosmos-sdk",
+   "substrate"
+  ],
+  "example_code": {
+   "language": "json",
+   "caption": "A JSON-RPC request body (POST to a node's HTTP endpoint) asking an execution client for the latest block number.",
+   "code": "{\n  \"jsonrpc\": \"2.0\",\n  \"method\": \"eth_blockNumber\",\n  \"params\": [],\n  \"id\": 1\n}"
+  },
+  "configuration_example": null,
+  "learning_resources": [
+   {
+    "title": "ethereum.org: Intro to Ethereum",
+    "url": "https://ethereum.org/en/developers/docs/intro-to-ethereum/"
+   },
+   {
+    "title": "ethereum.org: Nodes and clients",
+    "url": "https://ethereum.org/en/developers/docs/nodes-and-clients/"
+   },
+   {
+    "title": "ethereum.org: History and forks",
+    "url": "https://ethereum.org/en/history/"
+   }
+  ],
+  "meta": {
+   "first_release": "2015-07-30",
+   "maintenance_status": "active",
+   "license": "Not applicable: a protocol with independently licensed client implementations",
+   "primary_language": null,
+   "official_url": "https://ethereum.org/",
+   "documentation_url": "https://ethereum.org/en/developers/docs/",
+   "repository_url": null,
+   "deployment_models": [
+    "public network of self-operated nodes",
+    "hosted node services"
+   ]
+  },
+  "versions": [
+   {
+    "version": "Fusaka (Fulu-Osaka)",
+    "released": "2025-12-03",
+    "note": "Network upgrade date listed on ethereum.org/en/history; later upgrades are listed there as not yet scheduled."
+   }
+  ],
+  "as_of": "2026-12-02",
+  "sources": [
+   {
+    "title": "ethereum.org: Intro to Ethereum",
+    "url": "https://ethereum.org/en/developers/docs/intro-to-ethereum/",
+    "kind": "official",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "ethereum.org: Nodes and clients",
+    "url": "https://ethereum.org/en/developers/docs/nodes-and-clients/",
+    "kind": "official",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "ethereum.org: History and forks",
+    "url": "https://ethereum.org/en/history/",
+    "kind": "official",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Wikipedia: Libp2p",
+    "url": "https://en.wikipedia.org/wiki/Libp2p",
+    "kind": "wikipedia",
+    "accessed": "2026-12-02"
+   }
+  ],
+  "uncertain": [
+   "First release date uses the Frontier launch date from the ethereum.org fork timeline; earlier proposal and test-network phases were not checked.",
+   "The license field describes a protocol, not a software package.",
+   "Maintenance status reflects the upgrade history page listing a December 2025 upgrade; no live network health was checked."
+  ]
+ },
+ {
+  "slug": "cosmos-sdk",
+  "name": "Cosmos SDK",
+  "category": "distributed",
+  "subcategory": "blockchain application framework",
+  "summary": "The Cosmos SDK is an open-source Go framework of composable modules for building application-specific, proof-of-stake style blockchains that connect to others through IBC.",
+  "description": "The Cosmos SDK is a software development kit for building a blockchain as an application. Instead of deploying smart contracts onto a shared virtual machine, a team assembles its own chain from modules that cover standard functions such as accounts, balances and governance, and writes custom modules for application-specific logic. The project's README describes it as modular and open source, and says the resulting chains can interoperate through the Inter-Blockchain Communication Protocol (IBC), whose Go implementation, ibc-go, is itself a Go module used with the SDK. The SDK does not itself reach consensus: it implements the application state machine and is designed to sit on top of a consensus engine. The README states that the SDK works with any consensus engine and recommends CometBFT.",
+  "origin_history": "The Go module proxy lists Cosmos SDK release v0.2.0 on 2018-04-09; this is the earliest tag found in this session, not necessarily the first ever release. The README places the SDK in the Cosmos Stack alongside CometBFT, whose releases are updated alongside the SDK, and states that it is used by more than 200 chains in production, a claim made by the project itself and not independently checked.",
+  "core_concepts": [
+   {
+    "term": "Module",
+    "explanation": "A self-contained unit of state and logic, such as bank or governance, that an application chain composes with others."
+   },
+   {
+    "term": "Application-specific chain",
+    "explanation": "A blockchain whose full state machine is written for one purpose, rather than programs running on a shared virtual machine."
+   },
+   {
+    "term": "Consensus engine",
+    "explanation": "The component that orders transactions and replicates them across nodes; the SDK is designed to work with CometBFT, which the README recommends."
+   },
+   {
+    "term": "IBC",
+    "explanation": "Inter-Blockchain Communication Protocol, used for communication between chains; ibc-go is implemented as a Go module."
+   },
+   {
+    "term": "Message and transaction",
+    "explanation": "State changes are expressed as messages carried in signed transactions and routed to the module that handles them."
+   }
+  ],
+  "architecture": "A chain built with the SDK is a Go program in which the base application wires together modules and exposes them to a consensus engine through the Application Blockchain Interface. The consensus engine, normally CometBFT, runs as a separate layer that orders transactions and calls into the application to validate and execute them. Modules own their own slices of state and are combined in the application's definition, so adding or removing functionality is a matter of including or omitting modules.",
+  "how_it_works": "The consensus engine collects transactions from the network, proposes blocks and calls the application over ABCI. The SDK application decodes each transaction, checks signatures and fees, and routes each message to the module that handles it, which reads and writes its portion of a versioned key-value store. After a block is processed the application returns results and a new state commitment to the consensus engine. Modules from other chains can be reused because they share the same interface.",
+  "applications": [
+   "Building a sovereign, application-specific Layer 1 blockchain",
+   "Reusing standard modules for tokens, staking and governance in a new chain",
+   "Chains that need to exchange data with other chains through IBC"
+  ],
+  "advantages": [
+   "Modular design lets a chain include only the functionality it needs",
+   "Predefined modules cover standard blockchain functions",
+   "Works with CometBFT, which is developed alongside the SDK, and per the README with any consensus engine",
+   "IBC support is built in through the ibc-go module"
+  ],
+  "limitations": [
+   "Each chain needs its own validator set and operational infrastructure",
+   "The framework is written in Go, so custom modules are written in Go",
+   "Upgrading a chain across SDK versions requires coordinated migrations for its validators",
+   "Security and economic design of the chain remain the builder's responsibility"
+  ],
+  "ecosystem": "The Cosmos Stack combines the SDK, the CometBFT consensus engine, and ibc-go, with documentation on docs.cosmos.network. Chains built with it commonly expose gRPC and REST endpoints and a command-line client, which are conventions of the SDK's tooling rather than requirements of the protocol.",
+  "alternatives": [
+   "substrate"
+  ],
+  "example_code": {
+   "language": "go",
+   "caption": "Constructing a bank send message with the SDK's types; function names follow the 0.4x/0.5x series and should be checked against the version in use.",
+   "code": "from := sdk.AccAddress([]byte(\"sender_______________\"))\nto := sdk.AccAddress([]byte(\"recipient___________\"))\ncoins := sdk.NewCoins(sdk.NewInt64Coin(\"stake\", 1000))\nmsg := banktypes.NewMsgSend(from, to, coins)\nif err := msg.ValidateBasic(); err != nil {\n    panic(err)\n}"
+  },
+  "configuration_example": {
+   "file": "config/app.toml",
+   "language": "toml",
+   "caption": "A node setting in app.toml that sets the lowest gas price the node will accept for transactions.",
+   "code": "minimum-gas-prices = \"0.025stake\""
+  },
+  "learning_resources": [
+   {
+    "title": "Cosmos SDK README",
+    "url": "https://raw.githubusercontent.com/cosmos/cosmos-sdk/main/README.md"
+   },
+   {
+    "title": "Cosmos SDK architecture (docs)",
+    "url": "https://docs.cosmos.network/sdk/latest/learn/intro/sdk-app-architecture"
+   }
+  ],
+  "meta": {
+   "first_release": "2018",
+   "maintenance_status": "active",
+   "license": "Apache-2.0",
+   "primary_language": "Go",
+   "official_url": "https://docs.cosmos.network/",
+   "documentation_url": "https://docs.cosmos.network/sdk/latest/learn/intro/sdk-app-architecture",
+   "repository_url": "https://github.com/cosmos/cosmos-sdk",
+   "deployment_models": [
+    "self-operated validator nodes",
+    "container or VM hosted nodes"
+   ]
+  },
+  "versions": [
+   {
+    "version": "v0.55.1",
+    "released": "2026-11-14",
+    "note": "Latest module version on the Go module proxy (proxy.golang.org) on the access date."
+   }
+  ],
+  "as_of": "2026-12-02",
+  "sources": [
+   {
+    "title": "Cosmos SDK README",
+    "url": "https://raw.githubusercontent.com/cosmos/cosmos-sdk/main/README.md",
+    "kind": "repository",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Cosmos SDK LICENSE",
+    "url": "https://raw.githubusercontent.com/cosmos/cosmos-sdk/main/LICENSE",
+    "kind": "repository",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Go module proxy: cosmos-sdk latest",
+    "url": "https://proxy.golang.org/github.com/cosmos/cosmos-sdk/@latest",
+    "kind": "other",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Cosmos Docs: architecture",
+    "url": "https://docs.cosmos.network/sdk/latest/learn/intro/sdk-app-architecture",
+    "kind": "official",
+    "accessed": "2026-12-02"
+   }
+  ],
+  "uncertain": [
+   "first_release is the year of the earliest tag found (v0.2.0, 2018-04-09); an earlier release may exist.",
+   "Code and app.toml example were not executed; API names may differ in v0.55.",
+   "The 200+ chains figure is the project's own README statement."
+  ]
+ },
+ {
+  "slug": "substrate",
+  "name": "Substrate",
+  "category": "distributed",
+  "subcategory": "blockchain framework",
+  "summary": "Substrate is a Rust framework for building blockchains, now maintained inside the Polkadot SDK repository, in which the state transition logic is written as FRAME pallets compiled to WebAssembly.",
+  "description": "Substrate is a framework for creating blockchains. Its Rust code covers the networking, storage and consensus plumbing of a node, while the application's rules, called the runtime, are written separately and compiled so that they can be executed inside the node. The Polkadot SDK repository README describes the SDK as providing all the components needed to build on the Polkadot network, and Substrate is one part of that repository. The Substrate README directs developers to its tutorials and documentation. Runtimes are commonly assembled from FRAME pallets, reusable modules for functions such as balances. Because the repository is split into clients, primitives and pallets, the pieces carry different licenses.",
+  "origin_history": "Substrate originated at Parity Technologies, whose copyright appears in the license headers of related repositories. In the sources read here it now lives in the Polkadot SDK repository (paritytech/polkadot-sdk) under a substrate directory. The earliest crates.io publication of a Substrate crate found in this session is substrate-wasm-builder 1.0.0 on 2019-07-04, which is only a lower bound on when the framework existed publicly.",
+  "core_concepts": [
+   {
+    "term": "Runtime",
+    "explanation": "The state transition function of the chain, compiled to WebAssembly (and, per the README, optionally PolkaVM) so the node can execute it."
+   },
+   {
+    "term": "FRAME pallet",
+    "explanation": "A reusable module of runtime logic and storage that a runtime composes with others."
+   },
+   {
+    "term": "Client and runtime split",
+    "explanation": "The node (client) handles networking, storage and consensus, while the runtime holds the application rules, so each can be changed independently."
+   },
+   {
+    "term": "Split licensing",
+    "explanation": "Client crates (sc-*) are GPL-3.0 with a classpath linking exception, while primitives, FRAME and pallets are Apache-2.0."
+   }
+  ],
+  "architecture": "A Substrate node consists of a native client that provides networking, database and consensus machinery, and a runtime that defines the chain's state transition. The runtime is built to WebAssembly by a WASM builder so the client can execute it, and the README notes separate build flags for runtime builds. The client's networking crate, sc-network, depends on libp2p in its manifest, and also lists litep2p. Pallets and primitives are separate crates that the runtime composes.",
+  "how_it_works": "The client receives transactions and blocks from peers, orders and validates them under the chosen consensus engine, and executes the runtime against the current state to compute the next state. Because the runtime is a separate compiled artifact, chain logic can be developed and tested apart from the node. Developers typically start from a template node and the documentation tutorials, add or write pallets, and build the runtime with the WASM builder.",
+  "applications": [
+   "Building a custom Layer 1 chain with its own runtime logic",
+   "Building parachains for the Polkadot network, as the Polkadot SDK describes",
+   "Composing standard pallets with custom logic"
+  ],
+  "advantages": [
+   "Reusable pallets for common blockchain functions",
+   "Separation of client and runtime lets chain logic be developed independently",
+   "Part of the Polkadot SDK, with documentation portals maintained by the project",
+   "Apache-2.0 licensing for primitives, FRAME and pallets"
+  ],
+  "limitations": [
+   "Written in Rust, with the runtime built for WebAssembly, which has a steeper toolchain than a single-binary approach",
+   "The monorepo's mixed GPL and Apache licensing needs checking per crate",
+   "The framework is large, and its documentation has moved between sites",
+   "Building full runtimes needs the dedicated WASM build setup the README describes"
+  ],
+  "ecosystem": "Substrate is distributed within the Polkadot SDK, with documentation at docs.polkadot.com and a community Stack Exchange referenced by the README. Crates such as sc-service are published to crates.io. Template nodes and developer tutorials are the usual starting point, which is a community convention.",
+  "alternatives": [
+   "cosmos-sdk"
+  ],
+  "example_code": {
+   "language": "rust",
+   "caption": "A minimal FRAME pallet with one storage value and one extrinsic that increments it; imports and attribute syntax follow recent FRAME releases.",
+   "code": "#[frame_support::pallet]\npub mod pallet {\n    use frame_support::pallet_prelude::*;\n    use frame_system::pallet_prelude::*;\n    #[pallet::pallet]\n    pub struct Pallet<T>(_);\n    #[pallet::config]\n    pub trait Config: frame_system::Config {}\n    #[pallet::storage]\n    pub type Counter<T> = StorageValue<_, u32, ValueQuery>;\n    #[pallet::call]\n    impl<T: Config> Pallet<T> {\n        #[pallet::call_index(0)]\n        #[pallet::weight(Weight::from_parts(10_000, 0))]\n        pub fn increment(origin: OriginFor<T>) -> DispatchResult {\n            ensure_signed(origin)?;\n            Counter::<T>::mutate(|c| *c = c.saturating_add(1));\n            Ok(())\n        }\n    }\n}"
+  },
+  "configuration_example": {
+   "file": "shell",
+   "language": "bash",
+   "caption": "Build flag the Polkadot SDK README gives for compiling individual crates for the WASM runtime target.",
+   "code": "RUSTFLAGS=\"--cfg substrate_runtime\" cargo build --target wasm32-unknown-unknown"
+  },
+  "learning_resources": [
+   {
+    "title": "Substrate README",
+    "url": "https://raw.githubusercontent.com/paritytech/polkadot-sdk/master/substrate/README.md"
+   },
+   {
+    "title": "Polkadot SDK README",
+    "url": "https://raw.githubusercontent.com/paritytech/polkadot-sdk/master/README.md"
+   },
+   {
+    "title": "Polkadot documentation portal",
+    "url": "https://docs.polkadot.com/"
+   }
+  ],
+  "meta": {
+   "first_release": "2019-07-04",
+   "maintenance_status": "active",
+   "license": "Apache-2.0 (primitives, FRAME, pallets, bin) and GPL-3.0 with classpath exception (client sc-* crates)",
+   "primary_language": "Rust",
+   "official_url": "https://github.com/paritytech/polkadot-sdk",
+   "documentation_url": "https://docs.polkadot.com/",
+   "repository_url": "https://github.com/paritytech/polkadot-sdk",
+   "deployment_models": [
+    "self-operated nodes",
+    "container or VM hosted nodes"
+   ]
+  },
+  "versions": [
+   {
+    "version": "sc-service 0.64.0",
+    "released": "2026-11-25",
+    "note": "Latest version of the sc-service crate on crates.io; Substrate has no single product version number."
+   }
+  ],
+  "as_of": "2026-12-02",
+  "sources": [
+   {
+    "title": "Substrate README",
+    "url": "https://raw.githubusercontent.com/paritytech/polkadot-sdk/master/substrate/README.md",
+    "kind": "repository",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Polkadot SDK README",
+    "url": "https://raw.githubusercontent.com/paritytech/polkadot-sdk/master/README.md",
+    "kind": "repository",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "sc-network Cargo.toml",
+    "url": "https://raw.githubusercontent.com/paritytech/polkadot-sdk/master/substrate/client/network/Cargo.toml",
+    "kind": "repository",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "crates.io: sc-service",
+    "url": "https://crates.io/api/v1/crates/sc-service",
+    "kind": "other",
+    "accessed": "2026-12-02"
+   }
+  ],
+  "uncertain": [
+   "first_release is the earliest crates.io publication found, not a verified first public release.",
+   "Statement that the runtime compiles to WebAssembly rests on the README's WASM build section; current-version number for Substrate as a whole is not defined.",
+   "FRAME snippet and RUSTFLAGS build command were not compiled in this session."
+  ]
+ },
+ {
+  "slug": "solana",
+  "name": "Solana",
+  "category": "distributed",
+  "subcategory": "smart-contract blockchain protocol",
+  "summary": "Solana is a public proof-of-stake blockchain that supports smart contracts, called programs, with validator software maintained in Rust, including Anza's Agave client.",
+  "description": "Solana is a public blockchain platform with smart contract functionality and a proof-of-stake consensus mechanism, as Wikipedia summarises it. Programs, the platform's term for smart contracts, are deployed on the chain and invoked by transactions. The Agave validator, maintained by Anza and licensed under Apache-2.0, is one implementation of the node software; its repository builds from Rust with cargo. Because the question of what Solana is differs by layer, this entry separates the network, which is operated by independent validators, from the client software, which is open source. Performance, price and market statements are deliberately not made here. Agave's workspace lists a QUIC client crate, showing that QUIC is used in the client's networking.",
+  "origin_history": "According to Wikipedia, Solana was founded in 2018 by Toly Yakovenko and Raj Gokal and the network launched in March 2020 through their company Solana Labs. The Agave client repository is under the anza-xyz organisation. This entry does not describe how responsibilities between companies later changed because that was not checked against a primary source.",
+  "core_concepts": [
+   {
+    "term": "Program",
+    "explanation": "Solana's term for a smart contract; a program is deployed to the chain and invoked by transaction instructions."
+   },
+   {
+    "term": "Account",
+    "explanation": "Data on the chain is held in accounts; programs read and write the accounts that an instruction names."
+   },
+   {
+    "term": "Validator",
+    "explanation": "A node operated to take part in consensus and process transactions, such as one running the Agave client."
+   },
+   {
+    "term": "Transaction and instruction",
+    "explanation": "A transaction is a signed bundle of instructions, each addressed to a program together with the accounts it uses."
+   }
+  ],
+  "architecture": "The network is made of validators running client software such as Agave. Agave is a Rust workspace, and its dependency manifest lists a vendored QUIC library and a solana-quic-client crate. Programs are separate artifacts deployed to the chain, commonly written in Rust against the solana-program crate. This entry did not verify the details of the consensus, ledger or runtime design from the official documentation.",
+  "how_it_works": "Clients build a transaction containing instructions, sign it and send it to the network; validators process the instructions by running the referenced programs against the accounts they name, and agree on the resulting state through proof-of-stake consensus. Developers use the Solana command-line tools and the solana-program crate to write and deploy programs. Exact mechanisms such as how transaction ordering is proven were not verified in this session and are intentionally omitted.",
+  "applications": [
+   "Deploying smart contract programs on a public proof-of-stake chain",
+   "Building clients and services that submit transactions and read account state",
+   "Running validator infrastructure with an open-source client"
+  ],
+  "advantages": [
+   "Open-source Apache-2.0 validator client",
+   "Programs can be written in Rust, a language familiar to systems developers",
+   "More than one organisation maintains tooling around the network"
+  ],
+  "limitations": [
+   "Running a validator requires a Rust toolchain or release binaries and substantial hardware",
+   "The programming model of accounts and instructions differs from the EVM's contract model, so code is not portable",
+   "The network and its client have changed over time, so guidance should be checked against current docs",
+   "This entry did not check network behaviour in this session"
+  ],
+  "ecosystem": "The Agave validator and the solana-sdk crates are published as open-source Rust projects. The Solana command-line tools and the solana-program crate are the usual route for writing and deploying programs, which is a convention of the project's documentation and was not verified here.",
+  "alternatives": [
+   "ethereum",
+   "cosmos-sdk",
+   "substrate"
+  ],
+  "example_code": {
+   "language": "rust",
+   "caption": "The smallest on-chain program shape: an entrypoint that logs the length of its instruction data.",
+   "code": "use solana_program::{\n    account_info::AccountInfo, entrypoint, entrypoint::ProgramResult, msg, pubkey::Pubkey,\n};\n\nentrypoint!(process_instruction);\n\nfn process_instruction(\n    _program_id: &Pubkey,\n    _accounts: &[AccountInfo],\n    data: &[u8],\n) -> ProgramResult {\n    msg!(\"received {} bytes\", data.len());\n    Ok(())\n}"
+  },
+  "configuration_example": {
+   "file": "shell",
+   "language": "bash",
+   "caption": "Pointing the Solana command-line tool at the public devnet cluster.",
+   "code": "solana config set --url https://api.devnet.solana.com"
+  },
+  "learning_resources": [
+   {
+    "title": "Agave repository README",
+    "url": "https://raw.githubusercontent.com/anza-xyz/agave/master/README.md"
+   },
+   {
+    "title": "Wikipedia: Solana",
+    "url": "https://en.wikipedia.org/wiki/Solana_(blockchain_platform)"
+   }
+  ],
+  "meta": {
+   "first_release": "2020-03",
+   "maintenance_status": "active",
+   "license": "Apache-2.0 (Agave validator client)",
+   "primary_language": "Rust",
+   "official_url": "https://solana.com/",
+   "documentation_url": "https://solana.com/docs",
+   "repository_url": "https://github.com/anza-xyz/agave",
+   "deployment_models": [
+    "self-operated validator nodes",
+    "hosted RPC services"
+   ]
+  },
+  "versions": [
+   {
+    "version": "solana-sdk 5.0.0",
+    "released": "2026-09-11",
+    "note": "Latest version of the solana-sdk crate on crates.io; the validator client has its own version numbers, not verified here."
+   }
+  ],
+  "as_of": "2026-12-02",
+  "sources": [
+   {
+    "title": "Wikipedia: Solana (blockchain platform)",
+    "url": "https://en.wikipedia.org/wiki/Solana_(blockchain_platform)",
+    "kind": "wikipedia",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Agave README",
+    "url": "https://raw.githubusercontent.com/anza-xyz/agave/master/README.md",
+    "kind": "repository",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Agave LICENSE",
+    "url": "https://raw.githubusercontent.com/anza-xyz/agave/master/LICENSE",
+    "kind": "repository",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Agave workspace Cargo.toml",
+    "url": "https://raw.githubusercontent.com/anza-xyz/agave/master/Cargo.toml",
+    "kind": "repository",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "crates.io: solana-sdk",
+    "url": "https://crates.io/api/v1/crates/solana-sdk",
+    "kind": "other",
+    "accessed": "2026-12-02"
+   }
+  ],
+  "uncertain": [
+   "Network launch date (March 2020) comes from Wikipedia's summary, not from an official page.",
+   "Consensus and runtime design details were not verified from official documentation and are left out.",
+   "The program example and CLI command were not executed.",
+   "Current validator client version was not verified."
+  ]
+ },
+ {
+  "slug": "cometbft",
+  "name": "CometBFT",
+  "category": "distributed",
+  "subcategory": "BFT consensus engine",
+  "summary": "CometBFT is a Go implementation of Byzantine fault tolerant state machine replication: it orders transactions and replicates an application written in any language through the ABCI interface.",
+  "description": "CometBFT is a consensus engine. Its README describes it as Byzantine Fault Tolerant (BFT) middleware that takes a state transition machine, which can be written in any programming language, and securely replicates it across many machines. The documentation compares this to a web server: CometBFT plays the role of the networking, ordering and replication layer, while the blockchain application supplies the rules. The two communicate over the Application Blockchain Interface, ABCI. CometBFT is a fork of Tendermint Core and implements the Tendermint consensus algorithm. It is the engine the Cosmos SDK README recommends, though the SDK is described as working with any consensus engine.",
+  "origin_history": "CometBFT's README states that it is a fork of Tendermint Core. Its Go module proxy history includes v0.34, v0.37 and v0.38 series, with v0.37.0 tagged on 2023-03-06, v0.38.0 on 2023-09-12 and v1.0.0 on 2024-12-17. Earlier Tendermint history is not covered because it was not checked against a primary source.",
+  "core_concepts": [
+   {
+    "term": "Byzantine fault tolerance",
+    "explanation": "The property of reaching agreement among replicas even when some of them behave arbitrarily or maliciously."
+   },
+   {
+    "term": "State machine replication",
+    "explanation": "Running the same deterministic application on many machines and feeding them the same ordered transactions."
+   },
+   {
+    "term": "ABCI",
+    "explanation": "The Application Blockchain Interface between CometBFT and the application; the README says ABCI++ lets developers customize each step of consensus."
+   },
+   {
+    "term": "Application in any language",
+    "explanation": "The replicated state machine can be written in any programming language and talks to CometBFT through ABCI."
+   }
+  ],
+  "architecture": "CometBFT runs as a node process that handles networking between validators, the mempool, block production and the consensus protocol. The application is a separate component, either linked in-process (for Go applications) or running as another process reached over a socket, which receives ordered transactions through ABCI. The node also serves an RPC interface for clients.",
+  "how_it_works": "Validators propose and vote on blocks using the Tendermint consensus algorithm, and a block is committed once enough validators have voted for it. Transactions are first checked by the application and then included in a proposed block; once a block is committed, CometBFT passes it to the application to execute and records the resulting state commitment. Because the application is deterministic and every honest validator receives the same ordered transactions, their application states stay identical. The README claims throughput of up to 10k transactions per second, which is the project's own statement and is not independently verified here.",
+  "applications": [
+   "Providing consensus for application-specific blockchains such as Cosmos SDK chains",
+   "Replicating any deterministic application across validators with BFT guarantees",
+   "Running local single-node or docker-compose test networks for development"
+  ],
+  "advantages": [
+   "Application logic can be written in any language through ABCI",
+   "Separates consensus and networking from application logic",
+   "Documented release and versioning policy with semantic versioning"
+  ],
+  "limitations": [
+   "Committee-based BFT consensus has validator-set size and latency tradeoffs",
+   "Applications must be fully deterministic or replicas diverge",
+   "While 0.x, minor versions signal breaking API changes, per the README",
+   "Applications must be written against ABCI and its versioned changes"
+  ],
+  "ecosystem": "The Cosmos SDK is the most common application framework used with CometBFT, and the Cosmos docs host the CometBFT documentation. It can also be used by applications that do not use the SDK. Local test networks use the project's quick-start guides.",
+  "alternatives": [
+   "cosmos-sdk"
+  ],
+  "example_code": {
+   "language": "shell",
+   "caption": "Initialise a local node and run it against the built-in kvstore example application, then query status over RPC.",
+   "code": "cometbft init\ncometbft node --proxy_app=kvstore &\ncurl -s localhost:26657/status"
+  },
+  "configuration_example": {
+   "file": "config/config.toml",
+   "language": "toml",
+   "caption": "Where the node dials the application over ABCI, and where it serves its RPC (default values).",
+   "code": "proxy_app = \"tcp://127.0.0.1:26658\"\n\n[rpc]\nladdr = \"tcp://127.0.0.1:26657\""
+  },
+  "learning_resources": [
+   {
+    "title": "CometBFT README",
+    "url": "https://raw.githubusercontent.com/cometbft/cometbft/main/README.md"
+   },
+   {
+    "title": "CometBFT documentation",
+    "url": "https://docs.cometbft.com/v1.0/"
+   }
+  ],
+  "meta": {
+   "first_release": "2022",
+   "maintenance_status": "active",
+   "license": "Apache-2.0",
+   "primary_language": "Go",
+   "official_url": "https://docs.cometbft.com/",
+   "documentation_url": "https://docs.cometbft.com/v1.0/",
+   "repository_url": "https://github.com/cometbft/cometbft",
+   "deployment_models": [
+    "self-operated validator nodes",
+    "container or VM hosted nodes"
+   ]
+  },
+  "versions": [
+   {
+    "version": "v1.0.1",
+    "released": "2025-02-03",
+    "note": "Latest stable (non-pre-release) module version on the Go module proxy on the access date."
+   },
+   {
+    "version": "v2.0.0-rc1",
+    "released": "2025-06-13",
+    "note": "Latest pre-release module version for the v2 module path on the Go module proxy."
+   }
+  ],
+  "as_of": "2026-12-02",
+  "sources": [
+   {
+    "title": "CometBFT README",
+    "url": "https://raw.githubusercontent.com/cometbft/cometbft/main/README.md",
+    "kind": "repository",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "CometBFT LICENSE",
+    "url": "https://raw.githubusercontent.com/cometbft/cometbft/main/LICENSE",
+    "kind": "repository",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "CometBFT documentation",
+    "url": "https://docs.cometbft.com/v1.0/",
+    "kind": "official",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Go module proxy: cometbft",
+    "url": "https://proxy.golang.org/github.com/cometbft/cometbft/@v/list",
+    "kind": "other",
+    "accessed": "2026-12-02"
+   }
+  ],
+  "uncertain": [
+   "first_release is given as 2022 for the fork and is not verified from a fetched page; the fork's earliest tag was not retrieved.",
+   "Maintenance status is based on the main-branch README referencing a very recent Go version; the newest stable tag on the Go proxy dates from February 2025.",
+   "The kvstore example and config defaults were not run in this session.",
+   "The 10k transactions per second figure is the README's own claim."
+  ]
+ },
+ {
+  "slug": "geth",
+  "name": "Geth",
+  "category": "distributed",
+  "subcategory": "Ethereum execution client",
+  "summary": "Geth (go-ethereum) is the Go implementation of an Ethereum execution client, running as a full or archive node and serving JSON-RPC over HTTP, WebSocket and IPC.",
+  "description": "Geth is the main command of the go-ethereum project, which its README describes as a Golang execution layer implementation of the Ethereum protocol. It is an execution client: it executes transactions in the Ethereum Virtual Machine, keeps the state database and transaction pool, and exposes that data to other programs through JSON-RPC. By default it runs as a full node and can be configured as an archive node that retains all historical state. It connects to the main network, test networks such as Sepolia, or a private network. Because a complete node needs a consensus client as well, Geth is used together with a separate consensus client rather than alone. The repository also includes other executables in its cmd directory.",
+  "origin_history": "The Go module proxy lists go-ethereum v1.0.0 on 2015-07-29, the earliest tag found in this session; this is a lower bound, since earlier development predates tagged releases. The project is hosted in the ethereum organisation on GitHub and builds with Go 1.25 or later according to the current README. The latest tag on the proxy at the access date was v1.17.10.",
+  "core_concepts": [
+   {
+    "term": "Execution client",
+    "explanation": "Software that executes transactions in the EVM and stores state; one of the two clients a node must run."
+   },
+   {
+    "term": "Sync mode",
+    "explanation": "How a node obtains the chain; the README states snap sync is the default and can be changed with --syncmode."
+   },
+   {
+    "term": "Full and archive node",
+    "explanation": "A full node (the default) keeps recent state; an archive node retains all historical state."
+   },
+   {
+    "term": "JSON-RPC server",
+    "explanation": "HTTP, WebSocket and IPC endpoints through which applications query the node and submit transactions."
+   }
+  ],
+  "architecture": "Geth is a single Go program built with make geth, which needs Go and a C compiler. It combines the networking stack, the state database, the transaction pool and the EVM interpreter, and exposes its APIs through configurable RPC transports. Command-line flags or a TOML configuration file control the network, sync mode and which RPC interfaces are enabled, and the dumpconfig command prints the current configuration.",
+  "how_it_works": "On start, Geth connects to peers on the chosen network and synchronises, using snap sync by default. It follows the head of the chain as told by a connected consensus client, executes each new block's transactions in the EVM and updates its state. Applications call the JSON-RPC interface: the HTTP server is off until enabled with --http and by default listens on localhost port 8545 with the eth, net and web3 APIs.",
+  "applications": [
+   "Running an Ethereum execution node for the main network or a test network",
+   "Providing a JSON-RPC endpoint to wallets and applications",
+   "Running archive nodes that retain historical state",
+   "Operating a private network for development"
+  ],
+  "advantages": [
+   "Developed in the open under the ethereum organisation",
+   "One of several independent execution clients, supporting client diversity",
+   "Command-line and TOML configuration with documented flags",
+   "Built-in console and RPC APIs"
+  ],
+  "limitations": [
+   "Needs a paired consensus client to follow the network",
+   "Full and archive nodes require substantial storage",
+   "Exposing RPC beyond localhost needs deliberate security precautions",
+   "Mixed licensing: the library is LGPL-3.0 and the binaries are GPL-3.0"
+  ],
+  "ecosystem": "Geth is used with consensus clients, Foundry's Anvil can fork from an RPC endpoint like Geth's, and applications reach it through JSON-RPC libraries. Documentation is at geth.ethereum.org. Using Geth with Foundry and Hardhat is a community convention.",
+  "alternatives": [],
+  "example_code": {
+   "language": "shell",
+   "caption": "Start Geth on the Sepolia test network and open its interactive JavaScript console.",
+   "code": "geth --sepolia console"
+  },
+  "configuration_example": {
+   "file": "shell",
+   "language": "bash",
+   "caption": "Enable the HTTP-RPC server on localhost with the default port and API set shown in the README.",
+   "code": "geth --sepolia --http --http.addr localhost --http.port 8545 --http.api eth,net,web3"
+  },
+  "learning_resources": [
+   {
+    "title": "go-ethereum README",
+    "url": "https://raw.githubusercontent.com/ethereum/go-ethereum/master/README.md"
+   },
+   {
+    "title": "Geth documentation",
+    "url": "https://geth.ethereum.org/docs/getting-started/installing-geth"
+   },
+   {
+    "title": "ethereum.org: Nodes and clients",
+    "url": "https://ethereum.org/en/developers/docs/nodes-and-clients/"
+   }
+  ],
+  "meta": {
+   "first_release": "2015",
+   "maintenance_status": "active",
+   "license": "LGPL-3.0 (library, code outside cmd) and GPL-3.0 (binaries in cmd)",
+   "primary_language": "Go",
+   "official_url": "https://geth.ethereum.org/",
+   "documentation_url": "https://geth.ethereum.org/docs/",
+   "repository_url": "https://github.com/ethereum/go-ethereum",
+   "deployment_models": [
+    "self-operated node",
+    "container-hosted node"
+   ]
+  },
+  "versions": [
+   {
+    "version": "v1.17.10",
+    "released": "2026-10-23",
+    "note": "Latest module version on the Go module proxy on the access date."
+   }
+  ],
+  "as_of": "2026-12-02",
+  "sources": [
+   {
+    "title": "go-ethereum README",
+    "url": "https://raw.githubusercontent.com/ethereum/go-ethereum/master/README.md",
+    "kind": "repository",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "go-ethereum COPYING (GPL-3.0)",
+    "url": "https://raw.githubusercontent.com/ethereum/go-ethereum/master/COPYING",
+    "kind": "repository",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "go-ethereum COPYING.LESSER (LGPL-3.0)",
+    "url": "https://raw.githubusercontent.com/ethereum/go-ethereum/master/COPYING.LESSER",
+    "kind": "repository",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Go module proxy: go-ethereum latest",
+    "url": "https://proxy.golang.org/github.com/ethereum/go-ethereum/@latest",
+    "kind": "other",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "ethereum.org: Nodes and clients",
+    "url": "https://ethereum.org/en/developers/docs/nodes-and-clients/",
+    "kind": "official",
+    "accessed": "2026-12-02"
+   }
+  ],
+  "uncertain": [
+   "first_release is the year of the earliest Go-proxy tag (v1.0.0, 2015-07-29), a lower bound.",
+   "Examples follow the README and were not run here."
+  ]
+ },
+ {
+  "slug": "foundry",
+  "name": "Foundry",
+  "category": "distributed",
+  "subcategory": "smart contract development toolkit",
+  "summary": "Foundry is a Rust toolkit for Ethereum application development whose tools, Forge, Cast, Anvil and Chisel, build and test Solidity, query chains, run a local node and offer a Solidity REPL.",
+  "description": "Foundry is a toolkit for developing Ethereum applications, written in Rust. Its README lists four tools: Forge, which builds, tests, fuzzes, debugs and deploys Solidity contracts; Cast, a command-line tool for interacting with EVM contracts, sending transactions and reading chain data; Anvil, a local Ethereum development node; and Chisel, a Solidity REPL. A distinguishing choice is that tests are written in Solidity itself rather than in JavaScript. The launch post by its author describes it as portable, fast and modular and acknowledges that it reimplements ideas from the dapptools testing framework, in Rust.",
+  "origin_history": "Foundry was announced in a post on the Paradigm site dated 7 December 2021 by Georgios Konstantopoulos. The post states that Foundry is a reimplementation of dapptools in Rust, not a fork, and credits the DappHub team. The current copyright line in the MIT license file names Georgios Konstantopoulos, 2021.",
+  "core_concepts": [
+   {
+    "term": "Forge",
+    "explanation": "The build, test and deploy tool; tests are Solidity contracts."
+   },
+   {
+    "term": "Cast",
+    "explanation": "Command-line tool to call contracts, send transactions and read chain data over RPC."
+   },
+   {
+    "term": "Anvil",
+    "explanation": "A local development node, which can also fork a live network by pointing to an RPC URL."
+   },
+   {
+    "term": "Chisel",
+    "explanation": "A Solidity REPL for quickly evaluating snippets."
+   },
+   {
+    "term": "Fuzz testing",
+    "explanation": "Forge can generate many inputs for test function arguments to look for failures."
+   }
+  ],
+  "architecture": "Foundry is a set of Rust command-line programs sharing a code base, distributed with an installer called foundryup. Forge compiles Solidity with solc, runs tests on an in-process EVM, and reads project settings from foundry.toml. Anvil provides a local JSON-RPC node, and Cast sends JSON-RPC requests to any node you point it at.",
+  "how_it_works": "A project created with forge init has source and test directories. forge build compiles contracts and forge test runs every test contract, so assertions and setup are written in Solidity using helper libraries. cast is pointed at an RPC URL to read data or send transactions, and anvil can be started with a fork URL to run a local copy of a live network for testing.",
+  "applications": [
+   "Writing and fuzz-testing Solidity contracts",
+   "Reading chain data and sending transactions from a terminal",
+   "Running a local or forked development chain",
+   "Deploying contracts with scripts"
+  ],
+  "advantages": [
+   "Tests are written in Solidity, avoiding a separate JavaScript test stack",
+   "Self-contained Rust binaries installed with foundryup",
+   "Includes fuzzing, a local node and a REPL in one toolkit",
+   "Dual licensed MIT or Apache-2.0"
+  ],
+  "limitations": [
+   "Focused on EVM and Solidity development",
+   "Requires learning Foundry's own cheatcode and test conventions",
+   "Tests in Solidity make it harder to reuse JavaScript front-end tooling directly",
+   "Installing via an install script requires trusting that script and the downloaded binaries"
+  ],
+  "ecosystem": "Foundry is commonly paired with forge-std (the standard test library) and with RPC providers or nodes such as Geth. Hardhat's documentation includes a guide for migrating from Foundry, showing the two are used as alternatives or together by community convention.",
+  "alternatives": [
+   "hardhat"
+  ],
+  "example_code": {
+   "language": "solidity",
+   "caption": "A fuzz test: Forge supplies random values for the function arguments.",
+   "code": "// SPDX-License-Identifier: MIT\npragma solidity ^0.8.13;\n\nimport {Test} from \"forge-std/Test.sol\";\n\ncontract AddTest is Test {\n    function testFuzz_AddCommutes(uint128 a, uint128 b) public pure {\n        assertEq(uint256(a) + uint256(b), uint256(b) + uint256(a));\n    }\n}"
+  },
+  "configuration_example": {
+   "file": "foundry.toml",
+   "language": "toml",
+   "caption": "A minimal project configuration with a profile and a fuzz run count.",
+   "code": "[profile.default]\nsrc = \"src\"\nout = \"out\"\nlibs = [\"lib\"]\n\n[fuzz]\nruns = 256"
+  },
+  "learning_resources": [
+   {
+    "title": "Foundry README",
+    "url": "https://raw.githubusercontent.com/foundry-rs/foundry/master/README.md"
+   },
+   {
+    "title": "Foundry documentation",
+    "url": "https://getfoundry.sh/"
+   },
+   {
+    "title": "Introducing Foundry (Paradigm)",
+    "url": "https://www.paradigm.xyz/2021/12/introducing-the-foundry-ethereum-development-toolbox"
+   }
+  ],
+  "meta": {
+   "first_release": "2021-12-07",
+   "maintenance_status": "active",
+   "license": "MIT OR Apache-2.0",
+   "primary_language": "Rust",
+   "official_url": "https://getfoundry.sh/",
+   "documentation_url": "https://getfoundry.sh/",
+   "repository_url": "https://github.com/foundry-rs/foundry",
+   "deployment_models": [
+    "local command-line tools",
+    "CI pipelines"
+   ]
+  },
+  "versions": [],
+  "as_of": "2026-12-02",
+  "sources": [
+   {
+    "title": "Foundry README",
+    "url": "https://raw.githubusercontent.com/foundry-rs/foundry/master/README.md",
+    "kind": "repository",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Introducing the Foundry Ethereum development toolbox",
+    "url": "https://www.paradigm.xyz/2021/12/introducing-the-foundry-ethereum-development-toolbox",
+    "kind": "other",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Foundry LICENSE-MIT",
+    "url": "https://raw.githubusercontent.com/foundry-rs/foundry/master/LICENSE-MIT",
+    "kind": "repository",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Foundry LICENSE-APACHE",
+    "url": "https://raw.githubusercontent.com/foundry-rs/foundry/master/LICENSE-APACHE",
+    "kind": "repository",
+    "accessed": "2026-12-02"
+   }
+  ],
+  "uncertain": [
+   "Current version not verified; GitHub releases were not reachable.",
+   "Maintenance status inferred from the current README, not from a release listing.",
+   "first_release is the date of the announcement post, which may differ from the first tagged release.",
+   "Test and foundry.toml examples were not run."
+  ]
+ },
+ {
+  "slug": "hardhat",
+  "name": "Hardhat",
+  "category": "distributed",
+  "subcategory": "smart contract development environment",
+  "summary": "Hardhat is an Ethereum development environment distributed on npm that runs frequent tasks such as compiling, testing and deploying Solidity contracts; version 3 is the current major line.",
+  "description": "Hardhat is an Ethereum development environment for professionals, according to its README, built by the Nomic Foundation. It automates tasks such as running tests, checking code for mistakes and interacting with smart contracts. It is installed through npm and run with npx, which means a Node.js toolchain is part of using it. The README states that it documents Hardhat 3, the new major version, and points to a separate branch for version 2. The documentation covers writing and testing a Solidity contract, fuzz tests written in Solidity, TypeScript tests, coverage, deployment with Hardhat Ignition, and migration guides from Hardhat 2 and from Foundry.",
+  "origin_history": "The npm registry lists the first versions of the current hardhat line in September 2020 (0.1.0-rc.0 on 2020-09-28) and 2.0.0 on 2020-10-22; older 2012 entries under the same package name pre-date the project and are not related. Version 3.0.0 was published on 2025-08-13. The registry lists 3.24.0 as the latest version on the access date.",
+  "core_concepts": [
+   {
+    "term": "Task",
+    "explanation": "A named action such as compile or test that Hardhat runs from the command line."
+   },
+   {
+    "term": "Plugin",
+    "explanation": "Extensions that add tasks and integrations; the docs include a guide to plugin development."
+   },
+   {
+    "term": "Configuration file",
+    "explanation": "A project file in TypeScript or JavaScript that sets the Solidity compiler version and networks."
+   },
+   {
+    "term": "Hardhat Ignition",
+    "explanation": "A deployment system documented alongside Hardhat 3 for declaring and running deployments."
+   }
+  ],
+  "architecture": "Hardhat is a Node.js package whose core runs tasks defined by plugins and the project configuration. The compiler step invokes Solidity, tests run in a JavaScript or TypeScript environment, and a local simulated network lets tests execute contracts without a public chain. Hardhat 3 adds Solidity-written tests and fuzzing, per its documentation outline.",
+  "how_it_works": "The user initialises a project with npx hardhat --init, which starts an interactive setup. The configuration file declares the Solidity version and plugins. Running the build and test tasks compiles contracts and executes tests against a local simulated network, and deployment tasks send transactions to a configured network.",
+  "applications": [
+   "Compiling and testing Solidity contracts",
+   "Writing contract tests in TypeScript or in Solidity",
+   "Deploying and verifying contracts",
+   "Measuring test coverage"
+  ],
+  "advantages": [
+   "Fits JavaScript and TypeScript workflows through npm",
+   "Plugin system for integrations",
+   "MIT licensed",
+   "Documented migration paths from Hardhat 2 and from Foundry"
+  ],
+  "limitations": [
+   "Requires a Node.js toolchain and node_modules",
+   "Major version 3 differs from 2, so older tutorials and plugins may not apply",
+   "JavaScript tests need extra number-handling libraries compared with Solidity tests",
+   "Plugin compatibility between major versions needs checking"
+  ],
+  "ecosystem": "Hardhat is published on npm with plugins and a documentation site at hardhat.org. It is used with Ethereum clients and RPC endpoints and is commonly compared with Foundry, which the docs reference in a migration guide. Specific third-party plugins were not surveyed here.",
+  "alternatives": [
+   "foundry"
+  ],
+  "example_code": {
+   "language": "shell",
+   "caption": "Initialise a new project interactively, then compile and test it.",
+   "code": "npx hardhat --init\nnpx hardhat build\nnpx hardhat test"
+  },
+  "configuration_example": {
+   "file": "hardhat.config.ts",
+   "language": "typescript",
+   "caption": "A minimal Hardhat 3 style configuration choosing the Solidity compiler version.",
+   "code": "import { defineConfig } from \"hardhat/config\";\n\nexport default defineConfig({\n  solidity: \"0.8.28\",\n});"
+  },
+  "learning_resources": [
+   {
+    "title": "Hardhat README",
+    "url": "https://raw.githubusercontent.com/NomicFoundation/hardhat/main/README.md"
+   },
+   {
+    "title": "Hardhat 3 documentation",
+    "url": "https://hardhat.org/docs"
+   }
+  ],
+  "meta": {
+   "first_release": "2020-09-28",
+   "maintenance_status": "active",
+   "license": "MIT",
+   "primary_language": "TypeScript",
+   "official_url": "https://hardhat.org/",
+   "documentation_url": "https://hardhat.org/docs",
+   "repository_url": "https://github.com/NomicFoundation/hardhat",
+   "deployment_models": [
+    "local command-line tool",
+    "CI pipelines"
+   ]
+  },
+  "versions": [
+   {
+    "version": "3.24.0",
+    "released": "2026-12-01",
+    "note": "npm latest dist-tag on the access date."
+   }
+  ],
+  "as_of": "2026-12-02",
+  "sources": [
+   {
+    "title": "Hardhat README",
+    "url": "https://raw.githubusercontent.com/NomicFoundation/hardhat/main/README.md",
+    "kind": "repository",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Hardhat 3 documentation",
+    "url": "https://hardhat.org/docs",
+    "kind": "official",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "npm registry: hardhat",
+    "url": "https://registry.npmjs.org/hardhat",
+    "kind": "other",
+    "accessed": "2026-12-02"
+   }
+  ],
+  "uncertain": [
+   "first_release is the earliest hardhat npm version dated 2020 (0.1.0-rc.0); that this belongs to the Buidler-to-Hardhat transition is an inference.",
+   "primary_language TypeScript is not stated in the README.",
+   "The npm package name has 2012 entries from an unrelated earlier project.",
+   "Hardhat 3 configuration and command names were not run; the defineConfig example may need plugins."
+  ]
+ },
+ {
+  "slug": "ipfs",
+  "name": "IPFS",
+  "category": "distributed",
+  "subcategory": "content-addressed storage protocol",
+  "summary": "IPFS is a set of open protocols for addressing, routing and transferring data using content addressing and peer-to-peer networking, with Kubo as its first implementation.",
+  "description": "IPFS, the InterPlanetary File System, is a set of open protocols for addressing, routing and transferring data on the web, built on content addressing and peer-to-peer networking, according to its documentation. Content addressing means a piece of data is identified by a hash of its contents, a content identifier (CID), rather than by the location of a server, so any peer holding the data can serve it and the receiver can verify it. Kubo, the first implementation and in its own words the most widely used one, runs an IPFS node, with a command-line interface, an HTTP RPC API and HTTP gateways so web browsers can fetch content. Peers locate content through a distributed hash table, and a node uses libp2p for its networking.",
+  "origin_history": "The IPFS design was described in the arXiv paper 'IPFS - Content Addressed, Versioned, P2P File System' by Juan Benet, submitted on 14 July 2014. Kubo, formerly called go-ipfs, is the first implementation; its license file notes a move from MIT-only to dual MIT/Apache-2.0 licensing in 2019. libp2p was modularised out of the IPFS project. The date of the first software release was not verified.",
+  "core_concepts": [
+   {
+    "term": "Content identifier (CID)",
+    "explanation": "An identifier derived from the content of the data, used to request and verify it."
+   },
+   {
+    "term": "Content addressing",
+    "explanation": "Naming data by what it is rather than where it is stored."
+   },
+   {
+    "term": "DHT",
+    "explanation": "A distributed hash table used to find which peers provide a given piece of content; the public network uses the Amino DHT per the Kubo README."
+   },
+   {
+    "term": "Bitswap",
+    "explanation": "A protocol for exchanging blocks of data between peers, named in the Kubo README."
+   },
+   {
+    "term": "Gateway",
+    "explanation": "An HTTP interface that lets web browsers fetch IPFS content."
+   }
+  ],
+  "architecture": "An IPFS node is a program such as Kubo that stores blocks locally, joins the peer-to-peer network over libp2p and exchanges blocks with peers. Files and directories are represented as UnixFS structures built from linked blocks (a DAG) addressed by CIDs. The node exposes a command-line tool, an RPC API and an HTTP gateway.",
+  "how_it_works": "When a file is added, it is split into blocks, each identified by a CID, and linked into a graph whose root CID identifies the whole file. To fetch content, a node asks its peers, uses the DHT to find providers, and retrieves blocks with Bitswap or over HTTP; because each block is hash-addressed, the receiver can check what it got. Nodes that have fetched content can serve it onward.",
+  "applications": [
+   "Distributing files by content hash rather than server location",
+   "Storing data that other systems reference by CID",
+   "Serving content through HTTP gateways",
+   "Peer-to-peer data exchange between applications"
+  ],
+  "advantages": [
+   "Retrieved data can be verified against its identifier",
+   "Any peer holding the data can serve it",
+   "Open protocols with more than one implementation",
+   "Kubo is dual licensed MIT and Apache-2.0"
+  ],
+  "limitations": [
+   "Content stays available only while some node keeps it; adding it does not guarantee persistence",
+   "Content is public by default and addressed by hash, so confidentiality needs separate encryption",
+   "Finding content through the DHT adds lookup latency compared with a known server",
+   "Running a node consumes bandwidth and disk"
+  ],
+  "ecosystem": "Kubo is the reference command-line and daemon implementation, with docs at docs.ipfs.tech. It depends on go-libp2p, as its Go module file shows. Gateways, pinning services and other implementations exist; specific ones were not surveyed here.",
+  "alternatives": [],
+  "example_code": {
+   "language": "shell",
+   "caption": "With Kubo: initialise a node, start the daemon, add a file and read it back by its CID.",
+   "code": "ipfs init\nipfs daemon &\necho \"hello\" > hello.txt\nipfs add hello.txt     # prints the file's CID\nipfs cat <CID>"
+  },
+  "configuration_example": {
+   "file": "~/.ipfs/config",
+   "language": "json",
+   "caption": "The Addresses section of a Kubo config with the usual local defaults for the RPC API and the gateway.",
+   "code": "{\n  \"Addresses\": {\n    \"API\": \"/ip4/127.0.0.1/tcp/5001\",\n    \"Gateway\": \"/ip4/127.0.0.1/tcp/8080\"\n  }\n}"
+  },
+  "learning_resources": [
+   {
+    "title": "IPFS docs: What is IPFS",
+    "url": "https://docs.ipfs.tech/concepts/what-is-ipfs/"
+   },
+   {
+    "title": "Kubo README",
+    "url": "https://raw.githubusercontent.com/ipfs/kubo/master/README.md"
+   },
+   {
+    "title": "IPFS paper (arXiv:1407.3561)",
+    "url": "https://arxiv.org/abs/1407.3561"
+   }
+  ],
+  "meta": {
+   "first_release": "2014",
+   "maintenance_status": "active",
+   "license": "MIT and Apache-2.0 dual license (Kubo)",
+   "primary_language": "Go",
+   "official_url": "https://ipfs.tech/",
+   "documentation_url": "https://docs.ipfs.tech/",
+   "repository_url": "https://github.com/ipfs/kubo",
+   "deployment_models": [
+    "self-operated node",
+    "container-hosted node",
+    "hosted gateways"
+   ]
+  },
+  "versions": [
+   {
+    "version": "Kubo v0.43.2",
+    "released": "2026-11-24",
+    "note": "Latest module version on the Go module proxy on the access date."
+   }
+  ],
+  "as_of": "2026-12-02",
+  "sources": [
+   {
+    "title": "IPFS docs: What is IPFS",
+    "url": "https://docs.ipfs.tech/concepts/what-is-ipfs/",
+    "kind": "official",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Kubo README",
+    "url": "https://raw.githubusercontent.com/ipfs/kubo/master/README.md",
+    "kind": "repository",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Kubo LICENSE",
+    "url": "https://raw.githubusercontent.com/ipfs/kubo/master/LICENSE",
+    "kind": "repository",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "IPFS paper on arXiv",
+    "url": "https://arxiv.org/abs/1407.3561",
+    "kind": "paper",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Kubo go.mod",
+    "url": "https://raw.githubusercontent.com/ipfs/kubo/master/go.mod",
+    "kind": "repository",
+    "accessed": "2026-12-02"
+   }
+  ],
+  "uncertain": [
+   "first_release is the year of the design paper (2014), not a verified first software release.",
+   "The example commands and the default config addresses were not run here.",
+   "Other IPFS implementations were not surveyed."
+  ]
+ },
+ {
+  "slug": "libp2p",
+  "name": "libp2p",
+  "category": "distributed",
+  "subcategory": "peer-to-peer networking stack",
+  "summary": "libp2p is a modular networking stack and set of specifications for peer-to-peer applications, covering transports, secure channels, peer discovery and routing, with several language implementations.",
+  "description": "libp2p is a framework and suite of protocols for building peer-to-peer network applications. Its specifications repository describes wire protocols and addressing conventions that are independent of any implementation, and implementations exist in several languages, including Go (go-libp2p) and Rust (rust-libp2p). The stack is modular: an application takes only the protocols it needs, such as TCP, QUIC or WebRTC transports, Noise or TLS secure channels, Kademlia DHT routing and gossipsub publish-subscribe. The go-libp2p README says it was modularised out of the IPFS project and is bundled separately so other tools can use it. Ethereum's consensus layer is among the users named by Wikipedia.",
+  "origin_history": "libp2p originated as part of IPFS and was spun off as a standalone project, according to the go-libp2p README and Wikipedia, whose infobox gives a release of about 2016, a claim not checked against a primary source. The earliest go-libp2p tag on the Go module proxy is v0.1.0 (2019-05-26) and the earliest libp2p crate on crates.io is 0.0.1 (2018-08-08). The MIT license file of go-libp2p names Juan Batiz-Benet, 2014.",
+  "core_concepts": [
+   {
+    "term": "Peer ID",
+    "explanation": "An identity derived from a peer's key used to address and authenticate a node."
+   },
+   {
+    "term": "Multiaddr",
+    "explanation": "A self-describing address format such as /ip4/127.0.0.1/tcp/4001 that includes the transport."
+   },
+   {
+    "term": "Transport and secure channel",
+    "explanation": "Pluggable ways to connect, such as TCP, QUIC and WebRTC, combined with handshakes like Noise or TLS."
+   },
+   {
+    "term": "Kademlia DHT",
+    "explanation": "A distributed hash table specification for finding peers and content."
+   },
+   {
+    "term": "Gossipsub",
+    "explanation": "A publish-subscribe protocol specified as an extensible baseline."
+   }
+  ],
+  "architecture": "A libp2p host combines a peer identity, one or more transports, a security handshake and a stream multiplexer, and then runs application protocols over streams identified by protocol names. Discovery and routing modules, including mDNS and Kademlia, are optional. The specifications repository is the language-neutral reference, and each implementation provides these components in its own language.",
+  "how_it_works": "A host starts listening on multiaddrs, connects to a peer over a chosen transport, authenticates and encrypts the channel with a handshake such as Noise or TLS, and opens multiplexed streams. Each stream negotiates a protocol name so that both sides run the same application protocol, for instance an identify, request-response or gossip protocol.",
+  "applications": [
+   "Networking layer of IPFS nodes such as Kubo",
+   "Peer discovery and messaging in blockchain nodes",
+   "Custom peer-to-peer applications",
+   "Browser-to-node connections using WebRTC transports"
+  ],
+  "advantages": [
+   "Modular: applications include only the protocols they need",
+   "Several implementations built to shared specifications",
+   "Open specifications repository for wire protocols",
+   "go-libp2p is MIT licensed"
+  ],
+  "limitations": [
+   "The specifications repository itself states that the specifications are incomplete",
+   "Behaviour and feature coverage differ between implementations",
+   "NAT traversal and peer discovery are hard in practice and need tuning",
+   "Pre-1.0 version numbers in implementations signal that APIs can change"
+  ],
+  "ecosystem": "go-libp2p and rust-libp2p are the major implementations, with a user-facing documentation site at docs.libp2p.io and a Discourse forum referenced from the repository. IPFS's Kubo depends on go-libp2p, and Substrate's networking crate lists libp2p as a dependency.",
+  "alternatives": [],
+  "example_code": {
+   "language": "go",
+   "caption": "Create a go-libp2p host listening on a free local TCP port and print its peer ID and addresses.",
+   "code": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/libp2p/go-libp2p\"\n)\n\nfunc main() {\n\th, err := libp2p.New(libp2p.ListenAddrStrings(\"/ip4/127.0.0.1/tcp/0\"))\n\tif err != nil {\n\t\tpanic(err)\n\t}\n\tdefer h.Close()\n\tfmt.Println(h.ID(), h.Addrs())\n}"
+  },
+  "configuration_example": null,
+  "learning_resources": [
+   {
+    "title": "libp2p specifications",
+    "url": "https://raw.githubusercontent.com/libp2p/specs/master/README.md"
+   },
+   {
+    "title": "go-libp2p README",
+    "url": "https://raw.githubusercontent.com/libp2p/go-libp2p/master/README.md"
+   },
+   {
+    "title": "rust-libp2p README",
+    "url": "https://raw.githubusercontent.com/libp2p/rust-libp2p/master/README.md"
+   }
+  ],
+  "meta": {
+   "first_release": "2016",
+   "maintenance_status": "active",
+   "license": "MIT (go-libp2p and rust-libp2p; some Rust repository code also carries Apache-2.0 notices not checked)",
+   "primary_language": null,
+   "official_url": "https://libp2p.io/",
+   "documentation_url": "https://docs.libp2p.io/",
+   "repository_url": "https://github.com/libp2p/specs",
+   "deployment_models": [
+    "library embedded in applications"
+   ]
+  },
+  "versions": [
+   {
+    "version": "go-libp2p v0.52.0",
+    "released": "2026-11-14",
+    "note": "Latest module version on the Go module proxy on the access date."
+   },
+   {
+    "version": "rust-libp2p (crate libp2p) 0.57.1",
+    "released": "2026-10-15",
+    "note": "Latest version of the libp2p crate on crates.io on the access date."
+   }
+  ],
+  "as_of": "2026-12-02",
+  "sources": [
+   {
+    "title": "libp2p specifications README",
+    "url": "https://raw.githubusercontent.com/libp2p/specs/master/README.md",
+    "kind": "specification",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "go-libp2p README",
+    "url": "https://raw.githubusercontent.com/libp2p/go-libp2p/master/README.md",
+    "kind": "repository",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "go-libp2p LICENSE",
+    "url": "https://raw.githubusercontent.com/libp2p/go-libp2p/master/LICENSE",
+    "kind": "repository",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "rust-libp2p README",
+    "url": "https://raw.githubusercontent.com/libp2p/rust-libp2p/master/README.md",
+    "kind": "repository",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Wikipedia: Libp2p",
+    "url": "https://en.wikipedia.org/wiki/Libp2p",
+    "kind": "wikipedia",
+    "accessed": "2026-12-02"
+   }
+  ],
+  "uncertain": [
+   "first_release (2016) comes from Wikipedia's infobox and was not checked against a primary source.",
+   "The rust-libp2p license is given as a copyright header seen in its LICENSE file; the exact license wording was not read in full.",
+   "The Go example was not compiled in this session.",
+   "Maintenance status is based on recent module-proxy and crates.io releases."
+  ]
+ }
+]
