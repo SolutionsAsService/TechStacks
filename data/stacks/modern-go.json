@@ -1,0 +1,250 @@
+{
+  "slug": "modern-go",
+  "name": "Modern Go stack",
+  "kind": "modern",
+  "era": "2020s (net/http method and wildcard routing added in Go 1.22, February 2024; log/slog in Go 1.21, August 2023)",
+  "summary": "Go services built mostly on the standard library (net/http with its pattern router, log/slog), optionally a router such as Chi or Gin, a SQL database, and containers with Prometheus and OpenTelemetry.",
+  "description": "There is no single official 'Go stack'; this entry describes a common current shape for back-end services in Go and marks which parts come from the standard library and which are conventions. The Go team states that Go 1.22 added method matching and wildcards to net/http's router after studying third-party frameworks, and that this means one fewer dependency for many projects, while third-party frameworks remain a fine choice for advanced routing needs. Go 1.21 added structured logging in log/slog. A typical service is a single statically linked binary run in a container, talking to PostgreSQL or Redis, exposing metrics for Prometheus, and often offering gRPC alongside HTTP and JSON. Front ends can be an unrelated single-page app or server-rendered HTML with HTMX; both are conventions.",
+  "architecture": "A Go service is usually a single module whose main package wires configuration, a database pool, handlers and middleware into an http.Server. Handlers implement the standard http.Handler interface, which is why routers such as Chi and frameworks such as Gin can sit on the same server and why middleware is portable between them in Chi's case. Concurrency uses goroutines per request; cancellation and deadlines travel through context. The result builds to a self-contained binary, which is copied into a minimal container image and run under an orchestrator or a process manager behind a reverse proxy.",
+  "layers": [
+    {
+      "layer": "Language and runtime",
+      "technologies": [
+        "go"
+      ],
+      "others": [
+        "Go standard library (net/http, log/slog, database/sql)"
+      ]
+    },
+    {
+      "layer": "HTTP and RPC",
+      "technologies": [
+        "http",
+        "grpc",
+        "chi",
+        "gin"
+      ],
+      "others": [
+        "net/http ServeMux with method and wildcard patterns"
+      ]
+    },
+    {
+      "layer": "Front end (optional)",
+      "technologies": [
+        "htmx",
+        "javascript"
+      ],
+      "others": [
+        "html/template",
+        "A separate single-page app"
+      ]
+    },
+    {
+      "layer": "Data",
+      "technologies": [
+        "postgresql",
+        "redis",
+        "sqlite"
+      ],
+      "others": [
+        "pgx or database/sql drivers (project choice)"
+      ]
+    },
+    {
+      "layer": "Observability",
+      "technologies": [
+        "prometheus",
+        "opentelemetry",
+        "grafana"
+      ],
+      "others": [
+        "log/slog structured logs"
+      ]
+    },
+    {
+      "layer": "Packaging and edge",
+      "technologies": [
+        "docker",
+        "caddy",
+        "nginx",
+        "kubernetes"
+      ],
+      "others": []
+    }
+  ],
+  "components": [
+    {
+      "technology": "go",
+      "role": "The language and toolchain; compiles the service to a single binary and supplies the HTTP server, concurrency and logging in its standard library."
+    },
+    {
+      "technology": "chi",
+      "role": "An optional router built around the standard http.Handler interface, used where the standard ServeMux is not enough."
+    },
+    {
+      "technology": "gin",
+      "role": "An optional full web framework with its own context type, an alternative to routers that stay on net/http types."
+    },
+    {
+      "technology": "postgresql",
+      "role": "A typical relational store accessed from the service through a pooled driver."
+    },
+    {
+      "technology": "prometheus",
+      "role": "Pulls metrics that the service exposes over an HTTP endpoint; a common observability pairing, not a Go requirement."
+    },
+    {
+      "technology": "docker",
+      "role": "Packages the compiled binary into a container image for deployment."
+    }
+  ],
+  "request_lifecycle": [
+    "A client sends an HTTPS request to a reverse proxy or load balancer, which terminates TLS and forwards it to a container running the Go service.",
+    "The http.Server accepts the connection and starts a goroutine for the request; the router matches the method and path pattern and calls the handler through its middleware chain.",
+    "Middleware handles cross-cutting work such as logging with slog, authentication and request timeouts using the request context.",
+    "The handler decodes the input, runs a query through the database connection pool and encodes a JSON (or HTML) response.",
+    "The service records metrics and traces for the request, which Prometheus scrapes and an OpenTelemetry collector receives."
+  ],
+  "data_flow": [
+    "Requests reach handlers as http.Request values whose context carries cancellation and deadlines down into database calls.",
+    "Rows from PostgreSQL are scanned into Go structs and encoded as JSON for the client.",
+    "Hot or short-lived data can be cached in Redis, with the service handling cache misses.",
+    "Logs are written as structured key-value records and metrics are exposed on an endpoint for scraping."
+  ],
+  "deployment": {
+    "summary": "Go services typically ship as a single binary in a small container image and run on a container platform or a plain host behind a reverse proxy, with the database and cache as separate services.",
+    "nodes": [
+      {
+        "id": "client",
+        "label": "Client",
+        "technologies": []
+      },
+      {
+        "id": "edge-proxy",
+        "label": "Reverse proxy or load balancer",
+        "technologies": [
+          "caddy",
+          "nginx"
+        ]
+      },
+      {
+        "id": "go-service",
+        "label": "Go service container",
+        "technologies": [
+          "go",
+          "docker"
+        ]
+      },
+      {
+        "id": "database",
+        "label": "PostgreSQL",
+        "technologies": [
+          "postgresql"
+        ]
+      },
+      {
+        "id": "cache",
+        "label": "Redis",
+        "technologies": [
+          "redis"
+        ]
+      },
+      {
+        "id": "metrics",
+        "label": "Prometheus and Grafana",
+        "technologies": [
+          "prometheus",
+          "grafana"
+        ]
+      }
+    ],
+    "links": [
+      {
+        "from": "client",
+        "to": "edge-proxy",
+        "label": "HTTPS"
+      },
+      {
+        "from": "edge-proxy",
+        "to": "go-service",
+        "label": "HTTP or gRPC"
+      },
+      {
+        "from": "go-service",
+        "to": "database",
+        "label": "SQL"
+      },
+      {
+        "from": "go-service",
+        "to": "cache",
+        "label": "Redis protocol"
+      },
+      {
+        "from": "metrics",
+        "to": "go-service",
+        "label": "scrapes metrics"
+      }
+    ]
+  },
+  "advantages": [
+    "The standard library covers an HTTP server, a pattern router and structured logging, so a service can have few dependencies.",
+    "A compiled, statically linked binary is simple to package and run in a container.",
+    "Goroutines and context give a uniform model for concurrency, cancellation and deadlines.",
+    "Handlers built on net/http interfaces stay portable between the standard router and libraries such as Chi."
+  ],
+  "limitations": [
+    "The standard library does not include an ORM, validation layer or authentication, so each project assembles its own conventions.",
+    "Frameworks such as Gin use their own context types, which makes handlers less portable than plain http.Handler functions.",
+    "Server-rendered UI with html/template or HTMX has fewer ready-made component libraries than the JavaScript ecosystem.",
+    "Error handling is explicit and repetitive by design, which some teams find verbose."
+  ],
+  "alternatives": [
+    "modern-rust",
+    "fastapi-stack",
+    "cloud-native-java",
+    "aspnet"
+  ],
+  "use_cases": [
+    "HTTP and gRPC microservices",
+    "Command-line tools and network services shipped as single binaries",
+    "Infrastructure and platform tooling",
+    "APIs for single-page or mobile front ends"
+  ],
+  "sources": [
+    {
+      "title": "The Go Blog: Routing Enhancements for Go 1.22",
+      "url": "https://go.dev/blog/routing-enhancements",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "The Go Blog: Structured Logging with slog",
+      "url": "https://go.dev/blog/slog",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Go documentation: Organizing a Go module",
+      "url": "https://go.dev/doc/modules/layout",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Chi router README",
+      "url": "https://raw.githubusercontent.com/go-chi/chi/master/README.md",
+      "kind": "repository",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Prometheus documentation: overview",
+      "url": "https://raw.githubusercontent.com/prometheus/docs/main/docs/introduction/overview.md",
+      "kind": "repository",
+      "accessed": "2026-12-02"
+    }
+  ],
+  "uncertain": [
+    "database/sql, http.Handler as the shared interface and statically linked binaries are stated from general knowledge of Go, not from a page fetched for this entry.",
+    "Chi's compatibility with net/http types is stated from its README; Gin's own context type is stated from general knowledge.",
+    "Use of Redis, Caddy, nginx and Grafana is conventional, not part of Go; no adoption figures are claimed."
+  ]
+}

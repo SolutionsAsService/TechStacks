@@ -1,0 +1,695 @@
+[
+  {
+    "source": "docker",
+    "target": "containerd",
+    "type": "DEPENDS_ON",
+    "description": "Docker Engine delegates container execution to containerd, which manages image transfer, storage and container supervision on the host.",
+    "requirement": "required",
+    "evidence": "https://raw.githubusercontent.com/containerd/containerd/main/README.md",
+    "confidence": "documented"
+  },
+  {
+    "source": "docker",
+    "target": "podman",
+    "type": "ALTERNATIVE_TO",
+    "description": "Podman offers a largely Docker-compatible command line for building and running OCI containers without a central root daemon.",
+    "requirement": "conceptual",
+    "evidence": "https://raw.githubusercontent.com/containers/podman/main/README.md",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "docker",
+    "target": "kubernetes",
+    "type": "DEPLOYS_TO",
+    "description": "Images built with Docker are commonly deployed onto Kubernetes clusters, which schedule them as pods.",
+    "requirement": "common-combination",
+    "evidence": "https://kubernetes.io/docs/concepts/overview/",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "docker",
+    "target": "gvisor",
+    "type": "COMPATIBLE_WITH",
+    "description": "gVisor's runsc can be installed as a Docker runtime so containers run in a gVisor sandbox.",
+    "requirement": "optional",
+    "evidence": "https://gvisor.dev/docs/user_guide/install/",
+    "confidence": "verified"
+  },
+  {
+    "source": "docker",
+    "target": "linux-kernel",
+    "type": "RUNS_ON",
+    "description": "Docker containers use Linux kernel namespaces and control groups; on macOS and Windows a Linux virtual machine supplies the kernel.",
+    "requirement": "required",
+    "evidence": "https://en.wikipedia.org/wiki/Docker_(software)",
+    "confidence": "documented"
+  },
+  {
+    "source": "podman",
+    "target": "containerd",
+    "type": "ALTERNATIVE_TO",
+    "description": "Both run OCI containers; containerd is a daemon-based runtime used by Kubernetes nodes, Podman is a daemonless engine with its own CLI.",
+    "requirement": "conceptual",
+    "evidence": "https://docs.podman.io/en/latest/",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "podman",
+    "target": "kubernetes",
+    "type": "INTEGRATES_WITH",
+    "description": "Podman has a pod concept modelled on Kubernetes and can work with Kubernetes YAML for local development.",
+    "requirement": "optional",
+    "evidence": "https://docs.podman.io/en/latest/",
+    "confidence": "documented"
+  },
+  {
+    "source": "podman",
+    "target": "linux-kernel",
+    "type": "RUNS_ON",
+    "description": "Podman runs containers on Linux, using user namespaces for rootless operation; other systems run it inside a virtual machine.",
+    "requirement": "required",
+    "evidence": "https://raw.githubusercontent.com/containers/podman/main/README.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "podman",
+    "target": "nomad",
+    "type": "COMPATIBLE_WITH",
+    "description": "Nomad documents a Podman task driver so jobs can run Podman containers.",
+    "requirement": "optional",
+    "evidence": "https://raw.githubusercontent.com/hashicorp/nomad/main/README.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "containerd",
+    "target": "kubernetes",
+    "type": "INTEGRATES_WITH",
+    "description": "containerd implements the Kubernetes Container Runtime Interface so the kubelet can use it as the node's container runtime.",
+    "requirement": "common-combination",
+    "evidence": "https://raw.githubusercontent.com/containerd/containerd/main/docs/cri/config.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "containerd",
+    "target": "linux-kernel",
+    "type": "RUNS_ON",
+    "description": "containerd's Linux runtime path starts containers with runc, which relies on kernel namespaces and cgroups.",
+    "requirement": "required",
+    "evidence": "https://raw.githubusercontent.com/containerd/containerd/main/README.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "containerd",
+    "target": "docker",
+    "type": "COMMUNICATES_WITH",
+    "description": "Docker Engine uses containerd beneath it for the container lifecycle, and containerd is described as an industry-standard runtime for such platforms.",
+    "requirement": "common-combination",
+    "evidence": "https://raw.githubusercontent.com/containerd/containerd/main/README.md",
+    "confidence": "documented"
+  },
+  {
+    "source": "containerd",
+    "target": "gvisor",
+    "type": "COMPATIBLE_WITH",
+    "description": "gVisor documents a containerd quick start so containerd can run pods in gVisor sandboxes.",
+    "requirement": "optional",
+    "evidence": "https://gvisor.dev/docs/",
+    "confidence": "verified"
+  },
+  {
+    "source": "kubernetes",
+    "target": "containerd",
+    "type": "DEPENDS_ON",
+    "description": "A Kubernetes node needs a CRI-compatible container runtime; containerd is one of the supported choices.",
+    "requirement": "required",
+    "evidence": "https://raw.githubusercontent.com/containerd/containerd/main/docs/cri/config.md",
+    "confidence": "documented"
+  },
+  {
+    "source": "kubernetes",
+    "target": "nomad",
+    "type": "ALTERNATIVE_TO",
+    "description": "Both schedule workloads across a cluster; Nomad is a single-binary orchestrator that also runs non-container tasks.",
+    "requirement": "conceptual",
+    "evidence": "https://raw.githubusercontent.com/hashicorp/nomad/main/README.md",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "kubernetes",
+    "target": "etcd",
+    "type": "STORES_DATA_IN",
+    "description": "The Kubernetes API server keeps cluster state in etcd by default, a key-value store.",
+    "requirement": "required",
+    "evidence": "https://kubernetes.io/docs/concepts/overview/",
+    "confidence": "documented"
+  },
+  {
+    "source": "kubernetes",
+    "target": "linux-kernel",
+    "type": "RUNS_ON",
+    "description": "Kubernetes nodes running Linux containers rely on the Linux kernel for isolation primitives.",
+    "requirement": "required",
+    "evidence": "https://kubernetes.io/docs/concepts/overview/",
+    "confidence": "documented"
+  },
+  {
+    "source": "kubernetes",
+    "target": "docker",
+    "type": "COMPATIBLE_WITH",
+    "description": "Kubernetes runs OCI images, including those built with Docker, as container workloads.",
+    "requirement": "common-combination",
+    "evidence": "https://kubernetes.io/docs/concepts/overview/",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "k3s",
+    "target": "kubernetes",
+    "type": "EXTENDS",
+    "description": "K3s is a fully conformant Kubernetes distribution packaged as a single binary with changed defaults.",
+    "requirement": "required",
+    "evidence": "https://raw.githubusercontent.com/k3s-io/k3s/main/README.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "k3s",
+    "target": "containerd",
+    "type": "DEPENDS_ON",
+    "description": "K3s bundles containerd and runc as its default container runtime.",
+    "requirement": "required",
+    "evidence": "https://raw.githubusercontent.com/k3s-io/k3s/main/README.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "k3s",
+    "target": "sqlite",
+    "type": "STORES_DATA_IN",
+    "description": "K3s uses SQLite as its default storage backend, with etcd and other SQL databases as alternatives.",
+    "requirement": "optional",
+    "evidence": "https://raw.githubusercontent.com/k3s-io/k3s/main/README.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "k3s",
+    "target": "etcd",
+    "type": "STORES_DATA_IN",
+    "description": "K3s can run an embedded etcd cluster for high availability instead of SQLite.",
+    "requirement": "optional",
+    "evidence": "https://raw.githubusercontent.com/k3s-io/k3s/main/README.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "k3s",
+    "target": "traefik",
+    "type": "BUNDLES_WITH",
+    "description": "K3s packages Traefik as its default ingress controller, and the bundled components can be disabled.",
+    "requirement": "optional",
+    "evidence": "https://raw.githubusercontent.com/k3s-io/k3s/main/README.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "nomad",
+    "target": "docker",
+    "type": "INTEGRATES_WITH",
+    "description": "Nomad's docker task driver runs containers described in a job.",
+    "requirement": "optional",
+    "evidence": "https://raw.githubusercontent.com/hashicorp/nomad/main/README.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "nomad",
+    "target": "qemu",
+    "type": "INTEGRATES_WITH",
+    "description": "Nomad lists a QEMU task driver for running virtual machines as workloads.",
+    "requirement": "optional",
+    "evidence": "https://raw.githubusercontent.com/hashicorp/nomad/main/README.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "nomad",
+    "target": "consul",
+    "type": "INTEGRATES_WITH",
+    "description": "Nomad can use Consul for service discovery and configuration, an optional HashiCorp integration; Nomad runs without it.",
+    "requirement": "optional",
+    "evidence": "https://developer.hashicorp.com/nomad/docs/what-is-nomad",
+    "confidence": "documented"
+  },
+  {
+    "source": "nomad",
+    "target": "kubernetes",
+    "type": "ALTERNATIVE_TO",
+    "description": "Nomad and Kubernetes both orchestrate workloads across clusters, with Nomad aiming at a simpler single-binary design.",
+    "requirement": "conceptual",
+    "evidence": "https://developer.hashicorp.com/nomad/docs/what-is-nomad",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "kvm",
+    "target": "linux-kernel",
+    "type": "BUILT_WITH",
+    "description": "KVM is a module of the Linux kernel and ships with it, turning the kernel into a hypervisor.",
+    "requirement": "required",
+    "evidence": "https://docs.kernel.org/virt/kvm/index.html",
+    "confidence": "verified"
+  },
+  {
+    "source": "kvm",
+    "target": "qemu",
+    "type": "COMPATIBLE_WITH",
+    "description": "QEMU is the common user-space monitor that uses KVM for hardware-accelerated guests and supplies device emulation.",
+    "requirement": "common-combination",
+    "evidence": "https://www.qemu.org/docs/master/about/index.html",
+    "confidence": "verified"
+  },
+  {
+    "source": "kvm",
+    "target": "firecracker",
+    "type": "COMMUNICATES_WITH",
+    "description": "Firecracker's monitor uses KVM through /dev/kvm to create and run microVMs.",
+    "requirement": "common-combination",
+    "evidence": "https://raw.githubusercontent.com/firecracker-microvm/firecracker/main/README.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "qemu",
+    "target": "kvm",
+    "type": "INTEGRATES_WITH",
+    "description": "QEMU can work with KVM as an accelerator so guest code runs directly on the host CPU.",
+    "requirement": "optional",
+    "evidence": "https://www.qemu.org/docs/master/about/index.html",
+    "confidence": "verified"
+  },
+  {
+    "source": "qemu",
+    "target": "firecracker",
+    "type": "ALTERNATIVE_TO",
+    "description": "Both can run KVM guests; Firecracker is a minimal microVM monitor, QEMU a full-featured emulator with a large device set.",
+    "requirement": "conceptual",
+    "evidence": "https://raw.githubusercontent.com/firecracker-microvm/firecracker/main/README.md",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "qemu",
+    "target": "linux-kernel",
+    "type": "RUNS_ON",
+    "description": "QEMU supports Linux as a host and, via KVM, uses kernel virtualization features.",
+    "requirement": "optional",
+    "evidence": "https://www.qemu.org/docs/master/about/index.html",
+    "confidence": "documented"
+  },
+  {
+    "source": "firecracker",
+    "target": "kvm",
+    "type": "DEPENDS_ON",
+    "description": "Firecracker's virtual machine monitor uses the Linux Kernel Virtual Machine to create and run microVMs (a Nitro Sandbox mode is also described).",
+    "requirement": "required",
+    "evidence": "https://raw.githubusercontent.com/firecracker-microvm/firecracker/main/README.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "firecracker",
+    "target": "aws",
+    "type": "BUILT_WITH",
+    "description": "Firecracker was developed at AWS to accelerate services such as AWS Lambda and AWS Fargate.",
+    "requirement": "historical",
+    "evidence": "https://raw.githubusercontent.com/firecracker-microvm/firecracker/main/README.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "firecracker",
+    "target": "gvisor",
+    "type": "ALTERNATIVE_TO",
+    "description": "Both isolate untrusted workloads; Firecracker uses hardware virtualization microVMs, gVisor a user-space application kernel.",
+    "requirement": "conceptual",
+    "evidence": "https://raw.githubusercontent.com/google/gvisor/master/README.md",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "firecracker",
+    "target": "linux-kernel",
+    "type": "RUNS_ON",
+    "description": "Firecracker runs on a Linux host and boots Linux guest kernels supplied by the user.",
+    "requirement": "required",
+    "evidence": "https://raw.githubusercontent.com/firecracker-microvm/firecracker/main/docs/getting-started.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "gvisor",
+    "target": "docker",
+    "type": "INTEGRATES_WITH",
+    "description": "gVisor's runsc integrates with Docker as an alternative runtime.",
+    "requirement": "optional",
+    "evidence": "https://gvisor.dev/docs/user_guide/install/",
+    "confidence": "verified"
+  },
+  {
+    "source": "gvisor",
+    "target": "kubernetes",
+    "type": "INTEGRATES_WITH",
+    "description": "gVisor's runsc integrates with Kubernetes so pods can run in sandboxes.",
+    "requirement": "optional",
+    "evidence": "https://raw.githubusercontent.com/google/gvisor/master/README.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "gvisor",
+    "target": "go",
+    "type": "BUILT_WITH",
+    "description": "gVisor's application kernel is written in Go, a memory-safe language.",
+    "requirement": "required",
+    "evidence": "https://raw.githubusercontent.com/google/gvisor/master/README.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "gvisor",
+    "target": "google-cloud",
+    "type": "INTEGRATES_WITH",
+    "description": "Google Kubernetes Engine offers sandboxing based on gVisor, per Google's blog as cited by Wikipedia.",
+    "requirement": "optional",
+    "evidence": "https://en.wikipedia.org/wiki/GVisor",
+    "confidence": "documented"
+  },
+  {
+    "source": "wasmtime",
+    "target": "rust",
+    "type": "BUILT_WITH",
+    "description": "Wasmtime is a Rust project; its README documents building and embedding it with the Rust toolchain.",
+    "requirement": "required",
+    "evidence": "https://raw.githubusercontent.com/bytecodealliance/wasmtime/main/README.md",
+    "confidence": "documented"
+  },
+  {
+    "source": "wasmtime",
+    "target": "gvisor",
+    "type": "ALTERNATIVE_TO",
+    "description": "Both sandbox untrusted code; Wasmtime does it with WebAssembly capabilities, gVisor with a user-space kernel for Linux processes.",
+    "requirement": "conceptual",
+    "evidence": "https://raw.githubusercontent.com/bytecodealliance/wasmtime/main/README.md",
+    "confidence": "conceptual"
+  },
+  {
+    "source": "wasmtime",
+    "target": "firecracker",
+    "type": "ALTERNATIVE_TO",
+    "description": "Both can isolate tenant code, Wasmtime at the language-runtime level and Firecracker at the virtual machine level.",
+    "requirement": "conceptual",
+    "evidence": "https://raw.githubusercontent.com/bytecodealliance/wasmtime/main/README.md",
+    "confidence": "conceptual"
+  },
+  {
+    "source": "aws",
+    "target": "azure",
+    "type": "ALTERNATIVE_TO",
+    "description": "Both are general-purpose public cloud platforms with compute, storage, database and networking services.",
+    "requirement": "conceptual",
+    "evidence": "https://en.wikipedia.org/wiki/Amazon_Web_Services",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "aws",
+    "target": "google-cloud",
+    "type": "ALTERNATIVE_TO",
+    "description": "Both are general-purpose public cloud platforms with overlapping service categories.",
+    "requirement": "conceptual",
+    "evidence": "https://en.wikipedia.org/wiki/Amazon_Web_Services",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "aws",
+    "target": "terraform",
+    "type": "MANAGED_BY",
+    "description": "Terraform has an AWS provider and is widely used to manage AWS resources declaratively.",
+    "requirement": "common-combination",
+    "evidence": "https://en.wikipedia.org/wiki/Terraform_(software)",
+    "confidence": "documented"
+  },
+  {
+    "source": "aws",
+    "target": "kubernetes",
+    "type": "INTEGRATES_WITH",
+    "description": "AWS offers a managed Kubernetes service and Kubernetes can run on AWS virtual machines.",
+    "requirement": "optional",
+    "evidence": "https://aws.amazon.com/what-is-aws/",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "azure",
+    "target": "terraform",
+    "type": "MANAGED_BY",
+    "description": "Terraform includes an Azure provider and is commonly used to manage Azure resources.",
+    "requirement": "common-combination",
+    "evidence": "https://en.wikipedia.org/wiki/Terraform_(software)",
+    "confidence": "documented"
+  },
+  {
+    "source": "azure",
+    "target": "kubernetes",
+    "type": "INTEGRATES_WITH",
+    "description": "Azure offers Azure Kubernetes Service, a managed Kubernetes offering listed on its product site.",
+    "requirement": "optional",
+    "evidence": "https://azure.microsoft.com/en-us/resources/cloud-computing-dictionary/what-is-azure",
+    "confidence": "documented"
+  },
+  {
+    "source": "azure",
+    "target": "ansible",
+    "type": "MANAGED_BY",
+    "description": "Ansible provides modules and collections for managing Azure resources, an optional integration.",
+    "requirement": "optional",
+    "evidence": "https://docs.ansible.com/ansible/latest/getting_started/introduction.html",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "google-cloud",
+    "target": "kubernetes",
+    "type": "INTEGRATES_WITH",
+    "description": "Google Cloud offers Google Kubernetes Engine, a managed service for running Kubernetes, which Google originally announced.",
+    "requirement": "optional",
+    "evidence": "https://cloud.google.com/docs/overview",
+    "confidence": "documented"
+  },
+  {
+    "source": "google-cloud",
+    "target": "terraform",
+    "type": "MANAGED_BY",
+    "description": "Terraform has a Google Cloud provider and is commonly used to manage its resources.",
+    "requirement": "common-combination",
+    "evidence": "https://en.wikipedia.org/wiki/Terraform_(software)",
+    "confidence": "documented"
+  },
+  {
+    "source": "google-cloud",
+    "target": "gvisor",
+    "type": "INTEGRATES_WITH",
+    "description": "Google's sandbox feature for Kubernetes pods is based on gVisor.",
+    "requirement": "optional",
+    "evidence": "https://en.wikipedia.org/wiki/GVisor",
+    "confidence": "documented"
+  },
+  {
+    "source": "cloudflare",
+    "target": "dns",
+    "type": "INTEGRATES_WITH",
+    "description": "Cloudflare can act as a DNS provider for a domain and as a reverse proxy in front of the origin.",
+    "requirement": "optional",
+    "evidence": "https://developers.cloudflare.com/fundamentals/concepts/how-cloudflare-works/",
+    "confidence": "verified"
+  },
+  {
+    "source": "cloudflare",
+    "target": "terraform",
+    "type": "MANAGED_BY",
+    "description": "Terraform has a Cloudflare provider used to configure zones and records as code.",
+    "requirement": "common-combination",
+    "evidence": "https://en.wikipedia.org/wiki/Terraform_(software)",
+    "confidence": "documented"
+  },
+  {
+    "source": "cloudflare",
+    "target": "vercel",
+    "type": "ALTERNATIVE_TO",
+    "description": "Both host web applications at the edge with serverless functions, though Cloudflare also provides DNS and network security.",
+    "requirement": "conceptual",
+    "evidence": "https://developers.cloudflare.com/products/",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "hetzner",
+    "target": "aws",
+    "type": "ALTERNATIVE_TO",
+    "description": "Hetzner provides servers and storage as an alternative to a hyperscale provider's compute and storage, with a narrower catalogue.",
+    "requirement": "conceptual",
+    "evidence": "https://docs.hetzner.com/",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "hetzner",
+    "target": "ansible",
+    "type": "COMPATIBLE_WITH",
+    "description": "Ansible is commonly used to configure rented servers such as Hetzner's, since it needs only SSH access to the host.",
+    "requirement": "common-combination",
+    "evidence": "https://raw.githubusercontent.com/ansible/ansible/devel/README.md",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "hetzner",
+    "target": "kubernetes",
+    "type": "INTEGRATES_WITH",
+    "description": "Kubernetes clusters are commonly self-managed on rented Hetzner servers, since Hetzner offers servers and networking building blocks.",
+    "requirement": "common-combination",
+    "evidence": "https://docs.hetzner.com/cloud/",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "vercel",
+    "target": "nextjs",
+    "type": "BUILT_WITH",
+    "description": "Vercel created and maintains the Next.js framework and its platform is optimised for it.",
+    "requirement": "historical",
+    "evidence": "https://en.wikipedia.org/wiki/Vercel",
+    "confidence": "documented"
+  },
+  {
+    "source": "vercel",
+    "target": "cloudflare",
+    "type": "ALTERNATIVE_TO",
+    "description": "Both offer hosted deployment of front-end projects with edge delivery and serverless functions.",
+    "requirement": "conceptual",
+    "evidence": "https://vercel.com/docs",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "vercel",
+    "target": "github",
+    "type": "INTEGRATES_WITH",
+    "description": "Vercel's Git-driven workflow builds deployments from repository pushes; GitHub is a common source.",
+    "requirement": "common-combination",
+    "evidence": "https://vercel.com/docs",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "vercel",
+    "target": "aws",
+    "type": "ALTERNATIVE_TO",
+    "description": "Vercel is a higher-level front-end platform; teams may instead host the same applications on a general cloud such as AWS.",
+    "requirement": "conceptual",
+    "evidence": "https://vercel.com/docs",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "terraform",
+    "target": "opentofu",
+    "type": "ALTERNATIVE_TO",
+    "description": "OpenTofu is the MPL-licensed community fork of Terraform created after Terraform's relicensing in 2023.",
+    "requirement": "conceptual",
+    "evidence": "https://en.wikipedia.org/wiki/OpenTofu",
+    "confidence": "documented"
+  },
+  {
+    "source": "terraform",
+    "target": "ansible",
+    "type": "COMPATIBLE_WITH",
+    "description": "Terraform provisions infrastructure and Ansible configures hosts afterward, a common combination of the two tools.",
+    "requirement": "common-combination",
+    "evidence": "https://developer.hashicorp.com/terraform/intro",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "terraform",
+    "target": "aws",
+    "type": "INTEGRATES_WITH",
+    "description": "Terraform manages AWS through its provider plugin.",
+    "requirement": "optional",
+    "evidence": "https://en.wikipedia.org/wiki/Terraform_(software)",
+    "confidence": "documented"
+  },
+  {
+    "source": "terraform",
+    "target": "go",
+    "type": "BUILT_WITH",
+    "description": "Terraform is implemented in Go according to Wikipedia's infobox.",
+    "requirement": "required",
+    "evidence": "https://en.wikipedia.org/wiki/Terraform_(software)",
+    "confidence": "documented"
+  },
+  {
+    "source": "terraform",
+    "target": "kubernetes",
+    "type": "INTEGRATES_WITH",
+    "description": "Terraform can manage Kubernetes clusters and objects through providers, an optional use.",
+    "requirement": "optional",
+    "evidence": "https://developer.hashicorp.com/terraform/intro",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "opentofu",
+    "target": "terraform",
+    "type": "INSPIRED_BY",
+    "description": "OpenTofu began as a fork of Terraform (initially OpenTF) after the August 2023 relicensing of Terraform to the Business Source License.",
+    "requirement": "historical",
+    "evidence": "https://en.wikipedia.org/wiki/OpenTofu",
+    "confidence": "documented"
+  },
+  {
+    "source": "opentofu",
+    "target": "go",
+    "type": "BUILT_WITH",
+    "description": "OpenTofu is written in Go according to Wikipedia's infobox.",
+    "requirement": "required",
+    "evidence": "https://en.wikipedia.org/wiki/OpenTofu",
+    "confidence": "documented"
+  },
+  {
+    "source": "opentofu",
+    "target": "aws",
+    "type": "INTEGRATES_WITH",
+    "description": "OpenTofu can manage AWS resources using providers compatible with its registry.",
+    "requirement": "optional",
+    "evidence": "https://opentofu.org/docs/intro/",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "opentofu",
+    "target": "ansible",
+    "type": "COMPATIBLE_WITH",
+    "description": "As with Terraform, OpenTofu provisions infrastructure and Ansible can configure the resulting hosts.",
+    "requirement": "common-combination",
+    "evidence": "https://opentofu.org/docs/intro/",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "ansible",
+    "target": "ssh",
+    "type": "DEPENDS_ON",
+    "description": "Ansible is agentless and by default manages Linux hosts over the existing SSH daemon.",
+    "requirement": "required",
+    "evidence": "https://raw.githubusercontent.com/ansible/ansible/devel/README.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "ansible",
+    "target": "python",
+    "type": "BUILT_WITH",
+    "description": "Ansible's core is distributed as the ansible-core Python package.",
+    "requirement": "required",
+    "evidence": "https://pypi.org/pypi/ansible-core/json",
+    "confidence": "verified"
+  },
+  {
+    "source": "ansible",
+    "target": "terraform",
+    "type": "COMPATIBLE_WITH",
+    "description": "Ansible is commonly run against hosts that Terraform has created, to configure them.",
+    "requirement": "common-combination",
+    "evidence": "https://docs.ansible.com/ansible/latest/getting_started/introduction.html",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "ansible",
+    "target": "kubernetes",
+    "type": "INTEGRATES_WITH",
+    "description": "Ansible has modules and collections for managing Kubernetes objects, an optional integration.",
+    "requirement": "optional",
+    "evidence": "https://docs.ansible.com/ansible/latest/getting_started/introduction.html",
+    "confidence": "common-practice"
+  }
+]

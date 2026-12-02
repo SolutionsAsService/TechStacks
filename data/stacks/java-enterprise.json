@@ -1,0 +1,193 @@
+{
+  "name": "Java enterprise stack",
+  "kind": "classic",
+  "era": "late 1990s onward (J2EE; exact first release not verified)",
+  "summary": "The Java enterprise stack builds server applications on the JVM using Jakarta EE (formerly Java EE) or Spring, running on an application server or servlet container with a relational database.",
+  "description": "Jakarta EE, formerly Java Platform, Enterprise Edition (Java EE) and J2EE, is a set of specifications that extends Java SE with enterprise features such as distributed computing and web services. Applications run on runtimes, which may be application servers or microservice runtimes, that handle transactions, security, scalability, concurrency and management of deployed components. Oracle submitted Java EE to the Eclipse Foundation on 12 September 2017, and the platform was renamed Jakarta EE. In practice the stack also covers Spring-based applications on servlet containers such as Tomcat; Spring Boot is listed here as a common alternative to the Jakarta EE application server model. Implementations differ in extra features like clustering and high availability.",
+  "architecture": "A servlet container or application server hosts the application, packaged for example as a WAR file. Requests enter through the Jakarta Servlet API, and frameworks or specifications such as JAX-RS, Jakarta Faces or Spring MVC route them to business components. Business logic uses injection, transactions and persistence APIs (Jakarta Persistence), and a connection pool talks to a relational database. A web server or load balancer commonly fronts the application server.",
+  "layers": [
+    {
+      "layer": "Presentation",
+      "technologies": [
+        "javascript"
+      ],
+      "others": [
+        "Jakarta Server Pages and Jakarta Faces",
+        "Modern JavaScript clients calling REST endpoints"
+      ]
+    },
+    {
+      "layer": "Application",
+      "technologies": [
+        "java",
+        "spring-boot"
+      ],
+      "others": [
+        "Jakarta EE specifications",
+        "Servlet containers and application servers such as Tomcat, WildFly and JBoss EAP"
+      ]
+    },
+    {
+      "layer": "Data",
+      "technologies": [
+        "postgresql",
+        "mysql"
+      ],
+      "others": [
+        "Oracle Database",
+        "Jakarta Persistence and an ORM such as Hibernate"
+      ]
+    },
+    {
+      "layer": "Web tier and operating system",
+      "technologies": [
+        "nginx",
+        "apache-http-server",
+        "linux-kernel"
+      ],
+      "others": [
+        "Windows Server hosts are also used"
+      ]
+    }
+  ],
+  "components": [
+    {
+      "technology": "java",
+      "role": "Language and JVM runtime for the application and the application server."
+    },
+    {
+      "technology": "spring-boot",
+      "role": "A widely used framework that builds on the servlet model; an alternative or complement to Jakarta EE services."
+    },
+    {
+      "technology": "postgresql",
+      "role": "An example relational database reached through JDBC and Jakarta Persistence."
+    },
+    {
+      "technology": "mysql",
+      "role": "Another relational database commonly reached through JDBC."
+    },
+    {
+      "technology": "apache-http-server",
+      "role": "Can sit in front of the application server as web server and proxy (a deployment convention)."
+    },
+    {
+      "technology": "linux-kernel",
+      "role": "Common operating system for the JVM hosts."
+    }
+  ],
+  "request_lifecycle": [
+    "The browser sends an HTTP request to a web server or load balancer, which forwards it to the servlet container or application server.",
+    "The web container maps the URL to a servlet or framework controller and manages its lifecycle.",
+    "The controller calls business components, with transactions and security applied by the container or framework.",
+    "Persistence code, through JDBC or Jakarta Persistence, runs SQL against the database over a pooled connection.",
+    "The result is rendered as HTML (Server Pages, Faces) or serialized as JSON or XML and returned to the client."
+  ],
+  "data_flow": [
+    "Rows come back from the database through JDBC and are mapped to Java objects by the persistence layer.",
+    "Business components transform them and enforce rules inside transactions.",
+    "Presentation components or REST resources serialize results for the client.",
+    "Messaging and asynchronous work, where used, flow through JMS-style queues defined by the platform specifications."
+  ],
+  "deployment": {
+    "summary": "Applications are packaged as archives and deployed to an application server or servlet container, usually several instances behind a load balancer, with a database server and optionally a message broker.",
+    "nodes": [
+      {
+        "id": "client",
+        "label": "Browser or API client",
+        "technologies": []
+      },
+      {
+        "id": "lb",
+        "label": "Load balancer or web server",
+        "technologies": [
+          "apache-http-server",
+          "nginx"
+        ]
+      },
+      {
+        "id": "app",
+        "label": "Application server (JVM)",
+        "technologies": [
+          "java",
+          "spring-boot"
+        ]
+      },
+      {
+        "id": "db",
+        "label": "Relational database",
+        "technologies": [
+          "postgresql"
+        ]
+      }
+    ],
+    "links": [
+      {
+        "from": "client",
+        "to": "lb",
+        "label": "HTTPS requests"
+      },
+      {
+        "from": "lb",
+        "to": "app",
+        "label": "HTTP or AJP proxying"
+      },
+      {
+        "from": "app",
+        "to": "db",
+        "label": "JDBC over TCP"
+      }
+    ]
+  },
+  "advantages": [
+    "Specification-based platform: Jakarta EE defines APIs and conformance requirements, so conforming products share a base level of technology.",
+    "Containers handle transactions, security and concurrency for deployed components.",
+    "The JVM and Java language have a large body of libraries and tooling.",
+    "Applications can be packaged as standard archives and deployed to different conforming servers."
+  ],
+  "limitations": [
+    "Implementations differ in extra features (clustering, high availability, installed size), so portability beyond the specified base needs checking.",
+    "The platform had a name and namespace change (javax to Jakarta) after the move to the Eclipse Foundation, which forces code and dependency updates.",
+    "Heavier application servers have a larger footprint than lightweight frameworks, which is why a web profile subset exists.",
+    "Configuration and deployment descriptors add complexity compared with convention-based frameworks."
+  ],
+  "alternatives": [
+    "dotnet-enterprise",
+    "cloud-native-java",
+    "aspnet",
+    "django"
+  ],
+  "use_cases": [
+    "Business applications that need transactions and security",
+    "Large internal systems and integration back ends",
+    "Web services deployed on application servers",
+    "Applications on existing Java-based infrastructure"
+  ],
+  "sources": [
+    {
+      "title": "Jakarta EE - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Jakarta_EE",
+      "kind": "wikipedia",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Jakarta Servlet - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Jakarta_Servlet",
+      "kind": "wikipedia",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Jakarta EE specifications",
+      "url": "https://jakarta.ee/specifications/",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    }
+  ],
+  "uncertain": [
+    "The first release year of J2EE (late 1990s) is stated from general knowledge and was not verified from a fetched page.",
+    "JBoss, WildFly, Tomcat and Hibernate details were not fetched; they are named only as examples.",
+    "Whether AJP is used with a given front end depends on configuration and was not verified.",
+    "Statements about JMS and Jakarta Persistence content come from the spec list page title only and were not checked in detail."
+  ],
+  "slug": "java-enterprise"
+}

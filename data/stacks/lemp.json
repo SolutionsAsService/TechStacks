@@ -1,0 +1,165 @@
+{
+  "name": "LEMP",
+  "kind": "classic",
+  "era": "2000s onward (the LAMP variant with nginx; start date not verified)",
+  "summary": "LEMP is the LAMP pattern with the nginx web server in place of Apache: Linux, nginx (pronounced \"engine x\"), MySQL or MariaDB, and PHP.",
+  "description": "LEMP keeps three of the LAMP parts and replaces Apache with nginx; the E comes from the pronunciation \"engine x\". Wikipedia describes it as the version of LAMP where Apache is replaced by the more lightweight web server nginx. nginx is an HTTP server, reverse proxy, content cache and load balancer written by Igor Sysoev and distributed under a 2-clause BSD license. Because nginx does not run PHP inside its own process, PHP is run as a separate process (commonly PHP-FPM) that nginx talks to over FastCGI.",
+  "architecture": "nginx terminates client connections and serves static files. For PHP paths it forwards the request over FastCGI to a pool of PHP worker processes, which run the script and query MySQL or MariaDB. The separation of web server and application processes lets the two be sized, restarted and placed on different hosts independently. The same structure also suits nginx acting as a reverse proxy in front of any other application server.",
+  "layers": [
+    {
+      "layer": "Operating system",
+      "technologies": [
+        "linux-kernel"
+      ],
+      "others": [
+        "A Linux distribution"
+      ]
+    },
+    {
+      "layer": "Web server and reverse proxy",
+      "technologies": [
+        "nginx"
+      ],
+      "others": [
+        "FastCGI to the PHP worker pool"
+      ]
+    },
+    {
+      "layer": "Application",
+      "technologies": [
+        "php"
+      ],
+      "others": [
+        "PHP-FPM process manager"
+      ]
+    },
+    {
+      "layer": "Data",
+      "technologies": [
+        "mysql",
+        "mariadb"
+      ],
+      "others": []
+    }
+  ],
+  "components": [
+    {
+      "technology": "linux-kernel",
+      "role": "Operating system running all components."
+    },
+    {
+      "technology": "nginx",
+      "role": "Accepts and multiplexes HTTP connections, serves static files and forwards PHP requests to the PHP workers over FastCGI."
+    },
+    {
+      "technology": "php",
+      "role": "Executes the application code in worker processes managed separately from the web server."
+    },
+    {
+      "technology": "mysql",
+      "role": "Relational database queried by the PHP code; MariaDB is a drop-in choice in many installs."
+    }
+  ],
+  "request_lifecycle": [
+    "The browser connects to nginx over TCP, with TLS if HTTPS is configured.",
+    "nginx matches the request to a server block and a location; static files are served directly from disk.",
+    "For a PHP location nginx passes the request parameters to the PHP worker pool over FastCGI (a Unix socket or TCP port).",
+    "The PHP worker runs the script, queries the database and returns the generated output to nginx.",
+    "nginx sends the response to the browser and keeps the client connection available for the next request where keep-alive applies."
+  ],
+  "data_flow": [
+    "Request data goes browser to nginx to PHP as FastCGI parameters and the request body.",
+    "PHP sends SQL to the database and receives result rows.",
+    "The rendered page returns along the same path in reverse.",
+    "Static assets bypass PHP and are read from disk by nginx, which can also cache them."
+  ],
+  "deployment": {
+    "summary": "A single host can run nginx and the PHP workers with the database beside them; production setups separate the database host and put nginx in front of several application hosts.",
+    "nodes": [
+      {
+        "id": "browser",
+        "label": "Browser",
+        "technologies": []
+      },
+      {
+        "id": "edge",
+        "label": "nginx host",
+        "technologies": [
+          "linux-kernel",
+          "nginx",
+          "php"
+        ]
+      },
+      {
+        "id": "db-host",
+        "label": "Database host",
+        "technologies": [
+          "linux-kernel",
+          "mysql"
+        ]
+      }
+    ],
+    "links": [
+      {
+        "from": "browser",
+        "to": "edge",
+        "label": "HTTPS requests"
+      },
+      {
+        "from": "edge",
+        "to": "db-host",
+        "label": "SQL from PHP workers"
+      }
+    ]
+  },
+  "advantages": [
+    "nginx is described by its project as flexible and efficient in resource use, and it also works as reverse proxy, cache and load balancer in the same process.",
+    "Web server and PHP run as separate processes, so each can be tuned and restarted on its own.",
+    "Same interchangeable-component idea as LAMP, with the same free software packaging.",
+    "nginx can later front non-PHP application servers without a change of web server."
+  ],
+  "limitations": [
+    "nginx does not interpret .htaccess files, so applications that rely on per-directory Apache rules need those rules rewritten in the server configuration.",
+    "There are more moving parts to configure (nginx, FastCGI socket, PHP worker pool) than a module-based Apache install.",
+    "Performance advantages over Apache depend on workload and configuration and were not measured here.",
+    "Like LAMP, the database is a single point of failure unless replication is added."
+  ],
+  "alternatives": [
+    "lamp",
+    "mean",
+    "django",
+    "ruby-on-rails"
+  ],
+  "use_cases": [
+    "PHP applications such as WordPress where Apache-specific rules are not needed",
+    "Sites that need a reverse proxy and static-file server in front of PHP",
+    "Container deployments with separate web and PHP images",
+    "Learning the web server and application process split"
+  ],
+  "sources": [
+    {
+      "title": "LAMP (software bundle) - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/LAMP_(software_bundle)",
+      "kind": "wikipedia",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "nginx.org: about nginx",
+      "url": "https://nginx.org/en/",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "PHP: FastCGI Process Manager (FPM) manual",
+      "url": "https://www.php.net/manual/en/install.fpm.php",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    }
+  ],
+  "uncertain": [
+    "The .htaccess point is common knowledge about nginx and Apache, not stated on the pages fetched here.",
+    "PHP-FPM is described in the PHP manual; the exact socket/port configuration and sizing advice are common practice and not verified.",
+    "The exact year the term LEMP arose was not verified."
+  ],
+  "slug": "lemp"
+}

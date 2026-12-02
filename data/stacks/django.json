@@ -1,0 +1,196 @@
+{
+  "name": "Django",
+  "kind": "classic",
+  "era": "2005 onward (public release July 2005)",
+  "summary": "The Django stack centres on Django, a Python web framework with an ORM, templates and an admin, usually run on WSGI or ASGI behind a reverse proxy with PostgreSQL.",
+  "description": "Django is a free and open-source, Python-based web framework maintained by the Django Software Foundation. It was created in autumn 2003 by web programmers at the Lawrence Journal-World newspaper and released publicly under a BSD license in July 2005. It follows the model-template-views pattern and aims to ease building complex, database-driven sites, with an object-relational mapper, a URL dispatcher, templating and a generated admin interface. As a stack it pairs Python and Django with a WSGI or ASGI server, a reverse proxy and one of the officially supported databases (PostgreSQL, MySQL, MariaDB, SQLite or Oracle).",
+  "architecture": "A WSGI or ASGI server such as Gunicorn or Uvicorn hosts the Django application. Django's middleware processes each request, the URL configuration chooses a view, the view uses models (through the ORM) to query the database and returns a response, often by rendering a template. A reverse proxy typically sits in front to terminate TLS and serve static files. Optional parts include the admin, authentication and caching.",
+  "layers": [
+    {
+      "layer": "Presentation",
+      "technologies": [
+        "django"
+      ],
+      "others": [
+        "Django templates",
+        "Optional JavaScript front end, for example HTMX or a separate SPA"
+      ]
+    },
+    {
+      "layer": "Application",
+      "technologies": [
+        "python",
+        "django"
+      ],
+      "others": [
+        "WSGI or ASGI interface"
+      ]
+    },
+    {
+      "layer": "Application server",
+      "technologies": [
+        "gunicorn",
+        "uvicorn"
+      ],
+      "others": []
+    },
+    {
+      "layer": "Data",
+      "technologies": [
+        "postgresql",
+        "mysql",
+        "mariadb",
+        "sqlite"
+      ],
+      "others": []
+    },
+    {
+      "layer": "Web server and operating system",
+      "technologies": [
+        "nginx",
+        "linux-kernel"
+      ],
+      "others": []
+    }
+  ],
+  "components": [
+    {
+      "technology": "python",
+      "role": "Language in which models, views and settings are written."
+    },
+    {
+      "technology": "django",
+      "role": "Framework: URL routing, ORM, templates, forms, authentication and admin."
+    },
+    {
+      "technology": "gunicorn",
+      "role": "A WSGI server that runs Django worker processes."
+    },
+    {
+      "technology": "uvicorn",
+      "role": "An ASGI server for running Django asynchronously."
+    },
+    {
+      "technology": "postgresql",
+      "role": "One of the five officially supported databases, commonly used in production."
+    },
+    {
+      "technology": "nginx",
+      "role": "A common reverse proxy in front of the Python server (a convention, not a requirement)."
+    }
+  ],
+  "request_lifecycle": [
+    "The browser sends an HTTP request that the reverse proxy forwards to the WSGI or ASGI server.",
+    "The server calls the Django application, and the middleware chain processes the request.",
+    "The URLconf matches the path against its patterns and selects a view.",
+    "The view uses the ORM to query the database and builds a context, then renders a template or returns JSON.",
+    "The response passes back through middleware and the server to the browser."
+  ],
+  "data_flow": [
+    "Rows are mapped by the ORM to model instances in Python.",
+    "Views pass them to templates, or serialize them as JSON.",
+    "Submitted forms are validated by Django forms or serializers, then saved through the ORM as SQL writes.",
+    "Schema changes are described in migrations stored with the code."
+  ],
+  "deployment": {
+    "summary": "A usual deployment runs several Python worker processes behind a reverse proxy, with a database on its own host or a managed service; static files are served by the proxy or a CDN.",
+    "nodes": [
+      {
+        "id": "browser",
+        "label": "Browser",
+        "technologies": []
+      },
+      {
+        "id": "proxy",
+        "label": "Reverse proxy",
+        "technologies": [
+          "nginx"
+        ]
+      },
+      {
+        "id": "app",
+        "label": "Django application workers",
+        "technologies": [
+          "python",
+          "django",
+          "gunicorn"
+        ]
+      },
+      {
+        "id": "db",
+        "label": "Relational database",
+        "technologies": [
+          "postgresql"
+        ]
+      }
+    ],
+    "links": [
+      {
+        "from": "browser",
+        "to": "proxy",
+        "label": "HTTPS requests"
+      },
+      {
+        "from": "proxy",
+        "to": "app",
+        "label": "HTTP or a Unix socket to the workers"
+      },
+      {
+        "from": "app",
+        "to": "db",
+        "label": "SQL over TCP"
+      }
+    ]
+  },
+  "advantages": [
+    "Includes ORM, migrations, authentication, forms and an admin interface, so common needs do not require choosing separate libraries.",
+    "Can be run on both WSGI and ASGI servers.",
+    "Officially supports five database backends.",
+    "Long-term-support releases receive security and data-loss fixes for a guaranteed period, typically three years or more per Wikipedia."
+  ],
+  "limitations": [
+    "Bundled components are coupled to each other (the admin and auth need the Django ORM), so replacing the ORM costs the ecosystem apps built on it.",
+    "Synchronous parts of the framework and the ORM limit full asynchronous use in some code paths.",
+    "The template language is deliberately restricted, which some teams find limiting for complex interfaces.",
+    "Python process-per-worker deployment means memory and CPU planning matters at scale."
+  ],
+  "alternatives": [
+    "ruby-on-rails",
+    "fastapi-stack",
+    "lamp",
+    "aspnet",
+    "Flask-based stacks"
+  ],
+  "use_cases": [
+    "Content-heavy and database-driven sites",
+    "Internal tools that use the generated admin",
+    "Back ends for APIs with the help of third-party packages",
+    "Applications that integrate with Python data and science libraries"
+  ],
+  "sources": [
+    {
+      "title": "Django (web framework) - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Django_(web_framework)",
+      "kind": "wikipedia",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Django project",
+      "url": "https://www.djangoproject.com/",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Django URL dispatcher documentation",
+      "url": "https://docs.djangoproject.com/en/stable/topics/http/urls/",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    }
+  ],
+  "uncertain": [
+    "The current Django version and its Python support matrix were not read this session.",
+    "The claim about asynchronous limits in the ORM is general knowledge that was not verified from the fetched pages.",
+    "The statement that nginx is commonly the reverse proxy is deployment convention, not from Django documentation."
+  ],
+  "slug": "django"
+}

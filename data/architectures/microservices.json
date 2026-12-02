@@ -1,0 +1,343 @@
+{
+  "slug": "microservices",
+  "name": "Microservices",
+  "summary": "Microservices structure an application as a suite of small services, each running in its own process, owning its data and communicating over lightweight network protocols.",
+  "description": "In the microservice style each service is organized around a business capability, is built and deployed independently, and communicates with others through lightweight mechanisms such as HTTP APIs or messaging. Services own their data stores rather than sharing a database, so an interface change is a contract change between teams. Martin Fowler and James Lewis, in their 2014 article, list characteristics including componentization via services, decentralized governance and data management, infrastructure automation, design for failure and evolutionary design. The benefits are independent deployment and scaling and technology freedom per service. The costs are those of a distributed system: network latency and partial failure on every call, eventual consistency instead of cross-service transactions, harder debugging and a large operational burden for deployment, observability and service discovery. The style is therefore usually adopted when organization size or scaling needs justify that cost.",
+  "when_to_use": [
+    "Several teams need to deploy and scale parts of the system independently on their own schedules.",
+    "Components have clearly different load, availability or technology needs, such as a search service beside a transactional service.",
+    "The organization already has strong automation for deployment, monitoring and tracing."
+  ],
+  "when_to_avoid": [
+    "A small team or a new product whose domain boundaries are still unclear; wrong service boundaries are expensive to fix.",
+    "The system needs strong cross-entity transactions that would span many services.",
+    "The organization lacks automated deployment, observability and on-call practice to run many services."
+  ],
+  "diagram": {
+    "nodes": [
+      {
+        "id": "client",
+        "label": "Client application",
+        "kind": "client",
+        "purpose": "Web or mobile client that consumes the system through one public interface.",
+        "responsibilities": [
+          "Send user requests",
+          "Handle partial failures gracefully"
+        ],
+        "communication": "Calls the API gateway over HTTPS using REST or gRPC-style APIs.",
+        "data_flow": "Sends requests, receives aggregated responses.",
+        "depends_on": [
+          "api-gateway"
+        ],
+        "failure_modes": [
+          "Client sees a failure whenever the gateway or a required service is down unless fallbacks exist."
+        ],
+        "technologies": [
+          "react",
+          "http"
+        ]
+      },
+      {
+        "id": "api-gateway",
+        "label": "API gateway",
+        "kind": "proxy",
+        "purpose": "Single entry point that authenticates requests and routes them to the right service.",
+        "responsibilities": [
+          "Route requests",
+          "Authenticate and rate-limit",
+          "Aggregate or translate responses"
+        ],
+        "communication": "Receives HTTPS from clients and calls services over HTTP or gRPC across the internal network.",
+        "data_flow": "Request in; fans out to one or more services; merged response out.",
+        "depends_on": [
+          "order-service",
+          "catalog-service",
+          "identity-service"
+        ],
+        "failure_modes": [
+          "A single gateway is a bottleneck and single point of failure unless replicated.",
+          "Gateway logic can grow into a hidden monolith."
+        ],
+        "technologies": [
+          "kong",
+          "envoy",
+          "nginx",
+          "traefik"
+        ]
+      },
+      {
+        "id": "identity-service",
+        "label": "Identity service",
+        "kind": "service",
+        "purpose": "Issues and validates identities and tokens for the other services.",
+        "responsibilities": [
+          "Authenticate users",
+          "Issue tokens",
+          "Expose public keys or introspection"
+        ],
+        "communication": "Offers an OAuth 2.0 or OpenID Connect HTTP interface.",
+        "data_flow": "Verifies credentials against its own store and returns tokens.",
+        "depends_on": [
+          "identity-db"
+        ],
+        "failure_modes": [
+          "If it is down, new logins fail and token validation that depends on it fails."
+        ],
+        "technologies": [
+          "keycloak",
+          "oidc",
+          "oauth"
+        ]
+      },
+      {
+        "id": "catalog-service",
+        "label": "Catalog service",
+        "kind": "service",
+        "purpose": "Owns product data and serves reads to other services.",
+        "responsibilities": [
+          "Manage product data",
+          "Serve queries",
+          "Publish product-changed events"
+        ],
+        "communication": "Synchronous HTTP or gRPC for queries; publishes events to the message broker.",
+        "data_flow": "Reads and writes its own database; emits events others consume.",
+        "depends_on": [
+          "catalog-db",
+          "message-broker"
+        ],
+        "failure_modes": [
+          "A slow database makes all callers wait unless timeouts and circuit breakers are set."
+        ],
+        "technologies": [
+          "go",
+          "grpc",
+          "mongodb"
+        ]
+      },
+      {
+        "id": "order-service",
+        "label": "Order service",
+        "kind": "service",
+        "purpose": "Owns orders and coordinates the multi-service business process of placing one.",
+        "responsibilities": [
+          "Create orders",
+          "Call catalog and payment services",
+          "Run compensation steps on failure"
+        ],
+        "communication": "Calls other services synchronously and consumes and publishes events asynchronously.",
+        "data_flow": "Writes to its own database; there is no cross-service transaction, so consistency is eventual.",
+        "depends_on": [
+          "order-db",
+          "catalog-service",
+          "message-broker"
+        ],
+        "failure_modes": [
+          "A failure halfway through a multi-service workflow leaves partial state that needs compensation.",
+          "Retries without idempotency can create duplicate orders."
+        ],
+        "technologies": [
+          "java",
+          "spring-boot",
+          "kafka"
+        ]
+      },
+      {
+        "id": "message-broker",
+        "label": "Message broker",
+        "kind": "messaging",
+        "purpose": "Carries asynchronous events between services so they need not be available at the same time.",
+        "responsibilities": [
+          "Persist and deliver events",
+          "Decouple producers from consumers"
+        ],
+        "communication": "Producers and consumers connect over the broker network protocol; delivery is at-least-once in common configurations.",
+        "data_flow": "Events flow from publisher to broker to subscriber services.",
+        "depends_on": [],
+        "failure_modes": [
+          "Broker outage stops asynchronous flows.",
+          "Consumers must handle duplicate and out-of-order messages."
+        ],
+        "technologies": [
+          "kafka",
+          "rabbitmq",
+          "nats"
+        ]
+      },
+      {
+        "id": "catalog-db",
+        "label": "Catalog database",
+        "kind": "datastore",
+        "purpose": "Datastore private to the catalog service.",
+        "responsibilities": [
+          "Store catalog data",
+          "Be read only through the catalog API"
+        ],
+        "communication": "Reached only by the catalog service over its driver.",
+        "data_flow": "Accessed by one service only; other services use its API.",
+        "depends_on": [],
+        "failure_modes": [
+          "If another service reads it directly, the service boundary is bypassed."
+        ],
+        "technologies": [
+          "mongodb",
+          "postgresql"
+        ]
+      },
+      {
+        "id": "order-db",
+        "label": "Order database",
+        "kind": "datastore",
+        "purpose": "Datastore private to the order service.",
+        "responsibilities": [
+          "Store order data and workflow state",
+          "Be read only through the order API"
+        ],
+        "communication": "Reached only by the order service.",
+        "data_flow": "Accessed by one service only.",
+        "depends_on": [],
+        "failure_modes": [
+          "Cross-service reporting needs data copies or events, since joins are impossible."
+        ],
+        "technologies": [
+          "postgresql"
+        ]
+      },
+      {
+        "id": "identity-db",
+        "label": "Identity database",
+        "kind": "datastore",
+        "purpose": "Datastore private to the identity service for credentials and sessions.",
+        "responsibilities": [
+          "Store identities",
+          "Be read only through the identity API"
+        ],
+        "communication": "Reached only by the identity service.",
+        "data_flow": "Accessed by one service only.",
+        "depends_on": [],
+        "failure_modes": [
+          "A breach here exposes all user credentials, so it needs the strongest protection."
+        ],
+        "technologies": [
+          "postgresql"
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "from": "client",
+        "to": "api-gateway",
+        "label": "user requests",
+        "protocol": "HTTPS"
+      },
+      {
+        "from": "api-gateway",
+        "to": "identity-service",
+        "label": "authenticate",
+        "protocol": "HTTP"
+      },
+      {
+        "from": "api-gateway",
+        "to": "order-service",
+        "label": "route order calls",
+        "protocol": "HTTP or gRPC"
+      },
+      {
+        "from": "api-gateway",
+        "to": "catalog-service",
+        "label": "route catalog calls",
+        "protocol": "HTTP or gRPC"
+      },
+      {
+        "from": "order-service",
+        "to": "catalog-service",
+        "label": "look up products",
+        "protocol": "gRPC or HTTP"
+      },
+      {
+        "from": "catalog-service",
+        "to": "message-broker",
+        "label": "publish product-changed",
+        "protocol": "broker protocol"
+      },
+      {
+        "from": "order-service",
+        "to": "message-broker",
+        "label": "publish and consume events",
+        "protocol": "broker protocol"
+      },
+      {
+        "from": "catalog-service",
+        "to": "catalog-db",
+        "label": "own data",
+        "protocol": "SQL or driver protocol"
+      },
+      {
+        "from": "order-service",
+        "to": "order-db",
+        "label": "own data",
+        "protocol": "SQL over TCP"
+      },
+      {
+        "from": "identity-service",
+        "to": "identity-db",
+        "label": "own data",
+        "protocol": "SQL over TCP"
+      }
+    ]
+  },
+  "examples": [
+    {
+      "title": "Services in containers on Kubernetes with a broker",
+      "technologies": [
+        "kubernetes",
+        "docker",
+        "kafka"
+      ],
+      "notes": "Each service is packaged as a container image and scheduled by Kubernetes; a broker such as Kafka carries events. One common arrangement, not a requirement of the style."
+    },
+    {
+      "title": "Polyglot services behind a gateway",
+      "technologies": [
+        "go",
+        "spring-boot",
+        "envoy"
+      ],
+      "notes": "Different languages per service behind an Envoy or similar proxy illustrate decentralized technology choice; cross-cutting concerns such as tracing then need a shared standard."
+    }
+  ],
+  "related": [
+    "monolith",
+    "modular-monolith",
+    "event-driven",
+    "distributed-systems"
+  ],
+  "sources": [
+    {
+      "title": "Martin Fowler: Microservices",
+      "url": "https://martinfowler.com/articles/microservices.html",
+      "kind": "other",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Martin Fowler: Microservice Premium",
+      "url": "https://martinfowler.com/bliki/MicroservicePremium.html",
+      "kind": "other",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Microsoft Azure Architecture Center: Microservices architecture style",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/guide/architecture-styles/microservices",
+      "kind": "other",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Wikipedia: Microservices",
+      "url": "https://en.wikipedia.org/wiki/Microservices",
+      "kind": "wikipedia",
+      "accessed": "2026-12-02"
+    }
+  ],
+  "uncertain": [
+    "Technology choices in the diagram are illustrative; the style prescribes none of them."
+  ]
+}

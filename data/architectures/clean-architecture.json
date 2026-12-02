@@ -1,0 +1,196 @@
+{
+  "name": "Clean architecture",
+  "summary": "Concentric layers (entities, use cases, interface adapters, frameworks) with one rule: source-code dependencies point only inward, so business policy never depends on delivery mechanisms.",
+  "description": "Clean architecture is Robert C. Martin's 2012 synthesis of earlier ideas including hexagonal architecture, onion architecture and others. It arranges software as concentric circles: enterprise entities at the centre, application use cases around them, interface adapters (controllers, presenters, gateways) next, and frameworks and drivers (web, database, UI) outermost. The Dependency Rule says source-code dependencies can only point inward, and nothing in an inner circle may name anything declared in an outer one. Where control flow must cross the boundary outward, for example a use case calling a database, dependency inversion is used: the inner layer defines an interface and the outer layer implements it. Data crossing a boundary is simple structures, not framework or database types. The result is policy that can be tested without a UI or database; the cost is more types, more mapping and more ceremony than a framework-native layout.",
+  "when_to_use": [
+    "Long-lived applications whose business rules outlast the web framework or database chosen today.",
+    "Teams that want use cases unit-testable with no UI, database or server running.",
+    "Systems that expose the same use cases through several delivery mechanisms."
+  ],
+  "when_to_avoid": [
+    "Prototypes and small CRUD applications where the entity and use-case layers would only forward calls.",
+    "Teams that will not keep the Dependency Rule honest; leaky layers add cost without the isolation benefit."
+  ],
+  "diagram": {
+    "nodes": [
+      {
+        "id": "frameworks-drivers",
+        "label": "Frameworks and drivers",
+        "kind": "outer-layer",
+        "purpose": "The outermost ring: web framework, database driver, UI toolkit and other tools, kept as replaceable details.",
+        "responsibilities": [
+          "Host the web server and database connection",
+          "Wire concrete implementations to inner interfaces",
+          "Contain as little logic as possible"
+        ],
+        "communication": "Speaks HTTP, SQL and other native protocols outward; calls inward only through interface adapters.",
+        "data_flow": "Receives raw requests and storage responses and passes them to the interface adapters.",
+        "depends_on": [
+          "interface-adapters"
+        ],
+        "failure_modes": [
+          "Framework upgrades force changes if inner code has imported framework types",
+          "Misconfigured wiring injects the wrong implementation"
+        ],
+        "technologies": [
+          "nodejs",
+          "postgresql",
+          "spring-boot"
+        ]
+      },
+      {
+        "id": "interface-adapters",
+        "label": "Interface adapters",
+        "kind": "adapter-layer",
+        "purpose": "Controllers, presenters and gateways that convert data between the form convenient for use cases and the form convenient for the outside.",
+        "responsibilities": [
+          "Convert web requests to use-case input",
+          "Format use-case output for the view",
+          "Implement persistence gateways declared by use cases"
+        ],
+        "communication": "In-process calls inward to use-case input boundaries; implements output boundaries and gateway interfaces declared by inner layers.",
+        "data_flow": "Maps external formats to plain request models and response models, and domain data to rows or documents.",
+        "depends_on": [
+          "use-cases"
+        ],
+        "failure_modes": [
+          "Mapping code grows large and drifts from the models",
+          "Business logic leaking into controllers duplicates use-case rules"
+        ],
+        "technologies": []
+      },
+      {
+        "id": "use-cases",
+        "label": "Use cases",
+        "kind": "application-layer",
+        "purpose": "Application-specific business rules: orchestrate entities to achieve one goal such as placing an order.",
+        "responsibilities": [
+          "Orchestrate entities for one goal",
+          "Declare input and output boundaries",
+          "Declare gateway interfaces for persistence"
+        ],
+        "communication": "In-process calls to entities and to gateway interfaces they own; never imports from outer rings.",
+        "data_flow": "Takes a request model, loads entities through a gateway interface, applies rules and returns a response model.",
+        "depends_on": [
+          "entities"
+        ],
+        "failure_modes": [
+          "Use cases that merely forward to a repository add layers without logic",
+          "Transaction boundaries are unclear when several gateways are involved"
+        ],
+        "technologies": []
+      },
+      {
+        "id": "entities",
+        "label": "Entities",
+        "kind": "domain-layer",
+        "purpose": "The innermost ring: enterprise-wide business rules and objects that change least often and for business reasons only.",
+        "responsibilities": [
+          "Encode core business rules",
+          "Stay independent of any application or framework"
+        ],
+        "communication": "Called by use cases; calls nothing outside itself.",
+        "data_flow": "Holds the state and invariants the use cases manipulate.",
+        "depends_on": [],
+        "failure_modes": [
+          "Anemic entities push all logic outward and defeat the layer",
+          "Rules shared across applications need change coordination"
+        ],
+        "technologies": []
+      },
+      {
+        "id": "boundary-interfaces",
+        "label": "Boundary interfaces",
+        "kind": "boundary",
+        "purpose": "Interfaces declared in the inner layer and implemented in the outer layer; this is dependency inversion applied at each ring crossing.",
+        "responsibilities": [
+          "Invert dependencies where control flows outward",
+          "Define the simple data structures crossing the boundary"
+        ],
+        "communication": "In-process interface dispatch; the implementation is injected at start-up.",
+        "data_flow": "Carries plain data structures, not framework or database objects, in both directions.",
+        "depends_on": [
+          "use-cases"
+        ],
+        "failure_modes": [
+          "Interface sprawl: one interface per class without need",
+          "Missing wiring surfaces as runtime errors at start-up"
+        ],
+        "technologies": []
+      }
+    ],
+    "edges": [
+      {
+        "from": "frameworks-drivers",
+        "to": "interface-adapters",
+        "label": "delivers input",
+        "protocol": "in-process call"
+      },
+      {
+        "from": "interface-adapters",
+        "to": "use-cases",
+        "label": "calls input boundary",
+        "protocol": "in-process call"
+      },
+      {
+        "from": "use-cases",
+        "to": "entities",
+        "label": "applies rules",
+        "protocol": "in-process call"
+      },
+      {
+        "from": "use-cases",
+        "to": "boundary-interfaces",
+        "label": "declares gateway",
+        "protocol": "in-process interface"
+      },
+      {
+        "from": "boundary-interfaces",
+        "to": "interface-adapters",
+        "label": "implemented by",
+        "protocol": "dependency inversion"
+      }
+    ]
+  },
+  "examples": [
+    {
+      "title": "Spring service with isolated use cases",
+      "technologies": [
+        "spring-boot",
+        "postgresql"
+      ],
+      "notes": "Spring controllers and JPA repositories live in outer rings; use cases and entities are plain Java classes. The pairing is illustrative, not mandated."
+    },
+    {
+      "title": "Node API with swappable persistence",
+      "technologies": [
+        "nodejs",
+        "typescript"
+      ],
+      "notes": "Entities and use cases are plain TypeScript modules with no framework imports; a web framework and database client sit in the outer ring."
+    }
+  ],
+  "related": [
+    "hexagonal",
+    "three-tier",
+    "modular-monolith"
+  ],
+  "sources": [
+    {
+      "title": "The Clean Architecture, Robert C. Martin",
+      "url": "https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html",
+      "kind": "other",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Hexagonal architecture (software), Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Hexagonal_architecture_(software)",
+      "kind": "wikipedia",
+      "accessed": "2026-12-02"
+    }
+  ],
+  "uncertain": [
+    "The exact list of earlier architectures Martin synthesised is as stated on his post; the examples are illustrative combinations."
+  ],
+  "slug": "clean-architecture"
+}

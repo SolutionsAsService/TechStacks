@@ -1,0 +1,280 @@
+{
+  "slug": "monolith",
+  "name": "Monolith",
+  "summary": "A monolith is an application built, deployed and run as a single unit, where all features share one process boundary and usually one database.",
+  "description": "In a monolithic application the user interface, the business rules and the data access code are compiled or packaged together and released as one artifact. Modules call each other with ordinary in-process function calls, so a call is cheap, can be type-checked by the compiler and can take part in a single database transaction. The same artifact is often run as several identical copies behind a load balancer to add capacity, which scales the whole application rather than one feature. The pattern is the default shape of most frameworks (Rails, Django, Spring Boot, Laravel, ASP.NET Core). Its costs appear with size and team count: a large codebase can slow builds and tests, one change forces a redeploy of everything, a memory leak or crash in one feature affects all of them, and the whole system is tied to one language and framework version. Martin Fowler describes this as the contrast case that the microservices style was defined against.",
+  "when_to_use": [
+    "A new product or small team where the domain boundaries are not yet known and the cost of a network between modules is not justified.",
+    "Applications that need strong consistency across many entities, which a single database transaction gives for free.",
+    "Teams that want one thing to build, test, deploy and debug locally, with a simple operational footprint."
+  ],
+  "when_to_avoid": [
+    "Parts of the system have very different scaling, availability or release-cadence needs that cannot be met by running more identical copies.",
+    "Many independent teams must ship on their own schedules and the shared codebase has become a coordination bottleneck.",
+    "Different components genuinely need different runtimes or languages (for example a GPU model server beside a web application)."
+  ],
+  "diagram": {
+    "nodes": [
+      {
+        "id": "browser",
+        "label": "Browser or API client",
+        "kind": "client",
+        "purpose": "The caller that sends HTTP requests and renders or consumes the responses.",
+        "responsibilities": [
+          "Send requests",
+          "Render HTML or consume JSON"
+        ],
+        "communication": "Talks HTTP(S) to the load balancer or directly to the application process.",
+        "data_flow": "Sends requests; receives rendered pages or serialized data.",
+        "depends_on": [],
+        "failure_modes": [
+          "Client-side errors or slow networks degrade the experience regardless of the server design."
+        ],
+        "technologies": [
+          "http",
+          "tls"
+        ]
+      },
+      {
+        "id": "load-balancer",
+        "label": "Load balancer",
+        "kind": "proxy",
+        "purpose": "Spreads requests across identical copies of the single deployable and removes unhealthy copies.",
+        "responsibilities": [
+          "Distribute requests",
+          "Health-check instances",
+          "Terminate TLS (often)"
+        ],
+        "communication": "Receives HTTP from clients and forwards HTTP to application instances over the internal network.",
+        "data_flow": "Passes requests through unchanged and returns the application response.",
+        "depends_on": [
+          "browser"
+        ],
+        "failure_modes": [
+          "If it is a single instance it is a single point of failure.",
+          "A bad health check can remove all healthy instances."
+        ],
+        "technologies": [
+          "nginx",
+          "haproxy",
+          "caddy"
+        ]
+      },
+      {
+        "id": "web-layer",
+        "label": "Web and routing layer",
+        "kind": "application",
+        "purpose": "Receives each request inside the process, maps it to a handler and renders the response.",
+        "responsibilities": [
+          "Route URLs to handlers",
+          "Validate input and authenticate",
+          "Render views or serialize JSON"
+        ],
+        "communication": "Accepts HTTP from the load balancer; calls the domain logic by direct in-process function calls.",
+        "data_flow": "Request in; calls domain logic; response out within one process and one thread or task.",
+        "depends_on": [
+          "load-balancer",
+          "domain-logic"
+        ],
+        "failure_modes": [
+          "An unhandled exception or memory leak in any handler can take down the whole process and so every feature.",
+          "One slow handler can exhaust the shared worker pool and stall unrelated endpoints."
+        ],
+        "technologies": [
+          "rails",
+          "django",
+          "spring-boot",
+          "laravel",
+          "aspnet-core"
+        ]
+      },
+      {
+        "id": "domain-logic",
+        "label": "Domain logic modules",
+        "kind": "application",
+        "purpose": "Holds the business rules for every feature in one codebase, organized as packages or modules.",
+        "responsibilities": [
+          "Implement use cases",
+          "Enforce business invariants",
+          "Coordinate several entities in one transaction"
+        ],
+        "communication": "Modules call each other as in-process method calls, with no serialization and no network hop.",
+        "data_flow": "Takes validated input from the web layer and reads and writes entities through the data access code.",
+        "depends_on": [
+          "data-access"
+        ],
+        "failure_modes": [
+          "Without enforced boundaries, modules gradually reach into each other and the code becomes tightly coupled.",
+          "A change in shared code can break unrelated features, and the whole test suite must run to be confident."
+        ],
+        "technologies": []
+      },
+      {
+        "id": "data-access",
+        "label": "Data access layer",
+        "kind": "application",
+        "purpose": "Maps in-memory objects to rows and runs queries and transactions against the shared database.",
+        "responsibilities": [
+          "Build and run queries",
+          "Manage transactions",
+          "Map rows to objects"
+        ],
+        "communication": "Uses a database driver over a TCP connection from a shared connection pool.",
+        "data_flow": "Domain logic hands it entities to persist; it returns query results.",
+        "depends_on": [
+          "database"
+        ],
+        "failure_modes": [
+          "Connection-pool exhaustion makes every feature wait at once.",
+          "An N+1 query pattern in one feature can load the shared database for all features."
+        ],
+        "technologies": [
+          "drizzle-orm"
+        ]
+      },
+      {
+        "id": "background-jobs",
+        "label": "Background job runner",
+        "kind": "worker",
+        "purpose": "Runs deferred and scheduled work (emails, reports, clean-up) using the same code base as the web process.",
+        "responsibilities": [
+          "Run scheduled tasks",
+          "Retry failed jobs",
+          "Process queued work off the request path"
+        ],
+        "communication": "Reads jobs from an in-process queue or a table in the shared database; calls domain logic in-process.",
+        "data_flow": "Jobs are enqueued by the web layer and processed asynchronously; results are written through data access.",
+        "depends_on": [
+          "domain-logic",
+          "data-access"
+        ],
+        "failure_modes": [
+          "A runaway job can starve the web workers if both share one process.",
+          "Jobs stored in the main database add write load to it."
+        ],
+        "technologies": [
+          "redis"
+        ]
+      },
+      {
+        "id": "database",
+        "label": "Shared relational database",
+        "kind": "datastore",
+        "purpose": "Single system of record that all modules read and write, enabling cross-entity transactions.",
+        "responsibilities": [
+          "Store durable data",
+          "Provide ACID transactions",
+          "Enforce constraints"
+        ],
+        "communication": "Accepts SQL over TCP from every application instance.",
+        "data_flow": "Receives writes from all instances and serves reads; may have read replicas.",
+        "depends_on": [],
+        "failure_modes": [
+          "It is a shared single point of failure and the usual scaling limit of the architecture.",
+          "A schema migration can block or break every feature at once."
+        ],
+        "technologies": [
+          "postgresql",
+          "mysql",
+          "sqlite"
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "from": "browser",
+        "to": "load-balancer",
+        "label": "HTTP requests",
+        "protocol": "HTTP"
+      },
+      {
+        "from": "load-balancer",
+        "to": "web-layer",
+        "label": "forward to an instance",
+        "protocol": "HTTP"
+      },
+      {
+        "from": "web-layer",
+        "to": "domain-logic",
+        "label": "in-process call",
+        "protocol": "function call"
+      },
+      {
+        "from": "domain-logic",
+        "to": "data-access",
+        "label": "in-process call",
+        "protocol": "function call"
+      },
+      {
+        "from": "data-access",
+        "to": "database",
+        "label": "queries and transactions",
+        "protocol": "SQL over TCP"
+      },
+      {
+        "from": "web-layer",
+        "to": "background-jobs",
+        "label": "enqueue work",
+        "protocol": "in-process queue or database table"
+      },
+      {
+        "from": "background-jobs",
+        "to": "domain-logic",
+        "label": "run job logic",
+        "protocol": "function call"
+      }
+    ]
+  },
+  "examples": [
+    {
+      "title": "Framework application on a relational database",
+      "technologies": [
+        "rails",
+        "postgresql"
+      ],
+      "notes": "A single Rails (or Django, Laravel, Spring Boot) application deployed as copies behind a reverse proxy, with one PostgreSQL database; the common arrangement of the pattern."
+    },
+    {
+      "title": "Single binary with an embedded database",
+      "technologies": [
+        "go",
+        "sqlite"
+      ],
+      "notes": "A compiled server that embeds SQLite shows the pattern at its smallest: one process, one file, no network between layers."
+    }
+  ],
+  "related": [
+    "modular-monolith",
+    "three-tier",
+    "microservices"
+  ],
+  "sources": [
+    {
+      "title": "Martin Fowler: Microservices (contrasts the style with monolithic applications)",
+      "url": "https://martinfowler.com/articles/microservices.html",
+      "kind": "other",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Martin Fowler: Monolith First",
+      "url": "https://martinfowler.com/bliki/MonolithFirst.html",
+      "kind": "other",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Wikipedia: Monolithic application",
+      "url": "https://en.wikipedia.org/wiki/Monolithic_application",
+      "kind": "wikipedia",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Microsoft Azure Architecture Center: Architecture styles",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/guide/architecture-styles/",
+      "kind": "other",
+      "accessed": "2026-12-02"
+    }
+  ],
+  "uncertain": [
+    "The listed frameworks are common ways to build a monolith; the pattern itself does not require any of them."
+  ]
+}

@@ -1,0 +1,3050 @@
+[
+  {
+    "slug": "nginx",
+    "name": "Nginx",
+    "summary": "Nginx is an event-driven HTTP server, reverse proxy, content cache, load balancer and TCP/UDP/mail proxy, written in C by Igor Sysoev and released under a 2-clause BSD licence.",
+    "category": "networking",
+    "subcategory": "web server and reverse proxy",
+    "description": "Nginx (pronounced \"engine x\") is a general-purpose server for the edge of a web application. It serves static files, terminates TLS, forwards requests to application servers over HTTP, FastCGI, uwsgi or SCGI, caches responses, balances load across upstream groups and can proxy raw TCP and UDP streams as well as mail protocols. Its core idea is a small number of worker processes, each running an event loop that multiplexes thousands of connections, instead of one process or thread per connection. That keeps memory use per connection low and made it a common front door for sites that need to hold many idle keep-alive connections. Nginx does not run application code itself; it is the layer in front of the code, which is why it is usually paired with Node.js, Gunicorn, PHP-FPM or similar back ends.",
+    "origin_history": "Igor Sysoev wrote nginx and released it publicly on 4 October 2004 (date per Wikipedia). The nginx.org home page states that it was originally written by Sysoev and is distributed under the 2-clause BSD licence. Development later moved into a company, Nginx, Inc., which F5, Inc. now owns; the open source code and an enterprise product, NGINX Plus, coexist. The project maintains a mainline branch for new features and a stable branch that receives fixes only, both listed on its download page.",
+    "core_concepts": [
+      {
+        "term": "Master and worker processes",
+        "explanation": "One master process reads and validates configuration and supervises workers; the workers handle every request in event loops. The number of workers is set by worker_processes."
+      },
+      {
+        "term": "Event-driven model",
+        "explanation": "Workers use operating-system readiness mechanisms to serve many connections without blocking on any one of them."
+      },
+      {
+        "term": "server and location blocks",
+        "explanation": "Configuration selects a virtual host by listen address and server_name, then selects a location by matching the request URI."
+      },
+      {
+        "term": "Upstream",
+        "explanation": "A named group of back-end servers that proxy_pass, fastcgi_pass or grpc_pass can balance requests across."
+      },
+      {
+        "term": "Modules",
+        "explanation": "Features such as gzip, proxying, caching and stream proxying are modules compiled into the binary or, for some, loaded dynamically."
+      }
+    ],
+    "architecture": "A single master process owns the listening sockets and configuration. It forks worker processes that each accept connections and run an event loop; no worker shares per-connection state with another. Request handling is organised as phases (rewrite, access, content, logging) in which modules register handlers. The HTTP module handles web traffic, the stream module handles generic TCP and UDP, and the mail module proxies IMAP, POP3 and SMTP. Reloading sends a signal to the master, which starts new workers with the new configuration and lets old workers finish their open requests.",
+    "how_it_works": "On start the master binds the configured listen sockets and spawns workers. Each worker accepts connections and, per connection, parses the request, picks the matching server and location, runs the phase handlers and either returns a file from disk, a cached response, or forwards the request to an upstream chosen by a balancing method, then streams the response back. Proxied responses can be buffered or streamed. Because everything is non-blocking, a slow client or slow upstream ties up a small connection structure rather than a thread. `nginx -s reload` applies new configuration without dropping accepted connections.",
+    "applications": [
+      "Serving static files and acting as the TLS-terminating edge in front of application servers",
+      "Reverse proxy and load balancer for HTTP, gRPC, WebSocket and raw TCP/UDP services",
+      "Content cache in front of slow origins",
+      "Ingress component in Kubernetes, which nginx.org says it powers through several ingress controllers"
+    ],
+    "advantages": [
+      "Low per-connection memory from the event-driven worker model",
+      "Broad feature set in one binary: HTTP, TCP/UDP stream, mail proxy, caching and load balancing",
+      "Graceful configuration reload without closing accepted connections",
+      "Very widely deployed, so documentation, examples and operator experience are abundant"
+    ],
+    "limitations": [
+      "Configuration is a custom declarative language with sometimes surprising inheritance and `if` semantics, so mistakes are easy to make",
+      "Some features, such as active upstream health checks, are in the commercial NGINX Plus product rather than the open source build",
+      "Dynamic reconfiguration through an API is not part of the open source core; changes normally go through file edits and a reload",
+      "Not an application runtime: it cannot execute your application code, only forward to it"
+    ],
+    "ecosystem": "Configuration lives in nginx.conf and included files, usually under /etc/nginx. Operators commonly drive it with the nginx -t (test) and nginx -s reload commands, package-manager builds from distributions, and the official nginx.org packages. Convention, not requirement, is to place per-site files in a sites-available style directory. Related projects from the same organisation include the njs scripting module and Kubernetes ingress and gateway controllers, which the nginx.org home page links to.",
+    "alternatives": [
+      "apache-http-server",
+      "caddy",
+      "haproxy",
+      "envoy",
+      "traefik"
+    ],
+    "example_code": {
+      "language": "nginx",
+      "caption": "Terminal: test the configuration, then reload without dropping connections.",
+      "code": "# validate syntax and referenced files\nnginx -t\n# apply the new configuration gracefully\nnginx -s reload\n# send SIGQUIT: finish open requests, then exit\nnginx -s quit"
+    },
+    "configuration_example": {
+      "file": "/etc/nginx/nginx.conf",
+      "language": "nginx",
+      "caption": "Reverse proxy with an upstream group, TLS on 443 and WebSocket-capable headers.",
+      "code": "worker_processes auto;\nevents { worker_connections 1024; }\nhttp {\n  upstream app { server 127.0.0.1:8080; server 127.0.0.1:8081; }\n  server {\n    listen 443 ssl;\n    server_name example.com;\n    ssl_certificate     /etc/ssl/example.com.pem;\n    ssl_certificate_key /etc/ssl/example.com.key;\n    location / {\n      proxy_pass http://app;\n      proxy_set_header Host $host;\n      proxy_set_header Upgrade $http_upgrade;\n      proxy_set_header Connection \"upgrade\";\n    }\n  }\n}"
+    },
+    "learning_resources": [
+      {
+        "title": "nginx documentation index",
+        "url": "https://nginx.org/en/docs/"
+      },
+      {
+        "title": "Beginner's guide",
+        "url": "https://nginx.org/en/docs/beginners_guide.html"
+      },
+      {
+        "title": "nginx downloads and release lines",
+        "url": "https://nginx.org/en/download.html"
+      }
+    ],
+    "meta": {
+      "first_release": "2004-10-04",
+      "maintenance_status": "active",
+      "license": "BSD-2-Clause (the open source nginx; NGINX Plus is proprietary)",
+      "primary_language": "C",
+      "official_url": "https://nginx.org/",
+      "documentation_url": "https://nginx.org/en/docs/",
+      "repository_url": "https://github.com/nginx/nginx",
+      "deployment_models": [
+        "self-hosted binary",
+        "container image",
+        "distribution package",
+        "Kubernetes ingress or gateway controller"
+      ]
+    },
+    "versions": [
+      {
+        "version": "1.31.10",
+        "released": "2026-11-23",
+        "note": "Mainline release listed on nginx.org/en/download.html; the date is from Wikipedia's infobox."
+      }
+    ],
+    "as_of": "2026-12-02",
+    "sources": [
+      {
+        "title": "nginx: home page",
+        "url": "https://nginx.org/en/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "nginx: beginner's guide",
+        "url": "https://nginx.org/en/docs/beginners_guide.html",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "nginx: download",
+        "url": "https://nginx.org/en/download.html",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "nginx LICENSE (repository)",
+        "url": "https://raw.githubusercontent.com/nginx/nginx/master/LICENSE",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Nginx (Wikipedia)",
+        "url": "https://en.wikipedia.org/wiki/Nginx",
+        "kind": "wikipedia",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "The first-release date comes from Wikipedia, not from an nginx.org page.",
+      "The stable-branch release date was not verified, so only the mainline release is listed."
+    ]
+  },
+  {
+    "slug": "apache-http-server",
+    "name": "Apache HTTP Server",
+    "summary": "The Apache HTTP Server is a long-lived modular HTTP server maintained by the Apache Software Foundation under the Apache-2.0 licence, configurable per directory and extended by loadable modules.",
+    "category": "networking",
+    "subcategory": "web server",
+    "description": "The Apache HTTP Server, often called httpd, is a general-purpose web server that serves static content, runs application code through modules or gateway protocols, proxies requests to other servers and terminates TLS. Its distinguishing design is the module system: nearly every feature, from authentication to URL rewriting to proxying, is a module, and a multi-processing module (MPM) chooses how requests are mapped to processes and threads. It also supports per-directory configuration through .htaccess files, which let hosting customers change settings without touching the main configuration. That flexibility made it the default of shared hosting and the web server of the LAMP stack, and it remains in wide use alongside event-driven servers such as nginx.",
+    "origin_history": "The project's own history page says that in February 1995 a small group of webmasters began combining patches to the public-domain NCSA httpd developed by Rob McCool, and that the first official public release, 0.6.2, came in April 1995. The group became the Apache Group and later the Apache Software Foundation, which hosts the project. Robert Thau designed a new server architecture in mid-1995. Version 2.4 is the current stable series.",
+    "core_concepts": [
+      {
+        "term": "Module",
+        "explanation": "A unit of functionality (mod_ssl, mod_rewrite, mod_proxy) compiled in or loaded at start-up with LoadModule."
+      },
+      {
+        "term": "MPM",
+        "explanation": "A multi-processing module that decides how the server uses processes and threads, for example prefork, worker or event."
+      },
+      {
+        "term": "Virtual host",
+        "explanation": "A VirtualHost block that serves different sites from one server by address or name."
+      },
+      {
+        "term": ".htaccess",
+        "explanation": "A per-directory configuration file read on each request when AllowOverride permits it, trading speed for delegated control."
+      },
+      {
+        "term": "Hooks and filters",
+        "explanation": "Modules attach to request-processing phases and can transform content as it moves through input and output filter chains."
+      }
+    ],
+    "architecture": "A parent process reads the configuration, binds the ports and starts child processes or threads according to the selected MPM. Each request passes through phases such as URL translation, authentication, authorisation and content generation, with modules registering handlers in each phase. A core provides the runtime (APR) and the configuration engine, while features live in modules. Proxying is also modular: mod_proxy plus protocol sub-modules forward to HTTP, FastCGI or other back ends.",
+    "how_it_works": "When a connection arrives, a worker (process or thread, depending on the MPM) parses the request line and headers, finds the matching virtual host and applies the directives that match the URL or file path, including any .htaccess files. Modules then run in order: they may rewrite the URL, check credentials, map the path to a file, or hand the request to a handler such as a proxy or a CGI-style gateway. The response passes through output filters (compression, TLS records) before it is written back. A graceful restart signals children to finish current requests.",
+    "applications": [
+      "Shared hosting and sites that rely on per-directory .htaccess control",
+      "Traditional LAMP-style deployments where PHP runs through a module or FastCGI",
+      "Reverse proxy with mod_proxy and URL rewriting rules",
+      "Authentication and access control for internal sites using standard modules"
+    ],
+    "advantages": [
+      "Very large module collection and long operational track record",
+      "Per-directory overrides let tenants adjust behaviour without administrator access",
+      "Flexible MPMs allow a process-based, thread-based or event-based model to be chosen",
+      "Apache-2.0 licensing and foundation governance"
+    ],
+    "limitations": [
+      "The prefork and thread-per-connection models use more memory per connection than a pure event loop when holding many idle connections",
+      ".htaccess lookups add filesystem work to each request and are disabled in performance-sensitive setups",
+      "Configuration with many modules and overrides can become hard to reason about",
+      "Newer ideas such as automatic certificate management need modules or external tooling"
+    ],
+    "ecosystem": "Configuration is httpd.conf plus included files, with distributions splitting it differently (conf.d, sites-enabled). Common modules are mod_ssl, mod_rewrite, mod_proxy and mod_headers. The project site lists related sub-projects, among them mod_fcgid, a test suite and Apache Traffic Server. Conventions such as the a2enmod and a2ensite helpers are Debian-family packaging choices, not part of httpd itself.",
+    "alternatives": [
+      "nginx",
+      "caddy",
+      "haproxy"
+    ],
+    "example_code": {
+      "language": "apachectl",
+      "caption": "Terminal: validate configuration, then gracefully reload.",
+      "code": "# check syntax\napachectl configtest\n# restart children without dropping open requests\napachectl graceful\n# list loaded modules\napachectl -M"
+    },
+    "configuration_example": {
+      "file": "httpd.conf",
+      "language": "apache",
+      "caption": "A virtual host that proxies to an application server over HTTP.",
+      "code": "LoadModule proxy_module modules/mod_proxy.so\nLoadModule proxy_http_module modules/mod_proxy_http.so\n\n<VirtualHost *:80>\n  ServerName example.com\n  ProxyPreserveHost On\n  ProxyPass        / http://127.0.0.1:8080/\n  ProxyPassReverse / http://127.0.0.1:8080/\n</VirtualHost>"
+    },
+    "learning_resources": [
+      {
+        "title": "Apache HTTP Server project",
+        "url": "https://httpd.apache.org/"
+      },
+      {
+        "title": "About the Apache HTTP Server Project",
+        "url": "https://httpd.apache.org/ABOUT_APACHE.html"
+      }
+    ],
+    "meta": {
+      "first_release": "1995-04",
+      "maintenance_status": "active",
+      "license": "Apache-2.0",
+      "primary_language": "C",
+      "official_url": "https://httpd.apache.org/",
+      "documentation_url": "https://httpd.apache.org/docs/2.4/",
+      "repository_url": "https://github.com/apache/httpd",
+      "deployment_models": [
+        "self-hosted binary",
+        "distribution package",
+        "container image"
+      ]
+    },
+    "versions": [
+      {
+        "version": "2.4.71",
+        "released": "2026-11-11",
+        "note": "Latest 2.4 release in Wikipedia's infobox on the access date; not checked on httpd.apache.org."
+      }
+    ],
+    "as_of": "2026-12-02",
+    "sources": [
+      {
+        "title": "About the Apache HTTP Server Project",
+        "url": "https://httpd.apache.org/ABOUT_APACHE.html",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Apache httpd LICENSE",
+        "url": "https://raw.githubusercontent.com/apache/httpd/trunk/LICENSE",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Apache HTTP Server (Wikipedia)",
+        "url": "https://en.wikipedia.org/wiki/Apache_HTTP_Server",
+        "kind": "wikipedia",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "The current version number is taken from Wikipedia, not from the project's download page."
+    ]
+  },
+  {
+    "slug": "caddy",
+    "name": "Caddy",
+    "summary": "Caddy is an extensible web server and reverse proxy written in Go that obtains and renews TLS certificates automatically and serves HTTP/1.1, HTTP/2 and HTTP/3 by default.",
+    "category": "networking",
+    "subcategory": "web server and reverse proxy",
+    "description": "Caddy is a server platform whose defining behaviour is that HTTPS is on by default. Given a public domain name in its configuration, it obtains a certificate from an ACME certificate authority such as Let's Encrypt or ZeroSSL, renews it, and redirects plain HTTP to HTTPS without further setup. It serves static files, reverse-proxies to back ends, load-balances and can run as an ACME client or server. Configuration can be written in the human-oriented Caddyfile or as JSON through an API, and the program can be extended with modules compiled into custom builds. It is a single statically built Go binary, which makes it easy to deploy in containers and small servers.",
+    "origin_history": "Matthew Holt created Caddy and its first release is dated 28 April 2015 on Wikipedia. Version 2 was a rewrite whose core is a JSON-configurable module host, with the Caddyfile adapted into JSON at start-up. The certificate-management code was published separately as the CertMagic library, which Caddy's README lists as what powers it. The project is hosted on GitHub and licensed under Apache-2.0.",
+    "core_concepts": [
+      {
+        "term": "Caddyfile",
+        "explanation": "A concise configuration format of site addresses and directives that is converted into the JSON structure Caddy actually runs."
+      },
+      {
+        "term": "Automatic HTTPS",
+        "explanation": "Behaviour that provisions and renews certificates for qualifying hostnames and redirects HTTP to HTTPS unless explicitly overridden."
+      },
+      {
+        "term": "Module",
+        "explanation": "A Go package that registers into Caddy's namespace (HTTP handlers, TLS issuers, logging) and is chosen in config by name."
+      },
+      {
+        "term": "Admin API",
+        "explanation": "A JSON REST endpoint, bound to localhost by default, for loading and changing configuration at run time."
+      },
+      {
+        "term": "Matcher",
+        "explanation": "A condition that decides which requests a directive applies to, such as a path or header test."
+      }
+    ],
+    "architecture": "The core loads a JSON document describing apps; the main app is `http` with servers, routes, matchers and handlers, and a `tls` app manages certificates. The Caddyfile is one of several config adapters that produce the JSON. Because everything is a module, replacing the certificate issuer, adding a DNS provider for the ACME DNS challenge or adding a handler means building a binary with additional Go packages. Configuration changes through the API are applied atomically with graceful replacement of the running config.",
+    "how_it_works": "At start-up Caddy reads the configuration, finds the hostnames it will serve and, for public names, completes ACME challenges and stores certificates in its data directory. It listens on ports 80 and 443, answers HTTP requests with redirects to HTTPS, and for HTTPS negotiates HTTP/1.1, HTTP/2 or HTTP/3 as the client supports. Each request is matched against routes in order and passed through the chosen handlers, for example file_server or reverse_proxy. Renewal runs in the background before certificates expire.",
+    "applications": [
+      "Small sites and internal tools that need HTTPS with almost no setup",
+      "Reverse proxy in front of containers and application servers",
+      "Static site and single-page-application hosting",
+      "API gateway-like routing in platforms that want programmatic JSON configuration"
+    ],
+    "advantages": [
+      "Certificates are provisioned and renewed without a separate client",
+      "One static binary with a short, readable default configuration",
+      "HTTP/1.1, HTTP/2 and HTTP/3 are supported by default according to the README",
+      "Config can be changed at run time through a JSON API"
+    ],
+    "limitations": [
+      "Adding third-party modules requires building a custom binary, for example with xcaddy",
+      "Its ecosystem of guides and operator know-how is smaller than nginx's or Apache's",
+      "Automatic HTTPS needs ports 80 and 443 reachable and is subject to CA rate limits",
+      "Fewer enterprise-style features such as built-in active health-check dashboards than dedicated gateways"
+    ],
+    "ecosystem": "Official documentation covers the Caddyfile, JSON structure, command line and an index of registered modules. Plugins are listed on the project's download page and built with the xcaddy tool (an ecosystem convention from the project). CertMagic is the underlying Go library. The community forum at caddy.community is the main support channel the README points to.",
+    "alternatives": [
+      "nginx",
+      "apache-http-server",
+      "traefik",
+      "haproxy"
+    ],
+    "example_code": {
+      "language": "caddy",
+      "caption": "Terminal: serve the current directory and proxy an app, without a config file.",
+      "code": "# static files on a local port\ncaddy file-server --listen :2015 --browse\n\n# reverse proxy a public hostname to a local app (HTTPS is automatic)\ncaddy reverse-proxy --from example.com --to localhost:8080"
+    },
+    "configuration_example": {
+      "file": "Caddyfile",
+      "language": "caddyfile",
+      "caption": "A site block: automatic HTTPS, compression and a reverse proxy.",
+      "code": "example.com {\n\tencode zstd gzip\n\treverse_proxy /api/* localhost:8080\n\troot * /var/www/site\n\tfile_server\n}"
+    },
+    "learning_resources": [
+      {
+        "title": "Caddy documentation",
+        "url": "https://caddyserver.com/docs/"
+      },
+      {
+        "title": "Automatic HTTPS",
+        "url": "https://caddyserver.com/docs/automatic-https"
+      },
+      {
+        "title": "Caddyfile concepts",
+        "url": "https://caddyserver.com/docs/caddyfile/concepts"
+      }
+    ],
+    "meta": {
+      "first_release": "2015-04-28",
+      "maintenance_status": "active",
+      "license": "Apache-2.0",
+      "primary_language": "Go",
+      "official_url": "https://caddyserver.com/",
+      "documentation_url": "https://caddyserver.com/docs/",
+      "repository_url": "https://github.com/caddyserver/caddy",
+      "deployment_models": [
+        "single binary",
+        "container image",
+        "distribution package"
+      ]
+    },
+    "versions": [
+      {
+        "version": "2.11.9",
+        "released": "2026-11-05",
+        "note": "Stable release shown in Wikipedia's infobox on the access date; not checked against the project's releases page."
+      }
+    ],
+    "as_of": "2026-12-02",
+    "sources": [
+      {
+        "title": "Caddy: Automatic HTTPS",
+        "url": "https://caddyserver.com/docs/automatic-https",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Caddy README",
+        "url": "https://raw.githubusercontent.com/caddyserver/caddy/master/README.md",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Caddy LICENSE",
+        "url": "https://raw.githubusercontent.com/caddyserver/caddy/master/LICENSE",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Caddy (web server) (Wikipedia)",
+        "url": "https://en.wikipedia.org/wiki/Caddy_(web_server)",
+        "kind": "wikipedia",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "The first-release date and the current version come from Wikipedia.",
+      "The version 2 rewrite and the localhost admin API default are general knowledge, not from a fetched design document."
+    ]
+  },
+  {
+    "slug": "envoy",
+    "name": "Envoy",
+    "summary": "Envoy is a high-performance L3/L4 and L7 proxy written in C++ that was built for service-oriented architectures, configured dynamically through its xDS APIs, and hosted by the CNCF.",
+    "category": "networking",
+    "subcategory": "L7 proxy and service proxy",
+    "description": "Envoy is a self-contained proxy process meant to run beside an application or at the edge of a network. Its documentation states the guiding idea: the network should be transparent to applications, and when problems occur they should be easy to localise. To support that it provides first-class HTTP/2 and gRPC handling, HTTP/3 support, rich load balancing, health checking, retries, circuit breaking, TLS, and detailed statistics and tracing. Instead of reading only a static file, it can receive listeners, routes, clusters and endpoints from a management server over the xDS APIs, which is the foundation that service meshes and API gateways build on. It is a data plane component, not a complete platform by itself.",
+    "origin_history": "The CNCF announcement of Envoy's adoption in September 2017 says it was originally built at Lyft to move their architecture away from a monolith and that Matt Klein led the team. Its release history lists version 1.0.0 on 12 September 2016. Envoy became the eleventh project hosted by the CNCF in 2017.",
+    "core_concepts": [
+      {
+        "term": "Listener",
+        "explanation": "A named network location (address and port) where Envoy accepts connections, with filter chains that process them."
+      },
+      {
+        "term": "Filter chain",
+        "explanation": "An ordered set of network and HTTP filters; the HTTP connection manager and the router filter are the usual pair for L7 routing."
+      },
+      {
+        "term": "Cluster",
+        "explanation": "A group of upstream hosts that Envoy can load balance across, with its own health checking and connection settings."
+      },
+      {
+        "term": "xDS",
+        "explanation": "A family of discovery APIs (listeners, routes, clusters, endpoints, secrets) through which a control plane configures Envoy dynamically."
+      },
+      {
+        "term": "Out-of-process architecture",
+        "explanation": "Envoy runs as a separate process next to the application, so applications in any language share the same networking behaviour."
+      }
+    ],
+    "architecture": "Envoy is a multi-threaded C++ process with a main thread that handles management and worker threads that each run an event loop and own connections. Configuration is built around listeners, routes, clusters and endpoints, each of which can be static or delivered over xDS. Filters are the extension point, from network filters for protocols such as raw TCP proxying to HTTP filters for authentication, rate limiting and routing.",
+    "how_it_works": "A downstream client connects to a listener. The filter chain terminates TLS if configured and hands bytes to the HTTP connection manager, which decodes HTTP/1.1, HTTP/2 or HTTP/3, matches the request against route configuration, and the router filter picks a cluster and a healthy endpoint using the configured load-balancing policy. Envoy can translate between HTTP/1.1 and HTTP/2 in both directions. Statistics, access logs and trace spans are emitted along the way, and a control plane can push new route or endpoint data without a restart.",
+    "applications": [
+      "Sidecar or edge proxy in a service mesh",
+      "Ingress and API gateway data plane driven by a control plane",
+      "gRPC load balancing and routing, using its HTTP/2 support",
+      "Observability-focused proxying with metrics and tracing at the network layer"
+    ],
+    "advantages": [
+      "Dynamic configuration through xDS lets a control plane change routing without restarts",
+      "Strong built-in support for HTTP/2, gRPC and detailed observability",
+      "Same proxy behaviour regardless of the application language",
+      "Large community under the CNCF and a rich filter ecosystem"
+    ],
+    "limitations": [
+      "Raw configuration is verbose and has a steep learning curve; most people use a control plane or a gateway built on it",
+      "It is a proxy, not a full platform: policy, discovery and rollout need additional components",
+      "Running a proxy per workload adds memory and CPU cost and another moving part to operate",
+      "Fewer built-in conveniences for simple static sites than a general web server such as nginx or Caddy"
+    ],
+    "ecosystem": "The Envoy repository includes the data-plane API definitions. Control planes and service meshes commonly use Envoy as their data plane; those are separate projects and are not described here. Envoy hosts examples in the envoyproxy/examples repository and publishes official container images. The README links author blog posts on its threading model, hot restart and stats architecture.",
+    "alternatives": [
+      "nginx",
+      "haproxy",
+      "traefik",
+      "kong"
+    ],
+    "example_code": {
+      "language": "envoy",
+      "caption": "Terminal: validate a configuration file, then run Envoy with it.",
+      "code": "# check the config without starting\nenvoy --mode validate -c envoy.yaml\n# run with the config and a log level\nenvoy -c envoy.yaml --log-level info"
+    },
+    "configuration_example": {
+      "file": "envoy.yaml",
+      "language": "yaml",
+      "caption": "Static v3 configuration: a listener that routes everything to one cluster.",
+      "code": "static_resources:\n  listeners:\n  - name: listener_0\n    address: { socket_address: { address: 0.0.0.0, port_value: 10000 } }\n    filter_chains:\n    - filters:\n      - name: envoy.filters.network.http_connection_manager\n        typed_config:\n          \"@type\": type.googleapis.com/envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager\n          stat_prefix: ingress\n          route_config:\n            virtual_hosts:\n            - name: app\n              domains: [\"*\"]\n              routes:\n              - match: { prefix: \"/\" }\n                route: { cluster: app }\n          http_filters:\n          - name: envoy.filters.http.router\n            typed_config:\n              \"@type\": type.googleapis.com/envoy.extensions.filters.http.router.v3.Router\n  clusters:\n  - name: app\n    type: STRICT_DNS\n    load_assignment:\n      cluster_name: app\n      endpoints:\n      - lb_endpoints:\n        - endpoint: { address: { socket_address: { address: app.internal, port_value: 8080 } } }"
+    },
+    "learning_resources": [
+      {
+        "title": "What is Envoy",
+        "url": "https://www.envoyproxy.io/docs/envoy/latest/intro/what_is_envoy"
+      },
+      {
+        "title": "Envoy documentation",
+        "url": "https://www.envoyproxy.io/docs/envoy/latest/"
+      },
+      {
+        "title": "Envoy repository README",
+        "url": "https://raw.githubusercontent.com/envoyproxy/envoy/main/README.md"
+      }
+    ],
+    "meta": {
+      "first_release": "2016-09-12",
+      "maintenance_status": "active",
+      "license": "Apache-2.0",
+      "primary_language": "C++",
+      "official_url": "https://www.envoyproxy.io/",
+      "documentation_url": "https://www.envoyproxy.io/docs/envoy/latest/",
+      "repository_url": "https://github.com/envoyproxy/envoy",
+      "deployment_models": [
+        "sidecar proxy",
+        "edge proxy",
+        "container image",
+        "Kubernetes with a control plane"
+      ]
+    },
+    "versions": [
+      {
+        "version": "1.0.0",
+        "released": "2016-09-12",
+        "note": "First version listed in the official version history; the documentation tree on the access date was labelled 1.41.0-dev."
+      }
+    ],
+    "as_of": "2026-12-02",
+    "sources": [
+      {
+        "title": "What is Envoy",
+        "url": "https://www.envoyproxy.io/docs/envoy/latest/intro/what_is_envoy",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Envoy version history",
+        "url": "https://www.envoyproxy.io/docs/envoy/latest/version_history/version_history",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "CNCF hosts Envoy",
+        "url": "https://www.cncf.io/blog/2017/09/13/cncf-hosts-envoy/",
+        "kind": "other",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Envoy README",
+        "url": "https://raw.githubusercontent.com/envoyproxy/envoy/main/README.md",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Envoy LICENSE",
+        "url": "https://raw.githubusercontent.com/envoyproxy/envoy/main/LICENSE",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "The C++ implementation language is not stated in the pages fetched.",
+      "The current stable version number was not read; only 1.0.0 is listed."
+    ]
+  },
+  {
+    "slug": "traefik",
+    "name": "Traefik",
+    "summary": "Traefik is a reverse proxy and load balancer written in Go that configures itself from providers such as Docker, Kubernetes and Consul, so routes follow services as they start and stop.",
+    "category": "networking",
+    "subcategory": "cloud-native reverse proxy and ingress",
+    "description": "Traefik Proxy is an edge router for environments where services come and go. Instead of editing a static configuration for every new back end, you run Traefik with one or more providers: it watches Docker labels, Kubernetes Ingress, CRD and Gateway API resources, Consul Catalog, Nomad and other sources, and builds routers, middlewares and services from what it finds. Entry points define the ports it listens on; routers match requests by rules such as host and path; middlewares transform or protect them; services describe the back ends and how to balance across them. It also manages certificates through ACME and exposes a dashboard and metrics. It targets the container and orchestrator world rather than hand-written virtual-host files.",
+    "origin_history": "The project's changelog begins with 1.0 release candidates in June 2016 and v1.0.0 on 5 July 2016, which matches the Wikipedia infobox's 2016 release year. The MIT licence file names Containous SAS (2016 to 2020) and Traefik Labs (from 2020) as copyright holders. Major version 2 reworked the configuration model into routers, services and middlewares, and major version 3 followed. The changelog on the access date showed v3.8.0 dated 23 November 2026.",
+    "core_concepts": [
+      {
+        "term": "Provider",
+        "explanation": "A source of dynamic configuration such as Docker, a Kubernetes resource set, Consul or a file; Traefik watches it and updates routes live."
+      },
+      {
+        "term": "EntryPoint",
+        "explanation": "A named listener (address and port, optionally with TLS) that accepts incoming traffic."
+      },
+      {
+        "term": "Router",
+        "explanation": "A rule (host, path, headers) that matches requests on an entry point and sends them through middlewares to a service."
+      },
+      {
+        "term": "Middleware",
+        "explanation": "A component that modifies or guards requests, for example redirects, authentication or rate limits."
+      },
+      {
+        "term": "Service",
+        "explanation": "The back-end definition a router targets, including the load-balancing method and server list."
+      }
+    ],
+    "architecture": "Static configuration (file, flags or environment) sets entry points, providers and certificate resolvers and is read at start-up. Dynamic configuration, delivered by providers, defines routers, middlewares and services and is applied without restart. Internally the configuration is turned into an HTTP, TCP or UDP routing tree. A built-in dashboard and API show the resulting objects, and metrics and tracing integrations are optional.",
+    "how_it_works": "Traefik starts, loads the static config and connects to each provider. When a container starts with routing labels, or a Kubernetes resource appears, the provider sends a configuration update and Traefik rebuilds its routing table. A request arrives on an entry point, TLS is terminated if set, the highest-priority matching router is selected, its middleware chain runs and the request is forwarded to a server picked by the service's balancer. Certificates for configured domains can be obtained and renewed through an ACME resolver.",
+    "applications": [
+      "Ingress controller for Kubernetes clusters",
+      "Edge router for Docker and Docker Swarm hosts where services appear and disappear",
+      "Reverse proxy with automatic certificates for small self-hosted setups",
+      "Gateway for TCP and UDP services as well as HTTP"
+    ],
+    "advantages": [
+      "Routes follow the orchestrator, so adding a service rarely requires editing the proxy",
+      "Many providers: Docker, Kubernetes, Consul, Nomad and more",
+      "Built-in dashboard, metrics and ACME certificate support",
+      "Single Go binary with a small footprint"
+    ],
+    "limitations": [
+      "Static versus dynamic configuration split and the number of providers take time to learn",
+      "Debugging rule priority and middleware order can be confusing",
+      "Some advanced features, such as an API-management layer, are in commercial Traefik Hub products, not the open source proxy",
+      "Less extensible through custom compiled modules than Caddy or nginx"
+    ],
+    "ecosystem": "Documentation covers providers, routing, middlewares, observability and migration guides between major versions. Common combinations are Docker with label-based routing and Kubernetes with Ingress or CRDs, both documented. Traefik Labs also sells enterprise and API-management products; those are separate from the MIT-licensed proxy.",
+    "alternatives": [
+      "nginx",
+      "caddy",
+      "envoy",
+      "haproxy",
+      "kong"
+    ],
+    "example_code": {
+      "language": "yaml",
+      "caption": "Docker Compose labels: a router and service defined on the container, no proxy edit needed.",
+      "code": "services:\n  whoami:\n    image: traefik/whoami\n    labels:\n      - \"traefik.http.routers.whoami.rule=Host(`whoami.example.com`)\"\n      - \"traefik.http.routers.whoami.entrypoints=websecure\"\n      - \"traefik.http.routers.whoami.tls.certresolver=le\""
+    },
+    "configuration_example": {
+      "file": "traefik.yml",
+      "language": "yaml",
+      "caption": "Static configuration: two entry points and the Docker provider.",
+      "code": "entryPoints:\n  web:\n    address: \":80\"\n  websecure:\n    address: \":443\"\nproviders:\n  docker:\n    exposedByDefault: false\ncertificatesResolvers:\n  le:\n    acme:\n      email: admin@example.com\n      storage: /acme/acme.json\n      tlsChallenge: {}"
+    },
+    "learning_resources": [
+      {
+        "title": "Traefik Proxy documentation",
+        "url": "https://doc.traefik.io/traefik/"
+      },
+      {
+        "title": "Traefik changelog",
+        "url": "https://raw.githubusercontent.com/traefik/traefik/master/CHANGELOG.md"
+      }
+    ],
+    "meta": {
+      "first_release": "2016",
+      "maintenance_status": "active",
+      "license": "MIT",
+      "primary_language": "Go",
+      "official_url": "https://traefik.io/traefik/",
+      "documentation_url": "https://doc.traefik.io/traefik/",
+      "repository_url": "https://github.com/traefik/traefik",
+      "deployment_models": [
+        "single binary",
+        "container image",
+        "Kubernetes ingress controller",
+        "Docker or Swarm host"
+      ]
+    },
+    "versions": [
+      {
+        "version": "3.8.0",
+        "released": "2026-11-23",
+        "note": "Newest entry in the project CHANGELOG.md on the access date."
+      }
+    ],
+    "as_of": "2026-12-02",
+    "sources": [
+      {
+        "title": "Traefik documentation",
+        "url": "https://doc.traefik.io/traefik/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Traefik CHANGELOG",
+        "url": "https://raw.githubusercontent.com/traefik/traefik/master/CHANGELOG.md",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Traefik LICENSE",
+        "url": "https://raw.githubusercontent.com/traefik/traefik/master/LICENSE.md",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Traefik (Wikipedia)",
+        "url": "https://en.wikipedia.org/wiki/Traefik",
+        "kind": "wikipedia",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "The first release year (2016) follows the changelog and Wikipedia; earlier private or pre-release versions were not checked.",
+      "The docs navigation was read rather than each provider page, so provider support is stated at the level of the navigation."
+    ]
+  },
+  {
+    "slug": "haproxy",
+    "name": "HAProxy",
+    "summary": "HAProxy is a high-performance TCP and HTTP load balancer and proxy, written in C and licensed under GPL with an LGPL exception for its headers, known for fine-grained traffic control and statistics.",
+    "category": "networking",
+    "subcategory": "load balancer and proxy",
+    "description": "HAProxy sits in front of a pool of servers and distributes TCP or HTTP traffic across them. Its configuration model is built around frontends that accept traffic, backends that define server pools and balancing algorithms, and rules (ACLs) that decide which backend serves a request or whether to reject, redirect or rewrite it. It performs health checks, supports TLS termination, HTTP/2 and, in recent versions, QUIC and HTTP/3, offers stick tables for rate limiting and session persistence, and exposes extensive runtime statistics and a management socket. It is a proxy only: it does not serve files from disk or run applications, which keeps its job narrow and predictable.",
+    "origin_history": "The Wikipedia infobox gives Willy Tarreau as original author and a first release on 16 December 2001. The project's LICENSE file explains the licence: historically GPL version 2, with the LGPL applied to the exportable include files so that non-GPL modules can be built against them, plus an exemption for linking OpenSSL. The haproxy.org site hosts the project, and links to community packages. HAProxy 3.4 was current in the Wikipedia infobox on the access date.",
+    "core_concepts": [
+      {
+        "term": "Frontend",
+        "explanation": "A listener definition that accepts client connections and applies rules to choose a backend."
+      },
+      {
+        "term": "Backend",
+        "explanation": "A pool of servers with a balancing algorithm, health checks and per-server settings."
+      },
+      {
+        "term": "ACL",
+        "explanation": "A named condition on request or connection attributes used in routing and access decisions."
+      },
+      {
+        "term": "Stick table",
+        "explanation": "An in-memory table that tracks keys such as client IP to implement rate limiting, abuse tracking and persistence."
+      },
+      {
+        "term": "Runtime API",
+        "explanation": "A management socket that lets operators inspect state and change server status or weights without reload."
+      }
+    ],
+    "architecture": "HAProxy runs as a master process that manages worker processes; each worker uses multiple threads on an event-driven core. Configuration is a single text file made of global, defaults, frontend, backend and listen sections. The core is protocol-aware for HTTP/1, HTTP/2 and others and can also operate as a plain TCP proxy for databases and other services. Hot reload starts a new worker set and lets old ones drain.",
+    "how_it_works": "A connection arrives at a frontend bind. TLS is terminated if configured, then ACLs and rules are evaluated per request (or per connection in TCP mode) to pick a backend. The backend's balancing algorithm selects a healthy server, taking weights, current load, source hashes or other keys into account, and the proxy forwards traffic and streams the response back. Active health checks mark servers up or down, and statistics are published through the stats page and runtime socket.",
+    "applications": [
+      "Layer 4 and layer 7 load balancing in front of application and database tiers",
+      "TLS termination and HTTP/2 offload at the edge",
+      "Rate limiting and abuse control with stick tables",
+      "High-availability setups where servers are drained or weighted at run time"
+    ],
+    "advantages": [
+      "Mature, efficient proxy with a narrow, well-documented role",
+      "Fine-grained control through ACLs, stick tables and a runtime API",
+      "Strong health-checking and observability features",
+      "Handles both raw TCP and HTTP traffic"
+    ],
+    "limitations": [
+      "Configuration syntax is its own language and can become long for complex routing",
+      "It does not serve static files or run applications, so a separate web server is still needed for that",
+      "GPL licensing with an exception means embedding or modifying it in proprietary products needs care (read the LICENSE file)",
+      "Some enterprise features, such as a graphical management console, are only in commercial editions"
+    ],
+    "ecosystem": "The haproxy.org site hosts documentation, links to Debian, Ubuntu and RHEL-based container images and packages, and third-party tools. Common tools include HATop, a console interface, and haproxystats for statistics collection (both listed on the project site). The company HAProxy Technologies sells an enterprise edition and support; its products are separate from the community project.",
+    "alternatives": [
+      "nginx",
+      "envoy",
+      "traefik",
+      "caddy"
+    ],
+    "example_code": {
+      "language": "haproxy",
+      "caption": "Terminal: validate the configuration, then reload gracefully via the master process.",
+      "code": "# syntax and semantic check\nhaproxy -c -f /etc/haproxy/haproxy.cfg\n# graceful reload (systemd)\nsystemctl reload haproxy"
+    },
+    "configuration_example": {
+      "file": "/etc/haproxy/haproxy.cfg",
+      "language": "haproxy",
+      "caption": "A frontend that balances HTTP traffic across two servers with health checks.",
+      "code": "defaults\n  mode http\n  timeout connect 5s\n  timeout client  30s\n  timeout server  30s\n\nfrontend web\n  bind :80\n  default_backend app\n\nbackend app\n  balance roundrobin\n  option httpchk GET /health\n  server a 10.0.0.11:8080 check\n  server b 10.0.0.12:8080 check"
+    },
+    "learning_resources": [
+      {
+        "title": "HAProxy project site",
+        "url": "https://www.haproxy.org/"
+      },
+      {
+        "title": "HAProxy license explanation",
+        "url": "https://raw.githubusercontent.com/haproxy/haproxy/master/LICENSE"
+      }
+    ],
+    "meta": {
+      "first_release": "2001-12-16",
+      "maintenance_status": "active",
+      "license": "GPL-2.0 core with LGPL for exported headers and an OpenSSL linking exemption (see the project LICENSE file)",
+      "primary_language": "C",
+      "official_url": "https://www.haproxy.org/",
+      "documentation_url": "https://docs.haproxy.org/",
+      "repository_url": "https://github.com/haproxy/haproxy",
+      "deployment_models": [
+        "self-hosted binary",
+        "container image",
+        "distribution package"
+      ]
+    },
+    "versions": [
+      {
+        "version": "3.4.7",
+        "released": "2026-10-14",
+        "note": "Stable release shown in Wikipedia's infobox on the access date; not checked on haproxy.org."
+      }
+    ],
+    "as_of": "2026-12-02",
+    "sources": [
+      {
+        "title": "HAProxy home page",
+        "url": "https://www.haproxy.org/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "HAProxy LICENSE",
+        "url": "https://raw.githubusercontent.com/haproxy/haproxy/master/LICENSE",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "HAProxy (Wikipedia)",
+        "url": "https://en.wikipedia.org/wiki/HAProxy",
+        "kind": "wikipedia",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "The first-release date and current version are from Wikipedia.",
+      "The docs.haproxy.org URL was not fetched; the documentation link is the project's well-known address and should be re-checked."
+    ]
+  },
+  {
+    "slug": "gunicorn",
+    "name": "Gunicorn",
+    "summary": "Gunicorn is a pre-fork Python application server that runs WSGI and ASGI applications such as Django, Flask and FastAPI, usually behind a reverse proxy like nginx.",
+    "category": "backend",
+    "subcategory": "Python WSGI/ASGI application server",
+    "description": "Gunicorn, the \"Green Unicorn\", is a process manager and HTTP server for Python web applications. It speaks WSGI, the standard interface between Python web frameworks and servers, and can also run ASGI applications through a worker class. A single master process spawns and supervises worker processes, restarting them if they die and scaling them with signals; the workers handle the requests. Several worker types exist: the default synchronous worker handles one request at a time per process, threaded and gevent or eventlet workers handle more concurrent connections, and an ASGI worker serves async frameworks. It is meant to sit behind a buffering reverse proxy that absorbs slow clients and serves static files.",
+    "origin_history": "On Wikipedia, Benoit Chesneau is listed as the original author with a first release dated 20 February 2010; PyPI shows its earliest release, 0.1, uploaded on 3 January 2010. The project is MIT-licensed and the MIT licence file credits Benoit Chesneau and Paul J. Davis. The project site describes it as serving Python on the web since 2010. PyPI shows version 27.0.1 uploaded on 12 November 2026.",
+    "core_concepts": [
+      {
+        "term": "Pre-fork worker model",
+        "explanation": "The master forks workers at start-up; each worker accepts connections from the shared listening socket."
+      },
+      {
+        "term": "WSGI",
+        "explanation": "The Python standard interface between synchronous web servers and applications, defined in PEP 3333."
+      },
+      {
+        "term": "Worker class",
+        "explanation": "The strategy a worker uses: sync, threaded, gevent, eventlet or ASGI-capable."
+      },
+      {
+        "term": "Master process",
+        "explanation": "A supervisor that spawns, monitors and replaces workers and responds to signals such as HUP for reload."
+      },
+      {
+        "term": "Hooks",
+        "explanation": "Python functions in the config file called at points such as server start, worker fork and request."
+      }
+    ],
+    "architecture": "Gunicorn has a master process and N worker processes. The master binds the socket, forks the workers and watches them with heartbeat checks, killing and replacing any that time out. Each worker imports the application, accepts connections and runs a loop according to its class. Configuration comes from command-line flags, a Python config file or environment variables. The design assumes a reverse proxy in front, because the synchronous workers are vulnerable to slow-client attacks on their own.",
+    "how_it_works": "The command `gunicorn myapp:app` imports the module and finds the callable. The master creates the listening socket and forks workers; each worker accepts connections, parses HTTP/1.1 requests and calls the application with the WSGI environment, or runs it under an ASGI worker. The response is written back and the connection is closed or kept alive, depending on the worker. Sending HUP to the master reloads configuration and restarts workers gradually.",
+    "applications": [
+      "Running Django, Flask or other WSGI applications in production",
+      "Serving ASGI frameworks such as FastAPI and Starlette, using the Uvicorn worker or built-in ASGI support",
+      "Container entrypoint for Python web services",
+      "Process supervision for CPU-bound Python workloads using multiple processes"
+    ],
+    "advantages": [
+      "Simple, widely documented way to run Python web apps in production",
+      "Process-based parallelism avoids the global interpreter lock for request handling",
+      "Self-healing master replaces dead or stuck workers",
+      "Works with many frameworks and worker types"
+    ],
+    "limitations": [
+      "The default sync worker serves one request at a time per process, so slow clients need a buffering reverse proxy",
+      "Memory use scales with the number of worker processes, each of which loads the application",
+      "The pre-fork design relies on Unix process features, so it targets Unix-like systems",
+      "Not an edge server: no built-in static file serving, TLS automation or advanced routing"
+    ],
+    "ecosystem": "The project site documents deployment with Nginx, systemd and Docker, settings and a news feed. Common combinations are Django, Flask and FastAPI behind nginx, the last often with the Uvicorn worker class, a convention described by the framework communities. Gunicorn is distributed on PyPI and as distribution packages.",
+    "alternatives": [
+      "uvicorn",
+      "nginx"
+    ],
+    "example_code": {
+      "language": "shell",
+      "caption": "Terminal: run a WSGI app with four workers, bound to a local port.",
+      "code": "pip install gunicorn\n# module:callable\ngunicorn --workers 4 --bind 127.0.0.1:8000 myapp:app"
+    },
+    "configuration_example": {
+      "file": "gunicorn.conf.py",
+      "language": "python",
+      "caption": "A Python config file: workers, bind address, timeout and worker class.",
+      "code": "bind = \"127.0.0.1:8000\"\nworkers = 4\nworker_class = \"sync\"   # or \"gthread\", \"gevent\"\ntimeout = 30\naccesslog = \"-\"       # log to stdout"
+    },
+    "learning_resources": [
+      {
+        "title": "Gunicorn project site and documentation",
+        "url": "https://gunicorn.org/"
+      },
+      {
+        "title": "Gunicorn on PyPI",
+        "url": "https://pypi.org/project/gunicorn/"
+      }
+    ],
+    "meta": {
+      "first_release": "2010-01-03",
+      "maintenance_status": "active",
+      "license": "MIT",
+      "primary_language": "Python",
+      "official_url": "https://gunicorn.org/",
+      "documentation_url": "https://gunicorn.org/",
+      "repository_url": "https://github.com/benoitc/gunicorn",
+      "deployment_models": [
+        "process on a host",
+        "container entrypoint",
+        "systemd service"
+      ]
+    },
+    "versions": [
+      {
+        "version": "27.0.1",
+        "released": "2026-11-12",
+        "note": "Latest version from the PyPI JSON API on the access date."
+      }
+    ],
+    "as_of": "2026-12-02",
+    "sources": [
+      {
+        "title": "Gunicorn project site",
+        "url": "https://gunicorn.org/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "gunicorn on PyPI (JSON API)",
+        "url": "https://pypi.org/pypi/gunicorn/json",
+        "kind": "other",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Gunicorn LICENSE",
+        "url": "https://raw.githubusercontent.com/benoitc/gunicorn/master/LICENSE",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Gunicorn (Wikipedia)",
+        "url": "https://en.wikipedia.org/wiki/Gunicorn",
+        "kind": "wikipedia",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "The first release date uses the earliest PyPI upload, 0.1 on 2010-01-03; Wikipedia gives 20 February 2010, and the project may have existed before the first upload.",
+      "Details of worker behaviour (sync default, one request at a time, pre-fork model) follow the project site summary and common documentation; the detailed design page was not fetched."
+    ]
+  },
+  {
+    "slug": "uvicorn",
+    "name": "Uvicorn",
+    "summary": "Uvicorn is an ASGI web server implementation for Python that runs async applications such as FastAPI and Starlette, supporting HTTP/1.1, HTTP/2 and WebSockets according to its docs.",
+    "category": "backend",
+    "subcategory": "Python ASGI server",
+    "description": "Uvicorn is the server half of the ASGI specification, the asynchronous successor to WSGI. An ASGI application is a callable that takes a scope, a receive channel and a send channel, which lets it handle HTTP requests, WebSockets and long-lived connections concurrently on an event loop. Uvicorn listens on a socket, parses requests, builds the scope, calls the application and sends back what the application emits. It is deliberately small and low-level, and its own documentation presents it as filling a gap between async frameworks and servers. It can run standalone with the `uvicorn` command, or as a worker class under Gunicorn to combine process management with the async loop.",
+    "origin_history": "The project's own site says Python lacked a minimal low-level server and application interface for async frameworks until the ASGI specification, and that Uvicorn implements it. PyPI shows the first upload, 0.0.1, on 5 June 2017, and version 0.55.0 on 28 November 2026. The licence is BSD-3-Clause per PyPI; the LICENSE.md file credits Encode OSS Ltd. The repository lives under the Kludex account according to PyPI's project links.",
+    "core_concepts": [
+      {
+        "term": "ASGI",
+        "explanation": "The Asynchronous Server Gateway Interface: an application is an async callable receiving scope, receive and send."
+      },
+      {
+        "term": "Scope",
+        "explanation": "A dictionary describing a connection (type, path, headers) that the server passes to the application."
+      },
+      {
+        "term": "Event loop",
+        "explanation": "The asyncio loop on which Uvicorn runs; faster loop and parser implementations can be installed as optional extras."
+      },
+      {
+        "term": "Lifespan",
+        "explanation": "ASGI start-up and shutdown events that let applications initialise and clean up resources."
+      },
+      {
+        "term": "Reload",
+        "explanation": "A development option that watches files and restarts the server when code changes."
+      }
+    ],
+    "architecture": "Uvicorn is a single-process asyncio server by default. It binds sockets, accepts connections with protocol classes for HTTP and WebSocket, and calls the ASGI app for each connection. Multiple processes can be started with the --workers flag, or by using Gunicorn as a process manager with the Uvicorn worker class. Optional dependencies, installed with the standard extra, provide faster parsing and event-loop implementations.",
+    "how_it_works": "On a new connection the HTTP protocol parses the request line and headers, creates a scope dict and schedules the application coroutine as a task. The app awaits `receive()` for request body chunks and calls `send()` with response-start and body messages, which Uvicorn turns into HTTP bytes. For WebSockets, the same callable receives connect, receive and send events. The lifespan protocol runs once at the start and end of the process.",
+    "applications": [
+      "Serving FastAPI, Starlette and other ASGI applications",
+      "Local development with automatic reload",
+      "WebSocket and streaming endpoints",
+      "Container entrypoint for async Python services"
+    ],
+    "advantages": [
+      "Native async handling of many concurrent connections in one process",
+      "Small, focused implementation of the ASGI specification",
+      "Supports WebSockets alongside HTTP",
+      "Can be combined with Gunicorn for process supervision"
+    ],
+    "limitations": [
+      "Single-process by default; multi-process management is basic compared with Gunicorn's master process",
+      "CPU-bound handlers block the event loop for all connections",
+      "It does not buffer slow clients or serve static files as a reverse proxy does, so a proxy is still advised in production",
+      "Optional speed-ups depend on extra packages and platform support"
+    ],
+    "ecosystem": "Uvicorn is installed from PyPI and is the default server in many FastAPI and Starlette tutorials, a common-practice combination rather than a hard requirement. Its repository is on GitHub under the Kludex account. Related projects include Hypercorn and Daphne as alternative ASGI servers, plus Gunicorn with the Uvicorn worker class for process management.",
+    "alternatives": [
+      "gunicorn"
+    ],
+    "example_code": {
+      "language": "python",
+      "caption": "The minimal ASGI app from the Uvicorn docs, run with `uvicorn main:app`.",
+      "code": "async def app(scope, receive, send):\n    assert scope['type'] == 'http'\n    await send({\n        'type': 'http.response.start',\n        'status': 200,\n        'headers': [(b'content-type', b'text/plain'), (b'content-length', b'13')],\n    })\n    await send({'type': 'http.response.body', 'body': b'Hello, world!'})"
+    },
+    "configuration_example": {
+      "file": "shell",
+      "language": "shell",
+      "caption": "Production-style invocation: bind address, workers and a proxy headers setting.",
+      "code": "uvicorn main:app --host 127.0.0.1 --port 8000 --workers 4 --proxy-headers"
+    },
+    "learning_resources": [
+      {
+        "title": "Uvicorn documentation",
+        "url": "https://uvicorn.dev/"
+      },
+      {
+        "title": "Uvicorn on PyPI",
+        "url": "https://pypi.org/project/uvicorn/"
+      }
+    ],
+    "meta": {
+      "first_release": "2017-06-05",
+      "maintenance_status": "active",
+      "license": "BSD-3-Clause",
+      "primary_language": "Python",
+      "official_url": "https://uvicorn.dev/",
+      "documentation_url": "https://uvicorn.dev/",
+      "repository_url": "https://github.com/Kludex/uvicorn",
+      "deployment_models": [
+        "process on a host",
+        "container entrypoint",
+        "Gunicorn worker class"
+      ]
+    },
+    "versions": [
+      {
+        "version": "0.55.0",
+        "released": "2026-11-28",
+        "note": "Latest version from the PyPI JSON API on the access date."
+      }
+    ],
+    "as_of": "2026-12-02",
+    "sources": [
+      {
+        "title": "Uvicorn documentation",
+        "url": "https://uvicorn.dev/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "uvicorn on PyPI (JSON API)",
+        "url": "https://pypi.org/pypi/uvicorn/json",
+        "kind": "other",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Uvicorn LICENSE.md",
+        "url": "https://raw.githubusercontent.com/encode/uvicorn/master/LICENSE.md",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "First release is the earliest PyPI upload (0.0.1, 2017-06-05); earlier history was not checked.",
+      "The documentation's statement of HTTP/2 support was not tested.",
+      "The pip extra name and the --workers behaviour follow common usage and were not re-verified against the CLI reference."
+    ]
+  },
+  {
+    "slug": "kong",
+    "name": "Kong Gateway",
+    "summary": "Kong Gateway is an API gateway built on OpenResty (nginx and Lua) that proxies and routes API traffic and extends it through plugins, with database-backed or declarative DB-less configuration.",
+    "category": "networking",
+    "subcategory": "API gateway",
+    "description": "Kong Gateway sits between API consumers and upstream services and applies cross-cutting concerns there: routing, load balancing, health checking, authentication, rate limiting, request transformation and logging. Its repository describes it as a cloud-native, platform-agnostic API (and now AI and MCP) gateway that is extensible through plugins. Kong is built on the OpenResty runtime, which embeds Lua in nginx, and it applies its own patches to nginx. Configuration is held either in a database (PostgreSQL in the quick-start) and managed through an Admin API, or declared in a file in DB-less mode, and there is a hybrid deployment model that separates a control plane from data planes. A Kubernetes ingress controller is provided as an official companion.",
+    "origin_history": "The first entry in the project's old changelog is 0.0.1alpha-1 dated 25 February 2015, noted as the first version running with Cassandra, followed by 0.1.0beta-3 in March 2015. The code is under an Apache-2.0 licence in the Kong repository. Kong Inc. also sells commercial products (Konnect, enterprise gateway features) that are separate from the open source repository.",
+    "core_concepts": [
+      {
+        "term": "Service",
+        "explanation": "A description of an upstream API or application that Kong proxies to."
+      },
+      {
+        "term": "Route",
+        "explanation": "A rule (paths, hosts, methods) that matches client requests and sends them to a service."
+      },
+      {
+        "term": "Plugin",
+        "explanation": "A module attached to a service, route or consumer that adds behaviour such as authentication or rate limiting; plugins are written against its Plugin Development Kit."
+      },
+      {
+        "term": "Consumer",
+        "explanation": "An identity that calls APIs, used to apply credentials and per-consumer policies."
+      },
+      {
+        "term": "DB-less and hybrid mode",
+        "explanation": "Deployment models in which configuration is declared in a file, or a control plane pushes configuration to separate data planes."
+      }
+    ],
+    "architecture": "Kong's data plane is an nginx-based proxy running in the OpenResty runtime, with request-processing logic in Lua. The Admin API (port 8001 in the quick-start) or decK and declarative files define services, routes and plugins. In database mode, configuration lives in PostgreSQL; in DB-less mode it is loaded from a YAML or JSON file. In a hybrid deployment, a control plane node holds the configuration and data plane nodes receive it. A Plugin Development Kit exposes the proxy lifecycle to plugin authors.",
+    "how_it_works": "A client request reaches Kong's proxy port. Kong matches it against routes, selects the service and runs the enabled plugins in their phases, such as authentication, rate limiting and request transformation. It then forwards the request to an upstream target chosen by its load balancer, runs response-phase plugins and returns the response, logging or emitting metrics as configured. Configuration changes made through the Admin API are synchronised to the proxy nodes.",
+    "applications": [
+      "API gateway for a microservice platform",
+      "Central place for authentication, rate limiting and request transformation",
+      "Ingress for Kubernetes via the Kong Ingress Controller",
+      "Gateway for AI or LLM traffic, which the project README now highlights"
+    ],
+    "advantages": [
+      "Plugin architecture for cross-cutting API policy",
+      "Several deployment models: database-backed, DB-less and hybrid",
+      "Builds on a proven proxy core (nginx via OpenResty)",
+      "Admin API and declarative tooling (decK) support automation"
+    ],
+    "limitations": [
+      "More moving parts than a plain reverse proxy, especially with a database and a control plane",
+      "Some capabilities and management tools belong to commercial Kong products rather than the open source repository",
+      "Writing plugins ties you to Kong's plugin APIs",
+      "The project has moved toward AI and platform features, so scope is broader than a simple proxy"
+    ],
+    "ecosystem": "Documentation is at docs.konghq.com. Related tooling in the README includes decK (declarative configuration), the Kubernetes Ingress Controller and a Plugin Development Guide with its PDK reference. PostgreSQL is the database used in the repository's quick-start. Commercial offerings (Konnect and others) are separate products by the company.",
+    "alternatives": [
+      "envoy",
+      "nginx",
+      "traefik"
+    ],
+    "example_code": {
+      "language": "yaml",
+      "caption": "Declarative DB-less config: one service, one route and a rate-limiting plugin.",
+      "code": "_format_version: \"3.0\"\nservices:\n- name: orders\n  url: http://orders.internal:8080\n  routes:\n  - name: orders-route\n    paths: [/orders]\n  plugins:\n  - name: rate-limiting\n    config:\n      minute: 60\n      policy: local"
+    },
+    "configuration_example": {
+      "file": "shell",
+      "language": "shell",
+      "caption": "Start Kong in DB-less mode from a declarative file (environment variables).",
+      "code": "export KONG_DATABASE=off\nexport KONG_DECLARATIVE_CONFIG=/etc/kong/kong.yml\nkong start"
+    },
+    "learning_resources": [
+      {
+        "title": "Kong Gateway documentation",
+        "url": "https://docs.konghq.com/gateway/latest/"
+      },
+      {
+        "title": "Kong repository README",
+        "url": "https://raw.githubusercontent.com/Kong/kong/master/README.md"
+      }
+    ],
+    "meta": {
+      "first_release": "2015-02-25",
+      "maintenance_status": "active",
+      "license": "Apache-2.0 (the open source repository; commercial products are separate)",
+      "primary_language": "Lua",
+      "official_url": "https://konghq.com/",
+      "documentation_url": "https://docs.konghq.com/gateway/latest/",
+      "repository_url": "https://github.com/Kong/kong",
+      "deployment_models": [
+        "self-hosted binary",
+        "container image",
+        "Kubernetes ingress",
+        "managed SaaS (Konnect)"
+      ]
+    },
+    "versions": [],
+    "as_of": "2026-12-02",
+    "sources": [
+      {
+        "title": "Kong README",
+        "url": "https://raw.githubusercontent.com/Kong/kong/master/README.md",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Kong .requirements (OpenResty pin)",
+        "url": "https://raw.githubusercontent.com/Kong/kong/master/.requirements",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Kong old changelog",
+        "url": "https://raw.githubusercontent.com/Kong/kong/master/CHANGELOG-OLD.md",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Kong LICENSE",
+        "url": "https://raw.githubusercontent.com/Kong/kong/master/LICENSE",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Kong Gateway documentation",
+        "url": "https://docs.konghq.com/gateway/latest/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "Current version not verified.",
+      "Lua is stated as the primary language from the OpenResty/Lua plugin model; a language breakdown of the repository was not fetched.",
+      "The kong.yml field names follow Kong's declarative format as commonly documented; the format page was not fetched."
+    ]
+  },
+  {
+    "slug": "tcp",
+    "name": "TCP",
+    "summary": "TCP, the Transmission Control Protocol, gives applications a reliable, ordered, flow-controlled byte stream over IP, and is specified today in RFC 9293, which replaces RFC 793.",
+    "category": "networking",
+    "subcategory": "transport protocol",
+    "description": "TCP is the transport protocol behind most of the web, email and remote-login traffic. IP delivers individual packets with no guarantee they arrive, in order, or only once; TCP adds a connection abstraction on top. An application writes a stream of bytes, TCP breaks it into segments, numbers every byte, retransmits what is lost, reorders what arrives out of sequence, and slows down when the network or the receiver cannot keep up. Both ends first agree to a connection with a three-way handshake, and either end closes its half when done. This reliability is paid for in latency and in head-of-line blocking, where one lost segment delays everything behind it. Protocols that want different trade-offs use UDP or QUIC instead.",
+    "origin_history": "TCP was specified by the DARPA Internet Program in RFC 793, dated September 1981. Over the following decades many changes were made piecemeal, such as congestion control and window scaling. RFC 9293, published in August 2022 by W. Eddy as an Internet Standard (STD 7), consolidates RFC 793 and the later updates, and obsoletes RFC 793 plus six other RFCs. The protocol itself, as an internet-wide standard, is stable; active work is on extensions and congestion-control algorithms.",
+    "core_concepts": [
+      {
+        "term": "Three-way handshake",
+        "explanation": "SYN, SYN-ACK, ACK exchange that establishes a connection and the initial sequence numbers."
+      },
+      {
+        "term": "Sequence and acknowledgement numbers",
+        "explanation": "Every byte has a sequence number; the receiver acknowledges the next byte it expects, which drives retransmission and ordering."
+      },
+      {
+        "term": "Flow control",
+        "explanation": "The receiver advertises a window of buffer space; the sender may not have more unacknowledged data in flight than that."
+      },
+      {
+        "term": "Congestion control",
+        "explanation": "Sender-side algorithms that reduce the sending rate when loss or delay suggests the network is congested."
+      },
+      {
+        "term": "Connection teardown",
+        "explanation": "FIN and ACK exchanges close each direction; RST aborts a connection."
+      }
+    ],
+    "architecture": "TCP runs on top of IP, normally implemented inside the operating-system kernel, and presents a socket interface to applications. A connection is identified by the pair of endpoint addresses and ports. The protocol is a state machine (LISTEN, SYN-SENT, ESTABLISHED, FIN-WAIT and others) with a segment header that carries ports, sequence and acknowledgement numbers, flags, window size and a checksum. Options extend it, for example maximum segment size and window scaling. Encryption is not part of TCP; TLS runs on top of it.",
+    "how_it_works": "The client sends a SYN with its initial sequence number, the server answers with a SYN-ACK carrying its own number, and the client acknowledges, after which data flows. The sender keeps unacknowledged data in a retransmission buffer and starts a timer; if no acknowledgement arrives, or duplicate acknowledgements signal a gap, it resends. The receiver reassembles by sequence number and hands bytes to the application in order. Window and congestion-window limits cap what is in flight. Closing sends FIN in each direction, followed by a waiting state to absorb stray late segments.",
+    "applications": [
+      "HTTP/1.1 and HTTP/2 connections, usually wrapped in TLS",
+      "SSH, email protocols, databases and message brokers",
+      "File transfer and any bulk reliable transfer",
+      "Carrier for BGP sessions and WebSocket connections"
+    ],
+    "advantages": [
+      "Reliable, ordered delivery with automatic retransmission",
+      "Flow and congestion control are built in and have decades of tuning",
+      "Implemented in every operating system and understood by every middlebox",
+      "Simple programming model: a bidirectional byte stream"
+    ],
+    "limitations": [
+      "Head-of-line blocking: a lost segment delays all later data on the connection",
+      "Connection setup costs at least one round trip before data, plus more with TLS",
+      "A connection is tied to its IP addresses, so changing networks breaks it",
+      "Being implemented in kernels and middleboxes, it is hard to change, which is part of why QUIC runs over UDP"
+    ],
+    "ecosystem": "TCP is implemented in kernels and exposed through the sockets API. Tools such as tcpdump and Wireshark decode it, ss and netstat list connections, and congestion-control algorithms (Reno, CUBIC, BBR) are selectable on some systems; the choice of algorithm is a deployment convention, not part of the base specification. Application protocols layered on TCP include HTTP, TLS, SSH, SMTP and MQTT.",
+    "alternatives": [
+      "udp",
+      "quic"
+    ],
+    "example_code": {
+      "language": "text",
+      "caption": "A three-way handshake as tcpdump prints it (addresses and numbers illustrative).",
+      "code": "$ tcpdump -nn 'tcp port 80'\nIP 10.0.0.5.51522 > 192.0.2.10.80: Flags [S],  seq 1000, win 64240, length 0\nIP 192.0.2.10.80 > 10.0.0.5.51522: Flags [S.], seq 5000, ack 1001, win 65535, length 0\nIP 10.0.0.5.51522 > 192.0.2.10.80: Flags [.],  ack 5001, win 502, length 0\n# S = SYN, S. = SYN+ACK, . = ACK"
+    },
+    "configuration_example": {
+      "file": "shell",
+      "language": "shell",
+      "caption": "Linux commands (not part of the protocol) to inspect connections and the congestion-control choice.",
+      "code": "ss -tn state established '( dport = :443 )'\nsysctl net.ipv4.tcp_congestion_control"
+    },
+    "learning_resources": [
+      {
+        "title": "RFC 9293: Transmission Control Protocol (TCP)",
+        "url": "https://www.rfc-editor.org/rfc/rfc9293.txt"
+      },
+      {
+        "title": "RFC 793: Transmission Control Protocol (the original)",
+        "url": "https://www.rfc-editor.org/rfc/rfc793.txt"
+      }
+    ],
+    "meta": {
+      "first_release": "1981-09",
+      "maintenance_status": "standard-stable",
+      "license": "Open standard (IETF RFC; no software licence)",
+      "primary_language": null,
+      "official_url": "https://www.rfc-editor.org/info/rfc9293",
+      "documentation_url": "https://www.rfc-editor.org/rfc/rfc9293.txt",
+      "repository_url": null,
+      "deployment_models": [
+        "kernel implementation",
+        "user-space stack"
+      ]
+    },
+    "versions": [
+      {
+        "version": "RFC 9293",
+        "released": "2022-08",
+        "note": "Current specification (STD 7); obsoletes RFC 793 and six related RFCs."
+      },
+      {
+        "version": "RFC 793",
+        "released": "1981-09",
+        "note": "The original TCP specification, now obsolete."
+      }
+    ],
+    "as_of": "2026-12-02",
+    "sources": [
+      {
+        "title": "RFC 9293: Transmission Control Protocol (TCP)",
+        "url": "https://www.rfc-editor.org/rfc/rfc9293.txt",
+        "kind": "standard",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "RFC 793: Transmission Control Protocol",
+        "url": "https://www.rfc-editor.org/rfc/rfc793.txt",
+        "kind": "standard",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "The sysctl name and ss options are Linux-specific details from common practice and were not checked against kernel documentation."
+    ]
+  },
+  {
+    "slug": "udp",
+    "name": "UDP",
+    "summary": "UDP, the User Datagram Protocol (RFC 768), sends independent datagrams between ports with a minimum of protocol mechanism and no delivery, ordering or duplicate-protection guarantee.",
+    "category": "networking",
+    "subcategory": "transport protocol",
+    "description": "UDP is the simplest transport protocol in the Internet suite. It adds only port numbers, a length and an optional checksum to an IP datagram, so an application can address a specific process on a host. There is no connection, no retransmission, no ordering and no congestion control; each datagram is sent and received on its own, and it may be lost or duplicated. RFC 768 says exactly that: it is transaction oriented and delivery and duplicate protection are not guaranteed, and applications needing ordered reliable streams should use TCP. The absence of machinery is the point. It suits request and response protocols such as DNS, real-time media where late data is useless, and as the substrate on which new transports such as QUIC are built in user space.",
+    "origin_history": "J. Postel published RFC 768 on 28 August 1980 from the Information Sciences Institute. The document is three pages and the protocol it defines has not changed in the header format since. Its header is eight octets: source port, destination port, length and checksum. UDP is a full Internet Standard; extensions and usage guidance, such as how applications should handle congestion, have appeared in later documents, not in a new version of the header.",
+    "core_concepts": [
+      {
+        "term": "Datagram",
+        "explanation": "A self-contained message sent without a connection; boundaries are preserved, unlike in TCP's byte stream."
+      },
+      {
+        "term": "Port",
+        "explanation": "A 16-bit number that selects the receiving process on a host."
+      },
+      {
+        "term": "Checksum",
+        "explanation": "A check over the header, data and a pseudo-header; it detects corruption but does not repair it."
+      },
+      {
+        "term": "Best effort",
+        "explanation": "The network may drop, reorder or duplicate datagrams; recovery is the application's responsibility."
+      },
+      {
+        "term": "Connectionless",
+        "explanation": "No handshake or state is required to send; either side may send at any time."
+      }
+    ],
+    "architecture": "UDP sits directly above IP. A datagram is an eight-octet header followed by the payload, carried inside an IP packet. Hosts keep per-port receive queues; there is no per-peer state in the protocol itself, though firewalls and NAT devices keep soft state for flows they see. Anything above that, such as retransmission, framing or encryption, belongs to the application protocol (DNS, QUIC, WireGuard and others).",
+    "how_it_works": "The sender builds a header with source and destination ports, a length and a checksum, and hands the datagram to IP. The receiving host checks the checksum, finds a socket bound to the destination port and queues the datagram for it, or drops it if nobody is listening. Nothing is acknowledged. An application that needs reliability adds its own acknowledgements and timers, and an application that tolerates loss, such as live audio, simply continues.",
+    "applications": [
+      "DNS queries and responses",
+      "Real-time audio, video and games where timeliness beats reliability",
+      "Tunnel and VPN transports such as WireGuard",
+      "Transport for QUIC and therefore HTTP/3"
+    ],
+    "advantages": [
+      "Minimal overhead and no handshake latency",
+      "Datagram boundaries are preserved",
+      "Works well for one-shot request and response exchanges",
+      "Gives other protocols a flexible foundation to build their own transport behaviour"
+    ],
+    "limitations": [
+      "No reliability, ordering or duplicate suppression",
+      "No built-in congestion control, so careless use can harm a network",
+      "Often blocked or rate-limited by firewalls and NATs, and NAT mappings expire quickly",
+      "Large datagrams may be fragmented at the IP layer, which is fragile"
+    ],
+    "ecosystem": "UDP is available through the sockets API on every platform. Tools such as nc -u, tcpdump and Wireshark are used for testing and inspection. Protocols built on it include DNS, QUIC, WireGuard and many media and game protocols. UDP-based applications commonly add their own keepalives to hold NAT mappings open, a widespread convention.",
+    "alternatives": [
+      "tcp",
+      "quic"
+    ],
+    "example_code": {
+      "language": "text",
+      "caption": "A UDP header in hex: source port 1234, destination port 53, length 29, checksum 0x1234.",
+      "code": "04 d2   source port      = 1234\n00 35   destination port = 53\n00 1d   length           = 29 (8-byte header + 21-byte payload)\n12 34   checksum         = 0x1234 (illustrative value)"
+    },
+    "configuration_example": {
+      "file": "shell",
+      "language": "shell",
+      "caption": "Send one datagram to a local listener with netcat (flags vary between netcat variants).",
+      "code": "# terminal 1: listen on UDP port 9999\nnc -u -l 9999\n# terminal 2: send a datagram\necho hello | nc -u 127.0.0.1 9999"
+    },
+    "learning_resources": [
+      {
+        "title": "RFC 768: User Datagram Protocol",
+        "url": "https://www.rfc-editor.org/rfc/rfc768.txt"
+      }
+    ],
+    "meta": {
+      "first_release": "1980-08-28",
+      "maintenance_status": "standard-stable",
+      "license": "Open standard (IETF RFC; no software licence)",
+      "primary_language": null,
+      "official_url": "https://www.rfc-editor.org/info/rfc768",
+      "documentation_url": "https://www.rfc-editor.org/rfc/rfc768.txt",
+      "repository_url": null,
+      "deployment_models": [
+        "kernel implementation",
+        "user-space stack"
+      ]
+    },
+    "versions": [
+      {
+        "version": "RFC 768",
+        "released": "1980-08-28",
+        "note": "The UDP specification; still the defining document."
+      }
+    ],
+    "as_of": "2026-12-02",
+    "sources": [
+      {
+        "title": "RFC 768: User Datagram Protocol",
+        "url": "https://www.rfc-editor.org/rfc/rfc768.txt",
+        "kind": "standard",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "RFC 9000: QUIC (uses UDP)",
+        "url": "https://www.rfc-editor.org/rfc/rfc9000.txt",
+        "kind": "standard",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "The netcat listen syntax differs between implementations (OpenBSD, GNU, ncat)."
+    ]
+  },
+  {
+    "slug": "quic",
+    "name": "QUIC",
+    "summary": "QUIC (RFC 9000) is a UDP-based, encrypted transport with multiplexed streams, fast connection setup and connection migration, and it is the transport used by HTTP/3.",
+    "category": "networking",
+    "subcategory": "transport protocol",
+    "description": "QUIC is a transport protocol that runs over UDP but provides what applications usually expect from TCP and TLS together: reliable delivery, flow and congestion control, and encryption. Unlike TCP it carries many independent streams in one connection, so loss on one stream does not stall the others. It integrates TLS 1.3 into the handshake, so a new connection can carry encrypted application data after one round trip, and a resumed one can send data immediately. Connections are identified by connection IDs rather than address tuples, which lets them survive a change of network, for example a phone moving from Wi-Fi to cellular. Because QUIC lives in user space over UDP, it can evolve without waiting for operating-system and middlebox updates.",
+    "origin_history": "RFC 9000 was published in May 2021 by J. Iyengar and M. Thomson (editors) as a Standards Track document, together with RFC 8999 (version-independent properties), RFC 9001 (using TLS to secure QUIC) and RFC 9002 (loss detection and congestion control). Its HTTP mapping, HTTP/3, is RFC 9114. The protocol began as an experiment at Google before standardisation in the IETF; the RFCs fetched here describe the standardised version and do not themselves cover that earlier history.",
+    "core_concepts": [
+      {
+        "term": "Stream",
+        "explanation": "An ordered byte stream inside a connection; streams are independent of each other for loss recovery and flow control."
+      },
+      {
+        "term": "Connection ID",
+        "explanation": "An identifier that lets endpoints keep a connection alive across changes of IP address or port."
+      },
+      {
+        "term": "Packet protection",
+        "explanation": "QUIC packets are encrypted and authenticated using keys derived through a TLS 1.3 handshake carried inside QUIC."
+      },
+      {
+        "term": "Loss detection and congestion control",
+        "explanation": "Specified in RFC 9002, with an example congestion controller that implementations may replace."
+      },
+      {
+        "term": "Version-independent invariants",
+        "explanation": "A short list of properties (RFC 8999) that every QUIC version preserves so middleboxes can rely on them."
+      }
+    ],
+    "architecture": "QUIC packets travel in UDP datagrams. Each packet is protected and carries frames: stream data, acknowledgements, flow-control updates, connection management. Long-header packets are used during the handshake and short-header packets for the rest of a connection. TLS 1.3 handshake messages are carried in CRYPTO frames and its keys protect the packets, so security is part of the transport and cannot be switched off. Applications such as HTTP/3 map their messages to QUIC streams.",
+    "how_it_works": "A client sends an Initial packet containing the TLS ClientHello; the server replies with its handshake messages, and after the handshake completes both sides use one-RTT keys. Each stream has an offset-based reassembly so data can be delivered in order per stream. Acknowledgements and timers detect loss, and lost data is retransmitted in new packets, never as the same packet number. If the network path changes, the endpoints validate the new path and keep the connection by its connection ID.",
+    "applications": [
+      "HTTP/3 for web traffic",
+      "Low-latency application protocols that want multiplexing without head-of-line blocking",
+      "Mobile applications whose network address changes during a connection",
+      "Custom secure transports where a user-space implementation is acceptable"
+    ],
+    "advantages": [
+      "Streams are independent, removing TCP's connection-wide head-of-line blocking",
+      "Combined transport and TLS 1.3 handshake reduces setup latency",
+      "Connection migration keeps connections alive across address changes",
+      "User-space deployability lets implementations evolve quickly"
+    ],
+    "limitations": [
+      "Runs over UDP, which some networks block or rate-limit, so a TCP fallback is needed",
+      "User-space processing can use more CPU than kernel TCP for the same throughput",
+      "More complex to implement and to debug because packets are encrypted",
+      "Operators lose some visibility that middleboxes had with TCP headers"
+    ],
+    "ecosystem": "Several independent implementations exist and are listed in IETF materials. Common tools include curl built with HTTP/3 support and browsers' network panels; qlog is a logging format used by the community for QUIC debugging, and a convention, not a requirement of the RFCs. Server software such as nginx, Caddy, Envoy and HAProxy document HTTP/3 or QUIC support.",
+    "alternatives": [
+      "tcp",
+      "udp"
+    ],
+    "example_code": {
+      "language": "shell",
+      "caption": "Test an HTTP/3 (QUIC) request with curl; this needs a curl build that includes HTTP/3.",
+      "code": "curl --http3-only -sI https://example.com -w '%{http_version}\\n'\n# prints the response headers, then the negotiated HTTP version"
+    },
+    "configuration_example": {
+      "file": "nginx",
+      "language": "nginx",
+      "caption": "nginx listening for QUIC and advertising it with Alt-Svc (nginx 1.25 or newer built with QUIC).",
+      "code": "server {\n  listen 443 quic reuseport;\n  listen 443 ssl;\n  ssl_certificate     /etc/ssl/example.com.pem;\n  ssl_certificate_key /etc/ssl/example.com.key;\n  add_header Alt-Svc 'h3=\":443\"; ma=86400';\n}"
+    },
+    "learning_resources": [
+      {
+        "title": "RFC 9000: QUIC: A UDP-Based Multiplexed and Secure Transport",
+        "url": "https://www.rfc-editor.org/rfc/rfc9000.txt"
+      },
+      {
+        "title": "RFC 9001: Using TLS to Secure QUIC",
+        "url": "https://www.rfc-editor.org/rfc/rfc9001.txt"
+      },
+      {
+        "title": "RFC 9002: QUIC Loss Detection and Congestion Control",
+        "url": "https://www.rfc-editor.org/rfc/rfc9002.txt"
+      },
+      {
+        "title": "RFC 8999: Version-Independent Properties of QUIC",
+        "url": "https://www.rfc-editor.org/rfc/rfc8999.txt"
+      }
+    ],
+    "meta": {
+      "first_release": "2021-05",
+      "maintenance_status": "standard-stable",
+      "license": "Open standard (IETF RFC; no software licence)",
+      "primary_language": null,
+      "official_url": "https://www.rfc-editor.org/info/rfc9000",
+      "documentation_url": "https://www.rfc-editor.org/rfc/rfc9000.txt",
+      "repository_url": null,
+      "deployment_models": [
+        "user-space library",
+        "embedded in web servers and browsers"
+      ]
+    },
+    "versions": [
+      {
+        "version": "RFC 9000",
+        "released": "2021-05",
+        "note": "QUIC transport; companion RFCs 8999, 9001 and 9002 were published in the same month."
+      }
+    ],
+    "as_of": "2026-12-02",
+    "sources": [
+      {
+        "title": "RFC 9000: QUIC: A UDP-Based Multiplexed and Secure Transport",
+        "url": "https://www.rfc-editor.org/rfc/rfc9000.txt",
+        "kind": "standard",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "RFC 9001: Using TLS to Secure QUIC",
+        "url": "https://www.rfc-editor.org/rfc/rfc9001.txt",
+        "kind": "standard",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "RFC 9002: QUIC Loss Detection and Congestion Control",
+        "url": "https://www.rfc-editor.org/rfc/rfc9002.txt",
+        "kind": "standard",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "RFC 8999: Version-Independent Properties of QUIC",
+        "url": "https://www.rfc-editor.org/rfc/rfc8999.txt",
+        "kind": "standard",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "The experimental pre-IETF history of QUIC was not fetched and is not described in detail.",
+      "The nginx directive syntax follows nginx 1.25-era documentation from memory and the curl -w variable was not tested.",
+      "The qlog mention is general knowledge, not from a fetched source."
+    ]
+  },
+  {
+    "slug": "http",
+    "name": "HTTP",
+    "summary": "HTTP is the stateless application-level protocol of the web: clients send requests with a method, target and headers, servers return status codes and representations, defined across versions by RFC 9110 and RFC 9112.",
+    "category": "networking",
+    "subcategory": "application protocol",
+    "description": "HTTP, the Hypertext Transfer Protocol, is how browsers, apps and services request and exchange resources. Its model is simple: a client sends a request naming a method (GET, POST, PUT, DELETE and others) and a target, along with header fields; the server answers with a status code, headers and an optional body. The protocol is stateless, so each request stands alone, and state such as sessions is layered on with cookies or tokens. Today it is defined in two layers. RFC 9110 specifies HTTP semantics common to all versions: methods, status codes, header fields, content negotiation, caching hooks and the http and https URI schemes. Separate documents map those semantics onto wire formats: HTTP/1.1 text messages over TCP (RFC 9112), HTTP/2 binary frames and HTTP/3 over QUIC.",
+    "origin_history": "HTTP was introduced at CERN in 1991, with Tim Berners-Lee as an author of the first specification; RFC 1945 (May 1996) documented HTTP/1.0 as an informational RFC. HTTP/1.1 was standardised in the late 1990s (RFC 2616 in June 1999 consolidated earlier drafts). In June 2022 the IETF replaced the earlier family with RFC 9110 (HTTP Semantics, STD 97), RFC 9111 (caching) and RFC 9112 (HTTP/1.1, STD 99), which obsolete RFC 7230 to 7235 and others. The 2022 documents are the current definition.",
+    "core_concepts": [
+      {
+        "term": "Request and response",
+        "explanation": "A client request with method, target, headers and optional body, answered by a status line, headers and body."
+      },
+      {
+        "term": "Methods",
+        "explanation": "Verbs such as GET, HEAD, POST, PUT and DELETE with defined meaning: safe, idempotent or neither."
+      },
+      {
+        "term": "Status codes",
+        "explanation": "Three-digit codes grouped by class: 1xx informational, 2xx success, 3xx redirection, 4xx client error, 5xx server error."
+      },
+      {
+        "term": "Header fields",
+        "explanation": "Name and value pairs that carry metadata: content type, caching rules, authentication, cookies."
+      },
+      {
+        "term": "Semantics versus syntax",
+        "explanation": "RFC 9110 defines meaning once; each HTTP version defines how it is encoded on the wire."
+      }
+    ],
+    "architecture": "HTTP is a client-server protocol. Messages travel between a user agent and an origin server, possibly through intermediaries such as proxies, gateways and caches that RFC 9110 describes. HTTP/1.1 uses plain-text messages over a TCP (or TLS over TCP) connection, with a request line, headers and a body that is delimited by Content-Length or chunked encoding. HTTP/2 and HTTP/3 carry the same semantics in binary frames over multiplexed streams. The https scheme means HTTP over TLS.",
+    "how_it_works": "A client opens a connection, sends a request, and reads a response. In HTTP/1.1 a connection can be reused for sequential requests (persistent connections). The server maps the target and method to a handler, which produces a status and representation. Intermediaries may serve from cache, rewrite or forward the request. Conditional requests with validators such as ETag allow a client to revalidate a stored response, and range requests allow partial content.",
+    "applications": [
+      "Web pages, assets and single-page applications",
+      "REST-style and JSON APIs between services",
+      "Webhooks and server-to-server integration",
+      "Tunnelling and upgrade to other protocols such as WebSocket"
+    ],
+    "advantages": [
+      "Simple, human-readable model and a huge ecosystem of clients, servers, proxies and tooling",
+      "Stateless design scales horizontally and caches well",
+      "Extensible through methods, headers and status codes",
+      "Semantics are shared across HTTP/1.1, HTTP/2 and HTTP/3"
+    ],
+    "limitations": [
+      "Statelessness pushes session handling to cookies, tokens or application code",
+      "HTTP/1.1 suffers head-of-line blocking per connection and relies on many connections to parallelise",
+      "Plain HTTP is unencrypted; confidentiality requires HTTPS",
+      "Text-based parsing has a history of request-smuggling and parsing ambiguities between implementations"
+    ],
+    "ecosystem": "Everything in web development builds on HTTP: browsers, curl, HTTP libraries in every language, servers such as nginx, Apache HTTP Server and Caddy, API gateways and CDNs. The IETF HTTP Working Group publishes the specifications at httpwg.org (named by Wikipedia). Common conventions such as REST, JSON bodies and bearer-token authentication are layered on top and are not part of the core standard.",
+    "alternatives": [],
+    "example_code": {
+      "language": "http",
+      "caption": "An HTTP/1.1 request and response on the wire (RFC 9112 message format).",
+      "code": "GET /index.html HTTP/1.1\nHost: www.example.com\nAccept: text/html\n\n(blank line ends the header section; each line really ends in CRLF)\n\nHTTP/1.1 200 OK\nContent-Type: text/html\nContent-Length: 138\n\n<!doctype html>..."
+    },
+    "configuration_example": null,
+    "learning_resources": [
+      {
+        "title": "RFC 9110: HTTP Semantics",
+        "url": "https://www.rfc-editor.org/rfc/rfc9110.txt"
+      },
+      {
+        "title": "RFC 9112: HTTP/1.1",
+        "url": "https://www.rfc-editor.org/rfc/rfc9112.txt"
+      },
+      {
+        "title": "RFC 1945: HTTP/1.0",
+        "url": "https://www.rfc-editor.org/rfc/rfc1945.txt"
+      }
+    ],
+    "meta": {
+      "first_release": "1991",
+      "maintenance_status": "standard-stable",
+      "license": "Open standard (IETF RFC; no software licence)",
+      "primary_language": null,
+      "official_url": "https://httpwg.org/specs/",
+      "documentation_url": "https://www.rfc-editor.org/rfc/rfc9110.txt",
+      "repository_url": null,
+      "deployment_models": [
+        "protocol implemented by clients, servers and intermediaries"
+      ]
+    },
+    "versions": [
+      {
+        "version": "RFC 9110",
+        "released": "2022-06",
+        "note": "HTTP Semantics (STD 97), common to all HTTP versions."
+      },
+      {
+        "version": "RFC 9112",
+        "released": "2022-06",
+        "note": "HTTP/1.1 message syntax (STD 99)."
+      },
+      {
+        "version": "RFC 1945",
+        "released": "1996-05",
+        "note": "HTTP/1.0, informational."
+      }
+    ],
+    "as_of": "2026-12-02",
+    "sources": [
+      {
+        "title": "RFC 9110: HTTP Semantics",
+        "url": "https://www.rfc-editor.org/rfc/rfc9110.txt",
+        "kind": "standard",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "RFC 9112: HTTP/1.1",
+        "url": "https://www.rfc-editor.org/rfc/rfc9112.txt",
+        "kind": "standard",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "RFC 1945: Hypertext Transfer Protocol -- HTTP/1.0",
+        "url": "https://www.rfc-editor.org/rfc/rfc1945.txt",
+        "kind": "standard",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "HTTP (Wikipedia)",
+        "url": "https://en.wikipedia.org/wiki/HTTP",
+        "kind": "wikipedia",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "RFC 9111 (caching) and the CERN origin are cited from RFC 9110's obsoletes list and Wikipedia, not from the RFC 9111 text itself.",
+      "The httpwg.org URL is named by Wikipedia and was not fetched.",
+      "RFC 2616 (1999) is mentioned from Wikipedia and RFC 9110's obsoletes notes."
+    ]
+  },
+  {
+    "slug": "http2",
+    "name": "HTTP/2",
+    "summary": "HTTP/2 (RFC 9113) maps HTTP semantics onto binary frames with multiplexed streams and HPACK header compression, so many requests share one connection.",
+    "category": "networking",
+    "subcategory": "application protocol",
+    "description": "HTTP/2 keeps the semantics of HTTP, so methods, status codes and header fields mean what they always did, but changes how messages are encoded and transported. Instead of one text request after another on a connection, it frames each message in binary and interleaves frames from many concurrent streams over a single connection. Headers are compressed with HPACK, which removes the repeated cost of large cookies and long user-agent strings. A server can also push responses, although push saw limited adoption. By multiplexing, HTTP/2 reduces the need for many parallel TCP connections and for workarounds such as domain sharding. It still runs over TCP, so a lost packet blocks all streams until retransmitted.",
+    "origin_history": "HTTP/2 was first standardised in RFC 7540 in May 2015 by M. Belshe, R. Peon and M. Thomson (editor), with header compression specified separately in RFC 7541 (HPACK). In June 2022 RFC 9113 obsoleted RFC 7540 and RFC 8740, clarifying and updating the specification. Its origins lie in SPDY, an earlier protocol from Google; that history is not in the RFC text fetched here and is marked unverified below.",
+    "core_concepts": [
+      {
+        "term": "Frame",
+        "explanation": "The basic unit: a typed binary message (HEADERS, DATA, SETTINGS, WINDOW_UPDATE and others) with a stream identifier."
+      },
+      {
+        "term": "Stream",
+        "explanation": "A bidirectional exchange of frames for one request and response, identified by a number; many streams run at once."
+      },
+      {
+        "term": "HPACK",
+        "explanation": "Header compression using a static table, a dynamic table and Huffman coding (RFC 7541)."
+      },
+      {
+        "term": "Flow control",
+        "explanation": "Per-stream and per-connection windows that limit how much DATA a sender may transmit."
+      },
+      {
+        "term": "Connection preface",
+        "explanation": "A fixed 24-octet client sequence beginning with PRI * HTTP/2.0 that identifies the protocol and is followed by a SETTINGS frame."
+      }
+    ],
+    "architecture": "HTTP/2 runs over a TCP connection, almost always protected with TLS and negotiated through ALPN as h2. After the preface and SETTINGS exchange, endpoints send frames. Each stream has a lifecycle of states (idle, open, half-closed, closed). Messages are split into HEADERS and DATA frames, and multiple streams interleave their frames on the wire. Priority signalling has been reworked since RFC 7540. HTTP/2 adds connection-level control frames for settings, pings and graceful shutdown (GOAWAY).",
+    "how_it_works": "The client opens a TCP connection, negotiates h2 in the TLS handshake and sends the connection preface and SETTINGS. To make a request it opens a new stream and sends a HEADERS frame (with pseudo-header fields such as :method, :path and :authority, compressed by HPACK), followed by DATA frames if there is a body. The server replies on the same stream. The receiver returns WINDOW_UPDATE frames as it consumes data, which lets the sender continue. The connection ends with GOAWAY or a TCP close.",
+    "applications": [
+      "Web sites and APIs served over HTTPS",
+      "Carrier for gRPC",
+      "Service-to-service traffic through proxies such as Envoy",
+      "Reducing connection counts for pages with many assets"
+    ],
+    "advantages": [
+      "Multiplexing removes the need for many parallel connections",
+      "HPACK reduces repeated header overhead",
+      "Binary framing is more compact and unambiguous to parse than text",
+      "Same HTTP semantics, so applications rarely need changes"
+    ],
+    "limitations": [
+      "Head-of-line blocking still exists at the TCP layer, which motivated HTTP/3",
+      "Server push was removed or disabled in major browsers and is little used",
+      "Binary framing makes manual debugging harder without tools",
+      "Misbehaving or abusive streams and frames need protection logic in implementations, which has led to a history of denial-of-service vulnerabilities"
+    ],
+    "ecosystem": "Supported by browsers, curl, nghttp2 and the major web servers and proxies. Tools such as curl --http2 and Wireshark decode it. The protocol commonly runs over TLS with ALPN; plaintext HTTP/2 over TCP is defined but rarely used on the public web, which is a practical observation rather than part of the RFC.",
+    "alternatives": [
+      "http3",
+      "http"
+    ],
+    "example_code": {
+      "language": "text",
+      "caption": "The HTTP/2 client connection preface from RFC 9113: 24 octets, then SETTINGS.",
+      "code": "0x505249202a20485454502f322e300d0a0d0a534d0d0a0d0a\n= \"PRI * HTTP/2.0\\r\\n\\r\\nSM\\r\\n\\r\\n\""
+    },
+    "configuration_example": {
+      "file": "nginx",
+      "language": "nginx",
+      "caption": "Enable HTTP/2 on a TLS listener (nginx 1.25.1 or newer uses the separate http2 directive).",
+      "code": "server {\n  listen 443 ssl;\n  http2 on;\n  ssl_certificate     /etc/ssl/example.com.pem;\n  ssl_certificate_key /etc/ssl/example.com.key;\n}"
+    },
+    "learning_resources": [
+      {
+        "title": "RFC 9113: HTTP/2",
+        "url": "https://www.rfc-editor.org/rfc/rfc9113.txt"
+      },
+      {
+        "title": "RFC 7541: HPACK: Header Compression for HTTP/2",
+        "url": "https://www.rfc-editor.org/rfc/rfc7541.txt"
+      },
+      {
+        "title": "RFC 7540: HTTP/2 (original, obsolete)",
+        "url": "https://www.rfc-editor.org/rfc/rfc7540.txt"
+      }
+    ],
+    "meta": {
+      "first_release": "2015-05",
+      "maintenance_status": "standard-stable",
+      "license": "Open standard (IETF RFC; no software licence)",
+      "primary_language": null,
+      "official_url": "https://www.rfc-editor.org/info/rfc9113",
+      "documentation_url": "https://www.rfc-editor.org/rfc/rfc9113.txt",
+      "repository_url": null,
+      "deployment_models": [
+        "protocol implemented by browsers, servers and proxies"
+      ]
+    },
+    "versions": [
+      {
+        "version": "RFC 9113",
+        "released": "2022-06",
+        "note": "Current HTTP/2 specification; obsoletes RFC 7540 and RFC 8740."
+      },
+      {
+        "version": "RFC 7540",
+        "released": "2015-05",
+        "note": "The first HTTP/2 standard, now obsolete."
+      }
+    ],
+    "as_of": "2026-12-02",
+    "sources": [
+      {
+        "title": "RFC 9113: HTTP/2",
+        "url": "https://www.rfc-editor.org/rfc/rfc9113.txt",
+        "kind": "standard",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "RFC 7540: Hypertext Transfer Protocol Version 2 (HTTP/2)",
+        "url": "https://www.rfc-editor.org/rfc/rfc7540.txt",
+        "kind": "standard",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "RFC 7541: HPACK: Header Compression for HTTP/2",
+        "url": "https://www.rfc-editor.org/rfc/rfc7541.txt",
+        "kind": "standard",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "The SPDY origin and the removal of server push in browsers are general knowledge and were not verified from a fetched source.",
+      "The nginx http2 directive syntax is stated from nginx 1.25-era documentation and was not tested."
+    ]
+  },
+  {
+    "slug": "http3",
+    "name": "HTTP/3",
+    "summary": "HTTP/3 (RFC 9114) maps HTTP semantics onto QUIC streams, removing TCP's connection-wide head-of-line blocking and carrying its own header compression, QPACK.",
+    "category": "networking",
+    "subcategory": "application protocol",
+    "description": "HTTP/3 is the third major version of HTTP's wire mapping. It keeps the same request and response semantics as HTTP/1.1 and HTTP/2, but carries them over QUIC instead of TCP. QUIC already provides stream multiplexing, per-stream flow control, loss recovery and encryption, so HTTP/3 has little transport machinery of its own: each request and response uses a QUIC stream, and a few control streams carry settings. The practical gains are faster connection setup, since the transport and TLS 1.3 handshakes are combined, loss on one stream no longer blocking the others, and connections that survive network changes. Because browsers cannot assume UDP and QUIC are reachable, a server advertises HTTP/3 through an Alt-Svc header or DNS records, and clients fall back to HTTP/2 or HTTP/1.1.",
+    "origin_history": "RFC 9114 was published in June 2022, with M. Bishop as editor, as a Standards Track document. It describes a mapping of HTTP semantics over QUIC and identifies which HTTP/2 features are subsumed by QUIC. It depends on RFC 9000 for QUIC, and header compression is specified in a separate document, QPACK (RFC 9204), a reference found in the RFC but not fetched here.",
+    "core_concepts": [
+      {
+        "term": "QUIC stream",
+        "explanation": "Each HTTP request and response pair uses its own bidirectional QUIC stream."
+      },
+      {
+        "term": "QPACK",
+        "explanation": "Header compression designed for out-of-order streams, so one blocked stream does not stall header decoding for others."
+      },
+      {
+        "term": "Alt-Svc discovery",
+        "explanation": "A server tells clients that an alternative service on the h3 protocol is available, for example with the header Alt-Svc: h3=\":443\"."
+      },
+      {
+        "term": "Control streams",
+        "explanation": "Unidirectional streams that carry settings and connection-level messages."
+      },
+      {
+        "term": "Fallback",
+        "explanation": "Clients keep HTTP/2 or HTTP/1.1 available because a network may block UDP."
+      }
+    ],
+    "architecture": "HTTP/3 sits above QUIC (UDP, encrypted, streams) and below HTTP semantics. A client first connects with HTTP/2 or HTTP/1.1 and learns from Alt-Svc, or from other discovery mechanisms, that h3 is available. It then opens a QUIC connection, and on it a control stream and QPACK encoder and decoder streams. Each request uses its own QUIC stream, carrying HEADERS and DATA frames.",
+    "how_it_works": "After discovering HTTP/3 support, the client performs a QUIC handshake with TLS 1.3 using the ALPN token h3. It sends HTTP requests as frames on separate streams: HEADERS compressed with QPACK, then DATA. QUIC delivers each stream in order and retransmits lost data per stream, so a lost packet delays only the streams whose data it carried. Servers reply on the same stream. Flow control and congestion control are QUIC's.",
+    "applications": [
+      "Web delivery to mobile and lossy networks",
+      "CDNs and large sites that already serve HTTP/2",
+      "Applications that benefit from faster connection setup",
+      "Browsers and servers that already support QUIC"
+    ],
+    "advantages": [
+      "No transport-level head-of-line blocking between requests",
+      "Faster connection setup through QUIC's combined handshake",
+      "Connection migration across network changes via QUIC",
+      "Same HTTP semantics, so applications keep working"
+    ],
+    "limitations": [
+      "Needs UDP to be reachable, so a fallback to HTTP/2 is always necessary",
+      "User-space QUIC can cost more CPU than kernel TCP at high throughput",
+      "Debugging is harder because most of the protocol is encrypted",
+      "Server and middlebox support is newer and less uniform than HTTP/2"
+    ],
+    "ecosystem": "HTTP/3 is supported by major browsers, curl (when built with it), and servers and proxies such as nginx, Caddy, Envoy and HAProxy, which document it. Caddy's README says HTTP/1.1, HTTP/2 and HTTP/3 are all supported by default. Debugging commonly uses curl's --http3 option, browser developer tools and qlog, a community convention.",
+    "alternatives": [
+      "http2",
+      "http"
+    ],
+    "example_code": {
+      "language": "http",
+      "caption": "How a server advertises HTTP/3 in a response over an earlier version (header from RFC 9114 section 3.1.1).",
+      "code": "HTTP/1.1 200 OK\nContent-Type: text/html\nAlt-Svc: h3=\":443\"; ma=86400\n"
+    },
+    "configuration_example": {
+      "file": "nginx",
+      "language": "nginx",
+      "caption": "Serve HTTP/3 and advertise it (nginx 1.25 or newer, built with QUIC support).",
+      "code": "server {\n  listen 443 quic reuseport;\n  listen 443 ssl;\n  http2 on;\n  ssl_certificate     /etc/ssl/example.com.pem;\n  ssl_certificate_key /etc/ssl/example.com.key;\n  add_header Alt-Svc 'h3=\":443\"; ma=86400';\n}"
+    },
+    "learning_resources": [
+      {
+        "title": "RFC 9114: HTTP/3",
+        "url": "https://www.rfc-editor.org/rfc/rfc9114.txt"
+      },
+      {
+        "title": "RFC 9000: QUIC transport",
+        "url": "https://www.rfc-editor.org/rfc/rfc9000.txt"
+      },
+      {
+        "title": "RFC 9110: HTTP Semantics",
+        "url": "https://www.rfc-editor.org/rfc/rfc9110.txt"
+      }
+    ],
+    "meta": {
+      "first_release": "2022-06",
+      "maintenance_status": "standard-stable",
+      "license": "Open standard (IETF RFC; no software licence)",
+      "primary_language": null,
+      "official_url": "https://www.rfc-editor.org/info/rfc9114",
+      "documentation_url": "https://www.rfc-editor.org/rfc/rfc9114.txt",
+      "repository_url": null,
+      "deployment_models": [
+        "protocol implemented by browsers, servers and CDNs"
+      ]
+    },
+    "versions": [
+      {
+        "version": "RFC 9114",
+        "released": "2022-06",
+        "note": "HTTP/3 specification (Standards Track)."
+      }
+    ],
+    "as_of": "2026-12-02",
+    "sources": [
+      {
+        "title": "RFC 9114: HTTP/3",
+        "url": "https://www.rfc-editor.org/rfc/rfc9114.txt",
+        "kind": "standard",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "RFC 9000: QUIC: A UDP-Based Multiplexed and Secure Transport",
+        "url": "https://www.rfc-editor.org/rfc/rfc9000.txt",
+        "kind": "standard",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Caddy README (HTTP/3 support)",
+        "url": "https://raw.githubusercontent.com/caddyserver/caddy/master/README.md",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "RFC 9204 (QPACK) is referred to from knowledge of the standard and was not fetched.",
+      "Support in each named server was checked only for Caddy (README), nginx (nginx.org lists HTTP/3 support) and Envoy (docs); HAProxy's mention comes from its site news."
+    ]
+  },
+  {
+    "slug": "dns",
+    "name": "DNS",
+    "summary": "DNS, the Domain Name System (RFC 1034 and 1035), is the distributed, hierarchical database that maps names such as www.example.com to addresses and other records, queried mostly over UDP and TCP port 53.",
+    "category": "networking",
+    "subcategory": "naming protocol",
+    "description": "DNS translates human-readable names into the data that networked software needs: IP addresses first, but also mail exchangers, text records, service locations and security keys. The name space is a tree. The root delegates to top-level domains, which delegate to organisations, each of which runs or hires authoritative name servers for its zone. A recursive resolver, usually run by an ISP, an enterprise or a public provider, walks that tree on behalf of clients and caches answers for the time each record's TTL allows. This caching is what makes the system scale and also what makes changes take time to spread. DNS messages are compact binary packets with a header, question, answer, authority and additional sections, and they usually travel in single UDP datagrams, falling back to TCP for large answers.",
+    "origin_history": "Paul Mockapetris of USC's Information Sciences Institute introduced the domain system in RFC 882 and RFC 883, dated November 1983, to replace a single shared HOSTS.TXT file. RFC 1034 (concepts) and RFC 1035 (implementation and specification), dated November 1987, obsoleted the earlier documents and remain the core of the standard. Extensions followed over decades, among them EDNS for larger messages and DNSSEC for authenticating data; RFC 4033 to 4035, which Wikipedia lists among DNS's RFCs, specify the security extensions.",
+    "core_concepts": [
+      {
+        "term": "Resource record",
+        "explanation": "A typed entry such as A, AAAA, MX, CNAME, NS or TXT with a name, TTL and data."
+      },
+      {
+        "term": "Zone and delegation",
+        "explanation": "A zone is a portion of the namespace managed by one operator; NS records delegate parts of it to other servers."
+      },
+      {
+        "term": "Authoritative server and recursive resolver",
+        "explanation": "Authoritative servers hold the data for their zones; resolvers look names up and cache the results for clients."
+      },
+      {
+        "term": "TTL",
+        "explanation": "The time in seconds a record may be cached before it must be looked up again."
+      },
+      {
+        "term": "Message sections",
+        "explanation": "Header, question, answer, authority and additional sections form every query and response."
+      }
+    ],
+    "architecture": "DNS is a distributed database operated by many parties. Stub resolvers on devices send queries to a configured recursive resolver. The resolver starts at the root servers, follows NS referrals through the top-level domain to the zone's authoritative servers, and returns the final answer, caching each step. Zones are usually edited as master files and may be replicated to secondary servers. Transport is UDP or TCP on port 53, and newer encrypted transports exist for client-resolver traffic.",
+    "how_it_works": "A client asks its resolver for www.example.com type A. If the answer is not cached, the resolver asks a root server, which refers it to the .com servers; those refer it to example.com's authoritative servers, which answer with an A record and a TTL. The resolver stores the answer for the TTL and returns it. The wire format uses a 12-byte header with a query ID and flags, followed by the question and resource records; name compression with pointers keeps messages small.",
+    "applications": [
+      "Resolving host names for virtually all Internet applications",
+      "Email routing through MX records and related policy records",
+      "Service discovery and load balancing with SRV, CNAME and low TTLs",
+      "Domain ownership verification and security records (TXT, CAA, DNSSEC keys)"
+    ],
+    "advantages": [
+      "Hierarchical delegation lets each organisation manage its own names",
+      "Caching with TTLs makes it fast and scalable",
+      "Extensible record types and extension mechanisms",
+      "Universal support in every operating system and network"
+    ],
+    "limitations": [
+      "Classic DNS over UDP is unauthenticated and unencrypted, so answers can be spoofed or observed without DNSSEC or encrypted transports",
+      "Caching means changes propagate slowly, and a long TTL delays failover",
+      "Large responses and amplification make open resolvers an attack tool",
+      "Operational complexity: delegation errors, stale glue and inconsistent secondaries are common causes of outages"
+    ],
+    "ecosystem": "Authoritative and recursive server software includes BIND, Unbound, Knot, PowerDNS and CoreDNS; command-line tools such as dig, host and nslookup query it. Zone files follow the master file format of RFC 1035. DNS-based features in other products include ACME DNS challenges, service discovery and geo-routing, which belong to products built on DNS and are not part of the base protocol.",
+    "alternatives": [],
+    "example_code": {
+      "language": "text",
+      "caption": "A dig query and answer (values illustrative; 192.0.2.0/24 is a documentation range).",
+      "code": "$ dig +noall +comments +answer www.example.com A\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 4242\n;; flags: qr rd ra; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 1\nwww.example.com.   300   IN   A   192.0.2.10"
+    },
+    "configuration_example": {
+      "file": "example.com.zone",
+      "language": "dns",
+      "caption": "A minimal master file in RFC 1035 format for an authoritative server.",
+      "code": "$ORIGIN example.com.\n$TTL 300\n@    IN SOA ns1.example.com. admin.example.com. (\n         2026120201 3600 900 1209600 300 )\n@    IN NS  ns1.example.com.\nns1  IN A   192.0.2.1\nwww  IN A   192.0.2.10\n@    IN MX  10 mail.example.com."
+    },
+    "learning_resources": [
+      {
+        "title": "RFC 1035: Domain Names - Implementation and Specification",
+        "url": "https://www.rfc-editor.org/rfc/rfc1035.txt"
+      },
+      {
+        "title": "RFC 882: Domain Names - Concepts and Facilities (original)",
+        "url": "https://www.rfc-editor.org/rfc/rfc882.txt"
+      }
+    ],
+    "meta": {
+      "first_release": "1983-11",
+      "maintenance_status": "standard-stable",
+      "license": "Open standard (IETF RFC; no software licence)",
+      "primary_language": null,
+      "official_url": "https://www.rfc-editor.org/info/rfc1035",
+      "documentation_url": "https://www.rfc-editor.org/rfc/rfc1035.txt",
+      "repository_url": null,
+      "deployment_models": [
+        "distributed service run by root, TLD, authoritative and recursive operators"
+      ]
+    },
+    "versions": [
+      {
+        "version": "RFC 1035",
+        "released": "1987-11",
+        "note": "Core DNS specification, still the base document with many extensions."
+      },
+      {
+        "version": "RFC 882",
+        "released": "1983-11",
+        "note": "First domain-name concepts document, obsoleted by RFC 1034 and 1035."
+      }
+    ],
+    "as_of": "2026-12-02",
+    "sources": [
+      {
+        "title": "RFC 1035: Domain Names - Implementation and Specification",
+        "url": "https://www.rfc-editor.org/rfc/rfc1035.txt",
+        "kind": "standard",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "RFC 882: Domain Names - Concepts and Facilities",
+        "url": "https://www.rfc-editor.org/rfc/rfc882.txt",
+        "kind": "standard",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Domain Name System (Wikipedia)",
+        "url": "https://en.wikipedia.org/wiki/Domain_Name_System",
+        "kind": "wikipedia",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "RFC 1034 and RFC 883 were not fetched; they are referenced from RFC 1035 and RFC 882.",
+      "Server software names are common knowledge, not taken from the fetched sources.",
+      "Encrypted transports (DNS over TLS and HTTPS) were not verified from a fetched source."
+    ]
+  },
+  {
+    "slug": "tls",
+    "name": "TLS",
+    "summary": "TLS, Transport Layer Security (RFC 8446 for version 1.3), lets two applications communicate over a network in a way designed to prevent eavesdropping, tampering and message forgery.",
+    "category": "security",
+    "subcategory": "security protocol",
+    "description": "TLS is the encryption layer behind HTTPS and many other protocols. It runs on top of a reliable byte stream, usually TCP, and gives the application a confidential, integrity-protected channel in which the server is authenticated by a certificate and the client optionally is as well. A handshake negotiates cipher suites and exchanges key-agreement values, authenticates the server, and derives symmetric keys for bulk encryption. TLS 1.3, specified in RFC 8446, simplified the design: it removed old and weak algorithms, requires forward-secrecy key exchange, encrypts more of the handshake and takes one round trip to set up a new connection. RFC 8446 states that it obsoletes RFC 5246 (TLS 1.2), 5077 and 6961, and adds new requirements for TLS 1.2 implementations.",
+    "origin_history": "TLS grew out of the SSL protocol and was first standardised as TLS 1.0 in RFC 2246 in January 1999 (T. Dierks and C. Allen). TLS 1.2 is RFC 5246 and TLS 1.3 is RFC 8446, published in August 2018 by E. Rescorla. Because the protocol protects the bulk of the Internet's traffic, it is revised cautiously, and old versions are deprecated while new features arrive as extensions.",
+    "core_concepts": [
+      {
+        "term": "Handshake",
+        "explanation": "The negotiation in which client and server agree on parameters, perform key agreement and authenticate the server."
+      },
+      {
+        "term": "Certificate and trust",
+        "explanation": "The server presents an X.509 certificate chain that the client validates against trusted roots and the requested name."
+      },
+      {
+        "term": "Record protocol",
+        "explanation": "Application data is split into records that are encrypted and authenticated with keys from the handshake."
+      },
+      {
+        "term": "Forward secrecy",
+        "explanation": "Ephemeral key agreement ensures that recorded traffic cannot be decrypted later if the server's long-term key is compromised."
+      },
+      {
+        "term": "Extensions and ALPN",
+        "explanation": "Optional handshake fields such as SNI (which hostname) and ALPN (which application protocol, for example h2 or h3)."
+      }
+    ],
+    "architecture": "TLS has two layers: a handshake protocol that sets up keys and a record protocol that protects data. In TLS 1.3 the client sends a ClientHello with supported cipher suites and key shares, the server replies with its key share, certificate and a signature over the transcript, and both derive traffic keys. After that, everything is encrypted with an authenticated-encryption cipher. TLS can run over TCP, and its handshake messages are reused inside QUIC. Session resumption with pre-shared keys shortens later handshakes.",
+    "how_it_works": "The client opens a TCP connection and sends ClientHello with a key share and extensions such as SNI and ALPN. The server responds with ServerHello and, in encrypted handshake messages, its certificate, a CertificateVerify signature and Finished. The client verifies the certificate chain, the name and the signature, sends its own Finished, and application data can flow. Keys are derived using HKDF and rotated through key updates. Optionally, the client can present a certificate (mutual TLS).",
+    "applications": [
+      "HTTPS for websites and APIs",
+      "Securing email, database and messaging connections",
+      "Service-to-service mutual TLS inside clusters and meshes",
+      "Providing the handshake for QUIC and HTTP/3"
+    ],
+    "advantages": [
+      "Confidentiality, integrity and server authentication for any TCP application",
+      "TLS 1.3 removes legacy cryptography and cuts handshake round trips",
+      "Mature libraries and wide hardware and software support",
+      "Extensible through extensions such as ALPN and SNI"
+    ],
+    "limitations": [
+      "Security depends on certificate management and a trust system that can fail when CAs are compromised or misconfigured",
+      "Misconfigured or outdated versions and cipher suites remain a common weakness",
+      "Handshake costs CPU and at least one round trip, and TLS terminates the visibility that some middleboxes want",
+      "Does not hide traffic patterns or, without extra mechanisms, the destination name"
+    ],
+    "ecosystem": "Implementations include OpenSSL and its forks, BoringSSL, GnuTLS, Rustls and operating-system stacks (named in common practice, not in the RFC). Certificates are issued by public CAs, with the ACME protocol automating issuance; Caddy and Traefik document ACME support. Tools such as openssl s_client, testssl.sh and Wireshark inspect connections. Conventions such as HSTS and certificate transparency are additional layers.",
+    "alternatives": [],
+    "example_code": {
+      "language": "shell",
+      "caption": "Inspect a TLS 1.3 handshake result with OpenSSL's test client.",
+      "code": "openssl s_client -connect example.com:443 -tls1_3 -servername example.com -brief </dev/null\n# prints the protocol version, cipher and certificate verification result"
+    },
+    "configuration_example": {
+      "file": "nginx",
+      "language": "nginx",
+      "caption": "Restrict a server to TLS 1.2 and 1.3.",
+      "code": "server {\n  listen 443 ssl;\n  ssl_protocols TLSv1.2 TLSv1.3;\n  ssl_certificate     /etc/ssl/example.com.pem;\n  ssl_certificate_key /etc/ssl/example.com.key;\n}"
+    },
+    "learning_resources": [
+      {
+        "title": "RFC 8446: The Transport Layer Security (TLS) Protocol Version 1.3",
+        "url": "https://www.rfc-editor.org/rfc/rfc8446.txt"
+      },
+      {
+        "title": "RFC 2246: The TLS Protocol Version 1.0",
+        "url": "https://www.rfc-editor.org/rfc/rfc2246.txt"
+      }
+    ],
+    "meta": {
+      "first_release": "1999-01",
+      "maintenance_status": "standard-stable",
+      "license": "Open standard (IETF RFC; no software licence)",
+      "primary_language": null,
+      "official_url": "https://www.rfc-editor.org/info/rfc8446",
+      "documentation_url": "https://www.rfc-editor.org/rfc/rfc8446.txt",
+      "repository_url": null,
+      "deployment_models": [
+        "library linked into applications",
+        "operating-system stack",
+        "terminated at proxies and load balancers"
+      ]
+    },
+    "versions": [
+      {
+        "version": "TLS 1.3 (RFC 8446)",
+        "released": "2018-08",
+        "note": "Current TLS version; obsoletes RFC 5246, 5077 and 6961."
+      },
+      {
+        "version": "TLS 1.0 (RFC 2246)",
+        "released": "1999-01",
+        "note": "First standards-track TLS specification."
+      }
+    ],
+    "as_of": "2026-12-02",
+    "sources": [
+      {
+        "title": "RFC 8446: The Transport Layer Security (TLS) Protocol Version 1.3",
+        "url": "https://www.rfc-editor.org/rfc/rfc8446.txt",
+        "kind": "standard",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "RFC 2246: The TLS Protocol Version 1.0",
+        "url": "https://www.rfc-editor.org/rfc/rfc2246.txt",
+        "kind": "standard",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "RFC 9001: Using TLS to Secure QUIC",
+        "url": "https://www.rfc-editor.org/rfc/rfc9001.txt",
+        "kind": "standard",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "SSL's origin before TLS 1.0 was not fetched.",
+      "Library names are common knowledge, not from fetched sources.",
+      "RFC 5246 is cited from RFC 8446's obsoletes line and was not itself fetched."
+    ]
+  },
+  {
+    "slug": "ssh",
+    "name": "SSH",
+    "summary": "SSH, the Secure Shell, is a protocol for secure remote login and other secure network services over an insecure network, specified for version 2 in RFC 4250 to 4254.",
+    "category": "security",
+    "subcategory": "remote-access protocol",
+    "description": "SSH gives a client a secure channel to a server: confidentiality, integrity and server authentication on the transport, then user authentication, and then multiplexed channels carrying interactive shells, command execution, file transfer or forwarded TCP connections. The architecture RFC divides it into three components: the Transport Layer Protocol, which provides server authentication, confidentiality and integrity with forward secrecy; the User Authentication Protocol, which authenticates the client to the server; and the Connection Protocol, which multiplexes the encrypted tunnel into logical channels. Public-key authentication, where the client proves possession of a private key, is the usual way to avoid passwords. Beyond logins, SSH is a general tunnel used by tools such as scp, sftp and Git over SSH.",
+    "origin_history": "Wikipedia dates the first SSH to 1995 and describes OpenSSH, released in 1999 as open-source software by the OpenBSD developers, as the most widely used implementation. The IETF standardised SSH version 2 in January 2006 as RFC 4250 (assigned numbers), 4251 (architecture), 4252 (authentication), 4253 (transport) and 4254 (connection), authored by T. Ylonen and colleagues. SSH-1 is an earlier, obsolete version.",
+    "core_concepts": [
+      {
+        "term": "Host key",
+        "explanation": "The server's public key that identifies it; the client checks it against known_hosts to detect impersonation."
+      },
+      {
+        "term": "User authentication",
+        "explanation": "Methods the client uses to prove identity: public key, password or others, defined in RFC 4252."
+      },
+      {
+        "term": "Channel",
+        "explanation": "A logical stream inside the connection for a shell, command, forwarded port or subsystem (RFC 4254)."
+      },
+      {
+        "term": "Port forwarding",
+        "explanation": "Using the SSH connection as a tunnel for other TCP traffic, local or remote."
+      },
+      {
+        "term": "Protocol banner",
+        "explanation": "The first line each side sends, in the form SSH-protoversion-softwareversion."
+      }
+    ],
+    "architecture": "SSH runs over TCP, by convention port 22. Both sides begin by exchanging identification strings, then negotiate algorithms in a key-exchange step that produces session keys and authenticates the server's host key. After the transport is encrypted, the client authenticates, then opens channels over the connection protocol. Each channel has its own window for flow control, so many sessions can share one TCP connection. Extensions add features such as the SFTP subsystem, agent forwarding and certificate-based authentication.",
+    "how_it_works": "The client connects and both sides send a banner such as SSH-2.0-OpenSSH_x. They exchange algorithm lists and perform a key exchange, after which the client verifies the server's host key and both derive keys. The client then sends an authentication request, for example a signature made with its private key. After success it opens a session channel and requests a shell, a command or a subsystem, and data flows in channel messages protected by the transport.",
+    "applications": [
+      "Remote administration of servers",
+      "Secure file transfer with scp and SFTP",
+      "Git over SSH and other tool transports",
+      "Tunnelling TCP ports and jump-host access"
+    ],
+    "advantages": [
+      "Strong cryptographic transport with host verification",
+      "Public-key authentication avoids shared passwords",
+      "Multiplexed channels and port forwarding in one connection",
+      "Ubiquitous implementations and tooling"
+    ],
+    "limitations": [
+      "Trust on first use of a host key is a weakness unless keys are verified or certificates are used",
+      "Managing many keys and authorised_keys files at scale is difficult",
+      "Misconfiguration (password logins, exposed port 22) makes servers targets for brute force",
+      "Over TCP, so it inherits head-of-line blocking and breaks when the client's IP changes"
+    ],
+    "ecosystem": "OpenSSH is the common implementation, with ssh, sshd, scp, sftp and ssh-keygen tools (OpenSSH is named in Wikipedia). Other implementations exist for many languages and embedded systems. Conventions around ed25519 keys, ProxyJump and ssh-agent are widespread operational practice. SSH certificates, host key fingerprints and known_hosts are the main trust mechanisms.",
+    "alternatives": [],
+    "example_code": {
+      "language": "text",
+      "caption": "The identification banner every SSH server sends first (format from RFC 4253; version text is illustrative).",
+      "code": "$ nc example.org 22\nSSH-2.0-OpenSSH_9.6\n# format: SSH-protoversion-softwareversion [SP comments] CR LF"
+    },
+    "configuration_example": {
+      "file": "/etc/ssh/sshd_config",
+      "language": "sshd_config",
+      "caption": "Server hardening: keys only, no root password login.",
+      "code": "Port 22\nPermitRootLogin prohibit-password\nPasswordAuthentication no\nPubkeyAuthentication yes\nAllowUsers deploy admin"
+    },
+    "learning_resources": [
+      {
+        "title": "RFC 4251: The Secure Shell (SSH) Protocol Architecture",
+        "url": "https://www.rfc-editor.org/rfc/rfc4251.txt"
+      },
+      {
+        "title": "RFC 4253: SSH Transport Layer Protocol",
+        "url": "https://www.rfc-editor.org/rfc/rfc4253.txt"
+      },
+      {
+        "title": "RFC 4252: SSH Authentication Protocol",
+        "url": "https://www.rfc-editor.org/rfc/rfc4252.txt"
+      },
+      {
+        "title": "RFC 4254: SSH Connection Protocol",
+        "url": "https://www.rfc-editor.org/rfc/rfc4254.txt"
+      }
+    ],
+    "meta": {
+      "first_release": "1995",
+      "maintenance_status": "standard-stable",
+      "license": "Open standard (IETF RFC; no software licence)",
+      "primary_language": null,
+      "official_url": "https://www.rfc-editor.org/info/rfc4251",
+      "documentation_url": "https://www.rfc-editor.org/rfc/rfc4251.txt",
+      "repository_url": null,
+      "deployment_models": [
+        "client and server daemons",
+        "library embedded in tools"
+      ]
+    },
+    "versions": [
+      {
+        "version": "SSH-2 (RFC 4251)",
+        "released": "2006-01",
+        "note": "Protocol architecture; RFC 4250, 4252, 4253 and 4254 were published together."
+      }
+    ],
+    "as_of": "2026-12-02",
+    "sources": [
+      {
+        "title": "RFC 4251: The Secure Shell (SSH) Protocol Architecture",
+        "url": "https://www.rfc-editor.org/rfc/rfc4251.txt",
+        "kind": "standard",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "RFC 4253: The Secure Shell (SSH) Transport Layer Protocol",
+        "url": "https://www.rfc-editor.org/rfc/rfc4253.txt",
+        "kind": "standard",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "RFC 4254: The Secure Shell (SSH) Connection Protocol",
+        "url": "https://www.rfc-editor.org/rfc/rfc4254.txt",
+        "kind": "standard",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Secure Shell (Wikipedia)",
+        "url": "https://en.wikipedia.org/wiki/Secure_Shell",
+        "kind": "wikipedia",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "The 1995 date and OpenSSH's 1999 release come from Wikipedia.",
+      "The sshd_config directive values reflect common OpenSSH usage and were not checked against the manual page."
+    ]
+  },
+  {
+    "slug": "websocket",
+    "name": "WebSocket",
+    "summary": "WebSocket (RFC 6455) is a protocol for two-way communication between a client and a server that starts with an HTTP upgrade handshake and then exchanges framed messages over a single TCP connection.",
+    "category": "networking",
+    "subcategory": "application protocol",
+    "description": "WebSocket gives browser code, and other clients, a persistent full-duplex channel to a server. Before it, applications that needed server-to-client messages used polling or long-polling over multiple HTTP connections. WebSocket starts as an HTTP/1.1 request carrying an Upgrade header; if the server agrees, the same TCP connection switches to a lightweight message framing in which either side can send text or binary messages at any time. The browser applies an origin-based security model, and servers decide whether to accept the origin. The protocol is used for chat, live dashboards, collaborative editing, games and any application that needs push without repeated request overhead. It carries no built-in message semantics: application protocols such as subprotocols negotiated in the handshake define those.",
+    "origin_history": "RFC 6455 was published in December 2011 by I. Fette (Google) and A. Melnikov (Isode) as a Standards Track document. Its abstract states the goal: a mechanism for browser-based applications that need two-way communication with servers without opening multiple HTTP connections. Its connection model is layered over TCP and begins with an opening handshake compatible with HTTP infrastructure.",
+    "core_concepts": [
+      {
+        "term": "Opening handshake",
+        "explanation": "An HTTP/1.1 GET with Upgrade: websocket and a random Sec-WebSocket-Key; the server proves it understood by returning Sec-WebSocket-Accept."
+      },
+      {
+        "term": "Frame",
+        "explanation": "The unit on the wire, with opcode (text, binary, close, ping, pong), length and a masking key for client-to-server data."
+      },
+      {
+        "term": "Message",
+        "explanation": "One or more frames forming a text or binary payload."
+      },
+      {
+        "term": "Control frames",
+        "explanation": "Close, ping and pong frames used to end the connection and keep it alive."
+      },
+      {
+        "term": "Subprotocol",
+        "explanation": "An application-level protocol name negotiated with Sec-WebSocket-Protocol."
+      }
+    ],
+    "architecture": "WebSocket sits on TCP (or TLS over TCP, the wss scheme) and reuses HTTP only for the handshake. After a 101 Switching Protocols response, both sides exchange frames according to RFC 6455. Client frames are masked to prevent confusing intermediaries that might misinterpret the data as HTTP. Either endpoint can send a close frame with a status code. Over HTTP/2 and HTTP/3, separate specifications define how to bootstrap WebSockets, which RFC 6455 itself does not cover.",
+    "how_it_works": "The client sends a GET request with the headers Upgrade: websocket, Connection: Upgrade, Sec-WebSocket-Key and Sec-WebSocket-Version: 13. The server answers 101 and a Sec-WebSocket-Accept value computed from the key and a fixed GUID. After that, frames flow in both directions concurrently. Pings and pongs detect dead peers, and a close handshake shuts the connection down cleanly.",
+    "applications": [
+      "Chat, notifications and live feeds",
+      "Collaborative applications and multiplayer games",
+      "Streaming market data and telemetry to dashboards",
+      "Transport for protocols such as MQTT in browsers"
+    ],
+    "advantages": [
+      "Low per-message overhead once connected, with true bidirectional messaging",
+      "Works through HTTP ports and many proxies thanks to the HTTP-based handshake",
+      "Supported in all major browsers and many server frameworks",
+      "Binary and text messages with built-in ping and close"
+    ],
+    "limitations": [
+      "Connections are long-lived and stateful, which complicates load balancing, scaling and deployment",
+      "Some proxies and firewalls interfere with upgrades unless configured",
+      "No built-in message semantics, delivery guarantees or reconnection logic; applications add them",
+      "Runs over a single TCP connection, so head-of-line blocking applies"
+    ],
+    "ecosystem": "Supported by browsers through the WebSocket API and by server libraries in all major languages. Reverse proxies such as nginx require explicit Upgrade header forwarding, as shown in nginx's own configuration style. Libraries such as Socket.IO add reconnection and fallback behaviour as an application-layer convention, not part of the RFC.",
+    "alternatives": [],
+    "example_code": {
+      "language": "http",
+      "caption": "The opening handshake from RFC 6455: client request, then server 101 response.",
+      "code": "GET /chat HTTP/1.1\nHost: server.example.com\nUpgrade: websocket\nConnection: Upgrade\nSec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\nSec-WebSocket-Version: 13\n\nHTTP/1.1 101 Switching Protocols\nUpgrade: websocket\nConnection: Upgrade\nSec-WebSocket-Accept: s3pPLMBiTxaQ9kYGzzhZRbK+xOo="
+    },
+    "configuration_example": {
+      "file": "nginx",
+      "language": "nginx",
+      "caption": "Proxy WebSocket upgrade requests to a back end.",
+      "code": "location /ws/ {\n  proxy_pass http://127.0.0.1:8080;\n  proxy_http_version 1.1;\n  proxy_set_header Upgrade $http_upgrade;\n  proxy_set_header Connection \"upgrade\";\n  proxy_read_timeout 3600s;\n}"
+    },
+    "learning_resources": [
+      {
+        "title": "RFC 6455: The WebSocket Protocol",
+        "url": "https://www.rfc-editor.org/rfc/rfc6455.txt"
+      }
+    ],
+    "meta": {
+      "first_release": "2011-12",
+      "maintenance_status": "standard-stable",
+      "license": "Open standard (IETF RFC; no software licence)",
+      "primary_language": null,
+      "official_url": "https://www.rfc-editor.org/info/rfc6455",
+      "documentation_url": "https://www.rfc-editor.org/rfc/rfc6455.txt",
+      "repository_url": null,
+      "deployment_models": [
+        "protocol implemented by browsers and server libraries"
+      ]
+    },
+    "versions": [
+      {
+        "version": "RFC 6455",
+        "released": "2011-12",
+        "note": "The WebSocket Protocol, version 13."
+      }
+    ],
+    "as_of": "2026-12-02",
+    "sources": [
+      {
+        "title": "RFC 6455: The WebSocket Protocol",
+        "url": "https://www.rfc-editor.org/rfc/rfc6455.txt",
+        "kind": "standard",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "MQTT 5.0 (WebSocket as a transport)",
+        "url": "https://docs.oasis-open.org/mqtt/mqtt/v5.0/os/mqtt-v5.0-os.html",
+        "kind": "standard",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "Bootstrapping WebSocket over HTTP/2 and HTTP/3 is mentioned from general knowledge; the relevant RFC was not fetched.",
+      "Socket.IO is named from common knowledge."
+    ]
+  },
+  {
+    "slug": "grpc",
+    "name": "gRPC",
+    "summary": "gRPC is an open source remote procedure call framework that uses Protocol Buffers for service definitions and messages and HTTP/2 as its transport, with generated clients and servers in many languages.",
+    "category": "networking",
+    "subcategory": "RPC framework",
+    "description": "gRPC lets a client call a method on a server in another process or machine as if it were a local object. You define a service in a .proto file: its methods, with request and response message types. A compiler plugin generates client stubs and server skeletons in the language you choose, so a Java server can serve Go, Python or Ruby clients with the same contract. Messages are serialised with Protocol Buffers by default, though other formats can be used. The wire protocol is built on HTTP/2, which gives it multiplexing, flow control and bidirectional streaming: it supports simple unary calls as well as server-streaming, client-streaming and bidirectional streaming. Deadlines, metadata and status codes are part of the model.",
+    "origin_history": "gRPC originated at Google and is hosted by the Cloud Native Computing Foundation; the CNCF's September 2017 announcement of Envoy already lists gRPC among its hosted projects, and Wikipedia dates its release to August 2016. The framework builds on Google's internal RPC experience and the Protocol Buffers serialisation. The repository is licensed under Apache-2.0. Language implementations are maintained in the grpc repository family, with core, Java and Go among them.",
+    "core_concepts": [
+      {
+        "term": "Service definition",
+        "explanation": "A .proto file describing services and messages; the single source of truth for clients and servers."
+      },
+      {
+        "term": "Protocol Buffers",
+        "explanation": "A compact binary serialisation format with a schema, used for gRPC messages by default."
+      },
+      {
+        "term": "Stub",
+        "explanation": "Generated client-side code with the same methods as the server interface."
+      },
+      {
+        "term": "Streaming",
+        "explanation": "Four call types: unary, server streaming, client streaming and bidirectional streaming."
+      },
+      {
+        "term": "Metadata and deadlines",
+        "explanation": "Key-value headers per call and a timeout (grpc-timeout) that propagates to the server."
+      }
+    ],
+    "architecture": "gRPC maps each call to an HTTP/2 stream. The request is a POST with a path of the form /Service/Method, the header te: trailers and content-type application/grpc; the body is a series of length-prefixed messages; the response ends with trailers that carry grpc-status. Language libraries implement channels (connections, name resolution, load balancing) and interceptors for cross-cutting concerns. Generated code uses the protobuf runtime for serialisation.",
+    "how_it_works": "A client creates a channel to a server, resolves the address and opens an HTTP/2 connection. Calling a stub method serialises the request message, sends HEADERS with the path and metadata, then DATA frames with length-prefixed messages. The server decodes the call, runs the handler and writes response messages, then trailers with the status. For streaming calls the exchange continues in both directions on the same stream. Deadlines and cancellation are propagated through headers and stream resets.",
+    "applications": [
+      "Internal service-to-service APIs in microservice architectures",
+      "Polyglot systems that share one contract across languages",
+      "Streaming data between services and mobile clients",
+      "Low-latency APIs where binary encoding and HTTP/2 multiplexing help"
+    ],
+    "advantages": [
+      "Strongly typed contracts with generated code in many languages",
+      "Efficient binary messages and HTTP/2 transport",
+      "First-class streaming and deadlines",
+      "Wide support in proxies and meshes such as Envoy"
+    ],
+    "limitations": [
+      "Browsers cannot speak native gRPC directly, so a gateway or the gRPC-Web protocol is needed",
+      "Binary payloads are harder to inspect and debug than JSON over HTTP/1.1",
+      "Requires HTTP/2 end to end, so some proxies and load balancers need specific configuration",
+      "Schema evolution rules must be followed carefully to stay compatible"
+    ],
+    "ecosystem": "The gRPC project provides libraries for many languages and documentation at grpc.io. The related Protocol Buffers project provides protoc and runtimes (the protobuf registry slug). Envoy documents gRPC support, and nginx supports proxying with grpc_pass. Companion conventions include reflection services, health-check protocols and gRPC-Web for browsers.",
+    "alternatives": [],
+    "example_code": {
+      "language": "text",
+      "caption": "The HTTP/2 headers of a gRPC call, from the project's HTTP/2 protocol document.",
+      "code": ":method: POST\n:scheme: https\n:path: /helloworld.Greeter/SayHello\n:authority: api.example.com\nte: trailers\ncontent-type: application/grpc+proto\ngrpc-timeout: 5S\n# body: length-prefixed protobuf messages; response ends with trailers (grpc-status)"
+    },
+    "configuration_example": {
+      "file": "nginx",
+      "language": "nginx",
+      "caption": "Proxy gRPC calls to a back-end server using nginx's gRPC module.",
+      "code": "server {\n  listen 443 ssl;\n  http2 on;\n  location /helloworld.Greeter/ {\n    grpc_pass grpc://127.0.0.1:50051;\n  }\n}"
+    },
+    "learning_resources": [
+      {
+        "title": "Introduction to gRPC",
+        "url": "https://grpc.io/docs/what-is-grpc/introduction/"
+      },
+      {
+        "title": "gRPC over HTTP/2 protocol",
+        "url": "https://raw.githubusercontent.com/grpc/grpc/master/doc/PROTOCOL-HTTP2.md"
+      },
+      {
+        "title": "gRPC repository README",
+        "url": "https://raw.githubusercontent.com/grpc/grpc/master/README.md"
+      }
+    ],
+    "meta": {
+      "first_release": "2016-08",
+      "maintenance_status": "active",
+      "license": "Apache-2.0",
+      "primary_language": null,
+      "official_url": "https://grpc.io/",
+      "documentation_url": "https://grpc.io/docs/",
+      "repository_url": "https://github.com/grpc/grpc",
+      "deployment_models": [
+        "client and server libraries in many languages",
+        "proxied through Envoy or similar"
+      ]
+    },
+    "versions": [
+      {
+        "version": "1.85.1",
+        "released": "2026-10-30",
+        "note": "Stable release in Wikipedia's infobox on the access date; each language implementation versions separately."
+      }
+    ],
+    "as_of": "2026-12-02",
+    "sources": [
+      {
+        "title": "Introduction to gRPC",
+        "url": "https://grpc.io/docs/what-is-grpc/introduction/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "gRPC over HTTP2",
+        "url": "https://raw.githubusercontent.com/grpc/grpc/master/doc/PROTOCOL-HTTP2.md",
+        "kind": "specification",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "gRPC LICENSE",
+        "url": "https://raw.githubusercontent.com/grpc/grpc/master/LICENSE",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Envoy: What is Envoy (gRPC support)",
+        "url": "https://www.envoyproxy.io/docs/envoy/latest/intro/what_is_envoy",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "gRPC (Wikipedia)",
+        "url": "https://en.wikipedia.org/wiki/gRPC",
+        "kind": "wikipedia",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "The August 2016 date comes from Wikipedia's infobox and may reflect a 1.0 release rather than the first public code.",
+      "CNCF hosting is inferred from the CNCF Envoy announcement listing gRPC among hosted projects, not from a gRPC page.",
+      "gRPC-Web and the grpc_pass directive were not fetched.",
+      "grpc-timeout and header names are from the protocol document; the example path and authority are illustrative."
+    ]
+  },
+  {
+    "slug": "mqtt",
+    "name": "MQTT",
+    "summary": "MQTT is a lightweight client-server publish/subscribe messaging transport protocol, standardised by OASIS (version 5.0 in 2019), designed for constrained devices and unreliable networks.",
+    "category": "networking",
+    "subcategory": "messaging protocol",
+    "description": "MQTT connects devices and applications through a central broker. Clients do not talk to each other directly: a publisher sends a message to a named topic on the broker, and every client that has subscribed to a matching topic filter receives it. This decouples senders from receivers in time, space and number. The protocol is small, with a two-byte minimum header, which makes it suitable for sensors and other constrained devices, and it defines three quality-of-service levels for delivery: at most once, at least once and exactly once. Other features include retained messages that give new subscribers the latest value, a will message sent by the broker if a client disconnects unexpectedly, persistent sessions, and, in version 5, reason codes, user properties and shared subscriptions. It normally runs over TCP, with TLS on a separate port.",
+    "origin_history": "Wikipedia records that Andy Stanford-Clark of IBM and Arlen Nipper of Arcom Control Systems authored the first version in 1999, initially to monitor oil pipelines over SCADA links. It was later standardised by OASIS; MQTT Version 5.0 is an OASIS Standard dated 7 March 2019, and Wikipedia notes that version 3.1.1 was also published as ISO/IEC 20922. The 5.0 specification states that TCP ports 8883 and 1883 are registered with IANA for MQTT over TLS and without TLS.",
+    "core_concepts": [
+      {
+        "term": "Broker",
+        "explanation": "The server that receives published messages and forwards them to matching subscribers."
+      },
+      {
+        "term": "Topic and filter",
+        "explanation": "A hierarchical name such as sensors/room1/temp; subscribers use filters that may include wildcards."
+      },
+      {
+        "term": "Quality of Service",
+        "explanation": "QoS 0 (at most once), QoS 1 (at least once) and QoS 2 (exactly once) trade overhead for delivery assurance."
+      },
+      {
+        "term": "Retained message and will",
+        "explanation": "A retained message is stored for future subscribers; a will message is published if the client vanishes."
+      },
+      {
+        "term": "Session",
+        "explanation": "State such as subscriptions and in-flight messages that can persist across connections; version 5 adds session expiry."
+      }
+    ],
+    "architecture": "MQTT is a client-broker protocol over an ordered, lossless transport: TCP, TLS over TCP or WebSocket. The spec notes that connectionless transports such as UDP are not suitable on their own because they might lose or reorder data. A control packet has a fixed header (type, flags, remaining length), an optional variable header and a payload. Packet types include CONNECT, CONNACK, PUBLISH, SUBSCRIBE, PUBACK and DISCONNECT. Brokers can be clustered or bridged, which is a product capability, not part of the protocol.",
+    "how_it_works": "A client opens a transport connection and sends CONNECT with a client ID, keep-alive interval and optional credentials and will; the broker replies with CONNACK. The client SUBSCRIBEs to topic filters and the broker answers with SUBACK. When any client sends a PUBLISH, the broker matches the topic against subscriptions and forwards the message at the lower of the publisher's and subscriber's QoS. QoS 1 and 2 use acknowledgement packets with packet identifiers and retransmission. PINGREQ keeps idle connections alive.",
+    "applications": [
+      "IoT sensor and device telemetry",
+      "Home automation and industrial monitoring",
+      "Mobile notification and chat-style messaging where small footprints matter",
+      "Bridging device data into back-end systems and event pipelines"
+    ],
+    "advantages": [
+      "Very small packets and low overhead on constrained links",
+      "Publish/subscribe decouples producers and consumers",
+      "Three QoS levels, retained messages and will messages for unreliable devices",
+      "Open standard with many brokers and client libraries"
+    ],
+    "limitations": [
+      "Needs a broker, which is a central dependency and potential bottleneck",
+      "Delivery guarantees are per hop between client and broker, not end to end",
+      "Topic design and access control are application and broker concerns that the protocol only partly defines",
+      "Not designed for large payloads or rich request and response semantics"
+    ],
+    "ecosystem": "Common brokers include Eclipse Mosquitto, EMQX, HiveMQ and VerneMQ, and client libraries exist for most languages (named from general practice). The command-line tools mosquitto_pub and mosquitto_sub are widely used for testing. WebSocket is a standard MQTT transport for browsers, per the specification. Message payloads are opaque bytes, so JSON or binary formats such as Protocol Buffers are an application convention.",
+    "alternatives": [],
+    "example_code": {
+      "language": "text",
+      "caption": "An MQTT 5.0 CONNECT packet in hex: client id \"abc\", clean start, keep-alive 60 s.",
+      "code": "10 10              fixed header: CONNECT, remaining length 16\n00 04 4d 51 54 54  protocol name \"MQTT\"\n05                 protocol version 5\n02                 connect flags: clean start\n00 3c              keep alive = 60 seconds\n00                 property length = 0\n00 03 61 62 63     client identifier \"abc\""
+    },
+    "configuration_example": {
+      "file": "mosquitto.conf",
+      "language": "ini",
+      "caption": "A TLS listener with password authentication in the Mosquitto broker.",
+      "code": "listener 8883\ncafile   /etc/mosquitto/ca.crt\ncertfile /etc/mosquitto/server.crt\nkeyfile  /etc/mosquitto/server.key\nallow_anonymous false\npassword_file /etc/mosquitto/passwd"
+    },
+    "learning_resources": [
+      {
+        "title": "MQTT Version 5.0 (OASIS Standard)",
+        "url": "https://docs.oasis-open.org/mqtt/mqtt/v5.0/os/mqtt-v5.0-os.html"
+      },
+      {
+        "title": "MQTT (Wikipedia)",
+        "url": "https://en.wikipedia.org/wiki/MQTT"
+      }
+    ],
+    "meta": {
+      "first_release": "1999",
+      "maintenance_status": "standard-stable",
+      "license": "OASIS Standard (open specification; MQTT 3.1.1 is also ISO/IEC 20922)",
+      "primary_language": null,
+      "official_url": "https://mqtt.org/",
+      "documentation_url": "https://docs.oasis-open.org/mqtt/mqtt/v5.0/os/mqtt-v5.0-os.html",
+      "repository_url": null,
+      "deployment_models": [
+        "broker plus clients",
+        "managed cloud IoT services"
+      ]
+    },
+    "versions": [
+      {
+        "version": "5.0",
+        "released": "2019-03-07",
+        "note": "Current OASIS Standard, per the specification's front page."
+      }
+    ],
+    "as_of": "2026-12-02",
+    "sources": [
+      {
+        "title": "MQTT Version 5.0, OASIS Standard",
+        "url": "https://docs.oasis-open.org/mqtt/mqtt/v5.0/os/mqtt-v5.0-os.html",
+        "kind": "standard",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "MQTT (Wikipedia)",
+        "url": "https://en.wikipedia.org/wiki/MQTT",
+        "kind": "wikipedia",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "The byte layout of the example follows the version 5.0 CONNECT format and was computed by hand, not captured from a broker.",
+      "Broker and tool names are common knowledge, not from the fetched sources.",
+      "The mosquitto.conf options were not checked against the Mosquitto manual.",
+      "The mqtt.org URL was not fetched."
+    ]
+  },
+  {
+    "slug": "ipv6",
+    "name": "IPv6",
+    "summary": "IPv6 (RFC 8200) is version 6 of the Internet Protocol: it uses 128-bit addresses, a fixed 40-octet base header and extension headers, and was designed to replace IPv4's 32-bit address space.",
+    "category": "networking",
+    "subcategory": "network-layer protocol",
+    "description": "IPv6 is the network-layer protocol that gives hosts addresses and moves packets between networks. The change that gives it its name is the address size: RFC 8200 describes the increase from 32 bits to 128 bits, which allows far more addresses and a hierarchy that suits aggregation and autoconfiguration. The header was also simplified, with a fixed size of 40 octets and optional features moved into extension headers chained through the Next Header field. Routers do not fragment packets in IPv6; the source host handles fragmentation after discovering the path MTU. IPv6 and IPv4 are not directly interoperable, so deployments run both (dual stack) or translate between them. Adoption has grown over time, and many networks now serve content on both families.",
+    "origin_history": "RFC 2460 specified IPv6 in December 1998 (S. Deering and R. Hinden), obsoleting the earlier RFC 1883. RFC 8200, published in July 2017 as Internet Standard STD 86, obsoletes RFC 2460 and is the current specification. The IPv6 header fields include version, traffic class, flow label, payload length, next header, hop limit and the source and destination addresses.",
+    "core_concepts": [
+      {
+        "term": "128-bit address",
+        "explanation": "Written as eight groups of hexadecimal digits with zero compression, for example 2001:db8::1."
+      },
+      {
+        "term": "Fixed base header",
+        "explanation": "40 octets with traffic class, flow label, payload length, next header, hop limit and addresses; no header checksum."
+      },
+      {
+        "term": "Extension headers",
+        "explanation": "Optional headers for routing, fragmentation, options and security, linked by the Next Header field."
+      },
+      {
+        "term": "Hop limit",
+        "explanation": "A counter decremented at each router that replaces IPv4's time to live and prevents routing loops."
+      },
+      {
+        "term": "Dual stack",
+        "explanation": "Hosts and networks that run both IPv4 and IPv6 during the long transition."
+      }
+    ],
+    "architecture": "IPv6 packets carry the base header followed by zero or more extension headers and then the upper-layer payload such as TCP, UDP or ICMPv6. Companion protocols handle neighbour discovery, address autoconfiguration and error reporting through ICMPv6. Routers forward based on the destination address and decrement the hop limit; they do not fragment packets. Addressing uses prefixes for subnets, commonly /64 for a LAN, with global unicast, link-local and multicast address types.",
+    "how_it_works": "A host builds a packet with source and destination addresses, sets Next Header to the upper protocol (for example 6 for TCP, 17 for UDP, 58 for ICMPv6) and sends it to its default router. Each router looks up the destination prefix and forwards the packet, decrementing the hop limit. If a packet is too big for a link, a router sends an ICMPv6 Packet Too Big message and the source reduces its packet size. Hosts discover neighbours and routers with ICMPv6 and may autoconfigure addresses from router advertisements.",
+    "applications": [
+      "Addressing and routing for the public Internet alongside IPv4",
+      "Mobile and cloud networks that need large address spaces",
+      "Container and cluster networking with per-pod addresses",
+      "Dual-stack and IPv6-only services with translation at the edge"
+    ],
+    "advantages": [
+      "Vast address space avoids the need for address-sharing NAT",
+      "Simpler, fixed header and no router fragmentation",
+      "Built-in autoconfiguration and neighbour discovery",
+      "Standard on all current operating systems and major networks"
+    ],
+    "limitations": [
+      "Not backward compatible with IPv4, so transition requires dual stack or translation",
+      "Operational tooling, firewalls and access lists must be maintained for both families",
+      "Longer addresses are harder for people to read, remember and type",
+      "Extension-header handling is inconsistent in some middleboxes, which can drop packets"
+    ],
+    "ecosystem": "Supported by every mainstream operating system, router and cloud network, with tools such as ping -6, ip -6, traceroute6 and tcpdump ip6. Server software such as nginx listens on IPv6 with a bracketed address like [::]:443. Public address allocation is by regional registries, a fact of the system rather than the RFC. Documentation prefixes and transition mechanisms are specified in other RFCs.",
+    "alternatives": [],
+    "example_code": {
+      "language": "text",
+      "caption": "A minimal IPv6 header in hex: an ICMPv6 echo request from ::1 to ::1 (loopback).",
+      "code": "60 00 00 00   version 6, traffic class 0, flow label 0\n00 08         payload length = 8 octets\n3a            next header = 58 (ICMPv6)\n40            hop limit = 64\n00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 01   source ::1\n00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 01   destination ::1"
+    },
+    "configuration_example": {
+      "file": "nginx",
+      "language": "nginx",
+      "caption": "Listen on IPv6 and IPv4 for HTTPS (nginx syntax).",
+      "code": "server {\n  listen [::]:443 ssl;\n  listen 443 ssl;\n  server_name example.com;\n}"
+    },
+    "learning_resources": [
+      {
+        "title": "RFC 8200: Internet Protocol, Version 6 (IPv6) Specification",
+        "url": "https://www.rfc-editor.org/rfc/rfc8200.txt"
+      },
+      {
+        "title": "RFC 2460: IPv6 Specification (obsolete)",
+        "url": "https://www.rfc-editor.org/rfc/rfc2460.txt"
+      }
+    ],
+    "meta": {
+      "first_release": "1998-12",
+      "maintenance_status": "standard-stable",
+      "license": "Open standard (IETF RFC; no software licence)",
+      "primary_language": null,
+      "official_url": "https://www.rfc-editor.org/info/rfc8200",
+      "documentation_url": "https://www.rfc-editor.org/rfc/rfc8200.txt",
+      "repository_url": null,
+      "deployment_models": [
+        "implemented in operating systems, routers and cloud networks"
+      ]
+    },
+    "versions": [
+      {
+        "version": "RFC 8200",
+        "released": "2017-07",
+        "note": "Current IPv6 specification (STD 86); obsoletes RFC 2460."
+      },
+      {
+        "version": "RFC 2460",
+        "released": "1998-12",
+        "note": "First Draft Standard IPv6 specification, now obsolete; it obsoletes RFC 1883."
+      }
+    ],
+    "as_of": "2026-12-02",
+    "sources": [
+      {
+        "title": "RFC 8200: Internet Protocol, Version 6 (IPv6) Specification",
+        "url": "https://www.rfc-editor.org/rfc/rfc8200.txt",
+        "kind": "standard",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "RFC 2460: Internet Protocol, Version 6 (IPv6) Specification",
+        "url": "https://www.rfc-editor.org/rfc/rfc2460.txt",
+        "kind": "standard",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "The earlier RFC 1883 (1995) was not fetched, so the first release date uses RFC 2460.",
+      "Next Header numbers 6, 17 and 58 and the ping -6 or ip -6 tool names are general knowledge, not from fetched sources.",
+      "The statement that routers do not fragment is a property of the standard described in RFC 8200, not re-verified in the text for this entry."
+    ]
+  },
+  {
+    "slug": "bgp",
+    "name": "BGP",
+    "summary": "BGP-4 (RFC 4271) is the inter-domain routing protocol of the Internet: autonomous systems exchange network reachability information as IP prefixes with path attributes over TCP port 179.",
+    "category": "networking",
+    "subcategory": "routing protocol",
+    "description": "BGP, the Border Gateway Protocol, is how the networks that make up the Internet tell each other which IP prefixes they can reach. Each network is an autonomous system (AS) with a number; BGP speakers in neighbouring systems form a session and advertise prefixes together with attributes such as the AS path, the list of systems the announcement traversed. RFC 4271 describes its primary function as exchanging reachability information with other BGP systems and says that this information is enough to build a graph of AS connectivity from which loops can be pruned and policy decisions enforced. BGP-4 supports classless addressing (CIDR) and route aggregation. Unlike interior protocols that find shortest paths, BGP is policy-driven: operators choose what to accept, prefer and announce, based on business relationships.",
+    "origin_history": "BGP was first described in RFC 1105 in June 1989 by K. Lougheed and Y. Rekhter. BGP-4, which introduced CIDR support, was published as RFC 1771 and then as RFC 4271 in January 2006, edited by Y. Rekhter, T. Li and S. Hares, obsoleting RFC 1771. RFC 4271 is the base specification; many extensions, such as multiprotocol support and security mechanisms for origin validation, are defined in other documents.",
+    "core_concepts": [
+      {
+        "term": "Autonomous system",
+        "explanation": "A network under single administrative control with an AS number, the unit between which BGP routes."
+      },
+      {
+        "term": "Session",
+        "explanation": "A BGP connection between two speakers over TCP, internal (iBGP) or external (eBGP)."
+      },
+      {
+        "term": "UPDATE message",
+        "explanation": "Carries advertised prefixes with path attributes and withdrawn prefixes."
+      },
+      {
+        "term": "AS path and path attributes",
+        "explanation": "Attributes that describe a route, used for loop prevention and best-path selection."
+      },
+      {
+        "term": "Policy",
+        "explanation": "Operator rules for filtering and preferring routes, which make BGP a policy protocol, not a pure shortest-path one."
+      }
+    ],
+    "architecture": "A BGP speaker listens on TCP port 179 and maintains a session with each configured neighbour using four message types: OPEN, UPDATE, NOTIFICATION and KEEPALIVE. Routes learned from neighbours are stored in input databases, filtered and compared by a decision process to select a best route, and then installed in the forwarding table and advertised onward under export policy. The protocol is incremental after the initial exchange: only changes are sent.",
+    "how_it_works": "Two routers establish a TCP connection and exchange OPEN messages with their AS numbers, hold times and identifiers; each confirms with a KEEPALIVE. They then exchange UPDATE messages advertising prefixes with path attributes. The receiving speaker applies import policy, selects a best path per prefix, and advertises it to other neighbours after prepending its own AS (for eBGP). KEEPALIVEs maintain the session; if they stop, the hold timer expires and routes from that neighbour are withdrawn. A NOTIFICATION reports an error and closes the session.",
+    "applications": [
+      "Internet routing between ISPs, content networks and enterprises",
+      "Multi-homed networks choosing paths across several upstreams",
+      "Data-centre fabrics that use BGP as the routing protocol",
+      "Anycast announcements for services such as DNS and CDNs"
+    ],
+    "advantages": [
+      "Scales to the global routing table through incremental, policy-controlled exchange",
+      "Rich policy control over what is accepted and announced",
+      "Supports CIDR and aggregation",
+      "Works across organisational boundaries, which interior protocols are not designed for"
+    ],
+    "limitations": [
+      "The base protocol has no built-in verification that a network is entitled to originate a prefix, so mis-announcements and route leaks occur",
+      "Convergence after failures can be slow",
+      "Policy configuration is complex and mistakes can affect large parts of the Internet",
+      "Session setup and best-path selection depend on per-vendor configuration details"
+    ],
+    "ecosystem": "Implemented in routers and in software daemons such as FRRouting, BIRD and OpenBGPD (named from general practice). Tools like route servers, looking glasses and monitoring systems observe it; RPKI-based origin validation is a separate system layered on top.",
+    "alternatives": [],
+    "example_code": {
+      "language": "text",
+      "caption": "A BGP OPEN message in hex (RFC 4271 layout): AS 65001, hold time 180 s, router ID 10.0.0.1.",
+      "code": "ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff   marker (16 octets of ones)\n00 1d   length = 29\n01      type = 1 (OPEN)\n04      version 4\nfd e9   my autonomous system = 65001\n00 b4   hold time = 180\n0a 00 00 01   BGP identifier = 10.0.0.1\n00      optional parameters length = 0"
+    },
+    "configuration_example": {
+      "file": "frr.conf",
+      "language": "frr",
+      "caption": "FRRouting: an eBGP neighbour and one announced prefix (documentation addresses).",
+      "code": "router bgp 65001\n bgp router-id 192.0.2.2\n no bgp ebgp-requires-policy\n neighbor 192.0.2.1 remote-as 65002\n !\n address-family ipv4 unicast\n  network 198.51.100.0/24\n exit-address-family"
+    },
+    "learning_resources": [
+      {
+        "title": "RFC 4271: A Border Gateway Protocol 4 (BGP-4)",
+        "url": "https://www.rfc-editor.org/rfc/rfc4271.txt"
+      },
+      {
+        "title": "RFC 1105: A Border Gateway Protocol (BGP)",
+        "url": "https://www.rfc-editor.org/rfc/rfc1105.txt"
+      }
+    ],
+    "meta": {
+      "first_release": "1989-06",
+      "maintenance_status": "standard-stable",
+      "license": "Open standard (IETF RFC; no software licence)",
+      "primary_language": null,
+      "official_url": "https://www.rfc-editor.org/info/rfc4271",
+      "documentation_url": "https://www.rfc-editor.org/rfc/rfc4271.txt",
+      "repository_url": null,
+      "deployment_models": [
+        "implemented in routers and routing daemons"
+      ]
+    },
+    "versions": [
+      {
+        "version": "BGP-4 (RFC 4271)",
+        "released": "2006-01",
+        "note": "Base specification; obsoletes RFC 1771."
+      },
+      {
+        "version": "BGP (RFC 1105)",
+        "released": "1989-06",
+        "note": "The first BGP specification."
+      }
+    ],
+    "as_of": "2026-12-02",
+    "sources": [
+      {
+        "title": "RFC 4271: A Border Gateway Protocol 4 (BGP-4)",
+        "url": "https://www.rfc-editor.org/rfc/rfc4271.txt",
+        "kind": "standard",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "RFC 1105: A Border Gateway Protocol (BGP)",
+        "url": "https://www.rfc-editor.org/rfc/rfc1105.txt",
+        "kind": "standard",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "Daemon names and RPKI are general knowledge, not from fetched sources.",
+      "A newer revision of the BGP-4 specification may be in progress at the IETF; this was not checked.",
+      "The OPEN example bytes were computed by hand from the RFC 4271 message layout, not captured, and the FRR configuration was not tested."
+    ]
+  },
+  {
+    "slug": "wireguard",
+    "name": "WireGuard",
+    "summary": "WireGuard is a VPN protocol and software that tunnels IP over UDP using public-key peers and a fixed set of modern cryptographic primitives, with a small configuration model and a Linux kernel module.",
+    "category": "security",
+    "subcategory": "VPN protocol and implementation",
+    "description": "WireGuard creates an encrypted network interface between peers. Each peer has a key pair; a configuration lists the other peers' public keys and, for each, which IP ranges (AllowedIPs) are routed to it and accepted from it. This pairing of keys and addresses is called cryptokey routing. Packets sent into the interface are encrypted and carried in UDP datagrams to the peer's endpoint; the endpoint can change, which gives roaming. The project describes the design goal of being as easy to configure and deploy as SSH, with state-of-the-art cryptography and a small codebase. The cryptographic suite is fixed rather than negotiated: ChaCha20 with Poly1305 for authenticated encryption, Curve25519 for key agreement, BLAKE2s for hashing, SipHash24 for hashtable keys and HKDF for key derivation. This removes algorithm negotiation but means changing the primitives requires a new protocol version.",
+    "origin_history": "WireGuard was created by Jason A. Donenfeld; Wikipedia gives 2015 as its release year, initially for the Linux kernel, and the project site says it is now cross-platform, covering Windows, macOS, BSD, iOS and Android. The kernel components are released under GPLv2, as the Linux kernel is, and other projects, such as the userspace implementations, use MIT, BSD, Apache 2.0 or GPL depending on context, according to the project site. A technical whitepaper describes the protocol.",
+    "core_concepts": [
+      {
+        "term": "Cryptokey routing",
+        "explanation": "A table associating each peer's public key with the IP ranges allowed to come from or be sent to it."
+      },
+      {
+        "term": "Peer",
+        "explanation": "A remote endpoint identified by a public key, optionally with a known endpoint address and keepalive setting."
+      },
+      {
+        "term": "Handshake",
+        "explanation": "A short, timer-driven exchange that derives fresh session keys every few minutes, giving forward secrecy."
+      },
+      {
+        "term": "Roaming",
+        "explanation": "A peer's endpoint address is updated when authenticated packets arrive from a new address."
+      },
+      {
+        "term": "Fixed cryptography",
+        "explanation": "No cipher negotiation: one set of primitives per protocol version."
+      }
+    ],
+    "architecture": "WireGuard appears as a network interface (for example wg0) with a private key, listen port and a list of peers. Packets routed to the interface are matched by destination against AllowedIPs to pick a peer, encrypted with that peer's session keys and sent over UDP. A connection-less design means there is no persistent connection state to manage; handshakes happen on demand and are re-done periodically. The Linux implementation runs in the kernel; userspace implementations exist for other platforms.",
+    "how_it_works": "When a packet needs to go to a peer without a valid session, WireGuard sends a handshake initiation message; the responder replies, and both derive transport keys using Curve25519 and BLAKE2s-based key derivation. Data packets are encrypted with ChaCha20-Poly1305 using a counter nonce that also enables replay protection. Handshakes are retried with timers if no response arrives, and keys are rekeyed on a schedule, with old ephemeral keys erased. Received packets are accepted only if the source IP matches the sending peer's AllowedIPs.",
+    "applications": [
+      "Site-to-site and remote-access VPNs",
+      "Private overlay networks between servers or clusters",
+      "Securing traffic between containers, nodes and cloud regions",
+      "Personal VPNs on laptops and phones"
+    ],
+    "advantages": [
+      "Small configuration surface: keys plus allowed address ranges",
+      "Modern fixed cryptography and very small code size compared with older VPN stacks",
+      "Fast roaming between networks with no connection state",
+      "Runs in the Linux kernel and has clients for major platforms"
+    ],
+    "limitations": [
+      "No built-in user management, dynamic address assignment or central policy; those are provided by tools built on top",
+      "Fixed ciphers mean upgrading cryptography requires coordinated version changes",
+      "UDP only, so it can be blocked and has no TCP fallback by itself",
+      "Key distribution, rotation and revocation are left to the operator or to tools built on top"
+    ],
+    "ecosystem": "The wg and wg-quick tools configure interfaces; official apps exist for several platforms (see the project's installation page). Many commercial and open source products build on WireGuard for mesh VPNs and key management, for example Tailscale-style systems (named from general knowledge). Documentation covers the protocol, cross-platform interface, routing and network namespaces, and known limitations.",
+    "alternatives": [],
+    "example_code": {
+      "language": "shell",
+      "caption": "Generate a key pair and bring up an interface with wg-quick.",
+      "code": "wg genkey | tee privatekey | wg pubkey > publickey\nwg-quick up wg0\nwg show wg0   # peers, endpoints, latest handshake"
+    },
+    "configuration_example": {
+      "file": "/etc/wireguard/wg0.conf",
+      "language": "ini",
+      "caption": "A server interface with one peer; AllowedIPs doubles as the routing and ACL table.",
+      "code": "[Interface]\nPrivateKey = <server-private-key>\nAddress = 10.8.0.1/24\nListenPort = 51820\n\n[Peer]\nPublicKey = <client-public-key>\nAllowedIPs = 10.8.0.2/32"
+    },
+    "learning_resources": [
+      {
+        "title": "WireGuard home page",
+        "url": "https://www.wireguard.com/"
+      },
+      {
+        "title": "Protocol and cryptography",
+        "url": "https://www.wireguard.com/protocol/"
+      },
+      {
+        "title": "WireGuard whitepaper",
+        "url": "https://www.wireguard.com/papers/wireguard.pdf"
+      }
+    ],
+    "meta": {
+      "first_release": "2015",
+      "maintenance_status": "active",
+      "license": "GPL-2.0 for the kernel components; other projects use MIT, BSD, Apache-2.0 or GPL (per the project site)",
+      "primary_language": null,
+      "official_url": "https://www.wireguard.com/",
+      "documentation_url": "https://www.wireguard.com/",
+      "repository_url": "https://git.zx2c4.com/wireguard-linux/",
+      "deployment_models": [
+        "Linux kernel module",
+        "userspace implementations",
+        "apps for major platforms"
+      ]
+    },
+    "versions": [
+      {
+        "version": "1.0.20260223",
+        "released": "2026-02-23",
+        "note": "Stable release in Wikipedia's infobox on the access date; which component it versions was not checked."
+      }
+    ],
+    "as_of": "2026-12-02",
+    "sources": [
+      {
+        "title": "WireGuard home page",
+        "url": "https://www.wireguard.com/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "WireGuard: Protocol and Cryptography",
+        "url": "https://www.wireguard.com/protocol/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "WireGuard (Wikipedia)",
+        "url": "https://en.wikipedia.org/wiki/WireGuard",
+        "kind": "wikipedia",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "The 2015 release year comes from Wikipedia.",
+      "The repository URL is the one Wikipedia lists and was not fetched.",
+      "The whitepaper PDF was fetched but not read in detail; claims here follow the project's protocol page.",
+      "The wg0.conf details follow common wg-quick usage and were not tested.",
+      "The registry lists WireGuard under security with primary_language null, as the brief asks for protocol entries."
+    ]
+  }
+]

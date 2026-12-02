@@ -1,0 +1,211 @@
+{
+  "slug": "three-tier",
+  "name": "Three-tier",
+  "summary": "Three-tier architecture separates an application into a presentation tier, a logic tier and a data tier, each of which can run on separate machines and be changed on its own.",
+  "description": "A three-tier system divides responsibility into three physically separable tiers. The presentation tier is what the user interacts with (a browser or a client program). The logic (application) tier contains the business rules and is the only code that talks to the data tier. The data tier stores and retrieves persistent data in a database. Requests move strictly from presentation to logic to data and back, and a tier may only talk to its neighbour. This makes it possible to scale, secure and replace each tier independently, for example placing the database on a private network with no direct path from the internet. Wikipedia attributes the term to the 1990s client-server era, as a refinement of two-tier designs in which the client talked directly to the database. A tier is a deployment and network boundary, whereas a layer is a code organization concept inside a tier; the two are often confused. Microsoft documents a closely related N-tier style, with the additional option of more than three tiers.",
+  "when_to_use": [
+    "Conventional web applications where security wants the database unreachable from the public network.",
+    "Teams that want to scale and patch the web, application and database tiers separately.",
+    "Systems migrating from direct client-to-database access to a controlled middle tier."
+  ],
+  "when_to_avoid": [
+    "Very small applications where three separately deployed tiers add more operational cost than benefit.",
+    "Workloads dominated by cross-tier chatter, since each extra network hop adds latency.",
+    "Highly event-driven or real-time designs where strict request-to-response layering does not match the interaction."
+  ],
+  "diagram": {
+    "nodes": [
+      {
+        "id": "user-device",
+        "label": "User device",
+        "kind": "client",
+        "purpose": "Browser or client program that presents the interface and accepts input.",
+        "responsibilities": [
+          "Render the interface",
+          "Collect user input"
+        ],
+        "communication": "Sends HTTPS requests to the web server in the presentation tier.",
+        "data_flow": "Requests out, rendered output in.",
+        "depends_on": [
+          "edge-firewall"
+        ],
+        "failure_modes": [
+          "An out-of-date or malicious client cannot be trusted, so all validation must also happen on the server."
+        ],
+        "technologies": [
+          "javascript",
+          "http",
+          "tls"
+        ]
+      },
+      {
+        "id": "edge-firewall",
+        "label": "Firewall and network boundary",
+        "kind": "security",
+        "purpose": "Network boundary that exposes only the web tier to the internet and keeps the application and data tiers on private addresses.",
+        "responsibilities": [
+          "Allow only required ports to the web tier",
+          "Block direct internet access to the application and data tiers"
+        ],
+        "communication": "Packet filtering at the network layer (security groups, host firewalls) between the internet and each tier.",
+        "data_flow": "Passes permitted TCP traffic from users to the web tier and from each tier only to the next one.",
+        "depends_on": [
+          "web-server"
+        ],
+        "failure_modes": [
+          "A permissive rule exposes the database directly, defeating the purpose of separate tiers."
+        ],
+        "technologies": [
+          "tcp"
+        ]
+      },
+      {
+        "id": "web-server",
+        "label": "Web server tier",
+        "kind": "proxy",
+        "purpose": "Terminates TLS, serves static assets and forwards dynamic requests to the application tier.",
+        "responsibilities": [
+          "Terminate TLS",
+          "Serve static files",
+          "Reverse-proxy to the application tier"
+        ],
+        "communication": "HTTPS inbound from users; HTTP or FastCGI-style protocol outbound to the application tier.",
+        "data_flow": "Passes requests down and responses up.",
+        "depends_on": [
+          "app-server"
+        ],
+        "failure_modes": [
+          "If it fails, the system is unreachable even though the lower tiers are healthy.",
+          "A misconfigured proxy can expose internal paths."
+        ],
+        "technologies": [
+          "nginx",
+          "apache-http-server",
+          "caddy"
+        ]
+      },
+      {
+        "id": "app-server",
+        "label": "Application tier",
+        "kind": "application",
+        "purpose": "Runs the business logic and is the only tier that may query the database.",
+        "responsibilities": [
+          "Implement business rules",
+          "Authorize actions",
+          "Open database connections"
+        ],
+        "communication": "Receives HTTP from the web tier and sends SQL over the database protocol to the data tier.",
+        "data_flow": "Reads input, runs logic, reads and writes through the data tier, returns results.",
+        "depends_on": [
+          "database"
+        ],
+        "failure_modes": [
+          "Becomes the bottleneck if it holds state in memory and cannot be scaled out.",
+          "Connection-pool exhaustion toward the database stalls all requests."
+        ],
+        "technologies": [
+          "spring-boot",
+          "aspnet-core",
+          "django",
+          "express"
+        ]
+      },
+      {
+        "id": "database",
+        "label": "Data tier",
+        "kind": "datastore",
+        "purpose": "Persistent storage with controlled network access from the application tier only.",
+        "responsibilities": [
+          "Store data durably",
+          "Enforce integrity",
+          "Serve queries"
+        ],
+        "communication": "SQL over TCP from the application tier; not exposed to the internet.",
+        "data_flow": "Receives queries and returns result sets; may replicate to standbys.",
+        "depends_on": [],
+        "failure_modes": [
+          "A single database instance is a single point of failure unless replicated.",
+          "Storage or lock contention limits the throughput of the whole system."
+        ],
+        "technologies": [
+          "postgresql",
+          "mysql"
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "from": "user-device",
+        "to": "edge-firewall",
+        "label": "page and API requests",
+        "protocol": "HTTPS"
+      },
+      {
+        "from": "edge-firewall",
+        "to": "web-server",
+        "label": "permit only the public ports",
+        "protocol": "TCP"
+      },
+      {
+        "from": "web-server",
+        "to": "app-server",
+        "label": "forward dynamic requests",
+        "protocol": "HTTP"
+      },
+      {
+        "from": "app-server",
+        "to": "database",
+        "label": "queries and transactions",
+        "protocol": "SQL over TCP"
+      }
+    ]
+  },
+  "examples": [
+    {
+      "title": "Reverse proxy, application server, relational database",
+      "technologies": [
+        "nginx",
+        "spring-boot",
+        "postgresql"
+      ],
+      "notes": "Nginx faces the internet, a Java application serves the logic and PostgreSQL sits on a private network reachable only from the application hosts."
+    },
+    {
+      "title": "Python web application on a classic LAMP-like layout",
+      "technologies": [
+        "apache-http-server",
+        "django",
+        "mysql"
+      ],
+      "notes": "The web tier, an application server hosting Django, and MySQL as the data tier; the exact split of processes varies by deployment."
+    }
+  ],
+  "related": [
+    "client-server",
+    "monolith",
+    "high-availability"
+  ],
+  "sources": [
+    {
+      "title": "Wikipedia: Multitier architecture",
+      "url": "https://en.wikipedia.org/wiki/Multitier_architecture",
+      "kind": "wikipedia",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Microsoft Azure Architecture Center: N-tier architecture style",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/guide/architecture-styles/n-tier",
+      "kind": "other",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Microsoft Azure Architecture Center: Architecture styles",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/guide/architecture-styles/",
+      "kind": "other",
+      "accessed": "2026-12-02"
+    }
+  ],
+  "uncertain": [
+    "The article attributes the three-tier model to the 1990s; the exact originator is not verified here and is not claimed."
+  ]
+}

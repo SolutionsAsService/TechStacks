@@ -1,0 +1,223 @@
+{
+  "name": "Hexagonal architecture (ports and adapters)",
+  "summary": "An application core exposes ports (interfaces) and technology-specific adapters plug into them, so the same logic can be driven by users, tests or batch jobs and can swap databases without change.",
+  "description": "Hexagonal architecture, described by Alistair Cockburn in 2005 as \"ports and adapters\", isolates the application's business logic from every outside technology. The core defines ports: interfaces for what it offers (driving or primary ports) and what it needs (driven or secondary ports). Adapters sit outside and translate between a concrete technology, such as an HTTP request or a SQL driver, and a port. The shape is a hexagon only to suggest that there are several sides, not six of anything. The intent is that the application can be exercised by a test harness or batch script as easily as by a web UI, and that databases or message brokers can be replaced without touching business rules. The cost is extra indirection and mapping code between adapter and core data types, which is not worth it for simple CRUD applications.",
+  "when_to_use": [
+    "The business rules are non-trivial and you want to test them without a database, web server or broker.",
+    "Several entry points (HTTP, CLI, queue consumer, scheduled job) must run the same use cases.",
+    "You expect to replace or add infrastructure (a database, a payment provider) during the system's life."
+  ],
+  "when_to_avoid": [
+    "The application is thin CRUD where the core would only forward calls, so the ports add files without adding value.",
+    "The team has no appetite for the mapping code between adapter models and domain models, and the layers would be skipped in practice."
+  ],
+  "diagram": {
+    "nodes": [
+      {
+        "id": "driving-adapters",
+        "label": "Driving adapters",
+        "kind": "adapter",
+        "purpose": "Translate input from the outside world (HTTP requests, CLI arguments, queue messages, test calls) into calls on the core's inbound ports.",
+        "responsibilities": [
+          "Parse and validate transport-level input",
+          "Map transport types to use-case commands",
+          "Map results and errors back to the transport"
+        ],
+        "communication": "Called by external clients using HTTP, gRPC, CLI or message protocols; calls inbound ports as plain in-process method calls.",
+        "data_flow": "Request data enters as protocol-specific payloads and leaves as plain command objects; the response flows back the other way.",
+        "depends_on": [
+          "inbound-ports"
+        ],
+        "failure_modes": [
+          "Mapping bugs leak transport concerns (status codes, headers) into the core",
+          "Validation duplicated between adapters drifts apart"
+        ],
+        "technologies": [
+          "express",
+          "nestjs",
+          "grpc"
+        ]
+      },
+      {
+        "id": "inbound-ports",
+        "label": "Inbound ports",
+        "kind": "port",
+        "purpose": "Interfaces that declare what the application can do (its use cases), owned by the core and independent of any technology.",
+        "responsibilities": [
+          "Name the use cases as interfaces",
+          "Define command and result types",
+          "Stay free of framework imports"
+        ],
+        "communication": "In-process interface calls; no network protocol is implied by a port itself.",
+        "data_flow": "Receives commands from driving adapters and hands them to the application services that implement them.",
+        "depends_on": [],
+        "failure_modes": [
+          "Ports that mirror database tables instead of use cases make the core anemic",
+          "Overly wide ports let adapters reach inside the core"
+        ],
+        "technologies": []
+      },
+      {
+        "id": "application-core",
+        "label": "Application core",
+        "kind": "core",
+        "purpose": "Holds the use-case orchestration and domain model: the business rules that must hold whatever technology surrounds them.",
+        "responsibilities": [
+          "Implement the inbound ports as use cases",
+          "Enforce domain invariants",
+          "Call outbound ports to fetch and persist state"
+        ],
+        "communication": "Calls only its own ports; has no compile-time dependency on adapters or frameworks.",
+        "data_flow": "Takes commands, loads state through outbound ports, applies rules, persists changes through outbound ports and returns a result.",
+        "depends_on": [
+          "inbound-ports",
+          "outbound-ports"
+        ],
+        "failure_modes": [
+          "Framework annotations creeping into the domain break the isolation",
+          "A fat core with no internal structure becomes a monolith of its own"
+        ],
+        "technologies": []
+      },
+      {
+        "id": "outbound-ports",
+        "label": "Outbound ports",
+        "kind": "port",
+        "purpose": "Interfaces the core declares for what it needs from the outside, such as a repository, a clock, a notifier or a payment gateway.",
+        "responsibilities": [
+          "Describe needs in domain language",
+          "Define the data types exchanged",
+          "Allow in-memory fakes for tests"
+        ],
+        "communication": "In-process interface calls from the core; implemented by driven adapters.",
+        "data_flow": "Carries domain objects out of the core and results back in; the core never sees a driver type.",
+        "depends_on": [],
+        "failure_modes": [
+          "Ports shaped around one vendor's API make later replacement costly",
+          "Leaky error types (SQL exceptions) cross the boundary"
+        ],
+        "technologies": []
+      },
+      {
+        "id": "driven-adapters",
+        "label": "Driven adapters",
+        "kind": "adapter",
+        "purpose": "Implement outbound ports with a concrete technology: a SQL repository, a message publisher, an HTTP client for a third party.",
+        "responsibilities": [
+          "Translate domain objects to storage or wire formats",
+          "Handle retries, timeouts and connection pools",
+          "Map technology errors to port-level errors"
+        ],
+        "communication": "Talks to databases, brokers and remote services over their native protocols (SQL wire protocol, AMQP, HTTP).",
+        "data_flow": "Domain objects become rows, documents or messages on the way out; external responses become domain objects on the way back.",
+        "depends_on": [
+          "outbound-ports",
+          "external-systems"
+        ],
+        "failure_modes": [
+          "Slow or failing external system blocks the use case unless timeouts are applied",
+          "Object-relational mapping drift against the real schema"
+        ],
+        "technologies": [
+          "postgresql",
+          "redis",
+          "kafka"
+        ]
+      },
+      {
+        "id": "external-systems",
+        "label": "External systems",
+        "kind": "external",
+        "purpose": "The databases, brokers and third-party services the application relies on; they are outside the hexagon.",
+        "responsibilities": [
+          "Persist and serve data",
+          "Provide third-party capabilities"
+        ],
+        "communication": "Reached only through driven adapters, using each system's own protocol.",
+        "data_flow": "Receives writes from and returns reads to the driven adapters.",
+        "depends_on": [],
+        "failure_modes": [
+          "Outage or latency of a dependency propagates to every use case that needs it",
+          "Schema or API changes upstream break the adapter"
+        ],
+        "technologies": [
+          "postgresql",
+          "redis"
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "from": "driving-adapters",
+        "to": "inbound-ports",
+        "label": "invoke use case",
+        "protocol": "in-process call"
+      },
+      {
+        "from": "inbound-ports",
+        "to": "application-core",
+        "label": "implemented by",
+        "protocol": "in-process call"
+      },
+      {
+        "from": "application-core",
+        "to": "outbound-ports",
+        "label": "needs capability",
+        "protocol": "in-process call"
+      },
+      {
+        "from": "driven-adapters",
+        "to": "outbound-ports",
+        "label": "implements",
+        "protocol": "in-process call"
+      },
+      {
+        "from": "driven-adapters",
+        "to": "external-systems",
+        "label": "reads and writes",
+        "protocol": "SQL / AMQP / HTTP"
+      }
+    ]
+  },
+  "examples": [
+    {
+      "title": "Web API with a swappable store",
+      "technologies": [
+        "express",
+        "postgresql"
+      ],
+      "notes": "An Express route is the driving adapter; a PostgreSQL repository is the driven adapter behind a repository port. Tests substitute an in-memory repository."
+    },
+    {
+      "title": "Event-fed use cases",
+      "technologies": [
+        "kafka",
+        "nestjs"
+      ],
+      "notes": "A Kafka consumer and an HTTP controller both call the same inbound port; this pairing is a common convention, not a requirement of the pattern."
+    }
+  ],
+  "related": [
+    "clean-architecture",
+    "modular-monolith",
+    "cqrs"
+  ],
+  "sources": [
+    {
+      "title": "Hexagonal architecture (Ports and Adapters), Alistair Cockburn",
+      "url": "https://alistair.cockburn.us/hexagonal-architecture/",
+      "kind": "other",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Hexagonal architecture (software), Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Hexagonal_architecture_(software)",
+      "kind": "wikipedia",
+      "accessed": "2026-12-02"
+    }
+  ],
+  "uncertain": [
+    "Which technology pairings are used in practice varies; the examples are illustrative combinations, not prescribed by the pattern."
+  ],
+  "slug": "hexagonal"
+}

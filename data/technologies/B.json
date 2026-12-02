@@ -1,0 +1,2407 @@
+[
+  {
+    "slug": "react",
+    "name": "React",
+    "category": "frontend",
+    "subcategory": "UI library",
+    "summary": "A JavaScript library for building user interfaces out of components, created at Facebook and open-sourced in 2013. It re-renders from state and can also render on the server.",
+    "description": "React is a JavaScript library for describing user interfaces as a tree of components. A component is a function that takes inputs (props) and returns a description of what should appear on screen; React compares that description with the previous one and updates the browser DOM to match. The library itself covers rendering, state, and side-effect hooks, and deliberately leaves routing, data fetching, and build tooling to other packages or to a framework built on top of it, such as Next.js. The same component model can render on a server with Node.js, and React Native applies it to mobile apps. Several other entries in this registry (Next.js, Radix UI, shadcn/ui) are defined relative to it.",
+    "origin_history": "React was created by Jordan Walke while he was a software engineer at Facebook, who first prototyped it as \"FaxJS\". According to Wikipedia it was first deployed on the Facebook News Feed in 2011, then on Instagram in 2012, and open-sourced at JSConf US in May 2013. React Native was announced in February 2015. In April 2017 Facebook announced React Fiber, a rewrite of the internal rendering algorithm that lets rendering work be split into pieces. The repository is now hosted under the react organization on GitHub; Meta and community contributors maintain it.",
+    "core_concepts": [
+      {
+        "term": "Component",
+        "explanation": "A reusable piece of UI written as a function that returns markup; components compose by nesting."
+      },
+      {
+        "term": "JSX",
+        "explanation": "A syntax extension that lets markup be written inside JavaScript; a build step turns it into plain function calls."
+      },
+      {
+        "term": "Props and state",
+        "explanation": "Props are inputs passed from a parent; state is data a component owns and that triggers a re-render when it changes."
+      },
+      {
+        "term": "Hooks",
+        "explanation": "Functions such as useState and useEffect that let function components hold state and run side effects."
+      },
+      {
+        "term": "Reconciliation",
+        "explanation": "The process of comparing the new element tree with the previous one to compute the smallest set of DOM changes."
+      }
+    ],
+    "architecture": "React is split into a core package that defines elements, components, and hooks, and renderer packages that target a host environment. react-dom renders to the browser DOM and to server output; React Native provides a renderer for native mobile views. The core is renderer-agnostic, so the same component model drives different hosts. The internal scheduler, called Fiber since 2017, represents work as units that can be paused and resumed, which allows rendering to be spread across frames. Routing, data loading, and bundling are not part of the library and come from separate packages or frameworks.",
+    "how_it_works": "When state changes, React calls the affected components again to produce a new tree of elements, which are plain objects describing the desired UI. The reconciler compares this tree with the previous one, works out which host nodes need to change, and applies those changes in a commit phase. Because components are re-run from state rather than patched by hand, the UI stays a function of its data. On the server the same components are rendered to HTML, and the client attaches event handlers to that markup when it loads, which React calls hydration.",
+    "applications": [
+      "Single-page web applications with many interactive views",
+      "Server-rendered sites and apps through frameworks such as Next.js",
+      "Design systems and shared component libraries",
+      "Mobile applications through React Native"
+    ],
+    "advantages": [
+      "Large ecosystem of libraries, tools, and learning material",
+      "Component model composes well and is easy to test in isolation",
+      "One mental model reaches the web, the server, and native mobile",
+      "Gradual adoption: it can be added to part of an existing page"
+    ],
+    "limitations": [
+      "Only the view layer: routing, data fetching, and build setup must be chosen separately",
+      "Hook rules (call order, dependency lists) are a common source of bugs",
+      "Re-rendering by default can cause unnecessary work in large trees unless components are structured with care",
+      "JSX needs a compile step, so there is always some build tooling"
+    ],
+    "ecosystem": "The npm packages react and react-dom are the core. Most projects start from a framework (Next.js, React Router, or others) or a Vite template, and add a state library, a router, and a component kit. Radix UI and shadcn/ui are popular component layers built for React. Which companion libraries a team picks is community convention rather than part of React itself, and it changes over time.",
+    "alternatives": [
+      "vue",
+      "svelte",
+      "angular",
+      "solidjs",
+      "preact"
+    ],
+    "example_code": {
+      "language": "jsx",
+      "caption": "A counter component mounted with the react-dom client API.",
+      "code": "import { useState } from 'react';\nimport { createRoot } from 'react-dom/client';\n\nfunction Counter() {\n  const [count, setCount] = useState(0);\n  return (\n    <button onClick={() => setCount(count + 1)}>\n      Clicked {count} times\n    </button>\n  );\n}\n\ncreateRoot(document.getElementById('root')).render(<Counter />);"
+    },
+    "configuration_example": {
+      "file": "terminal",
+      "language": "sh",
+      "caption": "Installing the core and DOM renderer packages from npm.",
+      "code": "npm install react react-dom"
+    },
+    "learning_resources": [
+      {
+        "title": "React documentation: Learn",
+        "url": "https://react.dev/learn"
+      },
+      {
+        "title": "React repository README",
+        "url": "https://raw.githubusercontent.com/facebook/react/main/README.md"
+      }
+    ],
+    "meta": {
+      "first_release": "2013-05-29",
+      "maintenance_status": "active",
+      "license": "MIT",
+      "primary_language": "JavaScript",
+      "official_url": "https://react.dev/",
+      "documentation_url": "https://react.dev/learn",
+      "repository_url": "https://github.com/react/react",
+      "deployment_models": [
+        "browser bundle",
+        "server-side rendering",
+        "static export"
+      ]
+    },
+    "versions": [
+      {
+        "version": "19.3.1",
+        "released": "2026-10-14",
+        "note": "Latest dist-tag of the react package on the npm registry, read on 2026-12-02."
+      }
+    ],
+    "as_of": "2026-12-02",
+    "sources": [
+      {
+        "title": "React README",
+        "url": "https://raw.githubusercontent.com/facebook/react/main/README.md",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Wikipedia: React (software)",
+        "url": "https://en.wikipedia.org/wiki/React_(software)",
+        "kind": "wikipedia",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "React documentation: Learn",
+        "url": "https://react.dev/learn",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "npm registry record for react",
+        "url": "https://registry.npmjs.org/react",
+        "kind": "other",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "Primary implementation language was not checked in the repository; JavaScript is assumed from the project description.",
+      "The React Fiber description comes from Wikipedia, a secondary source."
+    ]
+  },
+  {
+    "slug": "vue",
+    "name": "Vue",
+    "category": "frontend",
+    "subcategory": "UI framework",
+    "summary": "A JavaScript framework for building user interfaces with a declarative, component-based model and single-file components. It is designed to be adopted gradually and has an official router and state tooling.",
+    "description": "Vue is a JavaScript framework for building user interfaces. It builds on standard HTML, CSS, and JavaScript and gives a declarative, component-based programming model: you describe how the page depends on reactive data, and Vue updates the DOM when that data changes. Components are usually written as single-file components, where template, script, and style live in one .vue file that a compiler turns into JavaScript. Vue can be dropped into a page with a script tag or used as the base of a full application with a build tool. Nuxt is the meta-framework built on it, and Alpine.js borrows its reactivity package.",
+    "origin_history": "Vue was created by Evan You after he had worked with AngularJS at Google; he has said he wanted to extract the part of Angular he liked into something lightweight. Wikipedia dates the first source commit to July 2013 (when it was called \"Seed\") and the public announcement to February 2014. Vue 2 support ended on 31 December 2023 according to the official guide; Vue 3 is the current major version.",
+    "core_concepts": [
+      {
+        "term": "Reactivity",
+        "explanation": "State declared with ref or reactive is tracked, so templates and computed values update when it changes."
+      },
+      {
+        "term": "Single-file component",
+        "explanation": "A .vue file that holds a component's template, script, and styles together."
+      },
+      {
+        "term": "Template syntax",
+        "explanation": "HTML-based templates with directives such as v-if, v-for, and v-model bound to component state."
+      },
+      {
+        "term": "Composition API",
+        "explanation": "A function-based way to organise component logic with ref, computed, and lifecycle functions."
+      },
+      {
+        "term": "Component props and events",
+        "explanation": "Data flows down through props and up through emitted events."
+      }
+    ],
+    "architecture": "The npm package vue depends on smaller packages for its runtime (runtime-dom), template compiler (compiler-dom, compiler-sfc), and server renderer (server-renderer), which are visible as dependencies in its package manifest. The reactivity system is a separate package that other tools can reuse. Templates are compiled ahead of time by the single-file-component compiler or at runtime by the full build. Routing and state management are provided by companion packages rather than the core.",
+    "how_it_works": "A component's setup code creates reactive state. The template compiler turns the template into a render function; while that function runs, Vue records which reactive values it read. When one of those values changes, Vue re-runs only the render functions that depended on it and patches the DOM with the difference, using a virtual DOM tree with compile-time hints from the template. The same render functions can run on a server to produce HTML, which the client then hydrates.",
+    "applications": [
+      "Interactive pages enhanced from server-rendered HTML",
+      "Single-page applications",
+      "Server-rendered and static sites through Nuxt",
+      "Component libraries and design systems"
+    ],
+    "advantages": [
+      "Can be adopted incrementally, from a script tag to a full build",
+      "Single-file components keep related code together",
+      "Reactivity tracks dependencies automatically",
+      "Official guide is thorough and available in several languages"
+    ],
+    "limitations": [
+      "Two APIs (Options and Composition) mean projects and examples differ in style",
+      "Template syntax is its own mini-language that has to be learned",
+      "Vue 2 reached end of life, so older tutorials and libraries may not apply",
+      "Smaller job and package market than React in many regions (unquantified here)"
+    ],
+    "ecosystem": "The official scaffolding tool create-vue sets up a Vite project. Common companion packages are Vue Router and Pinia for state, and Nuxt for full-stack features. Which UI kits and testing libraries to add is community convention.",
+    "alternatives": [
+      "react",
+      "svelte",
+      "angular",
+      "solidjs"
+    ],
+    "example_code": {
+      "language": "vue",
+      "caption": "A single-file component with a reactive counter.",
+      "code": "<script setup>\nimport { ref } from 'vue'\n\nconst count = ref(0)\n</script>\n\n<template>\n  <button @click=\"count++\">Count is {{ count }}</button>\n</template>"
+    },
+    "configuration_example": {
+      "file": "terminal",
+      "language": "sh",
+      "caption": "Scaffolding a project with the official create-vue tool (Vite-based).",
+      "code": "npm create vue@latest"
+    },
+    "learning_resources": [
+      {
+        "title": "Vue guide: Introduction",
+        "url": "https://vuejs.org/guide/introduction.html"
+      },
+      {
+        "title": "Vue guide: Tooling",
+        "url": "https://raw.githubusercontent.com/vuejs/docs/main/src/guide/scaling-up/tooling.md"
+      }
+    ],
+    "meta": {
+      "first_release": "2014-02",
+      "maintenance_status": "active",
+      "license": "MIT",
+      "primary_language": "TypeScript",
+      "official_url": "https://vuejs.org/",
+      "documentation_url": "https://vuejs.org/guide/introduction.html",
+      "repository_url": "https://github.com/vuejs/core",
+      "deployment_models": [
+        "browser bundle",
+        "server-side rendering",
+        "static export"
+      ]
+    },
+    "versions": [
+      {
+        "version": "3.5.46",
+        "released": "2026-11-20",
+        "note": "Latest dist-tag of the vue package on the npm registry, read on 2026-12-02."
+      }
+    ],
+    "as_of": "2026-12-02",
+    "sources": [
+      {
+        "title": "Vue guide: Introduction",
+        "url": "https://vuejs.org/guide/introduction.html",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Wikipedia: Vue.js",
+        "url": "https://en.wikipedia.org/wiki/Vue.js",
+        "kind": "wikipedia",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Vue core LICENSE",
+        "url": "https://raw.githubusercontent.com/vuejs/core/main/LICENSE",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "npm registry record for vue",
+        "url": "https://registry.npmjs.org/vue",
+        "kind": "other",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Vue guide: Tooling",
+        "url": "https://raw.githubusercontent.com/vuejs/docs/main/src/guide/scaling-up/tooling.md",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "Primary language TypeScript is stated from memory of the core repository, not read from a file this session.",
+      "The 2014-02 first release is the public announcement date from Wikipedia; the first commit was in July 2013."
+    ]
+  },
+  {
+    "slug": "svelte",
+    "name": "Svelte",
+    "category": "frontend",
+    "subcategory": "UI compiler",
+    "summary": "A component framework that compiles declarative components into JavaScript that updates the DOM directly, instead of shipping a large runtime that diffs a virtual tree.",
+    "description": "Svelte is a way of writing user interface components that are processed by a compiler at build time. The repository README describes it as a compiler that takes declarative components and converts them into efficient JavaScript that updates the DOM precisely. Components are written in .svelte files with markup, script, and style sections. Reactive state is declared with runes such as $state in Svelte 5. Because much of the work happens at build time, the output depends less on a framework runtime than a typical virtual-DOM library does. SvelteKit is the application framework built around it, and Bits UI is a headless component library for it.",
+    "origin_history": "Svelte was created by Rich Harris, whose earlier project Ractive.js dates from 2013. Wikipedia gives the release of version 1 as 29 November 2016. Version 3 (April 2019) moved reactivity into the compiler by instrumenting assignments. Version 5, released in October 2024, was a rewrite that introduced runes. SvelteKit was announced in October 2020.",
+    "core_concepts": [
+      {
+        "term": "Compiler",
+        "explanation": "Svelte turns .svelte components into JavaScript during the build, rather than interpreting templates in the browser."
+      },
+      {
+        "term": "Runes",
+        "explanation": "Function-like markers such as $state and $derived that tell the compiler which values are reactive (Svelte 5)."
+      },
+      {
+        "term": "Single-file component",
+        "explanation": "A .svelte file with script, markup, and scoped style sections."
+      },
+      {
+        "term": "Scoped styles",
+        "explanation": "CSS written in a component is scoped to that component by default."
+      },
+      {
+        "term": "Snippets and props",
+        "explanation": "Components receive data through props, and reusable markup fragments are passed as snippets."
+      }
+    ],
+    "architecture": "The core is the svelte compiler plus a small runtime that the compiled output imports. The package manifest lists parser and code-generation dependencies such as acorn and magic-string, consistent with a compiler design. In an application, a bundler plugin (usually the Vite plugin) runs the compiler on each .svelte file. A separate client/server output is produced so the same component can render to HTML on the server and hydrate in the browser.",
+    "how_it_works": "At build time the compiler analyses a component, works out which pieces of the DOM depend on which reactive values, and generates code that updates exactly those pieces when the values change. In Svelte 5 reactive values are declared explicitly with runes, and the compiler tracks reads and writes of them. The generated component is an ordinary JavaScript module, so the browser receives plain code and a small support runtime.",
+    "applications": [
+      "Interactive web applications and widgets",
+      "Server-rendered sites through SvelteKit",
+      "Embeddable components with small bundles",
+      "Design systems using headless libraries such as Bits UI"
+    ],
+    "advantages": [
+      "Less boilerplate for state and events than many component libraries",
+      "Compile-time analysis targets precise DOM updates",
+      "Scoped styles come built in",
+      "Works with TypeScript"
+    ],
+    "limitations": [
+      "Requires a compile step, so it does not run unbuilt in the browser",
+      "Smaller ecosystem of third-party components than React",
+      "Svelte 5 changed core concepts, so older examples and libraries can use the previous model",
+      "The special syntax is specific to Svelte and does not transfer to other tools"
+    ],
+    "ecosystem": "SvelteKit is the official application framework and uses Vite. Bits UI provides headless components. The Svelte site has a tutorial and playground. Other add-ons are community maintained.",
+    "alternatives": [
+      "react",
+      "vue",
+      "solidjs",
+      "angular"
+    ],
+    "example_code": {
+      "language": "svelte",
+      "caption": "A counter using the $state rune from Svelte 5.",
+      "code": "<script>\n  let count = $state(0);\n</script>\n\n<button onclick={() => count++}>\n  Clicked {count} times\n</button>"
+    },
+    "configuration_example": null,
+    "learning_resources": [
+      {
+        "title": "Svelte documentation",
+        "url": "https://svelte.dev/docs/svelte/overview"
+      },
+      {
+        "title": "Svelte home page",
+        "url": "https://svelte.dev/"
+      }
+    ],
+    "meta": {
+      "first_release": "2016-11-29",
+      "maintenance_status": "active",
+      "license": "MIT",
+      "primary_language": null,
+      "official_url": "https://svelte.dev/",
+      "documentation_url": "https://svelte.dev/docs/svelte/overview",
+      "repository_url": "https://github.com/sveltejs/svelte",
+      "deployment_models": [
+        "browser bundle",
+        "server-side rendering",
+        "static export"
+      ]
+    },
+    "versions": [
+      {
+        "version": "5.59.2",
+        "released": "2026-11-25",
+        "note": "Latest dist-tag of the svelte package on the npm registry, read on 2026-12-02."
+      }
+    ],
+    "as_of": "2026-12-02",
+    "sources": [
+      {
+        "title": "Svelte README",
+        "url": "https://raw.githubusercontent.com/sveltejs/svelte/main/README.md",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Wikipedia: Svelte",
+        "url": "https://en.wikipedia.org/wiki/Svelte",
+        "kind": "wikipedia",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Svelte documentation",
+        "url": "https://svelte.dev/docs/svelte/overview",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "npm registry record for svelte",
+        "url": "https://registry.npmjs.org/svelte",
+        "kind": "other",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "Primary implementation language not verified; left empty.",
+      "The release date of version 1 is from Wikipedia, a secondary source."
+    ]
+  },
+  {
+    "slug": "angular",
+    "name": "Angular",
+    "category": "frontend",
+    "subcategory": "application framework",
+    "summary": "A TypeScript-based web application framework from Google with components, dependency injection, a router, forms, and a command-line toolchain included.",
+    "description": "Angular is a development platform for building mobile and desktop web applications with TypeScript or JavaScript. Unlike a view library, it ships an opinionated set of pieces in one place: a component model with templates, dependency injection, routing, forms, an HTTP client, server-side rendering, and a CLI that generates and builds projects. It is the second generation of a line that began with AngularJS and is a ground-up rewrite of it. Teams that want one agreed structure for a large codebase often choose it, at the price of a steeper learning curve than smaller libraries.",
+    "origin_history": "Google designed Angular as a rewrite of AngularJS. According to Wikipedia, version 2.0 was released on 14 September 2016, and the npm package @angular/core was first published in April 2016. Angular and AngularJS are different frameworks: Angular has no scopes or controllers and uses a hierarchy of components instead. It recommends TypeScript.",
+    "core_concepts": [
+      {
+        "term": "Component",
+        "explanation": "A class with a template and metadata that controls a piece of the screen."
+      },
+      {
+        "term": "Template syntax",
+        "explanation": "HTML with bindings such as [property] and (event) that connect markup to component state."
+      },
+      {
+        "term": "Dependency injection",
+        "explanation": "A system that supplies services to components and other classes by type, so they need not construct them."
+      },
+      {
+        "term": "Signals",
+        "explanation": "Reactive values that notify the framework when they change so the view updates."
+      },
+      {
+        "term": "Router",
+        "explanation": "A built-in module that maps URLs to components, including lazy-loaded routes."
+      }
+    ],
+    "architecture": "Angular is distributed as several npm packages under the @angular scope, with @angular/core providing components, dependency injection, and change detection, and others covering the compiler, router, forms, and platform renderers. The core package lists rxjs and zone.js as peer dependencies in its manifest. An ahead-of-time compiler turns templates into JavaScript during the build. Server rendering and the CLI are separate packages in the same repository.",
+    "how_it_works": "Developers write components and services in TypeScript. The Angular compiler checks templates against the component classes and generates code to create and update the DOM. At runtime a change-detection mechanism, driven by signals and (in many apps) zone.js, decides when to re-evaluate bindings and refresh the view. The dependency injector resolves services from a tree of providers that mirrors the component tree.",
+    "applications": [
+      "Large enterprise web applications with many contributors",
+      "Admin consoles and internal tools",
+      "Applications that need built-in forms and routing",
+      "Server-rendered applications"
+    ],
+    "advantages": [
+      "One integrated toolchain: router, forms, HTTP, and CLI are official",
+      "Strong typing across templates and classes",
+      "Consistent project structure helps large teams",
+      "Maintained by Google, with an official CLI and documentation site"
+    ],
+    "limitations": [
+      "More concepts to learn before becoming productive",
+      "Larger framework surface than a view library",
+      "Major upgrades occur regularly and require migration work",
+      "Peer dependencies on rxjs and zone.js add to the mental load"
+    ],
+    "ecosystem": "Angular CLI is the standard way to create and build projects. The framework is commonly combined with RxJS for asynchronous streams. UI kits and state libraries are separate packages; the choice is community convention.",
+    "alternatives": [
+      "react",
+      "vue",
+      "svelte"
+    ],
+    "example_code": {
+      "language": "typescript",
+      "caption": "A standalone component with a signal-based counter.",
+      "code": "import { Component, signal } from '@angular/core';\n\n@Component({\n  selector: 'app-counter',\n  template: `\n    <button (click)=\"count.set(count() + 1)\">\n      Clicked {{ count() }} times\n    </button>\n  `,\n})\nexport class Counter {\n  count = signal(0);\n}"
+    },
+    "configuration_example": null,
+    "learning_resources": [
+      {
+        "title": "Angular documentation",
+        "url": "https://angular.dev/"
+      },
+      {
+        "title": "Angular repository README",
+        "url": "https://raw.githubusercontent.com/angular/angular/main/README.md"
+      }
+    ],
+    "meta": {
+      "first_release": "2016-09-14",
+      "maintenance_status": "active",
+      "license": "MIT",
+      "primary_language": "TypeScript",
+      "official_url": "https://angular.dev/",
+      "documentation_url": "https://angular.dev/",
+      "repository_url": "https://github.com/angular/angular",
+      "deployment_models": [
+        "browser bundle",
+        "server-side rendering",
+        "static export"
+      ]
+    },
+    "versions": [
+      {
+        "version": "22.3.2",
+        "released": "2026-12-01",
+        "note": "Latest dist-tag of @angular/core on the npm registry, read on 2026-12-02."
+      }
+    ],
+    "as_of": "2026-12-02",
+    "sources": [
+      {
+        "title": "Angular README",
+        "url": "https://raw.githubusercontent.com/angular/angular/main/README.md",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Wikipedia: Angular (web framework)",
+        "url": "https://en.wikipedia.org/wiki/Angular_(web_framework)",
+        "kind": "wikipedia",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Angular documentation",
+        "url": "https://angular.dev/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "npm registry record for @angular/core",
+        "url": "https://registry.npmjs.org/@angular%2Fcore",
+        "kind": "other",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "npm registry record for @angular/compiler-cli",
+        "url": "https://registry.npmjs.org/@angular%2Fcompiler-cli",
+        "kind": "other",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "The first-release date is that of Angular 2.0 final per Wikipedia; AngularJS (the predecessor) is a different project and is not counted.",
+      "The signal-based example was not compiled against version 22 this session.",
+      "The statement that zone.js drives change detection in many apps is general knowledge, not read from a fetched page."
+    ]
+  },
+  {
+    "slug": "solidjs",
+    "name": "SolidJS",
+    "category": "frontend",
+    "subcategory": "UI library",
+    "summary": "A declarative JavaScript UI library that compiles templates to real DOM operations and updates them through fine-grained reactivity rather than a virtual DOM.",
+    "description": "Solid is a declarative JavaScript library for building user interfaces. Its README states that, instead of a virtual DOM, it compiles templates to real DOM nodes and updates them with fine-grained reactivity: you declare state, and when it changes only the code that depends on it re-runs. A component body runs once to set up the view, rather than on every update as in React, so values that change over time are read through signal functions. Solid uses JSX for templates, so React developers find the syntax familiar even though the execution model differs.",
+    "origin_history": "The npm package solid-js was created on 2018-04-25, and version 1.0.0 was published on 2021-06-28 according to the registry history. The project is maintained under the solidjs organisation on GitHub. The current registry release is the 2.x line, whose README imports render from @solidjs/web rather than solid-js. Further biography of the project was not verified this session.",
+    "core_concepts": [
+      {
+        "term": "Signal",
+        "explanation": "A reactive value created with createSignal; reading it inside a tracking scope subscribes that scope to changes."
+      },
+      {
+        "term": "Fine-grained reactivity",
+        "explanation": "Only the specific expressions that depend on changed state are re-run, not the whole component."
+      },
+      {
+        "term": "Run-once components",
+        "explanation": "A component function executes a single time to build the view; updates flow through signals."
+      },
+      {
+        "term": "JSX templates",
+        "explanation": "Markup is written in JSX and compiled to DOM-creating code."
+      },
+      {
+        "term": "Compiler-assisted rendering",
+        "explanation": "A build-time transform wraps dynamic expressions so they update independently."
+      }
+    ],
+    "architecture": "The solid-js package depends on seroval and seroval-plugins for serialising data during server rendering and on @solidjs/signals for its reactive core, as listed in its npm manifest. The README shows rendering through the separate @solidjs/web package in the 2.x line. A build-time transform handles JSX, and server rendering is supported by the same libraries.",
+    "how_it_works": "A build step compiles JSX into code that creates real DOM nodes once. Each dynamic expression in the template is wrapped so that it reads signals inside a tracking scope. When a signal is written, only the scopes that read it are re-run, which writes straight to the affected DOM node. There is no virtual tree to diff, and the component function itself is not called again.",
+    "applications": [
+      "Interactive interfaces where update cost matters",
+      "Server-rendered sites using Solid-based meta-frameworks",
+      "Components embedded in Astro pages",
+      "Teams that like JSX but not re-render-everything semantics"
+    ],
+    "advantages": [
+      "Updates are targeted to the exact DOM nodes that depend on changed state",
+      "JSX syntax familiar to React developers",
+      "No virtual DOM diffing step",
+      "Small core with few dependencies"
+    ],
+    "limitations": [
+      "Destructuring props or reading signals outside tracking scopes breaks reactivity, a common surprise for React users",
+      "Smaller ecosystem and community than React",
+      "The 2.x line changed packages and APIs relative to 1.x, so older material may be out of date",
+      "Needs a compile step for JSX"
+    ],
+    "ecosystem": "Solid works with Vite-based tooling and is supported as a framework in Astro. Meta-frameworks and component kits exist but are community-run. The official documentation site is docs.solidjs.com.",
+    "alternatives": [
+      "react",
+      "svelte",
+      "vue",
+      "preact"
+    ],
+    "example_code": {
+      "language": "tsx",
+      "caption": "Counter from the Solid README: the component body runs once and only the displayed value updates.",
+      "code": "import { createSignal } from \"solid-js\";\nimport { render } from \"@solidjs/web\";\n\nfunction Counter() {\n  const [count, setCount] = createSignal(0);\n  const doubled = () => count() * 2;\n  return <button onClick={() => setCount(c => c + 1)}>{doubled()}</button>;\n}\n\nrender(() => <Counter />, document.getElementById(\"app\")!);"
+    },
+    "configuration_example": null,
+    "learning_resources": [
+      {
+        "title": "Solid documentation",
+        "url": "https://docs.solidjs.com/"
+      },
+      {
+        "title": "Solid repository README",
+        "url": "https://raw.githubusercontent.com/solidjs/solid/main/README.md"
+      }
+    ],
+    "meta": {
+      "first_release": "2018",
+      "maintenance_status": "active",
+      "license": "MIT",
+      "primary_language": null,
+      "official_url": "https://www.solidjs.com/",
+      "documentation_url": "https://docs.solidjs.com/",
+      "repository_url": "https://github.com/solidjs/solid",
+      "deployment_models": [
+        "browser bundle",
+        "server-side rendering",
+        "static export"
+      ]
+    },
+    "versions": [
+      {
+        "version": "2.0.4",
+        "released": "2026-11-25",
+        "note": "Latest dist-tag of solid-js on the npm registry, read on 2026-12-02."
+      }
+    ],
+    "as_of": "2026-12-02",
+    "sources": [
+      {
+        "title": "Solid README",
+        "url": "https://raw.githubusercontent.com/solidjs/solid/main/README.md",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "npm registry record for solid-js",
+        "url": "https://registry.npmjs.org/solid-js",
+        "kind": "other",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Solid documentation",
+        "url": "https://docs.solidjs.com/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "First-release year is the npm package creation date (2018-04-25); an earlier public release was not checked.",
+      "Who created Solid and how it was funded were not verified and are left out.",
+      "Primary implementation language not verified."
+    ]
+  },
+  {
+    "slug": "preact",
+    "name": "Preact",
+    "category": "frontend",
+    "subcategory": "UI library",
+    "summary": "A small virtual-DOM UI library with an API close to React, offering hooks, JSX, and a compatibility layer so many React libraries can run on it.",
+    "description": "Preact describes itself as a fast 4 kB alternative to React with the same modern API. It provides components, hooks, JSX, server-side rendering, and hydration, using a virtual DOM and a diffing algorithm tuned for small size. A compatibility layer, preact/compat, lets many libraries written for React work unchanged when the bundler aliases react and react-dom to it. That makes Preact a common choice where download size matters, for example embedded widgets and pages that are mostly static. It is not a drop-in guarantee: only the documented compatibility surface is supported.",
+    "origin_history": "The npm package preact was created on 2015-09-11. Astro's documentation credits Preact's creator, Jason Miller, with a 2020 post that documented the islands architecture, which Astro later popularised. Detailed history of the project beyond the registry date was not verified this session.",
+    "core_concepts": [
+      {
+        "term": "Virtual DOM",
+        "explanation": "Components return a lightweight tree that Preact diffs against the previous tree to update the DOM."
+      },
+      {
+        "term": "Hooks",
+        "explanation": "Functions such as useState and useEffect, imported from preact/hooks, add state and effects to function components."
+      },
+      {
+        "term": "JSX",
+        "explanation": "Markup inside JavaScript, compiled to calls that create Preact elements."
+      },
+      {
+        "term": "preact/compat",
+        "explanation": "A compatibility layer that mirrors much of the React API so React libraries can be aliased onto Preact."
+      },
+      {
+        "term": "Pluggable scheduler",
+        "explanation": "Rendering can be asynchronous and the scheduler that batches updates can be replaced."
+      }
+    ],
+    "architecture": "The core preact package has no runtime dependencies. Optional parts are separate entry points of the same package, such as preact/hooks for hooks and preact/compat for React compatibility. Server rendering is provided by the preact-render-to-string package, which the preact manifest lists as a peer dependency. The library is meant to be bundled with the application.",
+    "how_it_works": "Components return virtual nodes. When state changes, Preact schedules a re-render, produces a new tree, and diffs it against the old one to apply minimal DOM updates. The scheduler is pluggable and rendering can be asynchronous. For server output, the render-to-string package turns the same tree into HTML, and the client attaches to it during hydration.",
+    "applications": [
+      "Pages and widgets where JavaScript size is a priority",
+      "Progressive enhancement of mostly static sites",
+      "Islands in Astro or similar frameworks",
+      "Swapping into React projects via preact/compat"
+    ],
+    "advantages": [
+      "Very small core library",
+      "Familiar React-style API and hooks",
+      "React ecosystem libraries often work through the compat layer",
+      "Works with Vite and common bundlers"
+    ],
+    "limitations": [
+      "Compatibility with React libraries is partial and must be tested per library",
+      "Does not track every new React feature at the same time",
+      "Smaller community and fewer first-party tools than React",
+      "Aliasing in bundlers and in Node needs deliberate configuration"
+    ],
+    "ecosystem": "The Preact guide recommends starting with Vite. Aliasing react to preact/compat is the usual route for reusing React libraries. Meta-frameworks that support it include Astro as a UI integration. Other tooling is community maintained.",
+    "alternatives": [
+      "react",
+      "solidjs",
+      "svelte"
+    ],
+    "example_code": {
+      "language": "jsx",
+      "caption": "A counter with hooks imported from preact/hooks (written against the Preact 10 API).",
+      "code": "import { render } from 'preact';\nimport { useState } from 'preact/hooks';\n\nfunction Counter() {\n  const [count, setCount] = useState(0);\n  return <button onClick={() => setCount(count + 1)}>Count: {count}</button>;\n}\n\nrender(<Counter />, document.getElementById('app'));"
+    },
+    "configuration_example": {
+      "file": "vite.config.js",
+      "language": "javascript",
+      "caption": "Aliasing React imports to Preact's compatibility layer, as shown in the Preact guide.",
+      "code": "import { defineConfig } from 'vite';\n\nexport default defineConfig({\n  resolve: {\n    alias: {\n      react: 'preact/compat',\n      'react-dom': 'preact/compat',\n      'react/jsx-runtime': 'preact/jsx-runtime',\n    },\n  },\n});"
+    },
+    "learning_resources": [
+      {
+        "title": "Preact website",
+        "url": "https://preactjs.com/"
+      },
+      {
+        "title": "Preact guide: Getting started",
+        "url": "https://preactjs.com/guide/v10/getting-started"
+      }
+    ],
+    "meta": {
+      "first_release": "2015",
+      "maintenance_status": "active",
+      "license": "MIT",
+      "primary_language": null,
+      "official_url": "https://preactjs.com/",
+      "documentation_url": "https://preactjs.com/guide/v10/getting-started",
+      "repository_url": "https://github.com/preactjs/preact",
+      "deployment_models": [
+        "browser bundle",
+        "server-side rendering",
+        "static export"
+      ]
+    },
+    "versions": [
+      {
+        "version": "11.2.0",
+        "released": "2026-11-06",
+        "note": "Latest dist-tag of preact on the npm registry, read on 2026-12-02."
+      }
+    ],
+    "as_of": "2026-12-02",
+    "sources": [
+      {
+        "title": "Preact README",
+        "url": "https://raw.githubusercontent.com/preactjs/preact/main/README.md",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Preact guide: Getting started",
+        "url": "https://preactjs.com/guide/v10/getting-started",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "npm registry record for preact",
+        "url": "https://registry.npmjs.org/preact",
+        "kind": "other",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Astro docs: Islands architecture",
+        "url": "https://raw.githubusercontent.com/withastro/docs/main/src/content/docs/en/concepts/islands.mdx",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "First-release year is the npm package creation date; the original author and first GitHub release were not verified.",
+      "The code snippet follows the v10 guide and was not re-checked against version 11.",
+      "The 4 kB size is the README claim, not a measurement made here.",
+      "The license is read from the npm record, not from the LICENSE file."
+    ]
+  },
+  {
+    "slug": "htmx",
+    "name": "HTMX",
+    "category": "frontend",
+    "subcategory": "hypermedia library",
+    "summary": "A small dependency-free JavaScript library that lets HTML attributes issue HTTP requests and swap the returned HTML fragments into the page, so server-rendered markup can be interactive.",
+    "description": "htmx is a dependency-free, browser-oriented JavaScript library that gives HTML elements the ability to issue AJAX requests, run CSS transitions, and use WebSockets and Server-Sent Events, all through attributes such as hx-get, hx-post, hx-target and hx-swap. The server answers with HTML fragments rather than JSON, and htmx places them into the page. The approach keeps application logic and rendering on the server and treats the browser as a hypertext client, in the spirit of the REST/HATEOAS idea of hypermedia as the engine of application state. It needs no build system: a script tag is enough.",
+    "origin_history": "According to Wikipedia, htmx grew out of intercooler.js, a library Carson Gross created in 2013, and was created as an improved version that does not depend on jQuery; version 1.0.0 was released in November 2020. The htmx documentation points intercooler users to a migration guide. htmx joined the first cohort of the GitHub Accelerator in 2023, per Wikipedia.",
+    "core_concepts": [
+      {
+        "term": "Request attributes",
+        "explanation": "hx-get, hx-post and related attributes tell an element which URL to request and with which method."
+      },
+      {
+        "term": "Swap and target",
+        "explanation": "hx-target picks the element to update and hx-swap says how the returned HTML is inserted."
+      },
+      {
+        "term": "Hypermedia responses",
+        "explanation": "The server returns HTML fragments, not data, so rendering stays on the server."
+      },
+      {
+        "term": "Triggers",
+        "explanation": "hx-trigger chooses the event, such as click, change, or a timer, that fires the request."
+      },
+      {
+        "term": "Extensions",
+        "explanation": "Optional add-ons extend the core, for example for WebSockets, SSE, and DOM morphing."
+      }
+    ],
+    "architecture": "htmx is a single JavaScript file, around 14 kB minified and gzipped according to its README, loaded with a script tag or from npm. It attaches behaviour by scanning the DOM for hx-* attributes and listening for the specified events. There is no component tree or client-side state store; the DOM and the server responses are the state. Extensions live in separate files and are enabled with attributes.",
+    "how_it_works": "When a trigger event occurs on an element carrying hx-* attributes, htmx sends an HTTP request using the chosen method, includes the enclosing form values, and receives an HTML response. It then swaps that HTML into the target element using the selected strategy, optionally with CSS transitions or the View Transitions API, and processes new hx-* attributes in the inserted content. Request and response metadata travel in HTTP headers so the server can tell an htmx request from a full page load.",
+    "applications": [
+      "Adding partial page updates to server-rendered applications",
+      "Forms with inline validation and search-as-you-type",
+      "Admin interfaces and dashboards backed by a template engine",
+      "Progressive enhancement of existing multi-page sites"
+    ],
+    "advantages": [
+      "No build step and no dependencies",
+      "Works with any backend that can return HTML",
+      "Small API surface expressed directly in markup",
+      "Keeps one source of truth for rendering on the server"
+    ],
+    "limitations": [
+      "Rich client-side interactions, offline use, and optimistic UI need extra code or another library",
+      "Server must render and return fragments for every interaction, increasing request volume",
+      "Logic spread across attributes can be harder to test than functions",
+      "Fewer conventions for large application structure than a component framework"
+    ],
+    "ecosystem": "htmx is backend-agnostic and is used with template engines in many languages. The documentation lists extensions, including an Alpine-morph extension that is described as playing well with Alpine.js. Teams commonly pair it with small helpers for client-only behaviour; that pairing is community convention.",
+    "alternatives": [
+      "react",
+      "alpinejs",
+      "vue"
+    ],
+    "example_code": {
+      "language": "html",
+      "caption": "A button that posts to the server and swaps the HTML reply into a target element.",
+      "code": "<button hx-post=\"/clicked\" hx-target=\"#result\" hx-swap=\"innerHTML\">\n  Click me\n</button>\n<div id=\"result\"></div>"
+    },
+    "configuration_example": {
+      "file": "index.html",
+      "language": "html",
+      "caption": "Including htmx from a CDN with a script tag (version from the npm registry).",
+      "code": "<script src=\"https://cdn.jsdelivr.net/npm/htmx.org@2.0.11/dist/htmx.min.js\"></script>"
+    },
+    "learning_resources": [
+      {
+        "title": "htmx documentation",
+        "url": "https://htmx.org/docs/"
+      },
+      {
+        "title": "htmx home page",
+        "url": "https://htmx.org/"
+      }
+    ],
+    "meta": {
+      "first_release": "2020-11-24",
+      "maintenance_status": "active",
+      "license": "0BSD",
+      "primary_language": "JavaScript",
+      "official_url": "https://htmx.org/",
+      "documentation_url": "https://htmx.org/docs/",
+      "repository_url": "https://github.com/bigskysoftware/htmx",
+      "deployment_models": [
+        "browser script",
+        "static asset"
+      ]
+    },
+    "versions": [
+      {
+        "version": "2.0.11",
+        "released": "2026-09-22",
+        "note": "Latest dist-tag of htmx.org on the npm registry, read on 2026-12-02."
+      }
+    ],
+    "as_of": "2026-12-02",
+    "sources": [
+      {
+        "title": "htmx README",
+        "url": "https://raw.githubusercontent.com/bigskysoftware/htmx/master/README.md",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "htmx documentation",
+        "url": "https://htmx.org/docs/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "htmx LICENSE (Zero-Clause BSD)",
+        "url": "https://raw.githubusercontent.com/bigskysoftware/htmx/master/LICENSE",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Wikipedia: Htmx",
+        "url": "https://en.wikipedia.org/wiki/Htmx",
+        "kind": "wikipedia",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "npm registry record for htmx.org",
+        "url": "https://registry.npmjs.org/htmx.org",
+        "kind": "other",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "First-release date is that of v1.0.0 per Wikipedia; intercooler.js is an earlier project and is not counted.",
+      "Whether the documentation page for the 2.0.11 release itself was re-read was not checked beyond the docs index."
+    ]
+  },
+  {
+    "slug": "alpinejs",
+    "name": "Alpine.js",
+    "category": "frontend",
+    "subcategory": "lightweight JavaScript framework",
+    "summary": "A minimal JavaScript framework for composing behaviour directly in HTML markup with attributes like x-data and x-show, loaded by a script tag.",
+    "description": "Alpine.js is described on its home page as a rugged, minimal tool for composing behaviour directly in your markup, and compared to jQuery for the modern web. You add a script tag, then write attributes on ordinary HTML elements: x-data declares local reactive state, x-show and x-if toggle elements, @click and x-on attach events, and x-text or x-bind update content and attributes. Its reactivity comes from the @vue/reactivity package. It suits pages rendered by a server where a few elements need small interactions, without adopting a component framework and a build pipeline.",
+    "origin_history": "The npm package alpinejs was created on 2019-12-18 and version 3.0.0 was published on 2021-06-11 according to the registry history. The README points to a v2.8.2 branch for older documentation. Who created it and why was not verified in a fetched source and is left out here.",
+    "core_concepts": [
+      {
+        "term": "x-data",
+        "explanation": "Declares a scope of reactive state on an element; child elements can read and modify it."
+      },
+      {
+        "term": "Directives",
+        "explanation": "Attributes such as x-show, x-bind, x-on and x-for connect markup to state."
+      },
+      {
+        "term": "Magic properties",
+        "explanation": "Built-in helpers like $refs and $el give access to elements from expressions."
+      },
+      {
+        "term": "Plugins",
+        "explanation": "Separate packages add features such as collapse animations, focus management, and history binding."
+      },
+      {
+        "term": "Reactivity",
+        "explanation": "State changes are tracked and the affected directives re-evaluate."
+      }
+    ],
+    "architecture": "Alpine is a monorepo of npm workspace packages: the main alpinejs package, optional plugins (collapse, focus, history, and others), a CSP-safe build, and the docs. The core depends on @vue/reactivity for its reactive state, as seen in the npm manifest. It runs in the browser, started by a script tag or imported from npm.",
+    "how_it_works": "On load Alpine scans the document for x-data attributes and initialises a reactive scope for each one. Directives inside the scope are evaluated as expressions against that state; when the state changes, the directives that read it are re-evaluated and update the DOM. Alpine observes the DOM so elements added later, for example by htmx, are initialised as well.",
+    "applications": [
+      "Dropdowns, modals, tabs and toggles on server-rendered pages",
+      "Small interactive islands without a build step",
+      "Companion to a hypermedia library for client-only state",
+      "Prototypes and static sites"
+    ],
+    "advantages": [
+      "No build step required: one script tag",
+      "Behaviour is written next to the markup it affects",
+      "Small API of attributes, properties and methods",
+      "Reuses a well-known reactivity engine"
+    ],
+    "limitations": [
+      "Expressions in attributes become hard to read and test as logic grows",
+      "Not designed to manage the state of a large single-page application",
+      "The standard build evaluates strings as code, so a stricter CSP needs the separate CSP build",
+      "Fewer structuring conventions than a full component framework"
+    ],
+    "ecosystem": "The official plugins (collapse, focus, history and others) live in the same repository. Alpine is often used with server-side frameworks and with htmx; that pairing is a community convention. Third-party component collections exist but were not reviewed.",
+    "alternatives": [
+      "htmx",
+      "vue",
+      "react"
+    ],
+    "example_code": {
+      "language": "html",
+      "caption": "A toggle using x-data, a click handler, and x-show.",
+      "code": "<div x-data=\"{ open: false }\">\n  <button @click=\"open = !open\">Toggle</button>\n  <p x-show=\"open\">Now you see me.</p>\n</div>"
+    },
+    "configuration_example": {
+      "file": "index.html",
+      "language": "html",
+      "caption": "Loading Alpine from a CDN with a deferred script tag, as in the Alpine start guide (pin an exact version in practice).",
+      "code": "<script defer src=\"https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js\"></script>"
+    },
+    "learning_resources": [
+      {
+        "title": "Alpine.js home page",
+        "url": "https://alpinejs.dev/"
+      },
+      {
+        "title": "Alpine.js: Start here",
+        "url": "https://alpinejs.dev/start-here"
+      }
+    ],
+    "meta": {
+      "first_release": "2019",
+      "maintenance_status": "active",
+      "license": "MIT",
+      "primary_language": "JavaScript",
+      "official_url": "https://alpinejs.dev/",
+      "documentation_url": "https://alpinejs.dev/start-here",
+      "repository_url": "https://github.com/alpinejs/alpine",
+      "deployment_models": [
+        "browser script",
+        "browser bundle"
+      ]
+    },
+    "versions": [
+      {
+        "version": "3.17.6",
+        "released": "2026-12-01",
+        "note": "Latest dist-tag of alpinejs on the npm registry, read on 2026-12-02."
+      }
+    ],
+    "as_of": "2026-12-02",
+    "sources": [
+      {
+        "title": "Alpine.js home page",
+        "url": "https://alpinejs.dev/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Alpine.js README",
+        "url": "https://raw.githubusercontent.com/alpinejs/alpine/main/README.md",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Alpine.js: Start here",
+        "url": "https://alpinejs.dev/start-here",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "npm registry record for alpinejs",
+        "url": "https://registry.npmjs.org/alpinejs",
+        "kind": "other",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "First-release year is the npm package creation date; the original author and announcement were not verified.",
+      "Primary language JavaScript is inferred from the project being delivered as a browser script.",
+      "The CSP statement is general knowledge from the existence of a separate CSP build listed in the README."
+    ]
+  },
+  {
+    "slug": "sveltekit",
+    "name": "SvelteKit",
+    "category": "frontend",
+    "subcategory": "meta-framework",
+    "summary": "The application framework for Svelte, adding file-based routing, server-side rendering, data loading, and deployment adapters on top of Vite.",
+    "description": "SvelteKit is a framework for developing web applications with Svelte. The official introduction compares it to Next.js for React and Nuxt for Vue. Svelte renders components; SvelteKit adds what a whole application needs: a router that maps files to URLs, server-side rendering, data loading functions that run on the server or in the browser, form handling, build optimisations, and adapters that package the app for a particular host. It is built on Vite, and its deployment adapters cover Node, static hosting, Cloudflare, Netlify, and Vercel.",
+    "origin_history": "Wikipedia reports that SvelteKit was announced in October 2020, entered beta in March 2021, and reached 1.0 in December 2022; the npm registry shows the first package creation on 2020-10-14 and version 1.0.0 on 2022-12-14. The repository LICENSE credits copyright to Fred K. Schott (2021) and the repository contributors (2020).",
+    "core_concepts": [
+      {
+        "term": "File-based routing",
+        "explanation": "Directories under src/routes become URLs; special files such as +page.svelte and +page.server.js define pages and their data."
+      },
+      {
+        "term": "Load functions",
+        "explanation": "Functions that fetch the data for a page, run on the server or the client, and pass it to the component."
+      },
+      {
+        "term": "Adapters",
+        "explanation": "Build-time packages that turn the app into output for a given platform, such as Node or static files."
+      },
+      {
+        "term": "Rendering modes",
+        "explanation": "Pages can be server-rendered, prerendered at build time, or client-rendered."
+      },
+      {
+        "term": "Form actions",
+        "explanation": "Server-side handlers that process form submissions and work without client JavaScript."
+      }
+    ],
+    "architecture": "SvelteKit is a Vite-based tool: its package declares svelte, vite and @sveltejs/vite-plugin-svelte as peer dependencies. The repository is a monorepo with the kit package, official adapters (auto, node, static, cloudflare, netlify, vercel), and helpers such as enhanced-img. At build time the framework produces a client bundle and a server handler, which an adapter then packages for the chosen platform.",
+    "how_it_works": "For each request the server matches the URL against the route tree, runs the relevant load functions to gather data, renders the Svelte components to HTML, and responds. In the browser, the same app hydrates and then takes over navigation, loading only the code and data a new page needs. Form actions handle POST requests on the server. At build time the chosen adapter converts the output into whatever the target host expects.",
+    "applications": [
+      "Full-stack web applications with Svelte",
+      "Content sites with prerendered pages",
+      "Server-rendered apps deployed to Node or serverless platforms",
+      "Static sites built from the same codebase"
+    ],
+    "advantages": [
+      "Routing, data loading and rendering modes in one framework",
+      "Adapters for several hosting targets",
+      "Built on Vite for fast development builds",
+      "Pages can be prerendered, server-rendered, or client-rendered per route"
+    ],
+    "limitations": [
+      "Tied to Svelte, so the component ecosystem is smaller than for React frameworks",
+      "Peer dependency ranges on Svelte, Vite and TypeScript tie upgrades together",
+      "Adapters hide platform differences only partly; platform-specific features still need care",
+      "Smaller community resources than Next.js"
+    ],
+    "ecosystem": "The official sv scaffolding tool and the Svelte documentation cover setup. Bits UI provides headless components, and Tailwind CSS installs through its Vite plugin. Hosting is through the adapters in the repository. Additional libraries are community maintained.",
+    "alternatives": [
+      "nextjs",
+      "nuxt",
+      "astro",
+      "remix"
+    ],
+    "example_code": {
+      "language": "javascript",
+      "caption": "A server load function in src/routes/blog/[slug]/+page.server.js; the page component receives the returned object as data.",
+      "code": "// src/routes/blog/[slug]/+page.server.js\nexport function load({ params }) {\n  return {\n    slug: params.slug,\n    title: `Post: ${params.slug}`\n  };\n}"
+    },
+    "configuration_example": {
+      "file": "svelte.config.js",
+      "language": "javascript",
+      "caption": "A minimal config that selects the adapter-auto package.",
+      "code": "import adapter from '@sveltejs/adapter-auto';\n\nexport default {\n  kit: {\n    adapter: adapter()\n  }\n};"
+    },
+    "learning_resources": [
+      {
+        "title": "SvelteKit documentation: Introduction",
+        "url": "https://raw.githubusercontent.com/sveltejs/kit/main/documentation/docs/10-getting-started/10-introduction.md"
+      },
+      {
+        "title": "SvelteKit repository README",
+        "url": "https://raw.githubusercontent.com/sveltejs/kit/main/README.md"
+      }
+    ],
+    "meta": {
+      "first_release": "2020-10",
+      "maintenance_status": "active",
+      "license": "MIT",
+      "primary_language": null,
+      "official_url": "https://svelte.dev/docs/kit/introduction",
+      "documentation_url": "https://svelte.dev/docs/kit/introduction",
+      "repository_url": "https://github.com/sveltejs/kit",
+      "deployment_models": [
+        "Node server",
+        "static hosting",
+        "serverless platforms",
+        "edge platforms"
+      ]
+    },
+    "versions": [
+      {
+        "version": "3.4.1",
+        "released": "2026-11-25",
+        "note": "Latest dist-tag of @sveltejs/kit on the npm registry, read on 2026-12-02."
+      }
+    ],
+    "as_of": "2026-12-02",
+    "sources": [
+      {
+        "title": "SvelteKit documentation: Introduction",
+        "url": "https://raw.githubusercontent.com/sveltejs/kit/main/documentation/docs/10-getting-started/10-introduction.md",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "SvelteKit README",
+        "url": "https://raw.githubusercontent.com/sveltejs/kit/main/README.md",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "SvelteKit LICENSE",
+        "url": "https://raw.githubusercontent.com/sveltejs/kit/main/LICENSE",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Wikipedia: Svelte (history section)",
+        "url": "https://en.wikipedia.org/wiki/Svelte",
+        "kind": "wikipedia",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "npm registry record for @sveltejs/kit",
+        "url": "https://registry.npmjs.org/@sveltejs%2Fkit",
+        "kind": "other",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "The announcement date comes from Wikipedia; the registry creation date (2020-10-14) is consistent with it.",
+      "Primary language not verified.",
+      "Code snippets follow the documented file conventions but were not run this session."
+    ]
+  },
+  {
+    "slug": "nextjs",
+    "name": "Next.js",
+    "category": "frontend",
+    "subcategory": "React meta-framework",
+    "summary": "A full-stack web framework from Vercel built on React, with file-based routing, server and static rendering, and a Rust-based build toolchain.",
+    "description": "Next.js is an open-source full-stack web framework created by Vercel. The package README says it lets you create full-stack web applications by extending the latest React features and integrating Rust-based JavaScript tooling. It adds to React the parts a production site needs: a file-system router (the App Router), server rendering of components, static generation, data fetching on the server, API-style route handlers, image and font handling, and a CLI with a development server. React itself is a peer dependency of the next package. Applications can be deployed to Vercel, to any Node.js host, or to other platforms through adapters.",
+    "origin_history": "Version 1.0.0 of Next.js was published on 2016-10-25 according to the npm registry and Wikipedia. Vercel owns the copyright and trademarks and leads its open-source development, per Wikipedia. The project's documentation notes that the default create-next-app setup enables TypeScript, Tailwind CSS, ESLint, the App Router and Turbopack.",
+    "core_concepts": [
+      {
+        "term": "App Router",
+        "explanation": "A routing system where folders under app/ map to URLs and special files define pages, layouts, and loading states."
+      },
+      {
+        "term": "Server Components",
+        "explanation": "React components that render on the server by default, so their code does not ship to the browser."
+      },
+      {
+        "term": "Rendering modes",
+        "explanation": "Static, dynamic (per request), and streamed rendering can be chosen per route."
+      },
+      {
+        "term": "Route Handlers",
+        "explanation": "Functions in the app directory that answer HTTP requests, used for API endpoints."
+      },
+      {
+        "term": "Turbopack",
+        "explanation": "The Rust-based bundler used by default in new projects for development and builds."
+      }
+    ],
+    "architecture": "The next package depends on @next/env, postcss, styled-jsx, @swc/helpers and others, and lists react and react-dom as peer dependencies; sass, Playwright, and OpenTelemetry are optional peers. The framework combines a compile step (SWC and Turbopack), a Node.js-based server runtime, and a client runtime built on React. The documented minimum Node.js version is 20.9. Output can be a Node server, static files, or platform-specific bundles.",
+    "how_it_works": "The compiler turns the project's routes into server and client bundles. On a request, the server matches the route, renders Server Components to a React stream, and sends HTML plus a compact description of the component tree. In the browser, React hydrates the interactive Client Components and takes over navigation, fetching only the data and code for the next route. Pages with no dynamic input can be rendered once at build time and served as static files.",
+    "applications": [
+      "Marketing sites and content sites with static and server rendering",
+      "E-commerce and dashboards that mix server data and client interactivity",
+      "Full-stack applications with route handlers",
+      "React applications that need SEO and fast first paint"
+    ],
+    "advantages": [
+      "Integrated routing, rendering, and data fetching on top of React",
+      "Per-route choice of static or dynamic rendering",
+      "Good default tooling: TypeScript, ESLint, Tailwind and Turbopack in the starter",
+      "Large community and documentation"
+    ],
+    "limitations": [
+      "Tied to React and to the framework's own conventions, which change between major versions",
+      "Server and client component boundaries add complexity",
+      "Self-hosting needs a Node.js server or an adapter; some platform features work best on Vercel",
+      "The framework surface and build behaviour are large and not easy to inspect"
+    ],
+    "ecosystem": "create-next-app scaffolds projects. Tailwind CSS and Sass are common styling options, shadcn/ui and Radix UI are common component layers, and Vercel is the vendor's hosting platform. The deploying guide describes verified adapters (Vercel and Bun) and says Cloudflare and Netlify offer their own integrations. Which libraries teams add is community convention.",
+    "alternatives": [
+      "remix",
+      "nuxt",
+      "sveltekit",
+      "astro"
+    ],
+    "example_code": {
+      "language": "tsx",
+      "caption": "An async Server Component page in the App Router (app/page.tsx) that fetches data on the server.",
+      "code": "export default async function Page() {\n  const res = await fetch('https://example.com/api/posts');\n  const posts: { id: number; title: string }[] = await res.json();\n\n  return (\n    <ul>\n      {posts.map((p) => (\n        <li key={p.id}>{p.title}</li>\n      ))}\n    </ul>\n  );\n}"
+    },
+    "configuration_example": {
+      "file": "next.config.ts",
+      "language": "typescript",
+      "caption": "A minimal typed Next.js configuration file.",
+      "code": "import type { NextConfig } from 'next';\n\nconst nextConfig: NextConfig = {\n  reactStrictMode: true,\n};\n\nexport default nextConfig;"
+    },
+    "learning_resources": [
+      {
+        "title": "Next.js documentation",
+        "url": "https://nextjs.org/docs"
+      },
+      {
+        "title": "Next.js: Installation",
+        "url": "https://nextjs.org/docs/app/getting-started/installation"
+      },
+      {
+        "title": "Next.js: Deploying",
+        "url": "https://nextjs.org/docs/app/getting-started/deploying"
+      }
+    ],
+    "meta": {
+      "first_release": "2016-10-25",
+      "maintenance_status": "active",
+      "license": "MIT",
+      "primary_language": null,
+      "official_url": "https://nextjs.org/",
+      "documentation_url": "https://nextjs.org/docs",
+      "repository_url": "https://github.com/vercel/next.js",
+      "deployment_models": [
+        "Node server",
+        "static export",
+        "serverless platforms",
+        "Vercel"
+      ]
+    },
+    "versions": [
+      {
+        "version": "16.4.6",
+        "released": "2026-11-09",
+        "note": "Latest dist-tag of next on the npm registry, read on 2026-12-02."
+      }
+    ],
+    "as_of": "2026-12-02",
+    "sources": [
+      {
+        "title": "Next.js package README",
+        "url": "https://raw.githubusercontent.com/vercel/next.js/canary/packages/next/README.md",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Next.js: Installation",
+        "url": "https://nextjs.org/docs/app/getting-started/installation",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Next.js: Deploying",
+        "url": "https://nextjs.org/docs/app/getting-started/deploying",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Wikipedia: Next.js",
+        "url": "https://en.wikipedia.org/wiki/Next.js",
+        "kind": "wikipedia",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "npm registry record for next",
+        "url": "https://registry.npmjs.org/next",
+        "kind": "other",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "Primary implementation language not verified (Rust tooling is mentioned by the README but the split was not checked).",
+      "Code snippets follow documented conventions but were not run this session."
+    ]
+  },
+  {
+    "slug": "nuxt",
+    "name": "Nuxt",
+    "category": "frontend",
+    "subcategory": "Vue meta-framework",
+    "summary": "A free, open-source full-stack framework for Vue.js with file-based routing, server-side and hybrid rendering, auto-imports, and a server directory.",
+    "description": "Nuxt is a free and open-source framework for creating type-safe, performant, production-grade full-stack web applications and websites with Vue.js. Its README lists server-side rendering, static site generation, hybrid and edge-side rendering, automatic routing with code splitting, data fetching, auto-imports of components and composables, TypeScript with zero configuration, and a server/ directory for backend code. The project also offers a module system with hundreds of modules and deployment targets for many hosting platforms. Wikipedia describes Nuxt as based on Vue.js, Nitro, and Vite and as inspired by Next.js.",
+    "origin_history": "The first public release (0.0.1) of the nuxt package appeared on npm on 2016-10-26, and Wikipedia credits Alexandre Chopin, Sebastien Chopin, and Pooya Parsa as authors. Wikipedia says Nuxt was inspired by Next.js. The current registry release is the 4.x line.",
+    "core_concepts": [
+      {
+        "term": "File-based routing",
+        "explanation": "Files in the pages/ directory become routes without manual registration."
+      },
+      {
+        "term": "Universal rendering",
+        "explanation": "Pages render on the server for the first load and then hydrate into a client-side Vue app."
+      },
+      {
+        "term": "Auto-imports",
+        "explanation": "Components, composables and utilities are imported automatically where they are used."
+      },
+      {
+        "term": "server/ directory",
+        "explanation": "API routes and server middleware live in the project and are served by the same app."
+      },
+      {
+        "term": "Modules",
+        "explanation": "Extensions that add features to the build and runtime, with a public module catalogue."
+      }
+    ],
+    "architecture": "The nuxt package depends on vue and vue-router, on @nuxt/vite-builder for bundling, and on @nuxt/nitro-server for the server runtime, among many smaller utilities, as listed in its manifest. Nitro produces the deployable server output for different hosts. Vite is the default builder. The framework scans the project directories at build time to generate the route table, imports, and types.",
+    "how_it_works": "During development and build, Nuxt scans pages, components, composables and the server directory and generates the code that wires them together. A request is handled by the Nitro server, which renders the Vue application to HTML, including data fetched by composables such as useFetch, and sends it with the state needed to hydrate. In the browser the page becomes a Vue single-page app. Route rules can switch pages between server, static and hybrid modes.",
+    "applications": [
+      "Server-rendered Vue applications and marketing sites",
+      "Static sites generated from content",
+      "Full-stack apps using the server directory",
+      "Edge-deployed applications"
+    ],
+    "advantages": [
+      "Conventions remove routing and import boilerplate",
+      "Several rendering modes from one codebase",
+      "TypeScript support without extra setup",
+      "Module ecosystem for common integrations"
+    ],
+    "limitations": [
+      "Conventions and auto-imports make behaviour harder to trace for newcomers",
+      "Tied to Vue and to Nuxt's own abstractions",
+      "Major upgrades have changed project structure and module compatibility",
+      "Build tooling is a deep stack (Vite, Nitro and others)"
+    ],
+    "ecosystem": "The create command (npm create nuxt@latest) scaffolds a project, and the Nuxt site lists modules and deployment guides. Tailwind CSS installs through its Vite plugin. Third-party modules are community maintained.",
+    "alternatives": [
+      "nextjs",
+      "sveltekit",
+      "astro",
+      "remix"
+    ],
+    "example_code": {
+      "language": "vue",
+      "caption": "A page that loads data with the useFetch composable, auto-imported by Nuxt.",
+      "code": "<script setup>\nconst { data: posts } = await useFetch('/api/posts')\n</script>\n\n<template>\n  <ul>\n    <li v-for=\"post in posts\" :key=\"post.id\">{{ post.title }}</li>\n  </ul>\n</template>"
+    },
+    "configuration_example": {
+      "file": "nuxt.config.ts",
+      "language": "typescript",
+      "caption": "The Nuxt configuration entry point.",
+      "code": "export default defineNuxtConfig({\n  devtools: { enabled: true },\n})"
+    },
+    "learning_resources": [
+      {
+        "title": "Nuxt documentation",
+        "url": "https://nuxt.com/docs"
+      },
+      {
+        "title": "Nuxt home page",
+        "url": "https://nuxt.com/"
+      }
+    ],
+    "meta": {
+      "first_release": "2016-10-26",
+      "maintenance_status": "active",
+      "license": "MIT",
+      "primary_language": "TypeScript",
+      "official_url": "https://nuxt.com/",
+      "documentation_url": "https://nuxt.com/docs",
+      "repository_url": "https://github.com/nuxt/nuxt",
+      "deployment_models": [
+        "Node server",
+        "static export",
+        "serverless platforms",
+        "edge platforms"
+      ]
+    },
+    "versions": [
+      {
+        "version": "4.7.1",
+        "released": "2026-11-30",
+        "note": "Latest dist-tag of nuxt on the npm registry, read on 2026-12-02."
+      }
+    ],
+    "as_of": "2026-12-02",
+    "sources": [
+      {
+        "title": "Nuxt README",
+        "url": "https://raw.githubusercontent.com/nuxt/nuxt/main/README.md",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Wikipedia: Nuxt",
+        "url": "https://en.wikipedia.org/wiki/Nuxt",
+        "kind": "wikipedia",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "npm registry record for nuxt",
+        "url": "https://registry.npmjs.org/nuxt",
+        "kind": "other",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Nuxt documentation",
+        "url": "https://nuxt.com/docs",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "Primary language TypeScript is from memory of the repository; not read from a fetched file.",
+      "The license MIT is from the npm record and Wikipedia, not read from the LICENSE file.",
+      "Code snippets follow the documented conventions but were not run this session."
+    ]
+  },
+  {
+    "slug": "remix",
+    "name": "Remix",
+    "category": "frontend",
+    "subcategory": "full-stack web framework",
+    "summary": "A TypeScript full-stack framework built on web-standard Request and Response objects. Earlier versions were React-based; the current registry release is a rebuilt Remix 3 with its own router and component packages.",
+    "description": "Remix is described by its repository as a full-stack TypeScript framework for building web applications, used by Shopify for many production applications. The current design principles stress building on Web APIs: the router accepts a standard Request and returns a Response, and a server adapter connects it to Node.js or other runtimes. A new app has a single runtime dependency, the remix package, which exposes sub-paths such as remix/router and remix/component. The older Remix 1 and 2 releases, published as @remix-run packages, were built around React and React Router, so material written before the 3.x line describes a different architecture.",
+    "origin_history": "The @remix-run/react package was created on the npm registry on 2021-11-17, the remix package on npm has a 2.0.0 release dated 2023-09-15, and the last @remix-run/react release on the registry is 2.17.5 (2026-06-01). The remix package then published 3.0.0 alpha builds starting in January 2026 and 3.0.0 on 2026-10-01. The repository points to a post titled \"Wake up, Remix!\" for the ideas behind the redesign. Details of how and why the project changed direction were not verified beyond these dates.",
+    "core_concepts": [
+      {
+        "term": "Fetch-based router",
+        "explanation": "A router that takes a web Request and returns a Response, so it can run anywhere the Fetch API exists."
+      },
+      {
+        "term": "Route map",
+        "explanation": "A typed object listing named routes and patterns from which controllers and links are derived."
+      },
+      {
+        "term": "Controllers and actions",
+        "explanation": "Plain objects whose action functions handle the requests for a route or group of routes."
+      },
+      {
+        "term": "Middleware",
+        "explanation": "Functions that run before and after actions, for logging, authentication, CORS, compression and so on."
+      },
+      {
+        "term": "Single-package imports",
+        "explanation": "Features are imported as sub-paths of one remix package, such as remix/router and remix/component."
+      }
+    ],
+    "architecture": "The remix package is an umbrella over many smaller packages in the repository, each doing one job: a Fetch router (fetch-router), a component runtime with server rendering and hydration (component), cookie and session helpers, middleware (logger, CORS, CSRF, compression), authentication helpers, a data-table query toolkit with PostgreSQL, MySQL and SQLite implementations, and a CLI. A server adapter, for example a Node fetch server, turns incoming HTTP requests into web Requests for the router. Routes and middleware run directly from source without a bundling step according to the README.",
+    "how_it_works": "The server adapter converts each incoming HTTP request into a standard Request and passes it to the router. The router matches the URL against the route map, runs middleware, and calls the action for that route, which returns a standard Response for HTML, JSON, redirects, files or streams. Because the router only uses Request and Response, it can be tested by calling its fetch method directly, with no special harness.",
+    "applications": [
+      "Full-stack web applications with server-rendered HTML",
+      "HTTP APIs and web services on Fetch-compatible runtimes",
+      "Applications that need authentication, sessions and database access from one package set",
+      "Teams that want to stay close to web standards"
+    ],
+    "advantages": [
+      "Built on standard Request and Response APIs, with portability across Fetch-based runtimes",
+      "One package with focused sub-modules",
+      "Typed route maps",
+      "Few runtime dependencies by design"
+    ],
+    "limitations": [
+      "The 3.x line is a different architecture from Remix 1 and 2, so older guides and libraries do not carry over",
+      "Newer than the React-based releases, so fewer third-party resources exist",
+      "Documentation and tooling for the redesign were only partly reviewed here",
+      "Not a React meta-framework in its current form, which matters for teams relying on React libraries"
+    ],
+    "ecosystem": "The create command is npx remix new. The documentation site is docs.remix.run. Database access through the data-table packages is optional. Compatibility with libraries outside the Remix packages is community convention and was not reviewed.",
+    "alternatives": [
+      "nextjs",
+      "sveltekit",
+      "nuxt"
+    ],
+    "example_code": {
+      "language": "typescript",
+      "caption": "Route map and router from the Remix fetch-router README: a router maps a Request to an action that returns a Response.",
+      "code": "import { route } from 'remix/routes'\nimport { createRouter } from 'remix/router'\n\nlet routes = route({\n  home: '/',\n  about: '/about',\n})\n\nlet router = createRouter()\n\nrouter.map(routes, {\n  actions: {\n    home() { return new Response('Home') },\n    about() { return new Response('About') },\n  },\n})"
+    },
+    "configuration_example": {
+      "file": "terminal",
+      "language": "sh",
+      "caption": "Creating and starting an app, as in the Remix README (requires Node.js 24.3 or later).",
+      "code": "npx remix new my-remix-app\ncd my-remix-app\nnpm i\nnpm run dev"
+    },
+    "learning_resources": [
+      {
+        "title": "Remix documentation: Start here",
+        "url": "https://docs.remix.run/start-here/"
+      },
+      {
+        "title": "Remix home page",
+        "url": "https://remix.run/"
+      },
+      {
+        "title": "Remix repository README",
+        "url": "https://raw.githubusercontent.com/remix-run/remix/main/README.md"
+      }
+    ],
+    "meta": {
+      "first_release": "2021",
+      "maintenance_status": "active",
+      "license": "MIT",
+      "primary_language": "TypeScript",
+      "official_url": "https://remix.run/",
+      "documentation_url": "https://docs.remix.run/start-here/",
+      "repository_url": "https://github.com/remix-run/remix",
+      "deployment_models": [
+        "Node server",
+        "Fetch-compatible runtimes"
+      ]
+    },
+    "versions": [
+      {
+        "version": "3.3.0",
+        "released": "2026-11-19",
+        "note": "Latest dist-tag of the remix package on the npm registry, read on 2026-12-02."
+      },
+      {
+        "version": "3.0.0",
+        "released": "2026-10-01",
+        "note": "First stable release of the remix package in the 3.x line, per the registry time record."
+      },
+      {
+        "version": "2.17.5",
+        "released": "2026-06-01",
+        "note": "Last release of @remix-run/react (the React-based 2.x line) on the registry."
+      }
+    ],
+    "as_of": "2026-12-02",
+    "sources": [
+      {
+        "title": "Remix README",
+        "url": "https://raw.githubusercontent.com/remix-run/remix/main/README.md",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Remix fetch-router README",
+        "url": "https://raw.githubusercontent.com/remix-run/remix/main/packages/fetch-router/README.md",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "npm registry record for remix",
+        "url": "https://registry.npmjs.org/remix",
+        "kind": "other",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "npm registry record for @remix-run/react",
+        "url": "https://registry.npmjs.org/@remix-run%2Freact",
+        "kind": "other",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Remix home page",
+        "url": "https://remix.run/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "First-release year 2021 is the creation date of @remix-run/react on npm; the earliest public Remix release was not otherwise verified.",
+      "How Remix 3 relates to React and to React Router was not verified in a fetched source; the README does not mention React.",
+      "Why the project changed direction was not verified; only the registry dates and package manifests were read.",
+      "The router example is trimmed from the fetch-router README and was not run."
+    ]
+  },
+  {
+    "slug": "tailwindcss",
+    "name": "Tailwind CSS",
+    "category": "frontend",
+    "subcategory": "CSS framework",
+    "summary": "A utility-first CSS framework: it provides small single-purpose classes such as flex, pt-4, and text-center that you compose directly in markup to build any design.",
+    "description": "Tailwind CSS is an open-source CSS framework whose approach is utility-first. Instead of predefined components such as buttons or cards, it generates many small classes that each control one style decision, like padding, colour, or font size, and you combine them in HTML or in component templates. A build step scans your source files for the class names you used and emits only the CSS that is needed. Design values such as colours and spacing come from a theme that you can customise. Version 4 is configured in CSS with an @import \"tailwindcss\" line and integrates with Vite through a plugin.",
+    "origin_history": "The npm package tailwindcss was created on 2017-10-06, version 1.0.0 was published on 2019-05-13, and 4.0.0 on 2025-01-21 according to the registry. Wikipedia credits Adam Wathan, Jonathan Reinink, David Hemphill, and Steve Schoger and names Tailwind Labs as the developer. Wikipedia also contrasts Tailwind with component frameworks such as Bootstrap.",
+    "core_concepts": [
+      {
+        "term": "Utility class",
+        "explanation": "A class that applies a single declaration or small group, such as p-4 or font-bold."
+      },
+      {
+        "term": "Variants",
+        "explanation": "Prefixes like hover:, focus:, md: and dark: apply a utility only in a state or at a breakpoint."
+      },
+      {
+        "term": "Theme variables",
+        "explanation": "Design tokens such as colours and spacing are defined once and used by the utilities."
+      },
+      {
+        "term": "Source scanning",
+        "explanation": "The build detects class names in your files and generates only the CSS that is used."
+      },
+      {
+        "term": "Preflight",
+        "explanation": "A base stylesheet that normalises browser defaults."
+      }
+    ],
+    "architecture": "Tailwind v4 is delivered as the tailwindcss package plus integration packages, with @tailwindcss/vite as the Vite plugin described in the installation guide. The package itself lists no runtime dependencies. Configuration lives in your CSS file; a plugin or CLI step produces the final stylesheet. It operates at build time and ships only static CSS to the browser.",
+    "how_it_works": "During the build, Tailwind scans your templates, components and other source files for strings that match its utility patterns, then generates the CSS rules for just those utilities from the theme and any customisations. Variants expand into the corresponding media queries or selectors. The resulting stylesheet is linked in the page like any other CSS, so there is no Tailwind runtime in the browser.",
+    "applications": [
+      "Styling component-based applications in React, Vue, Svelte and others",
+      "Rapid prototyping of layouts directly in markup",
+      "Design systems built on shared theme tokens",
+      "Static sites and server-rendered pages"
+    ],
+    "advantages": [
+      "No need to invent class names or switch between files to style",
+      "Generated CSS stays small because only used utilities are emitted",
+      "Design tokens keep spacing and colours consistent",
+      "Works with any framework that outputs HTML"
+    ],
+    "limitations": [
+      "Long class lists make markup harder to read, especially without a component abstraction",
+      "Requires a build step to scan sources and produce the CSS",
+      "Class names built dynamically by string concatenation are not detected",
+      "Version 4 changed configuration relative to earlier versions, so older guides differ"
+    ],
+    "ecosystem": "Official integration is through the Vite plugin, and the installation guide lists Laravel, SvelteKit, React Router, Nuxt and SolidJS as frameworks it works with. create-next-app enables it by default. The shadcn/ui components are styled with it. Other plugins and component kits are community maintained.",
+    "alternatives": [
+      "bootstrap"
+    ],
+    "example_code": {
+      "language": "html",
+      "caption": "Utility classes composed in markup (the warning box example from Wikipedia).",
+      "code": "<div class=\"m-4 p-4 bg-yellow-200 font-bold rounded-lg\">\n  <p>Please be careful when feeding the birds.</p>\n</div>"
+    },
+    "configuration_example": {
+      "file": "vite.config.ts",
+      "language": "typescript",
+      "caption": "Registering the Tailwind CSS Vite plugin; the CSS entry file then contains the line @import \"tailwindcss\";.",
+      "code": "import { defineConfig } from 'vite'\nimport tailwindcss from '@tailwindcss/vite'\n\nexport default defineConfig({\n  plugins: [\n    tailwindcss(),\n  ],\n})"
+    },
+    "learning_resources": [
+      {
+        "title": "Tailwind CSS documentation",
+        "url": "https://tailwindcss.com/docs"
+      },
+      {
+        "title": "Installing with Vite",
+        "url": "https://tailwindcss.com/docs/installation/using-vite"
+      }
+    ],
+    "meta": {
+      "first_release": "2017",
+      "maintenance_status": "active",
+      "license": "MIT",
+      "primary_language": null,
+      "official_url": "https://tailwindcss.com/",
+      "documentation_url": "https://tailwindcss.com/docs",
+      "repository_url": "https://github.com/tailwindlabs/tailwindcss",
+      "deployment_models": [
+        "build-time tool",
+        "static CSS"
+      ]
+    },
+    "versions": [
+      {
+        "version": "4.3.5",
+        "released": "2026-11-06",
+        "note": "Latest dist-tag of tailwindcss on the npm registry, read on 2026-12-02."
+      },
+      {
+        "version": "4.0.0",
+        "released": "2025-01-21",
+        "note": "First release of the 4.x line per the registry time record."
+      }
+    ],
+    "as_of": "2026-12-02",
+    "sources": [
+      {
+        "title": "Tailwind CSS home page",
+        "url": "https://tailwindcss.com/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Tailwind CSS: Installing with Vite",
+        "url": "https://tailwindcss.com/docs/installation/using-vite",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Tailwind CSS README",
+        "url": "https://raw.githubusercontent.com/tailwindlabs/tailwindcss/main/README.md",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Wikipedia: Tailwind CSS",
+        "url": "https://en.wikipedia.org/wiki/Tailwind_CSS",
+        "kind": "wikipedia",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "npm registry record for tailwindcss",
+        "url": "https://registry.npmjs.org/tailwindcss",
+        "kind": "other",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "First-release year is the npm creation date (2017-10-06); Wikipedia lists v1.0 in May 2019, which agrees with the registry.",
+      "Primary implementation language was not verified.",
+      "The configuration snippet needs the separate @tailwindcss/vite package, whose version was not checked."
+    ]
+  },
+  {
+    "slug": "sass",
+    "name": "Sass",
+    "category": "frontend",
+    "subcategory": "CSS preprocessor",
+    "summary": "A CSS extension language that adds variables, nesting, mixins, modules, and functions and compiles to plain CSS. Dart Sass is the primary implementation.",
+    "description": "Sass describes itself as a CSS extension language. A stylesheet is written in the SCSS syntax (a superset of CSS) or the older indented syntax, and a compiler turns it into ordinary CSS the browser understands. Sass adds variables, nested rules, mixins, functions, and a module system for splitting styles across files. Because every valid CSS file is valid SCSS, existing stylesheets can be adopted gradually. The Sass site lists Dart Sass as the current implementation; LibSass and Ruby Sass are marked as no longer maintained.",
+    "origin_history": "Wikipedia says Sass was initially designed by Hampton Catlin and developed by Natalie Weizenbaum, and gives the original Ruby implementation as dating from 2006. The Sass site states it has been actively supported since 2006 and lists Dart Sass 1.108.2 as the current release, with LibSass and Ruby Sass marked as end-of-life. The npm package sass is Dart Sass compiled to JavaScript.",
+    "core_concepts": [
+      {
+        "term": "Variables",
+        "explanation": "Named values, like colours or sizes, that can be reused across stylesheets."
+      },
+      {
+        "term": "Nesting",
+        "explanation": "Rules can be written inside other rules to mirror the structure of the markup."
+      },
+      {
+        "term": "Mixins",
+        "explanation": "Reusable blocks of declarations that can take arguments and be included where needed."
+      },
+      {
+        "term": "Modules",
+        "explanation": "The @use rule loads other stylesheets with a namespace instead of global imports."
+      },
+      {
+        "term": "SCSS syntax",
+        "explanation": "A CSS-compatible syntax: every valid CSS file is also valid SCSS."
+      }
+    ],
+    "architecture": "Dart Sass is the reference compiler. It is available as a standalone command-line tool, as a Dart library, and, through the sass npm package, as pure JavaScript; the npm manifest lists chokidar, immutable, and source-map-js as dependencies. A separate embedded variant wraps the native executable. Build tools and bundlers call the compiler as a library and then handle the resulting CSS.",
+    "how_it_works": "The compiler parses the stylesheet, evaluates variables, mixins, functions, and control directives, resolves @use and @forward modules, and writes the resulting plain CSS with an optional source map. This happens at build time; browsers never see Sass syntax. Watch mode recompiles when source files change.",
+    "applications": [
+      "Organising large stylesheets into modules and partials",
+      "Theming systems driven by variables",
+      "Frameworks that ship their source in Sass, such as Bootstrap",
+      "Projects that need functions and loops when generating CSS"
+    ],
+    "advantages": [
+      "CSS superset syntax allows gradual adoption",
+      "Mature and stable, with multi-year support",
+      "Modules and mixins reduce duplication",
+      "Supported out of the box by many build tools when the sass package is installed"
+    ],
+    "limitations": [
+      "Adds a compile step that plain CSS does not need",
+      "Native CSS now has nesting and custom properties, which overlap some of its original benefits",
+      "Deeply nested selectors can produce overly specific CSS",
+      "Older global functions and @import are being replaced by the module system, so older code needs updating"
+    ],
+    "ecosystem": "Vite treats Sass as a built-in CSS pre-processor when the sass package is installed, and Next.js lists sass as an optional peer dependency. Bootstrap is cited on the Sass site as a framework built with it. Other mixin libraries are community maintained.",
+    "alternatives": [],
+    "example_code": {
+      "language": "scss",
+      "caption": "Variables, a mixin, and nesting in SCSS.",
+      "code": "$brand: #3b6ea5;\n\n@mixin card($pad: 1rem) {\n  padding: $pad;\n  border: 1px solid $brand;\n  border-radius: 4px;\n}\n\n.panel {\n  @include card(1.5rem);\n  a { color: $brand; }\n}"
+    },
+    "configuration_example": {
+      "file": "terminal",
+      "language": "sh",
+      "caption": "Installing the sass package and compiling one file with the command-line tool.",
+      "code": "npm install --save-dev sass\nnpx sass input.scss output.css"
+    },
+    "learning_resources": [
+      {
+        "title": "Sass home page",
+        "url": "https://sass-lang.com/"
+      },
+      {
+        "title": "Sass documentation",
+        "url": "https://sass-lang.com/documentation/"
+      }
+    ],
+    "meta": {
+      "first_release": "2006",
+      "maintenance_status": "active",
+      "license": "MIT",
+      "primary_language": "Dart",
+      "official_url": "https://sass-lang.com/",
+      "documentation_url": "https://sass-lang.com/documentation/",
+      "repository_url": "https://github.com/sass/dart-sass",
+      "deployment_models": [
+        "build-time tool",
+        "static CSS"
+      ]
+    },
+    "versions": [
+      {
+        "version": "1.108.2",
+        "released": "2026-11-11",
+        "note": "Latest dist-tag of the sass package (Dart Sass) on the npm registry, read on 2026-12-02."
+      }
+    ],
+    "as_of": "2026-12-02",
+    "sources": [
+      {
+        "title": "Sass home page",
+        "url": "https://sass-lang.com/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Wikipedia: Sass (style sheet language)",
+        "url": "https://en.wikipedia.org/wiki/Sass_(style_sheet_language)",
+        "kind": "wikipedia",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "npm registry record for sass",
+        "url": "https://registry.npmjs.org/sass",
+        "kind": "other",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Vite: CSS pre-processors",
+        "url": "https://vite.dev/guide/features",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "Wikipedia gives 2006-11-28 as the release date in its infobox; only the year is recorded here.",
+      "The command-line usage shown is standard but the CLI page was not fetched."
+    ]
+  },
+  {
+    "slug": "bootstrap",
+    "name": "Bootstrap",
+    "category": "frontend",
+    "subcategory": "CSS component framework",
+    "summary": "A front-end toolkit of ready-made CSS components, a responsive grid, and JavaScript plugins, originally developed at Twitter and delivered as compiled CSS and Sass source.",
+    "description": "Bootstrap is a feature-packed front-end toolkit. It supplies a responsive grid and layout utilities, styled components such as buttons, cards, navbars, modals, and form controls, plus JavaScript plugins for the interactive ones. The quick start needs only a CSS link and a script tag, with no build step. For customisation, the source is written in Sass, so projects can override variables and compile their own build. Version 5.3 added colour modes, and the JavaScript bundle includes Popper for positioning dropdowns, popovers, and tooltips. Unlike utility-first systems, Bootstrap gives you named components with a recognisable default look.",
+    "origin_history": "According to Wikipedia, Bootstrap began as Twitter Blueprint, developed by Mark Otto and Jacob Thornton at Twitter in 2010 to bring consistency to internal tools. It was renamed Twitter Bootstrap and released as open source on 19 August 2011. Wikipedia notes it was licensed under Apache 2.0 before version 3.1.0; the current LICENSE is MIT with copyright to The Bootstrap Authors.",
+    "core_concepts": [
+      {
+        "term": "Grid system",
+        "explanation": "A twelve-column responsive layout built from containers, rows, and columns with breakpoints."
+      },
+      {
+        "term": "Components",
+        "explanation": "Pre-styled elements such as buttons, cards, alerts and navbars applied by class name."
+      },
+      {
+        "term": "Utilities",
+        "explanation": "Helper classes for spacing, display, colour, and flex behaviour."
+      },
+      {
+        "term": "Sass variables",
+        "explanation": "Customisation by overriding variables in Sass before compiling."
+      },
+      {
+        "term": "JavaScript plugins",
+        "explanation": "Behaviour for modals, dropdowns, collapse and more, bundled with Popper."
+      }
+    ],
+    "architecture": "The bootstrap npm package ships compiled CSS and JavaScript plus the Sass and JS source, and declares @popperjs/core as a peer dependency. The documentation has dedicated guides for using it with Webpack, Parcel, and Vite. Colour modes and CSS variables sit beside the Sass customisation layer. The JavaScript is delivered as ES modules and as a bundle.",
+    "how_it_works": "A page links the Bootstrap stylesheet and applies class names such as container, row, col-md-6 and btn btn-primary to elements; the stylesheet supplies layout and appearance. Interactive components read data attributes or are driven from JavaScript, and the bundle handles events and positioning. Projects that customise Bootstrap import its Sass partials, override variables, and compile their own CSS.",
+    "applications": [
+      "Quickly assembling responsive admin interfaces and sites",
+      "Prototypes with consistent default styling",
+      "Server-rendered applications that want ready-made components",
+      "Themed sites built by overriding Sass variables"
+    ],
+    "advantages": [
+      "Complete set of documented components and a responsive grid",
+      "Usable with a CDN link and no build step",
+      "Sass source allows deep customisation",
+      "Very widely known, so documentation and examples are plentiful"
+    ],
+    "limitations": [
+      "Default look is recognisable and needs work to feel custom",
+      "Ships more CSS and components than most pages use unless the build is trimmed",
+      "Overriding styles can fight specificity if done outside the Sass variables",
+      "Interactive plugins depend on Popper for some components"
+    ],
+    "ecosystem": "The official documentation includes guides for Webpack, Parcel and Vite, a Sass customisation section, and an Icons section. Many third-party themes and framework wrappers exist and are community maintained.",
+    "alternatives": [
+      "tailwindcss"
+    ],
+    "example_code": {
+      "language": "html",
+      "caption": "A responsive two-column row and a primary button using Bootstrap classes.",
+      "code": "<div class=\"container\">\n  <div class=\"row\">\n    <div class=\"col-md-6\">Left column</div>\n    <div class=\"col-md-6\">\n      <button type=\"button\" class=\"btn btn-primary\">Save</button>\n    </div>\n  </div>\n</div>"
+    },
+    "configuration_example": {
+      "file": "terminal",
+      "language": "sh",
+      "caption": "Installing Bootstrap from npm at the version read from the registry.",
+      "code": "npm install bootstrap@5.3.9"
+    },
+    "learning_resources": [
+      {
+        "title": "Bootstrap documentation: Introduction",
+        "url": "https://getbootstrap.com/docs/5.3/getting-started/introduction/"
+      },
+      {
+        "title": "Bootstrap home page",
+        "url": "https://getbootstrap.com/"
+      }
+    ],
+    "meta": {
+      "first_release": "2011-08-19",
+      "maintenance_status": "active",
+      "license": "MIT",
+      "primary_language": null,
+      "official_url": "https://getbootstrap.com/",
+      "documentation_url": "https://getbootstrap.com/docs/5.3/getting-started/introduction/",
+      "repository_url": "https://github.com/twbs/bootstrap",
+      "deployment_models": [
+        "static CSS and JavaScript",
+        "build-time Sass"
+      ]
+    },
+    "versions": [
+      {
+        "version": "5.3.9",
+        "released": "2026-11-11",
+        "note": "Latest dist-tag of bootstrap on the npm registry, read on 2026-12-02."
+      }
+    ],
+    "as_of": "2026-12-02",
+    "sources": [
+      {
+        "title": "Bootstrap documentation: Introduction",
+        "url": "https://getbootstrap.com/docs/5.3/getting-started/introduction/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Bootstrap LICENSE",
+        "url": "https://raw.githubusercontent.com/twbs/bootstrap/main/LICENSE",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Wikipedia: Bootstrap (front-end framework)",
+        "url": "https://en.wikipedia.org/wiki/Bootstrap_(front-end_framework)",
+        "kind": "wikipedia",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "npm registry record for bootstrap",
+        "url": "https://registry.npmjs.org/bootstrap",
+        "kind": "other",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "The claim that the grid has twelve columns and the component list come from general knowledge of the docs navigation, not a fetched grid page.",
+      "Primary implementation language not verified.",
+      "The ES-module and bundle delivery statement was not checked in the package files."
+    ]
+  },
+  {
+    "slug": "bits-ui",
+    "name": "Bits UI",
+    "category": "frontend",
+    "subcategory": "headless component library",
+    "summary": "A headless, unstyled, accessible component library for Svelte, providing primitives such as dialogs, selects, calendars, and menus to build your own component set.",
+    "description": "Bits UI is a headless component library for Svelte. Its README calls the components flexible, unstyled, and accessible primitives that provide the foundation for your own component library. A headless library supplies behaviour and accessibility (keyboard handling, focus management, ARIA attributes) but no visual styling, so you decide how it looks with plain CSS, Tailwind, or anything else. Components are composed from parts, for example Dialog.Root, Dialog.Trigger and Dialog.Content. The package requires Svelte 5 as a peer dependency. The documentation acknowledges Melt UI, Radix UI, and React Spectrum as influences.",
+    "origin_history": "The npm package bits-ui is recorded as created on 2023-08-17, though the registry also lists versions with earlier dates, so the first release is not certain. The Bits UI documentation says Melt UI inspired its internal architecture, Radix UI inspired its API design, and React Spectrum inspired the date and time components. The README credits Bitworks for the documentation design.",
+    "core_concepts": [
+      {
+        "term": "Headless component",
+        "explanation": "A component that provides behaviour and accessibility without imposing visual styles."
+      },
+      {
+        "term": "Compound parts",
+        "explanation": "Each component is built from named parts, like Root, Trigger, and Content, that you assemble."
+      },
+      {
+        "term": "Bring your own styles",
+        "explanation": "Parts accept classes and attributes so any styling approach can be applied."
+      },
+      {
+        "term": "Child snippet",
+        "explanation": "A Svelte snippet prop that lets you render your own element in place of the default one."
+      },
+      {
+        "term": "Accessibility by default",
+        "explanation": "Roles, keyboard navigation and focus handling are built into each component."
+      }
+    ],
+    "architecture": "Bits UI is an npm package of Svelte components that depends on utility packages such as runed, svelte-toolbelt, tabbable, and Floating UI (@floating-ui/dom and core) for positioning, per its manifest. It declares svelte (5.33 or later) and @internationalized/date as peer dependencies, the latter for date and time components. Each component is exported by name from the bits-ui package.",
+    "how_it_works": "You import a component namespace, such as Dialog, and compose its parts in your Svelte markup. The parts share state through Svelte context: the Root holds open state, the Trigger toggles it, and the Content renders in a portal with focus trapping and Escape handling. Styling is entirely yours, applied through class or data attributes the parts expose.",
+    "applications": [
+      "Building a custom design system for a Svelte app",
+      "Accessible dialogs, menus, selects, and date pickers",
+      "A base for styled component sets in SvelteKit projects",
+      "Replacing hand-written popover and focus logic"
+    ],
+    "advantages": [
+      "Unstyled, so it fits any design language",
+      "Accessibility behaviour is handled by the library",
+      "Broad component set including date and time fields",
+      "Written for Svelte 5 rather than adapted from another framework"
+    ],
+    "limitations": [
+      "Requires Svelte 5 and its newer APIs",
+      "You must write all visual styling yourself",
+      "Smaller community than React-based headless libraries",
+      "API is composed of many parts, which means more markup per component"
+    ],
+    "ecosystem": "It is commonly used inside SvelteKit apps and styled with Tailwind CSS in its own documentation demos. Community component sets built on it exist but were not reviewed. A Figma kit and an LLM-oriented docs page are linked from the site.",
+    "alternatives": [
+      "radix-ui"
+    ],
+    "example_code": {
+      "language": "svelte",
+      "caption": "Dialog parts composed as shown in the Bits UI structure overview.",
+      "code": "<script lang=\"ts\">\n  import { Dialog } from \"bits-ui\";\n</script>\n\n<Dialog.Root>\n  <Dialog.Trigger>Open</Dialog.Trigger>\n  <Dialog.Portal>\n    <Dialog.Overlay />\n    <Dialog.Content>\n      <Dialog.Title>Title</Dialog.Title>\n      <Dialog.Description>Description</Dialog.Description>\n      <Dialog.Close>Close</Dialog.Close>\n    </Dialog.Content>\n  </Dialog.Portal>\n</Dialog.Root>"
+    },
+    "configuration_example": {
+      "file": "terminal",
+      "language": "sh",
+      "caption": "Installing Bits UI next to Svelte 5 (the package lists svelte as a peer dependency).",
+      "code": "npm install bits-ui"
+    },
+    "learning_resources": [
+      {
+        "title": "Bits UI documentation",
+        "url": "https://bits-ui.com/docs/introduction"
+      },
+      {
+        "title": "Bits UI Dialog",
+        "url": "https://bits-ui.com/docs/components/dialog"
+      },
+      {
+        "title": "Bits UI README",
+        "url": "https://raw.githubusercontent.com/huntabyte/bits-ui/main/README.md"
+      }
+    ],
+    "meta": {
+      "first_release": "2023",
+      "maintenance_status": "active",
+      "license": "MIT",
+      "primary_language": null,
+      "official_url": "https://bits-ui.com/",
+      "documentation_url": "https://bits-ui.com/docs/introduction",
+      "repository_url": "https://github.com/huntabyte/bits-ui",
+      "deployment_models": [
+        "npm package bundled into an app"
+      ]
+    },
+    "versions": [
+      {
+        "version": "2.22.0",
+        "released": "2026-11-21",
+        "note": "Latest dist-tag of bits-ui on the npm registry, read on 2026-12-02."
+      }
+    ],
+    "as_of": "2026-12-02",
+    "sources": [
+      {
+        "title": "Bits UI README",
+        "url": "https://raw.githubusercontent.com/huntabyte/bits-ui/main/README.md",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Bits UI documentation: Introduction",
+        "url": "https://bits-ui.com/docs/introduction",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Bits UI documentation: Dialog",
+        "url": "https://bits-ui.com/docs/components/dialog",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "npm registry record for bits-ui",
+        "url": "https://registry.npmjs.org/bits-ui",
+        "kind": "other",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "First-release year 2023 is the npm creation date; the registry also lists earlier-dated versions, so the true first release is not confirmed.",
+      "Primary language not verified.",
+      "The Tailwind usage is inferred from the classes in documentation demos."
+    ]
+  },
+  {
+    "slug": "shadcn-ui",
+    "name": "shadcn/ui",
+    "category": "frontend",
+    "subcategory": "component distribution",
+    "summary": "A set of accessible, customisable UI components that you copy into your own project with a CLI, so you own and edit the component code rather than importing it from a package.",
+    "description": "shadcn/ui describes itself as a set of beautifully designed, accessible components and a code distribution platform, and states that it is not a component library but how you build your own. Instead of installing a package and importing its components, you run a command-line tool that copies the source of each component, for example a button or dialog, into your project, where you edit it freely. The components are styled with Tailwind CSS, and their behaviour in the documented React examples comes from a choice of underlying libraries: the Dialog page offers Base UI, React Aria, or Radix UI variants. The project also defines a registry format for distributing components and blocks.",
+    "origin_history": "The npm package shadcn-ui was created on 2023-04-17, and the repository LICENSE carries copyright to shadcn in 2023. The current CLI package on npm is named shadcn, created 2024-07-09. Who is behind the project beyond the license holder, and the history of its component bases, were not verified here.",
+    "core_concepts": [
+      {
+        "term": "Open code",
+        "explanation": "Components are copied into your repository and are yours to modify."
+      },
+      {
+        "term": "CLI",
+        "explanation": "The shadcn command initialises a project and adds components with commands like add dialog."
+      },
+      {
+        "term": "components.json",
+        "explanation": "A configuration file that tells the CLI about aliases, styles, and the Tailwind setup."
+      },
+      {
+        "term": "Registry",
+        "explanation": "A flat-file schema for describing and distributing components, blocks and other files."
+      },
+      {
+        "term": "Composition",
+        "explanation": "Components share a consistent composable interface built from small parts."
+      }
+    ],
+    "architecture": "There is no runtime package to import. The shadcn CLI (a package listing dependencies such as zod, diff, and execa) reads components.json, fetches component source from a registry, and writes files into the project, installing any dependencies the component needs. The installation page lists templates for Next.js, Vite, Laravel, React Router, Astro, and TanStack Start. The copied components depend on whichever primitive library the chosen variant uses.",
+    "how_it_works": "You initialise the project with the CLI, which writes components.json and sets up styling. Each add command downloads a component's source from the registry and writes it into your components directory, together with its dependencies. From then on the component is ordinary project code: you edit it directly, and updates are merged by hand or by re-running the CLI.",
+    "applications": [
+      "Building an application's own design system on top of accessible primitives",
+      "Next.js, Vite, and React Router apps that use Tailwind CSS",
+      "Teams that need to modify component internals",
+      "Distributing internal components through a custom registry"
+    ],
+    "advantages": [
+      "Full control: the code lives in your repository",
+      "No wrapper or style-override layer to fight",
+      "Accessible primitives underneath",
+      "Registry format lets teams share their own components"
+    ],
+    "limitations": [
+      "You maintain the copied code, including upgrades and bug fixes",
+      "Updates are not automatic like a package version bump",
+      "Tied to Tailwind CSS in its documented setup",
+      "Consistency across a large codebase depends on team discipline"
+    ],
+    "ecosystem": "The documentation covers installation for several frameworks, theming, a CLI, and a registry with a directory of community registries. It offers component variants on Base UI, React Aria, or Radix UI. Using Tailwind CSS is documented in components.json and the installation guide; other combinations are community convention.",
+    "alternatives": [],
+    "example_code": {
+      "language": "tsx",
+      "caption": "Using a Button component after adding it with the CLI; the file lives in your own project.",
+      "code": "import { Button } from \"@/components/ui/button\"\n\nexport default function Page() {\n  return <Button variant=\"outline\">Save</Button>\n}"
+    },
+    "configuration_example": {
+      "file": "terminal",
+      "language": "sh",
+      "caption": "Adding a component with the shadcn CLI, as in the Dialog documentation.",
+      "code": "pnpm dlx shadcn@latest add dialog"
+    },
+    "learning_resources": [
+      {
+        "title": "shadcn/ui introduction",
+        "url": "https://ui.shadcn.com/docs"
+      },
+      {
+        "title": "shadcn/ui installation",
+        "url": "https://ui.shadcn.com/docs/installation"
+      },
+      {
+        "title": "components.json reference",
+        "url": "https://ui.shadcn.com/docs/components-json"
+      }
+    ],
+    "meta": {
+      "first_release": "2023-04",
+      "maintenance_status": "active",
+      "license": "MIT",
+      "primary_language": null,
+      "official_url": "https://ui.shadcn.com/",
+      "documentation_url": "https://ui.shadcn.com/docs",
+      "repository_url": "https://github.com/shadcn-ui/ui",
+      "deployment_models": [
+        "source copied into the app"
+      ]
+    },
+    "versions": [
+      {
+        "version": "4.23.1",
+        "released": "2026-11-25",
+        "note": "Latest dist-tag of the shadcn CLI package on the npm registry, read on 2026-12-02."
+      }
+    ],
+    "as_of": "2026-12-02",
+    "sources": [
+      {
+        "title": "shadcn/ui introduction",
+        "url": "https://ui.shadcn.com/docs",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "shadcn/ui installation",
+        "url": "https://ui.shadcn.com/docs/installation",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "shadcn/ui LICENSE",
+        "url": "https://raw.githubusercontent.com/shadcn-ui/ui/main/LICENSE.md",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "shadcn/ui Dialog (variants)",
+        "url": "https://ui.shadcn.com/docs/components/radix/dialog",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "npm registry record for shadcn",
+        "url": "https://registry.npmjs.org/shadcn",
+        "kind": "other",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "First-release date is the creation date of the older shadcn-ui npm package (2023-04-17) and the 2023 LICENSE year; not confirmed from a project announcement.",
+      "The use of React is inferred from the TSX examples and the React-based primitive options; the docs say it works with various frameworks.",
+      "Primary language not verified."
+    ]
+  },
+  {
+    "slug": "radix-ui",
+    "name": "Radix UI",
+    "category": "frontend",
+    "subcategory": "headless component library",
+    "summary": "A low-level, unstyled, accessible React component library (Radix Primitives) for building design systems; components follow WAI-ARIA patterns and handle focus and keyboard behaviour.",
+    "description": "Radix Primitives is an open-source UI component library for React with a focus on accessibility, customisation, and developer experience. Its documentation says components adhere to WAI-ARIA design patterns where possible, handling aria attributes, focus management, and keyboard navigation, and ship without styles so they can be styled with any solution. Each component exposes its parts so you can wrap them and add your own props and event handlers. You can use them as the base layer of a design system or adopt them one at a time. The newer radix-ui npm package re-exports them from one entry point.",
+    "origin_history": "The npm package @radix-ui/react-dialog was created on 2020-12-15, and the combined radix-ui package on 2022-08-01, per the registry. The repository LICENSE credits WorkOS with the 2022 copyright, and the Radix site says \"Made by WorkOS\". Earlier history of the project was not verified.",
+    "core_concepts": [
+      {
+        "term": "Primitive",
+        "explanation": "A low-level component, such as Dialog or Tabs, that provides behaviour and accessibility."
+      },
+      {
+        "term": "Unstyled",
+        "explanation": "Components ship without visual styles so you control the appearance."
+      },
+      {
+        "term": "Compound parts",
+        "explanation": "Each primitive is built from parts like Root, Trigger and Content that you compose."
+      },
+      {
+        "term": "asChild composition",
+        "explanation": "A prop that renders a part's behaviour onto your own element instead of a default one."
+      },
+      {
+        "term": "Controlled and uncontrolled",
+        "explanation": "Components manage their own state by default but can be controlled from outside."
+      }
+    ],
+    "architecture": "The repository is a monorepo of per-component packages named @radix-ui/react-*. The radix-ui package lists many of them (dialog, tabs, select, slider, popper, portal, and others) as dependencies and re-exports them, with react and react-dom as peer dependencies across a range of versions. Shared helpers such as the slot, portal, and popper pieces back several components.",
+    "how_it_works": "A primitive such as Dialog is a set of cooperating React components sharing state through context. The Root tracks open state, the Trigger toggles it, and the Content renders in a portal with focus trapping, scroll locking and Escape-to-close, while the library sets the correct ARIA roles and attributes. Your own CSS, applied through class names or data attributes, controls the look.",
+    "applications": [
+      "The accessible base layer of a React design system",
+      "Dialogs, menus, selects, tabs, tooltips and sliders in React apps",
+      "Component sets such as shadcn/ui that build on primitives",
+      "Server-rendered React apps through frameworks such as Next.js"
+    ],
+    "advantages": [
+      "WAI-ARIA behaviour is built in",
+      "Unstyled and compatible with any styling approach",
+      "Adopt one primitive at a time",
+      "Supports controlled and uncontrolled use"
+    ],
+    "limitations": [
+      "React only",
+      "You must supply all styling",
+      "More markup per component than a styled library",
+      "On React versions below 18, ids used in aria attributes rely on hydration, which matters for server rendering"
+    ],
+    "ecosystem": "The SSR guide says the primitives work with Next.js, Remix, and Gatsby. shadcn/ui offers Radix-based component variants, and Bits UI cites Radix UI as an API inspiration for Svelte. Which styling system is paired with it is the team's choice.",
+    "alternatives": [
+      "bits-ui"
+    ],
+    "example_code": {
+      "language": "jsx",
+      "caption": "A dialog composed from Radix parts, following the documentation example (styling classes omitted).",
+      "code": "import { Dialog } from \"radix-ui\";\n\nconst DialogDemo = () => (\n  <Dialog.Root>\n    <Dialog.Trigger asChild>\n      <button>Edit profile</button>\n    </Dialog.Trigger>\n    <Dialog.Portal>\n      <Dialog.Overlay />\n      <Dialog.Content>\n        <Dialog.Title>Edit profile</Dialog.Title>\n        <Dialog.Close asChild><button>Close</button></Dialog.Close>\n      </Dialog.Content>\n    </Dialog.Portal>\n  </Dialog.Root>\n);"
+    },
+    "configuration_example": {
+      "file": "terminal",
+      "language": "sh",
+      "caption": "Installing the combined package from npm.",
+      "code": "npm install radix-ui"
+    },
+    "learning_resources": [
+      {
+        "title": "Radix Primitives introduction",
+        "url": "https://www.radix-ui.com/primitives/docs/overview/introduction"
+      },
+      {
+        "title": "Radix Dialog",
+        "url": "https://www.radix-ui.com/primitives/docs/components/dialog"
+      },
+      {
+        "title": "Radix server-side rendering guide",
+        "url": "https://www.radix-ui.com/primitives/docs/guides/server-side-rendering"
+      }
+    ],
+    "meta": {
+      "first_release": "2020-12",
+      "maintenance_status": "active",
+      "license": "MIT",
+      "primary_language": null,
+      "official_url": "https://www.radix-ui.com/primitives",
+      "documentation_url": "https://www.radix-ui.com/primitives/docs/overview/introduction",
+      "repository_url": "https://github.com/radix-ui/primitives",
+      "deployment_models": [
+        "npm package bundled into an app"
+      ]
+    },
+    "versions": [
+      {
+        "version": "1.8.1",
+        "released": "2026-10-12",
+        "note": "Latest dist-tag of the radix-ui package on the npm registry, read on 2026-12-02."
+      }
+    ],
+    "as_of": "2026-12-02",
+    "sources": [
+      {
+        "title": "Radix Primitives introduction",
+        "url": "https://www.radix-ui.com/primitives/docs/overview/introduction",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Radix Primitives README",
+        "url": "https://raw.githubusercontent.com/radix-ui/primitives/main/README.md",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Radix Primitives LICENSE",
+        "url": "https://raw.githubusercontent.com/radix-ui/primitives/main/LICENSE",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "npm registry record for radix-ui",
+        "url": "https://registry.npmjs.org/radix-ui",
+        "kind": "other",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Radix Dialog documentation",
+        "url": "https://www.radix-ui.com/primitives/docs/components/dialog",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "First-release date 2020-12 is the creation date of @radix-ui/react-dialog on npm; the project's earliest public release was not verified.",
+      "Primary language not verified.",
+      "The Radix name also covers Radix Themes and other products, which are out of scope here."
+    ]
+  }
+]

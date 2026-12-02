@@ -1,0 +1,48 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/geist';
+@import '@fontsource-variable/geist-mono';
+@import './lib/design/categories.css';
+
+@theme {
+  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Geist Mono Variable', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  --color-bg: #090d13;
+  --color-bg2: #0e141d;
+  --color-panel: #141d28;
+  --color-elev: #192331;
+  --color-line: #283547;
+  --color-text: #e8eef5;
+  --color-text2: #9baabc;
+  /* the master prompt's muted text (#65758A) is 4.1:1 on the ground; small text uses this lifted value (5.3:1) */
+  --color-muted: #7f8ea3;
+  --color-accent: #67b5ff;
+}
+
+:root { color-scheme: dark; }
+html { background: var(--color-bg); color: var(--color-text); -webkit-text-size-adjust: 100%; scroll-padding-top: 4.5rem; }
+body { margin: 0; font-family: var(--font-sans); font-size: 1rem; line-height: 1.6; min-height: 100vh; font-feature-settings: 'ss01', 'cv11'; }
+h1, h2, h3, h4 { letter-spacing: -0.022em; line-height: 1.1; margin: 0; font-weight: 600; text-wrap: balance; }
+a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; border-radius: 2px; }
+code, pre, kbd { font-family: var(--font-mono); }
+.skip { position: absolute; left: 1rem; top: -4rem; background: var(--color-accent); color: var(--color-bg); padding: 0.75rem 1rem; z-index: 100; font-weight: 600; }
+.skip:focus { top: 0.5rem; }
+.page { max-width: 90rem; margin-inline: auto; padding-inline: clamp(1rem, 3.4vw, 2.5rem); }
+.mono-label { font-family: var(--font-mono); font-size: 0.8125rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-muted); }
+.panel { background: var(--color-panel); border: 1px solid var(--color-line); }
+.hair { border-color: var(--color-line); }
+.btn { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; min-width: 44px; padding: 0 1rem; border: 1px solid var(--color-line); background: var(--color-panel); color: var(--color-text); font: 500 0.9375rem var(--font-sans); text-decoration: none; cursor: pointer; border-radius: 6px; justify-content: center; }
+.btn-primary { background: var(--color-accent); border-color: var(--color-accent); color: #06101b; font-weight: 600; }
+@media (hover: hover) and (pointer: fine) { .btn:hover { border-color: var(--color-accent); } .btn-primary:hover { background: #8cc6ff; } }
+.prose-sa { max-width: 46rem; font-size: 1.0625rem; line-height: 1.7; color: var(--color-text); }
+.prose-sa p { margin: 0 0 1.1rem; }
+.prose-sa h2 { font-size: 1.7rem; margin: 2.6rem 0 0.9rem; }
+.prose-sa h3 { font-size: 1.25rem; margin: 1.8rem 0 0.6rem; }
+.prose-sa ul, .prose-sa ol { padding-left: 1.3rem; margin: 0 0 1.1rem; }
+.prose-sa li { margin: 0.3rem 0; }
+.prose-sa a { color: var(--color-accent); }
+.prose-sa code { background: var(--color-elev); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+.prose-sa pre { background: var(--color-bg2); border: 1px solid var(--color-line); padding: 1rem; overflow-x: auto; font-size: 0.9rem; line-height: 1.55; border-radius: 6px; margin: 0 0 1.4rem; }
+.prose-sa pre code { background: none; padding: 0; }
+.prose-sa blockquote { margin: 1.4rem 0; padding-left: 1rem; border-left: 3px solid var(--color-accent); color: var(--color-text2); }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; } }

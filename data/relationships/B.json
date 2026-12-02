@@ -1,0 +1,731 @@
+[
+  {
+    "source": "react",
+    "target": "javascript",
+    "type": "BUILT_WITH",
+    "description": "React is a JavaScript library: components are written in JavaScript (usually with JSX) and run in the browser or on a server.",
+    "requirement": "required",
+    "evidence": "https://raw.githubusercontent.com/facebook/react/main/README.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "react",
+    "target": "nodejs",
+    "type": "RUNS_ON",
+    "description": "The README says React can render on the server using Node; in the browser it needs no Node.js at runtime.",
+    "requirement": "optional",
+    "evidence": "https://raw.githubusercontent.com/facebook/react/main/README.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "react",
+    "target": "vue",
+    "type": "ALTERNATIVE_TO",
+    "description": "Both are component-based libraries or frameworks for building web user interfaces and are chosen as alternatives to each other.",
+    "requirement": "conceptual",
+    "evidence": "https://vuejs.org/guide/introduction.html",
+    "confidence": "conceptual"
+  },
+  {
+    "source": "react",
+    "target": "svelte",
+    "type": "ALTERNATIVE_TO",
+    "description": "Svelte is a compile-time component framework that addresses the same job as React with a different execution model.",
+    "requirement": "conceptual",
+    "evidence": "https://svelte.dev/docs/svelte/overview",
+    "confidence": "conceptual"
+  },
+  {
+    "source": "react",
+    "target": "solidjs",
+    "type": "ALTERNATIVE_TO",
+    "description": "Solid uses JSX like React but updates the DOM through fine-grained reactivity instead of a virtual DOM.",
+    "requirement": "conceptual",
+    "evidence": "https://raw.githubusercontent.com/solidjs/solid/main/README.md",
+    "confidence": "conceptual"
+  },
+  {
+    "source": "vue",
+    "target": "javascript",
+    "type": "BUILT_WITH",
+    "description": "The Vue guide describes Vue as a JavaScript framework building on standard HTML, CSS, and JavaScript.",
+    "requirement": "required",
+    "evidence": "https://vuejs.org/guide/introduction.html",
+    "confidence": "verified"
+  },
+  {
+    "source": "vue",
+    "target": "react",
+    "type": "ALTERNATIVE_TO",
+    "description": "Both are widely used choices for component-based web interfaces and are commonly weighed against each other.",
+    "requirement": "conceptual",
+    "evidence": "https://react.dev/learn",
+    "confidence": "conceptual"
+  },
+  {
+    "source": "vue",
+    "target": "angular",
+    "type": "INSPIRED_BY",
+    "description": "Wikipedia reports that Vue's creator wanted to extract the part of Angular he liked into a lightweight framework.",
+    "requirement": "historical",
+    "evidence": "https://en.wikipedia.org/wiki/Vue.js",
+    "confidence": "documented"
+  },
+  {
+    "source": "vue",
+    "target": "vite",
+    "type": "INTEGRATES_WITH",
+    "description": "The Vue tooling guide presents Vite as the project scaffolding option behind the official create-vue tool.",
+    "requirement": "common-combination",
+    "evidence": "https://raw.githubusercontent.com/vuejs/docs/main/src/guide/scaling-up/tooling.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "svelte",
+    "target": "javascript",
+    "type": "COMPILES_TO",
+    "description": "The README describes Svelte as a compiler that converts declarative components into JavaScript that updates the DOM.",
+    "requirement": "required",
+    "evidence": "https://raw.githubusercontent.com/sveltejs/svelte/main/README.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "svelte",
+    "target": "react",
+    "type": "ALTERNATIVE_TO",
+    "description": "Both build component-based user interfaces; Svelte does the reactive work at compile time rather than with a runtime virtual DOM.",
+    "requirement": "conceptual",
+    "evidence": "https://svelte.dev/docs/svelte/overview",
+    "confidence": "conceptual"
+  },
+  {
+    "source": "svelte",
+    "target": "vue",
+    "type": "ALTERNATIVE_TO",
+    "description": "Both use single-file components with templates and are chosen as alternatives for the same class of interfaces.",
+    "requirement": "conceptual",
+    "evidence": "https://en.wikipedia.org/wiki/Svelte",
+    "confidence": "conceptual"
+  },
+  {
+    "source": "angular",
+    "target": "typescript",
+    "type": "DEPENDS_ON",
+    "description": "The Angular compiler package lists typescript as an optional peer dependency, and Angular recommends TypeScript for application code.",
+    "requirement": "optional",
+    "evidence": "https://registry.npmjs.org/@angular%2Fcompiler-cli",
+    "confidence": "verified"
+  },
+  {
+    "source": "angular",
+    "target": "react",
+    "type": "ALTERNATIVE_TO",
+    "description": "Angular is a full application platform; React is a UI library, and they are commonly considered as alternatives for large front ends.",
+    "requirement": "conceptual",
+    "evidence": "https://raw.githubusercontent.com/angular/angular/main/README.md",
+    "confidence": "conceptual"
+  },
+  {
+    "source": "angular",
+    "target": "vue",
+    "type": "ALTERNATIVE_TO",
+    "description": "Vue and Angular both use templates and components; Vue was created by a developer who had worked with AngularJS.",
+    "requirement": "conceptual",
+    "evidence": "https://en.wikipedia.org/wiki/Vue.js",
+    "confidence": "conceptual"
+  },
+  {
+    "source": "solidjs",
+    "target": "react",
+    "type": "ALTERNATIVE_TO",
+    "description": "Solid uses JSX and components like React but replaces the virtual DOM with fine-grained reactivity.",
+    "requirement": "conceptual",
+    "evidence": "https://raw.githubusercontent.com/solidjs/solid/main/README.md",
+    "confidence": "conceptual"
+  },
+  {
+    "source": "solidjs",
+    "target": "svelte",
+    "type": "ALTERNATIVE_TO",
+    "description": "Both avoid a virtual DOM by doing compile-time work and updating specific DOM nodes.",
+    "requirement": "conceptual",
+    "evidence": "https://raw.githubusercontent.com/solidjs/solid/main/README.md",
+    "confidence": "conceptual"
+  },
+  {
+    "source": "solidjs",
+    "target": "astro",
+    "type": "INTEGRATES_WITH",
+    "description": "Astro's documentation lists Solid among the UI frameworks it can render as interactive islands.",
+    "requirement": "optional",
+    "evidence": "https://raw.githubusercontent.com/withastro/docs/main/src/content/docs/en/concepts/why-astro.mdx",
+    "confidence": "verified"
+  },
+  {
+    "source": "preact",
+    "target": "react",
+    "type": "ALTERNATIVE_TO",
+    "description": "The Preact README presents it as a small alternative to React with the same modern API.",
+    "requirement": "conceptual",
+    "evidence": "https://raw.githubusercontent.com/preactjs/preact/main/README.md",
+    "confidence": "documented"
+  },
+  {
+    "source": "preact",
+    "target": "react",
+    "type": "COMPATIBLE_WITH",
+    "description": "Bundlers can alias react and react-dom to preact/compat so many React libraries run on Preact, though compatibility is not guaranteed.",
+    "requirement": "optional",
+    "evidence": "https://preactjs.com/guide/v10/getting-started",
+    "confidence": "documented"
+  },
+  {
+    "source": "preact",
+    "target": "vite",
+    "type": "INTEGRATES_WITH",
+    "description": "The Preact guide recommends starting with a Vite-powered project.",
+    "requirement": "common-combination",
+    "evidence": "https://preactjs.com/guide/v10/getting-started",
+    "confidence": "documented"
+  },
+  {
+    "source": "htmx",
+    "target": "http",
+    "type": "COMMUNICATES_WITH",
+    "description": "htmx attributes make elements issue HTTP requests and swap the returned HTML into the page.",
+    "requirement": "required",
+    "evidence": "https://htmx.org/docs/",
+    "confidence": "verified"
+  },
+  {
+    "source": "htmx",
+    "target": "javascript",
+    "type": "BUILT_WITH",
+    "description": "The documentation calls htmx a dependency-free, browser-oriented JavaScript library.",
+    "requirement": "required",
+    "evidence": "https://htmx.org/docs/",
+    "confidence": "verified"
+  },
+  {
+    "source": "htmx",
+    "target": "alpinejs",
+    "type": "INTEGRATES_WITH",
+    "description": "The docs list an Alpine-morph swap extension described as playing well with Alpine.js.",
+    "requirement": "optional",
+    "evidence": "https://htmx.org/docs/",
+    "confidence": "documented"
+  },
+  {
+    "source": "htmx",
+    "target": "react",
+    "type": "ALTERNATIVE_TO",
+    "description": "htmx offers interactive pages by exchanging HTML with the server, an approach compared with client-side component libraries.",
+    "requirement": "conceptual",
+    "evidence": "https://htmx.org/",
+    "confidence": "conceptual"
+  },
+  {
+    "source": "alpinejs",
+    "target": "vue",
+    "type": "DEPENDS_ON",
+    "description": "The alpinejs package depends on @vue/reactivity from the Vue project for its reactive state; it does not need the full Vue framework.",
+    "requirement": "required",
+    "evidence": "https://registry.npmjs.org/alpinejs",
+    "confidence": "verified"
+  },
+  {
+    "source": "alpinejs",
+    "target": "javascript",
+    "type": "BUILT_WITH",
+    "description": "Alpine is a JavaScript tool delivered as a script tag and driven by attributes on HTML elements.",
+    "requirement": "required",
+    "evidence": "https://alpinejs.dev/",
+    "confidence": "verified"
+  },
+  {
+    "source": "alpinejs",
+    "target": "htmx",
+    "type": "INTEGRATES_WITH",
+    "description": "htmx documents an extension for Alpine.js, and the two are commonly combined for server-driven HTML with small client-side state.",
+    "requirement": "common-combination",
+    "evidence": "https://htmx.org/docs/",
+    "confidence": "documented"
+  },
+  {
+    "source": "sveltekit",
+    "target": "svelte",
+    "type": "DEPENDS_ON",
+    "description": "The @sveltejs/kit package declares svelte as a peer dependency; SvelteKit is the application framework for Svelte.",
+    "requirement": "required",
+    "evidence": "https://registry.npmjs.org/@sveltejs%2Fkit",
+    "confidence": "verified"
+  },
+  {
+    "source": "sveltekit",
+    "target": "vite",
+    "type": "DEPENDS_ON",
+    "description": "SvelteKit declares vite as a peer dependency and builds on it for development and production builds.",
+    "requirement": "required",
+    "evidence": "https://registry.npmjs.org/@sveltejs%2Fkit",
+    "confidence": "verified"
+  },
+  {
+    "source": "sveltekit",
+    "target": "nextjs",
+    "type": "ALTERNATIVE_TO",
+    "description": "The SvelteKit introduction says that for React developers SvelteKit is similar to Next.js.",
+    "requirement": "conceptual",
+    "evidence": "https://raw.githubusercontent.com/sveltejs/kit/main/documentation/docs/10-getting-started/10-introduction.md",
+    "confidence": "documented"
+  },
+  {
+    "source": "sveltekit",
+    "target": "nuxt",
+    "type": "ALTERNATIVE_TO",
+    "description": "The SvelteKit introduction says that for Vue developers SvelteKit is similar to Nuxt.",
+    "requirement": "conceptual",
+    "evidence": "https://raw.githubusercontent.com/sveltejs/kit/main/documentation/docs/10-getting-started/10-introduction.md",
+    "confidence": "documented"
+  },
+  {
+    "source": "sveltekit",
+    "target": "vercel",
+    "type": "DEPLOYS_TO",
+    "description": "The repository includes an official adapter-vercel package for deploying SvelteKit apps to Vercel.",
+    "requirement": "optional",
+    "evidence": "https://raw.githubusercontent.com/sveltejs/kit/main/README.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "sveltekit",
+    "target": "cloudflare",
+    "type": "DEPLOYS_TO",
+    "description": "The repository includes an official adapter-cloudflare package for deploying SvelteKit apps to Cloudflare.",
+    "requirement": "optional",
+    "evidence": "https://raw.githubusercontent.com/sveltejs/kit/main/README.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "sveltekit",
+    "target": "nodejs",
+    "type": "RUNS_ON",
+    "description": "The adapter-node package builds a standalone Node.js server for a SvelteKit app; other adapters target other hosts.",
+    "requirement": "optional",
+    "evidence": "https://raw.githubusercontent.com/sveltejs/kit/main/README.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "nextjs",
+    "target": "react",
+    "type": "DEPENDS_ON",
+    "description": "The next package lists react and react-dom as peer dependencies; Next.js extends React with routing and server rendering.",
+    "requirement": "required",
+    "evidence": "https://registry.npmjs.org/next",
+    "confidence": "verified"
+  },
+  {
+    "source": "nextjs",
+    "target": "nodejs",
+    "type": "RUNS_ON",
+    "description": "The installation guide sets a minimum Node.js version of 20.9 for development and the standard server runtime.",
+    "requirement": "required",
+    "evidence": "https://nextjs.org/docs/app/getting-started/installation",
+    "confidence": "verified"
+  },
+  {
+    "source": "nextjs",
+    "target": "turbopack",
+    "type": "BUNDLES_WITH",
+    "description": "The default create-next-app setup enables Turbopack, per the installation guide.",
+    "requirement": "common-combination",
+    "evidence": "https://nextjs.org/docs/app/getting-started/installation",
+    "confidence": "documented"
+  },
+  {
+    "source": "nextjs",
+    "target": "tailwindcss",
+    "type": "INTEGRATES_WITH",
+    "description": "The default create-next-app setup enables Tailwind CSS for styling, though a project can opt out.",
+    "requirement": "optional",
+    "evidence": "https://nextjs.org/docs/app/getting-started/installation",
+    "confidence": "documented"
+  },
+  {
+    "source": "nextjs",
+    "target": "sass",
+    "type": "INTEGRATES_WITH",
+    "description": "The next package lists sass as an optional peer dependency for projects that write styles in Sass.",
+    "requirement": "optional",
+    "evidence": "https://registry.npmjs.org/next",
+    "confidence": "verified"
+  },
+  {
+    "source": "nextjs",
+    "target": "vercel",
+    "type": "DEPLOYS_TO",
+    "description": "Vercel, which develops Next.js, is a verified adapter in the deploying guide; other hosts are also supported.",
+    "requirement": "common-combination",
+    "evidence": "https://nextjs.org/docs/app/getting-started/deploying",
+    "confidence": "documented"
+  },
+  {
+    "source": "nuxt",
+    "target": "vue",
+    "type": "DEPENDS_ON",
+    "description": "Nuxt lists vue and vue-router as direct dependencies; it is a full-stack framework for Vue applications.",
+    "requirement": "required",
+    "evidence": "https://registry.npmjs.org/nuxt",
+    "confidence": "verified"
+  },
+  {
+    "source": "nuxt",
+    "target": "vite",
+    "type": "BUNDLES_WITH",
+    "description": "Nuxt depends on @nuxt/vite-builder, so Vite is its default build tool.",
+    "requirement": "common-combination",
+    "evidence": "https://registry.npmjs.org/nuxt",
+    "confidence": "documented"
+  },
+  {
+    "source": "nuxt",
+    "target": "nextjs",
+    "type": "INSPIRED_BY",
+    "description": "Wikipedia says Nuxt is inspired by Next.js, a similar framework based on React rather than Vue.",
+    "requirement": "historical",
+    "evidence": "https://en.wikipedia.org/wiki/Nuxt",
+    "confidence": "documented"
+  },
+  {
+    "source": "nuxt",
+    "target": "nodejs",
+    "type": "RUNS_ON",
+    "description": "The nuxt package declares a minimum Node.js version in its engines field for its tooling and server runtime.",
+    "requirement": "required",
+    "evidence": "https://registry.npmjs.org/nuxt",
+    "confidence": "verified"
+  },
+  {
+    "source": "nuxt",
+    "target": "tailwindcss",
+    "type": "INTEGRATES_WITH",
+    "description": "Tailwind's installation guide lists Nuxt among frameworks that can use its Vite plugin.",
+    "requirement": "optional",
+    "evidence": "https://tailwindcss.com/docs/installation/using-vite",
+    "confidence": "documented"
+  },
+  {
+    "source": "astro",
+    "target": "vite",
+    "type": "DEPENDS_ON",
+    "description": "The astro package lists vite as a direct dependency and builds on it.",
+    "requirement": "required",
+    "evidence": "https://registry.npmjs.org/astro",
+    "confidence": "verified"
+  },
+  {
+    "source": "astro",
+    "target": "react",
+    "type": "INTEGRATES_WITH",
+    "description": "Astro is UI-agnostic and can render React components as interactive islands.",
+    "requirement": "optional",
+    "evidence": "https://raw.githubusercontent.com/withastro/docs/main/src/content/docs/en/concepts/why-astro.mdx",
+    "confidence": "verified"
+  },
+  {
+    "source": "astro",
+    "target": "vue",
+    "type": "INTEGRATES_WITH",
+    "description": "Astro can render Vue components as interactive islands alongside static HTML.",
+    "requirement": "optional",
+    "evidence": "https://raw.githubusercontent.com/withastro/docs/main/src/content/docs/en/concepts/why-astro.mdx",
+    "confidence": "verified"
+  },
+  {
+    "source": "astro",
+    "target": "svelte",
+    "type": "INTEGRATES_WITH",
+    "description": "Astro can render Svelte components as interactive islands alongside static HTML.",
+    "requirement": "optional",
+    "evidence": "https://raw.githubusercontent.com/withastro/docs/main/src/content/docs/en/concepts/why-astro.mdx",
+    "confidence": "verified"
+  },
+  {
+    "source": "astro",
+    "target": "solidjs",
+    "type": "INTEGRATES_WITH",
+    "description": "Astro can render Solid components as interactive islands alongside static HTML.",
+    "requirement": "optional",
+    "evidence": "https://raw.githubusercontent.com/withastro/docs/main/src/content/docs/en/concepts/why-astro.mdx",
+    "confidence": "verified"
+  },
+  {
+    "source": "astro",
+    "target": "preact",
+    "type": "INTEGRATES_WITH",
+    "description": "Astro can render Preact components as interactive islands alongside static HTML.",
+    "requirement": "optional",
+    "evidence": "https://raw.githubusercontent.com/withastro/docs/main/src/content/docs/en/concepts/why-astro.mdx",
+    "confidence": "verified"
+  },
+  {
+    "source": "astro",
+    "target": "sveltekit",
+    "type": "ALTERNATIVE_TO",
+    "description": "Both are web frameworks that can produce static and server-rendered sites; they differ in UI model and defaults.",
+    "requirement": "conceptual",
+    "evidence": "https://raw.githubusercontent.com/withastro/docs/main/src/content/docs/en/concepts/why-astro.mdx",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "remix",
+    "target": "nodejs",
+    "type": "RUNS_ON",
+    "description": "The router is built on the Fetch API and works on Node.js, Bun, Deno, and Cloudflare Workers; the README app starter uses Node.js.",
+    "requirement": "optional",
+    "evidence": "https://raw.githubusercontent.com/remix-run/remix/main/packages/fetch-router/README.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "remix",
+    "target": "typescript",
+    "type": "BUILT_WITH",
+    "description": "The README describes Remix as a full-stack TypeScript framework.",
+    "requirement": "required",
+    "evidence": "https://raw.githubusercontent.com/remix-run/remix/main/README.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "remix",
+    "target": "react",
+    "type": "BUILT_WITH",
+    "description": "The Remix 2.x package @remix-run/react peers on React 18 and depends on react-router; the 3.x README does not mention React.",
+    "requirement": "historical",
+    "evidence": "https://registry.npmjs.org/@remix-run%2Freact",
+    "confidence": "verified"
+  },
+  {
+    "source": "remix",
+    "target": "nextjs",
+    "type": "ALTERNATIVE_TO",
+    "description": "Both are full-stack web frameworks with routing, server rendering, and data handling, though built on different foundations.",
+    "requirement": "conceptual",
+    "evidence": "https://raw.githubusercontent.com/remix-run/remix/main/README.md",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "remix",
+    "target": "postgresql",
+    "type": "INTEGRATES_WITH",
+    "description": "The Remix packages include data-table-postgres, a PostgreSQL implementation of the remix/data-table toolkit.",
+    "requirement": "optional",
+    "evidence": "https://raw.githubusercontent.com/remix-run/remix/main/README.md",
+    "confidence": "documented"
+  },
+  {
+    "source": "remix",
+    "target": "sqlite",
+    "type": "INTEGRATES_WITH",
+    "description": "The Remix packages include data-table-sqlite, a SQLite implementation of the remix/data-table toolkit.",
+    "requirement": "optional",
+    "evidence": "https://raw.githubusercontent.com/remix-run/remix/main/README.md",
+    "confidence": "documented"
+  },
+  {
+    "source": "tailwindcss",
+    "target": "vite",
+    "type": "INTEGRATES_WITH",
+    "description": "Tailwind provides the @tailwindcss/vite plugin and calls it the most seamless way to integrate with frameworks.",
+    "requirement": "common-combination",
+    "evidence": "https://tailwindcss.com/docs/installation/using-vite",
+    "confidence": "verified"
+  },
+  {
+    "source": "tailwindcss",
+    "target": "sveltekit",
+    "type": "INTEGRATES_WITH",
+    "description": "The Vite installation guide lists SvelteKit among the frameworks where Tailwind is used.",
+    "requirement": "optional",
+    "evidence": "https://tailwindcss.com/docs/installation/using-vite",
+    "confidence": "verified"
+  },
+  {
+    "source": "tailwindcss",
+    "target": "nuxt",
+    "type": "INTEGRATES_WITH",
+    "description": "The Vite installation guide lists Nuxt among the frameworks where Tailwind is used.",
+    "requirement": "optional",
+    "evidence": "https://tailwindcss.com/docs/installation/using-vite",
+    "confidence": "verified"
+  },
+  {
+    "source": "tailwindcss",
+    "target": "bootstrap",
+    "type": "ALTERNATIVE_TO",
+    "description": "Wikipedia contrasts Tailwind's utility classes with Bootstrap's predefined component classes; both style web pages.",
+    "requirement": "conceptual",
+    "evidence": "https://en.wikipedia.org/wiki/Tailwind_CSS",
+    "confidence": "documented"
+  },
+  {
+    "source": "sass",
+    "target": "vite",
+    "type": "INTEGRATES_WITH",
+    "description": "Vite supports Sass as a built-in CSS pre-processor once the sass package is installed.",
+    "requirement": "common-combination",
+    "evidence": "https://vite.dev/guide/features",
+    "confidence": "verified"
+  },
+  {
+    "source": "sass",
+    "target": "nextjs",
+    "type": "INTEGRATES_WITH",
+    "description": "Next.js lists sass as an optional peer dependency for Sass styling.",
+    "requirement": "optional",
+    "evidence": "https://registry.npmjs.org/next",
+    "confidence": "verified"
+  },
+  {
+    "source": "sass",
+    "target": "nodejs",
+    "type": "RUNS_ON",
+    "description": "The sass npm package is Dart Sass compiled to JavaScript and declares a Node.js engine requirement.",
+    "requirement": "optional",
+    "evidence": "https://registry.npmjs.org/sass",
+    "confidence": "verified"
+  },
+  {
+    "source": "bootstrap",
+    "target": "sass",
+    "type": "BUILT_WITH",
+    "description": "The Sass site names Bootstrap among frameworks built with Sass, and Bootstrap's documentation includes a Sass customisation section.",
+    "requirement": "required",
+    "evidence": "https://sass-lang.com/",
+    "confidence": "documented"
+  },
+  {
+    "source": "bootstrap",
+    "target": "tailwindcss",
+    "type": "ALTERNATIVE_TO",
+    "description": "Both are CSS frameworks; Bootstrap provides ready-made components while Tailwind provides utility classes.",
+    "requirement": "conceptual",
+    "evidence": "https://en.wikipedia.org/wiki/Tailwind_CSS",
+    "confidence": "documented"
+  },
+  {
+    "source": "bootstrap",
+    "target": "vite",
+    "type": "INTEGRATES_WITH",
+    "description": "Bootstrap documents a getting-started guide for using it with Vite.",
+    "requirement": "optional",
+    "evidence": "https://getbootstrap.com/docs/5.3/getting-started/vite/",
+    "confidence": "documented"
+  },
+  {
+    "source": "bootstrap",
+    "target": "webpack",
+    "type": "INTEGRATES_WITH",
+    "description": "Bootstrap's documentation lists a getting-started guide for using it with Webpack.",
+    "requirement": "optional",
+    "evidence": "https://getbootstrap.com/docs/5.3/getting-started/introduction/",
+    "confidence": "documented"
+  },
+  {
+    "source": "bootstrap",
+    "target": "javascript",
+    "type": "BUILT_WITH",
+    "description": "Bootstrap's interactive components are provided by a JavaScript bundle that includes Popper.",
+    "requirement": "required",
+    "evidence": "https://getbootstrap.com/docs/5.3/getting-started/introduction/",
+    "confidence": "documented"
+  },
+  {
+    "source": "bits-ui",
+    "target": "svelte",
+    "type": "DEPENDS_ON",
+    "description": "The bits-ui package declares svelte (5.33 or later) as a peer dependency; the components are Svelte components.",
+    "requirement": "required",
+    "evidence": "https://registry.npmjs.org/bits-ui",
+    "confidence": "verified"
+  },
+  {
+    "source": "bits-ui",
+    "target": "radix-ui",
+    "type": "INSPIRED_BY",
+    "description": "The Bits UI acknowledgments credit Radix UI as inspiration for its API design.",
+    "requirement": "historical",
+    "evidence": "https://bits-ui.com/docs/introduction",
+    "confidence": "documented"
+  },
+  {
+    "source": "bits-ui",
+    "target": "tailwindcss",
+    "type": "INTEGRATES_WITH",
+    "description": "Bits UI components are unstyled, and its documentation demos style them with Tailwind classes; any CSS approach also works.",
+    "requirement": "common-combination",
+    "evidence": "https://bits-ui.com/docs/components/dialog",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "shadcn-ui",
+    "target": "react",
+    "type": "BUILT_WITH",
+    "description": "The component documentation shows React variants (Base UI, React Aria, Radix UI) and TSX usage examples.",
+    "requirement": "required",
+    "evidence": "https://ui.shadcn.com/docs/components/radix/dialog",
+    "confidence": "documented"
+  },
+  {
+    "source": "shadcn-ui",
+    "target": "radix-ui",
+    "type": "INTEGRATES_WITH",
+    "description": "The Dialog documentation offers a Radix UI variant alongside Base UI and React Aria variants, so Radix is one option, not a requirement.",
+    "requirement": "optional",
+    "evidence": "https://ui.shadcn.com/docs/components/radix/dialog",
+    "confidence": "verified"
+  },
+  {
+    "source": "shadcn-ui",
+    "target": "tailwindcss",
+    "type": "INTEGRATES_WITH",
+    "description": "components.json has a tailwind section so the CLI understands how Tailwind CSS is set up in the project.",
+    "requirement": "common-combination",
+    "evidence": "https://ui.shadcn.com/docs/components-json",
+    "confidence": "documented"
+  },
+  {
+    "source": "shadcn-ui",
+    "target": "nextjs",
+    "type": "INTEGRATES_WITH",
+    "description": "The installation page lists Next.js among the supported project templates.",
+    "requirement": "optional",
+    "evidence": "https://ui.shadcn.com/docs/installation",
+    "confidence": "verified"
+  },
+  {
+    "source": "shadcn-ui",
+    "target": "vite",
+    "type": "INTEGRATES_WITH",
+    "description": "The installation page lists Vite among the supported project templates.",
+    "requirement": "optional",
+    "evidence": "https://ui.shadcn.com/docs/installation",
+    "confidence": "verified"
+  },
+  {
+    "source": "radix-ui",
+    "target": "react",
+    "type": "DEPENDS_ON",
+    "description": "The radix-ui package declares react and react-dom as peer dependencies; Radix Primitives are React components.",
+    "requirement": "required",
+    "evidence": "https://registry.npmjs.org/radix-ui",
+    "confidence": "verified"
+  },
+  {
+    "source": "radix-ui",
+    "target": "nextjs",
+    "type": "INTEGRATES_WITH",
+    "description": "The server-side rendering guide says the primitives can be used with server-rendered and static approaches, for example with Next.js.",
+    "requirement": "optional",
+    "evidence": "https://www.radix-ui.com/primitives/docs/guides/server-side-rendering",
+    "confidence": "documented"
+  }
+]

@@ -1,0 +1,286 @@
+{
+  "name": "Multi-region architecture",
+  "summary": "Run a workload in more than one geographic region so it survives a regional failure and serves users from nearby, at the cost of cross-region data replication, consistency trade-offs and higher operating effort.",
+  "description": "A multi-region architecture deploys the application, and its data, in two or more cloud regions. The motivations are resilience to the loss of an entire region, lower latency for geographically spread users, and sometimes data-residency rules. The two core patterns are active/passive, where a standby region takes over after failover, and active/active, where several regions serve traffic simultaneously, as in the Azure Architecture Center's multi-region AKS reference. The AWS multi-Region fundamentals guidance frames adopting it as a deliberate decision, not a default. The hard part is data: replication between regions is asynchronous or has high latency, so you must choose between possible data loss at failover (replication lag), higher write latency (synchronous or consensus) or conflict handling (multi-writer). Traffic steering, health checks, failover testing and configuration drift between regions are the recurring operational problems.",
+  "when_to_use": [
+    "Recovery objectives require surviving the loss of an entire region.",
+    "Users are spread across continents and latency or data-residency rules justify regional presence.",
+    "The business can justify the extra cost and complexity of duplicated infrastructure."
+  ],
+  "when_to_avoid": [
+    "Multi-zone deployment in one region already meets availability goals; the extra regional complexity buys little.",
+    "The data model needs strong consistency with low write latency across regions and cannot tolerate either lag or conflicts.",
+    "Failover is never tested: an untested second region is unproven capacity."
+  ],
+  "diagram": {
+    "nodes": [
+      {
+        "id": "global-routing",
+        "label": "Global traffic routing",
+        "kind": "routing",
+        "purpose": "Directs users to a region using DNS, anycast or a global load balancer based on health, latency or policy.",
+        "responsibilities": [
+          "Steer users to the nearest healthy region",
+          "Detect regional failure through health probes",
+          "Shift traffic during failover"
+        ],
+        "communication": "DNS answers or anycast/HTTP routing; health probes over HTTP or TCP.",
+        "data_flow": "User requests are resolved or proxied to one region's entry point.",
+        "depends_on": [
+          "region-a-entry",
+          "region-b-entry"
+        ],
+        "failure_modes": [
+          "DNS caching delays failover beyond the record TTL",
+          "False-positive health checks cause needless failover or flapping"
+        ],
+        "technologies": [
+          "dns",
+          "cloudflare",
+          "aws"
+        ]
+      },
+      {
+        "id": "region-a-entry",
+        "label": "Region A entry and application",
+        "kind": "region",
+        "purpose": "The full application stack in the first region: load balancer, stateless application tier and local caches.",
+        "responsibilities": [
+          "Serve requests locally",
+          "Scale independently of other regions",
+          "Write to its regional data tier"
+        ],
+        "communication": "HTTP from the global router; SQL/NoSQL protocols to the local data tier.",
+        "data_flow": "Request in; reads and writes against the regional data tier; response out.",
+        "depends_on": [
+          "data-a"
+        ],
+        "failure_modes": [
+          "Regional outage removes capacity; the other region must absorb the load",
+          "Configuration drift makes regions behave differently"
+        ],
+        "technologies": [
+          "kubernetes",
+          "nginx"
+        ]
+      },
+      {
+        "id": "region-b-entry",
+        "label": "Region B entry and application",
+        "kind": "region",
+        "purpose": "Second region running the same application, either as warm standby or serving live traffic in active/active mode.",
+        "responsibilities": [
+          "Serve requests or stand ready",
+          "Use its own regional data tier"
+        ],
+        "communication": "HTTP from the global router; SQL or NoSQL protocols to the local regional data tier, as in region A.",
+        "data_flow": "Request handling is as in region A; in active/passive mode it receives no user traffic until failover.",
+        "depends_on": [
+          "data-b"
+        ],
+        "failure_modes": [
+          "Standby that was never scaled or tested fails when promoted",
+          "Cold caches overload the database after failover"
+        ],
+        "technologies": [
+          "kubernetes",
+          "nginx"
+        ]
+      },
+      {
+        "id": "data-a",
+        "label": "Regional data tier A",
+        "kind": "datastore",
+        "purpose": "Database or store in region A; the primary in active/passive, or one of several writers in active/active.",
+        "responsibilities": [
+          "Hold the authoritative copy for its writers",
+          "Send changes to the other region"
+        ],
+        "communication": "Database protocol locally; replication stream to region B across the inter-region link.",
+        "data_flow": "Local writes persist and are shipped to the peer region.",
+        "depends_on": [],
+        "failure_modes": [
+          "Replication lag means recent writes can be lost on failover",
+          "Write conflicts in multi-writer setups need a resolution policy"
+        ],
+        "technologies": [
+          "postgresql",
+          "cockroachdb",
+          "cassandra",
+          "mongodb"
+        ]
+      },
+      {
+        "id": "data-b",
+        "label": "Regional data tier B",
+        "kind": "datastore",
+        "purpose": "Replica or peer in region B; promoted to primary on failover or accepting writes in active/active mode.",
+        "responsibilities": [
+          "Apply replicated changes",
+          "Serve reads locally",
+          "Be promotable"
+        ],
+        "communication": "Database protocol locally; receives replication from region A.",
+        "data_flow": "Replicated changes applied; local reads served.",
+        "depends_on": [
+          "data-a"
+        ],
+        "failure_modes": [
+          "Promotion procedure fails or is slow when rehearsed rarely",
+          "Split brain if both regions accept writes after a network partition"
+        ],
+        "technologies": [
+          "postgresql",
+          "cockroachdb",
+          "cassandra",
+          "mongodb"
+        ]
+      },
+      {
+        "id": "replication-link",
+        "label": "Inter-region replication",
+        "kind": "replication",
+        "purpose": "The cross-region channel carrying database changes, object copies and messages; the part where geography becomes a cost.",
+        "responsibilities": [
+          "Ship changes between regions",
+          "Report replication lag"
+        ],
+        "communication": "Asynchronous log shipping, consensus replication or message mirroring over the provider backbone or the internet.",
+        "data_flow": "Changes flow from the writer region to the others, in one or both directions.",
+        "depends_on": [
+          "data-a",
+          "data-b"
+        ],
+        "failure_modes": [
+          "Link degradation raises lag and recovery point",
+          "Cross-region transfer costs and bandwidth limits are easy to underestimate"
+        ],
+        "technologies": [
+          "kafka"
+        ]
+      },
+      {
+        "id": "observability",
+        "label": "Cross-region observability",
+        "kind": "observability",
+        "purpose": "Monitoring that lives outside any single region so a regional outage does not blind the operators.",
+        "responsibilities": [
+          "Collect metrics and logs from all regions",
+          "Alert on replication lag and failover state"
+        ],
+        "communication": "Metrics scraped or pushed from each region to a store outside the failure domain.",
+        "data_flow": "Metrics and logs flow from regions to a central or federated backend.",
+        "depends_on": [
+          "region-a-entry",
+          "region-b-entry"
+        ],
+        "failure_modes": [
+          "Monitoring hosted in the failed region goes down with it",
+          "Alert fatigue from per-region noise hides real failover signals"
+        ],
+        "technologies": [
+          "prometheus",
+          "grafana"
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "from": "global-routing",
+        "to": "region-a-entry",
+        "label": "route user traffic",
+        "protocol": "HTTPS"
+      },
+      {
+        "from": "global-routing",
+        "to": "region-b-entry",
+        "label": "route user traffic or fail over",
+        "protocol": "HTTPS"
+      },
+      {
+        "from": "region-a-entry",
+        "to": "data-a",
+        "label": "read and write",
+        "protocol": "database protocol"
+      },
+      {
+        "from": "region-b-entry",
+        "to": "data-b",
+        "label": "read and write",
+        "protocol": "database protocol"
+      },
+      {
+        "from": "data-a",
+        "to": "replication-link",
+        "label": "publish changes",
+        "protocol": "replication stream"
+      },
+      {
+        "from": "replication-link",
+        "to": "data-b",
+        "label": "apply changes",
+        "protocol": "replication stream"
+      },
+      {
+        "from": "region-a-entry",
+        "to": "observability",
+        "label": "metrics and logs",
+        "protocol": "Prometheus / OTLP"
+      },
+      {
+        "from": "region-b-entry",
+        "to": "observability",
+        "label": "metrics and logs",
+        "protocol": "Prometheus / OTLP"
+      }
+    ]
+  },
+  "examples": [
+    {
+      "title": "Active/passive PostgreSQL with DNS failover",
+      "technologies": [
+        "postgresql",
+        "dns"
+      ],
+      "notes": "A primary in one region streams to a replica in another; DNS or a global router is repointed on failover. Recovery point depends on replication lag."
+    },
+    {
+      "title": "Active/active with a distributed SQL database",
+      "technologies": [
+        "cockroachdb",
+        "kubernetes"
+      ],
+      "notes": "Each region runs the application on Kubernetes against a database that replicates by consensus, trading write latency for consistency."
+    }
+  ],
+  "related": [
+    "high-availability",
+    "distributed-systems",
+    "edge-computing"
+  ],
+  "sources": [
+    {
+      "title": "Multiregion AKS architecture, Azure Architecture Center",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/reference-architectures/containers/aks-multi-region/aks-multi-cluster",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "AWS multi-Region fundamentals",
+      "url": "https://docs.aws.amazon.com/whitepapers/latest/aws-multi-region-fundamentals/aws-multi-region-fundamentals.html",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Reliability pillar, AWS Well-Architected Framework",
+      "url": "https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/welcome.html",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    }
+  ],
+  "uncertain": [
+    "Only the abstract of the AWS multi-Region fundamentals page could be read; the detailed trade-off statements are general knowledge, not quoted from it.",
+    "Failover timings and replication lag figures depend entirely on the database and provider; none are stated."
+  ],
+  "slug": "multi-region"
+}

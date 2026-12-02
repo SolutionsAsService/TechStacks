@@ -1,0 +1,15 @@
+/node_modules/
+/.svelte-kit/
+/src/
+/scripts/
+/tests/
+/data/
+/design/
+/drizzle/
+/docs/
+/.github/
+/package.json
+/package-lock.json
+/vite.config.ts
+/tsconfig.json
+/drizzle.config.ts

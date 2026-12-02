@@ -1,0 +1,277 @@
+{
+  "name": "Service mesh",
+  "summary": "A dedicated infrastructure layer of proxies paired with each service (data plane) and a coordinating control plane that handles service-to-service traffic, security and telemetry outside application code.",
+  "description": "A service mesh moves cross-cutting network concerns of service-to-service communication out of application code and into proxies. Per Wikipedia, it consists of network proxies paired with each service and a set of management processes: the proxies form the data plane, intercepting calls between services, and the control plane coordinates their behaviour and exposes APIs to configure and observe the whole network. Typical features are mutual TLS between services, retries and timeouts, load balancing, traffic splitting for canary releases, circuit breaking and uniform metrics and traces. Many meshes use the Envoy proxy in the data plane; other implementations such as Istio, Linkerd and Cilium are named here in plain text only. The price is real: every request gains extra proxy hops, there is more infrastructure to run and upgrade, and the control plane becomes a critical dependency for configuration.",
+  "when_to_use": [
+    "Many services need uniform mutual TLS, retries and telemetry without each team reimplementing them in every language.",
+    "Operators need traffic shifting (canary, mirroring) and policy enforcement at the platform level.",
+    "A heterogeneous fleet of languages makes shared client libraries impractical."
+  ],
+  "when_to_avoid": [
+    "A handful of services where an ingress and client libraries are enough and the mesh would be most of the operational load.",
+    "Latency budgets that cannot absorb added proxy hops or resource overhead per pod.",
+    "Teams without capacity to operate and upgrade the control plane and proxies."
+  ],
+  "diagram": {
+    "nodes": [
+      {
+        "id": "control-plane",
+        "label": "Control plane",
+        "kind": "control",
+        "purpose": "Central component that holds mesh configuration and policy, issues certificates and pushes configuration to every proxy.",
+        "responsibilities": [
+          "Distribute routing and policy configuration",
+          "Issue and rotate workload identities and certificates",
+          "Aggregate service discovery information"
+        ],
+        "communication": "Pushes configuration to proxies over a streaming API (Envoy-based meshes use xDS over gRPC); reads service endpoints from the platform API.",
+        "data_flow": "Configuration and discovery data flow out to proxies; proxies report status back.",
+        "depends_on": [
+          "orchestrator"
+        ],
+        "failure_modes": [
+          "Control plane outage freezes configuration changes; proxies usually keep last known config",
+          "A bad policy pushed to all proxies breaks traffic fleet-wide",
+          "Certificate authority failure prevents certificate renewal and eventually breaks mTLS"
+        ],
+        "technologies": [
+          "kubernetes",
+          "envoy",
+          "consul"
+        ]
+      },
+      {
+        "id": "orchestrator",
+        "label": "Platform and service discovery",
+        "kind": "platform",
+        "purpose": "The scheduler and registry that know which service instances exist and where, such as the Kubernetes API.",
+        "responsibilities": [
+          "Track service endpoints",
+          "Inject or run the proxy beside each workload"
+        ],
+        "communication": "Watch/list APIs over HTTPS consumed by the control plane.",
+        "data_flow": "Endpoint lists and workload metadata flow to the control plane.",
+        "depends_on": [],
+        "failure_modes": [
+          "Stale endpoint data routes traffic to dead instances",
+          "Failed proxy injection leaves workloads outside the mesh"
+        ],
+        "technologies": [
+          "kubernetes"
+        ]
+      },
+      {
+        "id": "proxy-a",
+        "label": "Sidecar proxy (caller side)",
+        "kind": "data-plane",
+        "purpose": "Proxy colocated with the calling service; intercepts outbound requests and applies routing, retries, load balancing and mTLS.",
+        "responsibilities": [
+          "Originate mTLS connections",
+          "Apply retry, timeout and load-balancing policy",
+          "Emit metrics and trace spans"
+        ],
+        "communication": "Receives local traffic from its service, forwards over mTLS using HTTP/1.1, HTTP/2 or gRPC; polls control plane for config.",
+        "data_flow": "Application request enters proxy, leaves encrypted and routed to a chosen upstream instance.",
+        "depends_on": [
+          "control-plane",
+          "proxy-b"
+        ],
+        "failure_modes": [
+          "Misconfigured retries multiply load during an outage (retry storms)",
+          "Proxy crash or resource starvation takes the colocated service down with it"
+        ],
+        "technologies": [
+          "envoy"
+        ]
+      },
+      {
+        "id": "service-a",
+        "label": "Service A",
+        "kind": "workload",
+        "purpose": "Application that makes requests, unaware of mesh details beyond talking to a local address.",
+        "responsibilities": [
+          "Implement business logic",
+          "Propagate trace headers"
+        ],
+        "communication": "Plain HTTP or gRPC to its local proxy.",
+        "data_flow": "Requests out; responses in through the proxy.",
+        "depends_on": [
+          "proxy-a"
+        ],
+        "failure_modes": [
+          "Not propagating trace headers breaks distributed tracing",
+          "Application timeouts conflicting with mesh timeouts produce confusing failures"
+        ],
+        "technologies": []
+      },
+      {
+        "id": "proxy-b",
+        "label": "Sidecar proxy (callee side)",
+        "kind": "data-plane",
+        "purpose": "Proxy colocated with the called service; terminates mTLS, enforces authorisation policy and forwards to the local service.",
+        "responsibilities": [
+          "Terminate mTLS and verify caller identity",
+          "Enforce access policy",
+          "Record inbound metrics"
+        ],
+        "communication": "Accepts mTLS connections from peer proxies; forwards plaintext to the local application over loopback.",
+        "data_flow": "Encrypted request in; verified plain request to service B; response returned along the same path.",
+        "depends_on": [
+          "control-plane"
+        ],
+        "failure_modes": [
+          "Policy denials look like application errors to the caller",
+          "Certificate expiry drops connections"
+        ],
+        "technologies": [
+          "envoy"
+        ]
+      },
+      {
+        "id": "service-b",
+        "label": "Service B",
+        "kind": "workload",
+        "purpose": "The called application, which handles requests without implementing TLS or retry logic itself.",
+        "responsibilities": [
+          "Implement business logic",
+          "Return clear status codes for retry decisions"
+        ],
+        "communication": "Plain HTTP or gRPC from its local proxy.",
+        "data_flow": "Receives requests; returns responses via the proxy.",
+        "depends_on": [
+          "proxy-b"
+        ],
+        "failure_modes": [
+          "Non-idempotent endpoints retried by the mesh cause duplicate effects",
+          "Overloaded service is hidden behind proxy queues until limits trip"
+        ],
+        "technologies": []
+      },
+      {
+        "id": "telemetry",
+        "label": "Telemetry backend",
+        "kind": "observability",
+        "purpose": "Collects metrics, access logs and traces that the proxies emit, giving uniform service-level visibility.",
+        "responsibilities": [
+          "Store and query proxy metrics",
+          "Collect traces"
+        ],
+        "communication": "Proxies push or are scraped (for example Prometheus scraping, OpenTelemetry export).",
+        "data_flow": "Metrics, logs and spans flow in from every proxy.",
+        "depends_on": [
+          "proxy-a",
+          "proxy-b"
+        ],
+        "failure_modes": [
+          "High-cardinality labels overload the metrics store",
+          "Missing sampling configuration makes tracing costly"
+        ],
+        "technologies": [
+          "prometheus",
+          "grafana",
+          "opentelemetry",
+          "jaeger"
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "from": "control-plane",
+        "to": "proxy-a",
+        "label": "push config and certificates",
+        "protocol": "xDS / gRPC"
+      },
+      {
+        "from": "control-plane",
+        "to": "proxy-b",
+        "label": "push config and certificates",
+        "protocol": "xDS / gRPC"
+      },
+      {
+        "from": "orchestrator",
+        "to": "control-plane",
+        "label": "endpoints and identities",
+        "protocol": "HTTPS API watch"
+      },
+      {
+        "from": "service-a",
+        "to": "proxy-a",
+        "label": "outbound request",
+        "protocol": "HTTP / gRPC (loopback)"
+      },
+      {
+        "from": "proxy-a",
+        "to": "proxy-b",
+        "label": "request over mTLS",
+        "protocol": "HTTP/2 over TLS"
+      },
+      {
+        "from": "proxy-b",
+        "to": "service-b",
+        "label": "inbound request",
+        "protocol": "HTTP / gRPC (loopback)"
+      },
+      {
+        "from": "proxy-a",
+        "to": "telemetry",
+        "label": "metrics and spans",
+        "protocol": "Prometheus / OTLP"
+      },
+      {
+        "from": "proxy-b",
+        "to": "telemetry",
+        "label": "metrics and spans",
+        "protocol": "Prometheus / OTLP"
+      }
+    ]
+  },
+  "examples": [
+    {
+      "title": "Envoy data plane on Kubernetes",
+      "technologies": [
+        "envoy",
+        "kubernetes"
+      ],
+      "notes": "Envoy runs as sidecar proxy in each pod and a control plane (Istio, named in text only) programs it over xDS; the Kubernetes API provides discovery."
+    },
+    {
+      "title": "Mesh with metrics and traces",
+      "technologies": [
+        "envoy",
+        "prometheus",
+        "opentelemetry"
+      ],
+      "notes": "Proxy-emitted metrics are scraped by Prometheus and spans exported using OpenTelemetry; a common combination, not required by the pattern."
+    }
+  ],
+  "related": [
+    "microservices",
+    "distributed-systems",
+    "high-availability"
+  ],
+  "sources": [
+    {
+      "title": "Service mesh, Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Service_mesh",
+      "kind": "wikipedia",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Envoy architecture overview",
+      "url": "https://www.envoyproxy.io/docs/envoy/latest/intro/arch_overview/arch_overview",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Circuit Breaker pattern, Azure Architecture Center",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    }
+  ],
+  "uncertain": [
+    "Sidecar-less (ambient or eBPF) mesh variants exist and differ in the data-plane layout; only the sidecar layout is drawn and no per-product claims are made.",
+    "xDS being the configuration protocol applies to Envoy-based meshes; other meshes use their own protocols."
+  ],
+  "slug": "service-mesh"
+}

@@ -1,0 +1,668 @@
+[
+  {
+    "source": "express",
+    "target": "nodejs",
+    "type": "RUNS_ON",
+    "description": "Express is a Node.js framework; the npm manifest declares a minimum Node.js version in its engines field.",
+    "requirement": "required",
+    "evidence": "https://registry.npmjs.org/express",
+    "confidence": "verified"
+  },
+  {
+    "source": "express",
+    "target": "javascript",
+    "type": "BUILT_WITH",
+    "description": "Express is written in and used from JavaScript; its documentation examples are JavaScript.",
+    "requirement": "required",
+    "evidence": "https://expressjs.com/",
+    "confidence": "documented"
+  },
+  {
+    "source": "express",
+    "target": "fastify",
+    "type": "ALTERNATIVE_TO",
+    "description": "Both are Node.js HTTP frameworks for APIs; Fastify is positioned by its authors as a lower-overhead option.",
+    "requirement": "conceptual",
+    "evidence": "https://fastify.dev/",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "express",
+    "target": "mongodb",
+    "type": "INTEGRATES_WITH",
+    "description": "Express is commonly combined with MongoDB in MEAN, MERN and MEVN stacks, as described on Wikipedia; it has no built-in database layer.",
+    "requirement": "common-combination",
+    "evidence": "https://en.wikipedia.org/wiki/Express.js",
+    "confidence": "documented"
+  },
+  {
+    "source": "fastify",
+    "target": "nodejs",
+    "type": "RUNS_ON",
+    "description": "Fastify is described on its site as a web framework for Node.js.",
+    "requirement": "required",
+    "evidence": "https://fastify.dev/",
+    "confidence": "verified"
+  },
+  {
+    "source": "fastify",
+    "target": "javascript",
+    "type": "BUILT_WITH",
+    "description": "Fastify is a JavaScript library; its examples and plugin API are JavaScript.",
+    "requirement": "required",
+    "evidence": "https://fastify.dev/docs/latest/Reference/Hooks/",
+    "confidence": "documented"
+  },
+  {
+    "source": "fastify",
+    "target": "express",
+    "type": "INSPIRED_BY",
+    "description": "Wikipedia states that Fastify development was inspired by Hapi and Express.",
+    "requirement": "historical",
+    "evidence": "https://en.wikipedia.org/wiki/Fastify",
+    "confidence": "documented"
+  },
+  {
+    "source": "fastify",
+    "target": "typescript",
+    "type": "COMPATIBLE_WITH",
+    "description": "Fastify ships its own TypeScript type definitions, per its site, so it can be used from TypeScript without separate typings.",
+    "requirement": "optional",
+    "evidence": "https://fastify.dev/",
+    "confidence": "documented"
+  },
+  {
+    "source": "fastify",
+    "target": "hono",
+    "type": "ALTERNATIVE_TO",
+    "description": "Both are lightweight Node.js-compatible HTTP frameworks; Hono targets multiple runtimes and Fastify targets Node.js.",
+    "requirement": "conceptual",
+    "evidence": "https://hono.dev/docs/",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "nestjs",
+    "target": "typescript",
+    "type": "BUILT_WITH",
+    "description": "Nest is built with and fully supports TypeScript while allowing plain JavaScript.",
+    "requirement": "required",
+    "evidence": "https://docs.nestjs.com/",
+    "confidence": "verified"
+  },
+  {
+    "source": "nestjs",
+    "target": "nodejs",
+    "type": "RUNS_ON",
+    "description": "Nest is a Node.js framework; @nestjs/core declares a minimum Node.js version in its engines field.",
+    "requirement": "required",
+    "evidence": "https://registry.npmjs.org/@nestjs/core",
+    "confidence": "verified"
+  },
+  {
+    "source": "nestjs",
+    "target": "express",
+    "type": "INTEGRATES_WITH",
+    "description": "Express is the default HTTP server framework Nest runs on, through the optional @nestjs/platform-express package.",
+    "requirement": "common-combination",
+    "evidence": "https://docs.nestjs.com/",
+    "confidence": "verified"
+  },
+  {
+    "source": "nestjs",
+    "target": "fastify",
+    "type": "INTEGRATES_WITH",
+    "description": "Nest can optionally be configured to run on Fastify instead of Express through its HTTP adapter layer.",
+    "requirement": "optional",
+    "evidence": "https://docs.nestjs.com/",
+    "confidence": "verified"
+  },
+  {
+    "source": "nestjs",
+    "target": "angular",
+    "type": "INSPIRED_BY",
+    "description": "Wikipedia says Nest was inspired by Angular when it was created, with a similar module and decorator architecture.",
+    "requirement": "historical",
+    "evidence": "https://en.wikipedia.org/wiki/NestJS",
+    "confidence": "documented"
+  },
+  {
+    "source": "nestjs",
+    "target": "rabbitmq",
+    "type": "INTEGRATES_WITH",
+    "description": "Nest has microservice integrations for message brokers including RabbitMQ, per Wikipedia; the packages are optional.",
+    "requirement": "optional",
+    "evidence": "https://en.wikipedia.org/wiki/NestJS",
+    "confidence": "documented"
+  },
+  {
+    "source": "hono",
+    "target": "typescript",
+    "type": "BUILT_WITH",
+    "description": "Hono has first-class TypeScript support according to its README and ships typed APIs.",
+    "requirement": "common-combination",
+    "evidence": "https://raw.githubusercontent.com/honojs/hono/main/README.md",
+    "confidence": "documented"
+  },
+  {
+    "source": "hono",
+    "target": "nodejs",
+    "type": "RUNS_ON",
+    "description": "Hono works on Node.js, among other runtimes, through an adapter, as listed in its README.",
+    "requirement": "optional",
+    "evidence": "https://raw.githubusercontent.com/honojs/hono/main/README.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "hono",
+    "target": "bun",
+    "type": "RUNS_ON",
+    "description": "Bun is listed in the Hono README as a runtime Hono works on.",
+    "requirement": "optional",
+    "evidence": "https://raw.githubusercontent.com/honojs/hono/main/README.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "hono",
+    "target": "deno",
+    "type": "RUNS_ON",
+    "description": "Deno is listed in the Hono README as a runtime Hono works on.",
+    "requirement": "optional",
+    "evidence": "https://raw.githubusercontent.com/honojs/hono/main/README.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "hono",
+    "target": "cloudflare",
+    "type": "DEPLOYS_TO",
+    "description": "Cloudflare Workers is the first platform listed in the Hono README as a supported target.",
+    "requirement": "optional",
+    "evidence": "https://raw.githubusercontent.com/honojs/hono/main/README.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "hono",
+    "target": "express",
+    "type": "ALTERNATIVE_TO",
+    "description": "Hono and Express are both routing and middleware frameworks for JavaScript servers; Hono is based on Web Standards.",
+    "requirement": "conceptual",
+    "evidence": "https://hono.dev/docs/concepts/web-standard",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "django",
+    "target": "python",
+    "type": "BUILT_WITH",
+    "description": "Django is a Python framework; its PyPI metadata declares a minimum Python version.",
+    "requirement": "required",
+    "evidence": "https://pypi.org/pypi/Django/json",
+    "confidence": "verified"
+  },
+  {
+    "source": "django",
+    "target": "postgresql",
+    "type": "INTEGRATES_WITH",
+    "description": "PostgreSQL is one of the databases Django officially supports through its ORM backends.",
+    "requirement": "optional",
+    "evidence": "https://docs.djangoproject.com/en/stable/ref/databases/",
+    "confidence": "verified"
+  },
+  {
+    "source": "django",
+    "target": "sqlite",
+    "type": "INTEGRATES_WITH",
+    "description": "SQLite is one of the databases Django officially supports through its ORM backends.",
+    "requirement": "optional",
+    "evidence": "https://docs.djangoproject.com/en/stable/ref/databases/",
+    "confidence": "verified"
+  },
+  {
+    "source": "django",
+    "target": "mysql",
+    "type": "INTEGRATES_WITH",
+    "description": "MySQL is one of the databases Django officially supports through its ORM backends.",
+    "requirement": "optional",
+    "evidence": "https://docs.djangoproject.com/en/stable/ref/databases/",
+    "confidence": "verified"
+  },
+  {
+    "source": "django",
+    "target": "gunicorn",
+    "type": "INTEGRATES_WITH",
+    "description": "Django is deployed through WSGI or ASGI; Gunicorn is a common WSGI server for it, though the docs list several options.",
+    "requirement": "common-combination",
+    "evidence": "https://docs.djangoproject.com/en/stable/howto/deployment/",
+    "confidence": "documented"
+  },
+  {
+    "source": "django",
+    "target": "flask",
+    "type": "ALTERNATIVE_TO",
+    "description": "Django and Flask are both Python web frameworks; Django is full-featured and Flask is a microframework.",
+    "requirement": "conceptual",
+    "evidence": "https://flask.palletsprojects.com/en/stable/design/",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "fastapi",
+    "target": "python",
+    "type": "BUILT_WITH",
+    "description": "FastAPI is a Python framework; its PyPI metadata declares a minimum Python version.",
+    "requirement": "required",
+    "evidence": "https://pypi.org/pypi/fastapi/json",
+    "confidence": "verified"
+  },
+  {
+    "source": "fastapi",
+    "target": "uvicorn",
+    "type": "DEPENDS_ON",
+    "description": "The fastapi[standard] extra installs uvicorn, the usual ASGI server for running it; the base package does not require it.",
+    "requirement": "optional",
+    "evidence": "https://pypi.org/pypi/fastapi/json",
+    "confidence": "verified"
+  },
+  {
+    "source": "fastapi",
+    "target": "opentelemetry",
+    "type": "INTEGRATES_WITH",
+    "description": "FastAPI declares opentelemetry-api as a dependency and an opentelemetry extra for the SDK and exporter in its PyPI metadata.",
+    "requirement": "optional",
+    "evidence": "https://pypi.org/pypi/fastapi/json",
+    "confidence": "verified"
+  },
+  {
+    "source": "fastapi",
+    "target": "flask",
+    "type": "ALTERNATIVE_TO",
+    "description": "Both are Python web frameworks for APIs; FastAPI is async and type-hint driven, Flask is WSGI-based.",
+    "requirement": "conceptual",
+    "evidence": "https://fastapi.tiangolo.com/",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "fastapi",
+    "target": "django",
+    "type": "ALTERNATIVE_TO",
+    "description": "FastAPI and Django are both used for Python backends; FastAPI focuses on APIs where Django is a full-stack framework.",
+    "requirement": "conceptual",
+    "evidence": "https://fastapi.tiangolo.com/features/",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "flask",
+    "target": "python",
+    "type": "BUILT_WITH",
+    "description": "Flask is a Python framework; its PyPI metadata declares a minimum Python version.",
+    "requirement": "required",
+    "evidence": "https://pypi.org/pypi/Flask/json",
+    "confidence": "verified"
+  },
+  {
+    "source": "flask",
+    "target": "gunicorn",
+    "type": "INTEGRATES_WITH",
+    "description": "The Flask documentation has a deployment guide for running Flask under Gunicorn, a WSGI server.",
+    "requirement": "common-combination",
+    "evidence": "https://flask.palletsprojects.com/en/stable/deploying/gunicorn/",
+    "confidence": "verified"
+  },
+  {
+    "source": "flask",
+    "target": "django",
+    "type": "ALTERNATIVE_TO",
+    "description": "Flask is a microframework and Django a batteries-included framework; teams often choose between them for Python web work.",
+    "requirement": "conceptual",
+    "evidence": "https://flask.palletsprojects.com/en/stable/design/",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "flask",
+    "target": "fastapi",
+    "type": "ALTERNATIVE_TO",
+    "description": "Both build Python HTTP services; Flask is synchronous WSGI by default, FastAPI is ASGI and schema driven.",
+    "requirement": "conceptual",
+    "evidence": "https://fastapi.tiangolo.com/",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "gin",
+    "target": "go",
+    "type": "BUILT_WITH",
+    "description": "Gin is a Go module; its go.mod declares the minimum Go version.",
+    "requirement": "required",
+    "evidence": "https://raw.githubusercontent.com/gin-gonic/gin/master/go.mod",
+    "confidence": "verified"
+  },
+  {
+    "source": "gin",
+    "target": "chi",
+    "type": "ALTERNATIVE_TO",
+    "description": "Gin and chi are both HTTP routing libraries for Go; chi is a router only, Gin includes binding and rendering.",
+    "requirement": "conceptual",
+    "evidence": "https://pkg.go.dev/github.com/go-chi/chi/v5",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "gin",
+    "target": "http",
+    "type": "COMMUNICATES_WITH",
+    "description": "Gin is described in its README as an HTTP web framework for REST APIs and web applications.",
+    "requirement": "required",
+    "evidence": "https://raw.githubusercontent.com/gin-gonic/gin/master/README.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "chi",
+    "target": "go",
+    "type": "BUILT_WITH",
+    "description": "chi is a Go module and its go.mod sets the minimum Go version.",
+    "requirement": "required",
+    "evidence": "https://raw.githubusercontent.com/go-chi/chi/master/go.mod",
+    "confidence": "verified"
+  },
+  {
+    "source": "chi",
+    "target": "gin",
+    "type": "ALTERNATIVE_TO",
+    "description": "chi and Gin both route HTTP requests in Go; chi stays closer to net/http and has no external dependencies.",
+    "requirement": "conceptual",
+    "evidence": "https://raw.githubusercontent.com/go-chi/chi/master/README.md",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "chi",
+    "target": "http",
+    "type": "COMMUNICATES_WITH",
+    "description": "chi is built for HTTP services and is compatible with net/http handlers and middleware.",
+    "requirement": "required",
+    "evidence": "https://raw.githubusercontent.com/go-chi/chi/master/README.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "axum",
+    "target": "rust",
+    "type": "BUILT_WITH",
+    "description": "axum is a Rust crate published on crates.io.",
+    "requirement": "required",
+    "evidence": "https://crates.io/api/v1/crates/axum",
+    "confidence": "verified"
+  },
+  {
+    "source": "axum",
+    "target": "http",
+    "type": "COMMUNICATES_WITH",
+    "description": "axum is an HTTP routing and request handling library; HTTP/1 is a default feature.",
+    "requirement": "required",
+    "evidence": "https://raw.githubusercontent.com/tokio-rs/axum/main/axum/Cargo.toml",
+    "confidence": "verified"
+  },
+  {
+    "source": "axum",
+    "target": "http2",
+    "type": "COMPATIBLE_WITH",
+    "description": "axum has an optional http2 feature in its Cargo.toml that enables HTTP/2 through hyper.",
+    "requirement": "optional",
+    "evidence": "https://raw.githubusercontent.com/tokio-rs/axum/main/axum/Cargo.toml",
+    "confidence": "verified"
+  },
+  {
+    "source": "axum",
+    "target": "websocket",
+    "type": "INTEGRATES_WITH",
+    "description": "axum has an optional ws feature, using tokio-tungstenite, that adds WebSocket support.",
+    "requirement": "optional",
+    "evidence": "https://raw.githubusercontent.com/tokio-rs/axum/main/axum/Cargo.toml",
+    "confidence": "verified"
+  },
+  {
+    "source": "axum",
+    "target": "grpc",
+    "type": "INTEGRATES_WITH",
+    "description": "axum documentation says middleware can be shared with applications written using hyper or tonic, the Rust gRPC library.",
+    "requirement": "optional",
+    "evidence": "https://docs.rs/axum/latest/axum/",
+    "confidence": "documented"
+  },
+  {
+    "source": "axum",
+    "target": "gin",
+    "type": "ALTERNATIVE_TO",
+    "description": "axum (Rust) and Gin (Go) both serve HTTP APIs, so teams choosing a backend language may weigh them against each other.",
+    "requirement": "conceptual",
+    "evidence": "https://docs.rs/axum/latest/axum/",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "spring-boot",
+    "target": "java",
+    "type": "BUILT_WITH",
+    "description": "Spring Boot is a Java framework; its README example and build tooling target Java, with optional Kotlin support.",
+    "requirement": "required",
+    "evidence": "https://raw.githubusercontent.com/spring-projects/spring-boot/main/README.adoc",
+    "confidence": "verified"
+  },
+  {
+    "source": "spring-boot",
+    "target": "kotlin",
+    "type": "COMPATIBLE_WITH",
+    "description": "Wikipedia lists optional Kotlin support among Spring Boot features, in addition to Java and Groovy.",
+    "requirement": "optional",
+    "evidence": "https://en.wikipedia.org/wiki/Spring_Boot",
+    "confidence": "documented"
+  },
+  {
+    "source": "spring-boot",
+    "target": "postgresql",
+    "type": "INTEGRATES_WITH",
+    "description": "Spring Boot documents configuring SQL data sources and lists PostgreSQL among the supported connection types.",
+    "requirement": "optional",
+    "evidence": "https://docs.spring.io/spring-boot/reference/data/sql.html",
+    "confidence": "documented"
+  },
+  {
+    "source": "spring-boot",
+    "target": "kafka",
+    "type": "INTEGRATES_WITH",
+    "description": "Spring Boot has a documented Apache Kafka support section for messaging.",
+    "requirement": "optional",
+    "evidence": "https://docs.spring.io/spring-boot/reference/messaging/kafka.html",
+    "confidence": "verified"
+  },
+  {
+    "source": "spring-boot",
+    "target": "docker",
+    "type": "INTEGRATES_WITH",
+    "description": "The Spring Boot reference documentation has a section on building container images for applications.",
+    "requirement": "optional",
+    "evidence": "https://docs.spring.io/spring-boot/reference/packaging/container-images/index.html",
+    "confidence": "documented"
+  },
+  {
+    "source": "spring-boot",
+    "target": "aspnet-core",
+    "type": "ALTERNATIVE_TO",
+    "description": "Both are opinionated, enterprise-oriented application frameworks, one on the JVM and one on .NET.",
+    "requirement": "conceptual",
+    "evidence": "https://learn.microsoft.com/en-us/aspnet/core/introduction-to-aspnet-core",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "laravel",
+    "target": "php",
+    "type": "BUILT_WITH",
+    "description": "Laravel is a PHP framework; its Packagist manifest requires PHP 8.3 or later.",
+    "requirement": "required",
+    "evidence": "https://repo.packagist.org/p2/laravel/framework.json",
+    "confidence": "verified"
+  },
+  {
+    "source": "laravel",
+    "target": "mysql",
+    "type": "INTEGRATES_WITH",
+    "description": "Laravel documents first-party support for MySQL as one of its database drivers.",
+    "requirement": "optional",
+    "evidence": "https://laravel.com/docs/database",
+    "confidence": "verified"
+  },
+  {
+    "source": "laravel",
+    "target": "postgresql",
+    "type": "INTEGRATES_WITH",
+    "description": "Laravel documents first-party support for PostgreSQL as one of its database drivers.",
+    "requirement": "optional",
+    "evidence": "https://laravel.com/docs/database",
+    "confidence": "verified"
+  },
+  {
+    "source": "laravel",
+    "target": "sqlite",
+    "type": "INTEGRATES_WITH",
+    "description": "Laravel documents first-party support for SQLite as one of its database drivers.",
+    "requirement": "optional",
+    "evidence": "https://laravel.com/docs/database",
+    "confidence": "verified"
+  },
+  {
+    "source": "laravel",
+    "target": "redis",
+    "type": "INTEGRATES_WITH",
+    "description": "Laravel has Redis documentation covering the phpredis extension and Predis for caching, queues and pub/sub.",
+    "requirement": "optional",
+    "evidence": "https://laravel.com/docs/redis",
+    "confidence": "verified"
+  },
+  {
+    "source": "laravel",
+    "target": "rails",
+    "type": "INSPIRED_BY",
+    "description": "Wikipedia lists Laravel among the PHP frameworks influenced by Ruby on Rails.",
+    "requirement": "historical",
+    "evidence": "https://en.wikipedia.org/wiki/Ruby_on_Rails",
+    "confidence": "documented"
+  },
+  {
+    "source": "rails",
+    "target": "ruby",
+    "type": "BUILT_WITH",
+    "description": "Rails is a server-side web framework written in Ruby, per Wikipedia and its RubyGems listing.",
+    "requirement": "required",
+    "evidence": "https://en.wikipedia.org/wiki/Ruby_on_Rails",
+    "confidence": "verified"
+  },
+  {
+    "source": "rails",
+    "target": "sqlite",
+    "type": "INTEGRATES_WITH",
+    "description": "The Rails getting-started guide describes a new application storing SQLite databases in its storage directory by default.",
+    "requirement": "optional",
+    "evidence": "https://guides.rubyonrails.org/getting_started.html",
+    "confidence": "documented"
+  },
+  {
+    "source": "rails",
+    "target": "postgresql",
+    "type": "INTEGRATES_WITH",
+    "description": "The Rails configuration guide includes PostgreSQL adapter settings for Active Record.",
+    "requirement": "optional",
+    "evidence": "https://guides.rubyonrails.org/configuring.html",
+    "confidence": "documented"
+  },
+  {
+    "source": "rails",
+    "target": "mysql",
+    "type": "INTEGRATES_WITH",
+    "description": "The Rails configuration guide includes MySQL-related Active Record settings and warnings.",
+    "requirement": "optional",
+    "evidence": "https://guides.rubyonrails.org/configuring.html",
+    "confidence": "documented"
+  },
+  {
+    "source": "rails",
+    "target": "django",
+    "type": "ALTERNATIVE_TO",
+    "description": "Rails and Django are both full-stack frameworks with an ORM and migrations, in Ruby and Python respectively.",
+    "requirement": "conceptual",
+    "evidence": "https://rubyonrails.org/",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "phoenix",
+    "target": "elixir",
+    "type": "BUILT_WITH",
+    "description": "Phoenix is a web development framework written in Elixir, per its documentation.",
+    "requirement": "required",
+    "evidence": "https://hexdocs.pm/phoenix/overview.html",
+    "confidence": "verified"
+  },
+  {
+    "source": "phoenix",
+    "target": "rails",
+    "type": "INSPIRED_BY",
+    "description": "Wikipedia lists Phoenix among the frameworks influenced by Ruby on Rails.",
+    "requirement": "historical",
+    "evidence": "https://en.wikipedia.org/wiki/Ruby_on_Rails",
+    "confidence": "documented"
+  },
+  {
+    "source": "phoenix",
+    "target": "websocket",
+    "type": "COMMUNICATES_WITH",
+    "description": "Phoenix channels provide real-time messaging to clients over WebSockets or long polling, per Wikipedia.",
+    "requirement": "common-combination",
+    "evidence": "https://en.wikipedia.org/wiki/Phoenix_(web_framework)",
+    "confidence": "documented"
+  },
+  {
+    "source": "phoenix",
+    "target": "erlang",
+    "type": "RUNS_ON",
+    "description": "Phoenix applications run on the Erlang virtual machine and, through Plug, use Erlang-based HTTP servers such as Cowboy.",
+    "requirement": "required",
+    "evidence": "https://en.wikipedia.org/wiki/Phoenix_(web_framework)",
+    "confidence": "documented"
+  },
+  {
+    "source": "aspnet-core",
+    "target": "csharp",
+    "type": "BUILT_WITH",
+    "description": "ASP.NET Core supports C# (and F# and Visual Basic) and Blazor lets UI be written in C#.",
+    "requirement": "common-combination",
+    "evidence": "https://learn.microsoft.com/en-us/aspnet/core/introduction-to-aspnet-core",
+    "confidence": "documented"
+  },
+  {
+    "source": "aspnet-core",
+    "target": "azure",
+    "type": "DEPLOYS_TO",
+    "description": "Microsoft documents deploying ASP.NET Core apps to Azure App Service.",
+    "requirement": "optional",
+    "evidence": "https://learn.microsoft.com/en-us/aspnet/core/host-and-deploy/azure-apps/",
+    "confidence": "verified"
+  },
+  {
+    "source": "aspnet-core",
+    "target": "docker",
+    "type": "DEPLOYS_TO",
+    "description": "Microsoft documents hosting ASP.NET Core in Docker containers.",
+    "requirement": "optional",
+    "evidence": "https://learn.microsoft.com/en-us/aspnet/core/host-and-deploy/docker/",
+    "confidence": "verified"
+  },
+  {
+    "source": "aspnet-core",
+    "target": "windows",
+    "type": "COMPATIBLE_WITH",
+    "description": "ASP.NET Core is cross-platform and runs on Windows among other operating systems.",
+    "requirement": "optional",
+    "evidence": "https://learn.microsoft.com/en-us/aspnet/core/introduction-to-aspnet-core",
+    "confidence": "documented"
+  },
+  {
+    "source": "aspnet-core",
+    "target": "spring-boot",
+    "type": "ALTERNATIVE_TO",
+    "description": "Both are enterprise-oriented web application frameworks, on .NET and the JVM respectively.",
+    "requirement": "conceptual",
+    "evidence": "https://spring.io/projects/spring-boot",
+    "confidence": "common-practice"
+  }
+]

@@ -1,0 +1,228 @@
+{
+  "slug": "t3",
+  "name": "T3 Stack",
+  "kind": "modern",
+  "era": "2020s (create-t3-app first published to npm in May 2022; tRPC from January 2021)",
+  "summary": "The T3 Stack is a web development stack made by Theo, aimed at simplicity, modularity and full-stack type safety, scaffolded with create-t3-app around Next.js, TypeScript, tRPC and Tailwind CSS.",
+  "description": "As documented by create-t3-app, the T3 Stack is a web development stack made by Theo (t3.gg) that focuses on simplicity, modularity and full-stack typesafety. The README lists its parts as Next.js, tRPC, Tailwind CSS, TypeScript, Prisma, Drizzle and NextAuth.js. create-t3-app is not a fixed template but an interactive CLI: each piece other than the core is optional, and the generated project depends on the answers given at the prompts (for example Prisma or Drizzle as the database layer, or neither). The project states that it is not an all-inclusive template and expects developers to bring their own libraries for needs such as state management. Its stated axioms are to solve specific problems, to use risky new technology only in the less risky parts, and to treat type safety as non-optional.",
+  "architecture": "A T3 app is a single Next.js application. Pages and routes live in the Next.js router (the generator documents both a Pages Router and an App Router folder structure). A tRPC router is mounted as a Next.js route handler and exposes typed procedures whose input is validated, in the generated code, with Zod. The tRPC context carries the database client (Prisma or Drizzle) and, when NextAuth.js is chosen, the session. Environment variables are validated at build and run time by @t3-oss/env-nextjs with Zod. Browser code calls procedures through a typed client, so the client and server share types without code generation for the API layer.",
+  "layers": [
+    {
+      "layer": "Presentation",
+      "technologies": [
+        "react",
+        "nextjs",
+        "tailwindcss"
+      ],
+      "others": []
+    },
+    {
+      "layer": "Language and type system",
+      "technologies": [
+        "typescript"
+      ],
+      "others": [
+        "Zod (input and environment validation)"
+      ]
+    },
+    {
+      "layer": "API",
+      "technologies": [
+        "nextjs"
+      ],
+      "others": [
+        "tRPC (typed procedures)",
+        "@tanstack/react-query (client wrapper used by tRPC in the generated app)"
+      ]
+    },
+    {
+      "layer": "Authentication",
+      "technologies": [
+        "nextjs"
+      ],
+      "others": [
+        "NextAuth.js (optional)"
+      ]
+    },
+    {
+      "layer": "Data access",
+      "technologies": [
+        "drizzle-orm"
+      ],
+      "others": [
+        "Prisma (alternative to Drizzle, chosen at scaffold time)"
+      ]
+    },
+    {
+      "layer": "Database",
+      "technologies": [
+        "postgresql",
+        "mysql",
+        "sqlite"
+      ],
+      "others": []
+    },
+    {
+      "layer": "Deployment",
+      "technologies": [
+        "vercel",
+        "docker"
+      ],
+      "others": [
+        "Netlify"
+      ]
+    }
+  ],
+  "components": [
+    {
+      "technology": "nextjs",
+      "role": "The full-stack React framework that provides routing, server rendering and the HTTP entry points where the tRPC and NextAuth.js handlers are mounted."
+    },
+    {
+      "technology": "typescript",
+      "role": "The language of the whole app; the stack's end-to-end type safety depends on TypeScript inference across the client and server code."
+    },
+    {
+      "technology": "tailwindcss",
+      "role": "Utility-class CSS framework used for styling in the generated project."
+    },
+    {
+      "technology": "drizzle-orm",
+      "role": "One of two ORM choices at scaffold time; defines the schema in TypeScript and provides typed queries (the other choice is Prisma)."
+    },
+    {
+      "technology": "postgresql",
+      "role": "A relational database supported by the generated project (via Prisma or Drizzle); MySQL and SQLite are also offered depending on the ORM chosen."
+    },
+    {
+      "technology": "react",
+      "role": "The UI library underneath Next.js in which components are written."
+    }
+  ],
+  "request_lifecycle": [
+    "The browser requests a page from the Next.js server, which renders React components on the server and returns HTML plus the client JavaScript that hydrates it.",
+    "When a component needs data, it calls a tRPC procedure through the generated typed client, which sends an HTTP request to the tRPC route handler mounted in the Next.js app.",
+    "The tRPC handler builds the request context (database client and, if NextAuth.js is installed, the session) and validates the procedure input, in the generated example with a Zod schema.",
+    "The procedure runs on the server, queries the database through Prisma or Drizzle, and returns a value whose TypeScript type is inferred on the client without a separate API schema.",
+    "For protected routes, the NextAuth.js route handler has established a session cookie earlier through an OAuth provider flow; procedures can read that session from the context."
+  ],
+  "data_flow": [
+    "Input flows from the browser form or component to a tRPC procedure, where it is validated before reaching the ORM.",
+    "Rows flow from the database through the ORM into procedure return values and then, typed, into React components.",
+    "The Prisma schema or the Drizzle schema is the single description of the data model from which the TypeScript types for queries are derived.",
+    "Environment variables flow from .env files through src/env validation into the server and client code, failing the build if they are missing or malformed."
+  ],
+  "deployment": {
+    "summary": "A T3 app deploys as one Next.js application plus a database. The create-t3-app documentation has deployment guides for Vercel, Netlify and Docker; the database is a separate managed or self-run service reached by a connection string.",
+    "nodes": [
+      {
+        "id": "browser",
+        "label": "Browser",
+        "technologies": [
+          "react"
+        ]
+      },
+      {
+        "id": "nextjs-app",
+        "label": "Next.js application with tRPC and auth handlers",
+        "technologies": [
+          "nextjs",
+          "typescript"
+        ]
+      },
+      {
+        "id": "database",
+        "label": "SQL database",
+        "technologies": [
+          "postgresql"
+        ]
+      },
+      {
+        "id": "host",
+        "label": "Hosting platform or container runtime",
+        "technologies": [
+          "vercel",
+          "docker"
+        ]
+      }
+    ],
+    "links": [
+      {
+        "from": "browser",
+        "to": "nextjs-app",
+        "label": "HTTPS pages and tRPC calls"
+      },
+      {
+        "from": "nextjs-app",
+        "to": "database",
+        "label": "SQL via Prisma or Drizzle"
+      },
+      {
+        "from": "host",
+        "to": "nextjs-app",
+        "label": "runs the build output"
+      }
+    ]
+  },
+  "advantages": [
+    "Types flow from the database schema through tRPC procedures to React components without a separate API schema or code generation for the API layer.",
+    "Every piece beyond the core is optional at scaffold time, so the generated project contains only the chosen parts.",
+    "Input and environment validation with Zod fail early, at the API boundary and at build time.",
+    "Built on widely used pieces (Next.js, TypeScript, Tailwind CSS) with large ecosystems and documentation."
+  ],
+  "limitations": [
+    "The stack is TypeScript-only and Next.js-centric; the typed client and server share types only because they live in one TypeScript codebase.",
+    "tRPC is not a public, language-neutral API: clients outside the TypeScript project cannot use the inferred types and would need a different API surface.",
+    "The generated app is deliberately minimal; state management, deployment strategy and many other needs are left to the developer.",
+    "Individual parts (NextAuth.js, Next.js routers, ORM choices) change over time, so older tutorials may not match what the current CLI generates."
+  ],
+  "alternatives": [
+    "sveltekit-stack",
+    "modern-vue",
+    "mern",
+    "ruby-on-rails"
+  ],
+  "use_cases": [
+    "Full-stack web applications with a relational database and a TypeScript team",
+    "Dashboards and internal tools where server and client are developed together",
+    "Prototypes that should keep a typed path to production",
+    "Applications that deploy to Vercel, Netlify or a Docker container"
+  ],
+  "sources": [
+    {
+      "title": "create-t3-app README (The T3 Stack, axioms)",
+      "url": "https://raw.githubusercontent.com/t3-oss/create-t3-app/main/cli/README.md",
+      "kind": "repository",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "create-t3-app docs: Why CT3A?",
+      "url": "https://raw.githubusercontent.com/t3-oss/create-t3-app/main/www/src/pages/en/why.md",
+      "kind": "repository",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "create-t3-app docs: tRPC usage",
+      "url": "https://raw.githubusercontent.com/t3-oss/create-t3-app/main/www/src/pages/en/usage/trpc.md",
+      "kind": "repository",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "create-t3-app docs: environment variables",
+      "url": "https://raw.githubusercontent.com/t3-oss/create-t3-app/main/www/src/pages/en/usage/env-variables.mdx",
+      "kind": "repository",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "create-t3-app on the npm registry",
+      "url": "https://registry.npmjs.org/create-t3-app",
+      "kind": "other",
+      "accessed": "2026-12-02"
+    }
+  ],
+  "uncertain": [
+    "The exact set of options and the default router (Pages or App) of the current create-t3-app release was not verified; the folder-structure docs describe both.",
+    "The author's name is given as Theo in the README; no further biographical detail is claimed.",
+    "Which databases are offered with each ORM was not verified from the current CLI source."
+  ]
+}

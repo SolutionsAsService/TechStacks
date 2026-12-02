@@ -1,0 +1,2581 @@
+[
+  {
+    "slug": "postgresql",
+    "name": "PostgreSQL",
+    "category": "databases",
+    "summary": "PostgreSQL is an open source object-relational database server that speaks SQL, with transactional integrity, MVCC concurrency and a strong extension mechanism.",
+    "subcategory": "relational database",
+    "description": "PostgreSQL is a general-purpose relational database management system. Clients connect over a network protocol to a server process, send SQL, and receive rows back; the server guarantees ACID transactions, enforces constraints and keeps data durable through a write-ahead log. Beyond the SQL standard it supports rich data types (arrays, ranges, JSON and JSONB, geometric types, user-defined types), several index kinds (B-tree, hash, GiST, SP-GiST, GIN, BRIN), stored procedures in several languages, and logical and physical replication. Its extension system lets third parties add data types, index methods, functions and even whole subsystems without forking the server, which is why projects such as TimescaleDB and pgvector are shipped as extensions rather than separate databases. It is used both as the primary store of record for applications and as a base for analytics, geospatial and search workloads. PostgreSQL is a single-node-first design: scale-out is done by replicas, partitioning and external tooling rather than being built into the core.",
+    "origin_history": "The project descends from the POSTGRES research system built at the University of California, Berkeley, led by Michael Stonebraker, with implementation beginning in 1986. In 1994 Andrew Yu and Jolly Chen replaced the PostQUEL query language with SQL and released the result as Postgres95. In 1996 the project was renamed PostgreSQL and its version numbering restarted at 6.0 to continue the Berkeley sequence, according to the project's own history chapter. It has since been developed by the PostgreSQL Global Development Group, a volunteer-led community with commercial contributors, and releases a new major version about once a year.",
+    "core_concepts": [
+      {
+        "term": "MVCC",
+        "explanation": "Multiversion concurrency control: updates create new row versions, so readers do not block writers and each transaction sees a consistent snapshot. Dead row versions are reclaimed later by vacuum."
+      },
+      {
+        "term": "Write-ahead log (WAL)",
+        "explanation": "Changes are recorded in a sequential log before data files are modified, giving crash recovery and the stream used for replication and point-in-time recovery."
+      },
+      {
+        "term": "Extensions",
+        "explanation": "Packaged add-ons installed with CREATE EXTENSION that can add types, functions, operators, index methods and background workers."
+      },
+      {
+        "term": "Index types",
+        "explanation": "B-tree is the default; GIN, GiST, SP-GiST, BRIN and hash serve full-text, geometric, range and very large append-mostly data."
+      },
+      {
+        "term": "Schemas and roles",
+        "explanation": "Objects live in schemas inside a database, and access is controlled by roles and per-object privileges, optionally with row-level security policies."
+      }
+    ],
+    "architecture": "PostgreSQL uses a process-per-connection model: a postmaster process listens, forks a backend process for each client session, and starts background processes for the checkpointer, WAL writer, autovacuum launcher, background writer and replication. Backends share a buffer cache in shared memory and read and write fixed-size pages in data files managed by the operating system's file system. Each database cluster holds many databases, each with schemas of tables, indexes and other objects, with system catalogs stored as ordinary tables.",
+    "how_it_works": "A query is parsed into a tree, analysed against the catalogs, rewritten (views and rules), and handed to the planner, which estimates costs from table statistics and picks a plan of scans, joins and sorts. The executor runs the plan, reading pages through the shared buffer cache. Every modification first writes a WAL record, and a commit is acknowledged once that record is flushed (configurable). Row visibility is decided per transaction snapshot using hidden transaction-id fields on each row version; autovacuum later removes versions no snapshot can see. Replicas apply the same WAL stream either physically or, for logical replication, as decoded row changes.",
+    "applications": [
+      "System of record for web and enterprise applications",
+      "Geospatial data (commonly with the PostGIS extension, a community-maintained convention)",
+      "Analytical queries on moderate data volumes",
+      "JSON document storage alongside relational tables",
+      "Base platform for extensions such as pgvector or TimescaleDB"
+    ],
+    "advantages": [
+      "Permissive licence and a vendor-neutral development community",
+      "Strong standards conformance and rich type system",
+      "Extension mechanism allows new capabilities without forking",
+      "Mature tooling for backup, replication and point-in-time recovery"
+    ],
+    "limitations": [
+      "Horizontal write scaling is not built in; sharding needs extensions or external systems",
+      "Process-per-connection design makes very large numbers of direct connections costly, so poolers are commonly placed in front",
+      "Table and index bloat requires understanding vacuum and its tuning",
+      "Major version upgrades need a dump/restore or pg_upgrade step"
+    ],
+    "ecosystem": "Client libraries exist for virtually every language, and the wire protocol is also implemented by other databases (CockroachDB is described as PostgreSQL-compatible by its own README). Common companions by convention include connection poolers such as PgBouncer, backup tools such as pgBackRest, and extensions such as PostGIS, TimescaleDB and pgvector. Managed offerings are available from many cloud providers. The psql command-line client ships with the server, and the project documentation is versioned per major release.",
+    "alternatives": [
+      "mysql",
+      "mariadb",
+      "sqlite",
+      "cockroachdb"
+    ],
+    "example_code": {
+      "language": "sql",
+      "caption": "Create a table with a JSONB column, insert a row and query inside the JSON.",
+      "code": "CREATE TABLE orders (\n  id bigserial PRIMARY KEY,\n  customer text NOT NULL,\n  payload jsonb NOT NULL DEFAULT '{}'\n);\nINSERT INTO orders (customer, payload)\nVALUES ('acme', '{\"items\": 3, \"express\": true}');\nSELECT id, payload->>'items' AS items\nFROM orders\nWHERE payload @> '{\"express\": true}';"
+    },
+    "configuration_example": {
+      "file": "postgresql.conf",
+      "language": "ini",
+      "caption": "A few commonly adjusted settings in postgresql.conf.",
+      "code": "listen_addresses = 'localhost'\nmax_connections = 100\nshared_buffers = 1GB\nwal_level = replica\narchive_mode = off"
+    },
+    "learning_resources": [
+      {
+        "title": "PostgreSQL documentation",
+        "url": "https://www.postgresql.org/docs/current/"
+      },
+      {
+        "title": "PostgreSQL: A Brief History",
+        "url": "https://www.postgresql.org/docs/current/history.html"
+      },
+      {
+        "title": "Concurrency control: MVCC introduction",
+        "url": "https://www.postgresql.org/docs/current/mvcc-intro.html"
+      }
+    ],
+    "meta": {
+      "first_release": "1996",
+      "maintenance_status": "active",
+      "license": "PostgreSQL License (a permissive BSD/MIT-style licence; text in the repository COPYRIGHT file)",
+      "primary_language": "C",
+      "official_url": "https://www.postgresql.org/",
+      "documentation_url": "https://www.postgresql.org/docs/current/",
+      "repository_url": "https://github.com/postgres/postgres",
+      "deployment_models": [
+        "self-hosted",
+        "container",
+        "managed cloud service"
+      ]
+    },
+    "versions": [
+      {
+        "version": "19",
+        "released": "2026-11-19",
+        "note": "Announced as released on the project home page news item dated 2026-11-19; minor release number not verified."
+      }
+    ],
+    "as_of": "2026-12-02",
+    "sources": [
+      {
+        "title": "PostgreSQL COPYRIGHT file (repository)",
+        "url": "https://raw.githubusercontent.com/postgres/postgres/master/COPYRIGHT",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "PostgreSQL documentation: A Brief History of PostgreSQL",
+        "url": "https://www.postgresql.org/docs/current/history.html",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "PostgreSQL home page and news",
+        "url": "https://www.postgresql.org/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "About PostgreSQL",
+        "url": "https://www.postgresql.org/about/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "The first_release year 1996 is the rename from Postgres95 to PostgreSQL per the history chapter; the POSTGRES lineage dates to 1986/1989.",
+      "Process-per-connection and pooler conventions are stated from general knowledge of the architecture, not quoted from a fetched page.",
+      "Minor version of PostgreSQL 19 not verified."
+    ]
+  },
+  {
+    "slug": "mysql",
+    "name": "MySQL",
+    "category": "databases",
+    "summary": "MySQL is a relational database server owned by Oracle, released under GPLv2 with additional permissions in its Community edition, with InnoDB as its default transactional storage engine.",
+    "subcategory": "relational database",
+    "description": "MySQL is a relational database management system that stores data in tables and is queried with SQL over its own client/server protocol. A server process (mysqld) manages one or more databases and offers a pluggable storage engine layer; the engine most deployments use is InnoDB, which provides transactions, row-level locking, foreign keys and crash recovery. MySQL is widely used as the data tier of web applications, historically as the M in the LAMP stack, and is available as a self-managed server and as managed services from many providers. Replication (asynchronous and semi-synchronous, with group replication for multi-member setups) is built in. The Community edition source is public; Oracle also sells commercial editions and offers the same code under proprietary licence terms. Its release numbering has changed over time: the repository's version file currently shows a 26.x innovation series and names 9.7.0 as the previous long-term-support release.",
+    "origin_history": "MySQL was created by the Swedish company MySQL AB and first released in May 1995, per Wikipedia, with Michael 'Monty' Widenius as co-founder. MySQL AB was acquired by Sun Microsystems, which was in turn acquired by Oracle Corporation in 2010. Widenius forked the open source code in 2009 to create MariaDB, which continues as a separate project. Oracle develops MySQL today and publishes the source on GitHub.",
+    "core_concepts": [
+      {
+        "term": "Storage engine",
+        "explanation": "MySQL separates the SQL layer from the layer that stores rows. InnoDB is the default transactional engine; others (for example MEMORY) exist for special cases."
+      },
+      {
+        "term": "InnoDB clustered index",
+        "explanation": "InnoDB stores each table ordered by its primary key, so primary key choice affects both lookup speed and secondary index size."
+      },
+      {
+        "term": "Binary log",
+        "explanation": "A log of data changes used for replication and point-in-time recovery."
+      },
+      {
+        "term": "Replication",
+        "explanation": "A replica applies the source server's binary log events; group replication adds multi-member consensus."
+      },
+      {
+        "term": "SQL modes",
+        "explanation": "Server settings that control how strictly invalid data and non-standard SQL are handled."
+      }
+    ],
+    "architecture": "The server has a connection layer that authenticates clients and runs a thread per connection (with a thread pool in some editions), a SQL layer that parses, optimises and executes statements, and a storage engine API beneath it. InnoDB maintains a buffer pool in memory, a redo log for durability and undo logs for transaction rollback and consistent reads. The binary log is written at the server level, above the engines.",
+    "how_it_works": "A statement is parsed and optimised into an execution plan, and the executor calls the storage engine for row reads and writes. In InnoDB, a transaction's changes are applied in the buffer pool and recorded in the redo log; on commit the log is flushed according to a durability setting. Readers use consistent snapshots built from undo information, so plain reads generally do not take row locks. The binary log records committed changes, which replicas fetch and replay.",
+    "applications": [
+      "Data tier for web applications and content management systems",
+      "Transactional workloads with simple relational schemas",
+      "Read-scaled deployments using replicas",
+      "Embedded in commercial products under Oracle licence terms"
+    ],
+    "advantages": [
+      "Very large installed base and many hosting options",
+      "Mature replication tooling",
+      "InnoDB provides transactions and crash recovery",
+      "Extensive client library and documentation coverage"
+    ],
+    "limitations": [
+      "Community edition is GPLv2, which carries copyleft obligations for distributed derivative works unless a commercial licence is used",
+      "Governance is by a single vendor (Oracle), which is the reason forks such as MariaDB exist",
+      "Some features, such as certain enterprise authentication and backup tools, are commercial-only",
+      "SQL feature coverage and optimizer behaviour differ from PostgreSQL in areas such as window functions history and DDL transactionality"
+    ],
+    "ecosystem": "Client drivers exist for most languages, and the protocol is also spoken by MariaDB and by compatible distributed systems. By convention it is deployed with phpMyAdmin or MySQL Workbench for administration, with ProxySQL or MySQL Router in front for routing, and with Percona or Oracle backup tooling. The official documentation is hosted at dev.mysql.com, which returned HTTP 403 to automated fetches in this session.",
+    "alternatives": [
+      "mariadb",
+      "postgresql",
+      "sqlite"
+    ],
+    "example_code": {
+      "language": "sql",
+      "caption": "Create an InnoDB table, insert a row and use a prepared parameter query from the mysql client.",
+      "code": "CREATE TABLE users (\n  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,\n  email VARCHAR(255) NOT NULL UNIQUE,\n  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP\n) ENGINE=InnoDB;\nINSERT INTO users (email) VALUES ('a@example.com');\nPREPARE q FROM 'SELECT id FROM users WHERE email = ?';\nSET @e = 'a@example.com';\nEXECUTE q USING @e;"
+    },
+    "configuration_example": {
+      "file": "my.cnf",
+      "language": "ini",
+      "caption": "A minimal server section of my.cnf.",
+      "code": "[mysqld]\nbind-address = 127.0.0.1\nport = 3306\ninnodb_buffer_pool_size = 1G\nlog_bin = mysql-bin\nserver-id = 1"
+    },
+    "learning_resources": [
+      {
+        "title": "MySQL documentation (dev.mysql.com)",
+        "url": "https://dev.mysql.com/doc/"
+      },
+      {
+        "title": "MySQL server source repository",
+        "url": "https://github.com/mysql/mysql-server"
+      }
+    ],
+    "meta": {
+      "first_release": "1995-05-23",
+      "maintenance_status": "active",
+      "license": "GPL-2.0 (GPLv2 with additional permissions and the Universal FOSS Exception for the client library); proprietary commercial editions also exist",
+      "primary_language": "C++",
+      "official_url": "https://www.mysql.com/",
+      "documentation_url": "https://dev.mysql.com/doc/",
+      "repository_url": "https://github.com/mysql/mysql-server",
+      "deployment_models": [
+        "self-hosted",
+        "container",
+        "managed cloud service"
+      ]
+    },
+    "versions": [],
+    "as_of": "2026-12-02",
+    "sources": [
+      {
+        "title": "mysql-server LICENSE (Licensing Information User Manual)",
+        "url": "https://raw.githubusercontent.com/mysql/mysql-server/trunk/LICENSE",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "mysql-server MYSQL_VERSION file",
+        "url": "https://raw.githubusercontent.com/mysql/mysql-server/trunk/MYSQL_VERSION",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "MySQL on Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/MySQL",
+        "kind": "wikipedia",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "Current released version not verified; the trunk MYSQL_VERSION file shows 26.10.0 (INNOVATION) with previous LTS 9.7.0, but a release date was not confirmed.",
+      "mysql.com and dev.mysql.com returned HTTP 403 to automated fetches, so the official site and docs were not read.",
+      "Architecture and how_it_works are from general knowledge of InnoDB, not quoted from fetched docs.",
+      "Whether the feature-gap statements against other databases are still current was not verified."
+    ]
+  },
+  {
+    "slug": "mariadb",
+    "name": "MariaDB",
+    "category": "databases",
+    "summary": "MariaDB is a relational database server forked from MySQL in 2009 by its original developers, licensed under GPLv2 and developed by the MariaDB Foundation, MariaDB plc and contributors.",
+    "subcategory": "relational database",
+    "description": "MariaDB Server is a relational database that keeps wire-protocol and SQL compatibility with MySQL while adding its own features. Applications connect with MySQL-compatible clients and use SQL with InnoDB as the default transactional engine. The repository README lists pluggable engines (InnoDB, Aria, MyRocks, ColumnStore for analytics, Spider for sharding, S3 for archival), asynchronous, semi-synchronous and parallel replication with global transaction IDs, Galera synchronous multi-primary clustering, system-versioned (temporal) tables, sequences, an Oracle SQL mode, and a native VECTOR type with HNSW-style approximate nearest-neighbour indexing available since 11.8. It is distributed by many Linux distributions as the default MySQL-compatible server. Because behaviour has drifted since the fork, MariaDB is described by the project as a migration target for MySQL workloads rather than an identical drop-in in every version.",
+    "origin_history": "MariaDB was forked from MySQL in 2009 by original MySQL developers, led by Michael 'Monty' Widenius, after Oracle Corporation's acquisition of Sun Microsystems, with the stated intent to keep it free software under the GPL (per Wikipedia; the project README says it began as a fork of MySQL led by the original developers). It is named after Widenius's younger daughter. Development is carried out by the MariaDB Foundation, MariaDB plc and community contributors.",
+    "core_concepts": [
+      {
+        "term": "Storage engines",
+        "explanation": "Pluggable engines such as InnoDB (default), Aria, MyRocks, ColumnStore, Spider and S3 are chosen per table."
+      },
+      {
+        "term": "Galera cluster",
+        "explanation": "Synchronous multi-primary replication, so every node can accept writes and commits are certified cluster-wide."
+      },
+      {
+        "term": "System-versioned tables",
+        "explanation": "Tables that keep row history and can be queried as of a past time."
+      },
+      {
+        "term": "Global transaction IDs",
+        "explanation": "Identifiers that make replica positioning and failover easier than file-and-offset coordinates."
+      },
+      {
+        "term": "MySQL compatibility",
+        "explanation": "Wire protocol and most SQL are compatible with MySQL, so many drivers and tools work unchanged."
+      }
+    ],
+    "architecture": "The architecture mirrors MySQL's: a connection and parsing layer on top, an optimiser and executor, and a storage engine interface beneath. Engines are loaded as plugins. Replication is driven from the binary log, and Galera adds a certification-based replication layer as a library that sits beside the server for multi-primary clusters.",
+    "how_it_works": "Statements are parsed, optimised and executed against a chosen storage engine. With InnoDB the server uses a buffer pool, redo log and undo information for durability and snapshot reads. For replication, committed transactions are written to the binary log with global transaction IDs and replayed by replicas. For vector search, the VECTOR type is indexed with an approximate nearest-neighbour structure, and queries order by a distance function.",
+    "applications": [
+      "Drop-in-style replacement for MySQL on Linux distributions",
+      "Transactional web application backends",
+      "Multi-primary clusters via Galera",
+      "Analytical tables with the ColumnStore engine"
+    ],
+    "advantages": [
+      "Open governance through a foundation alongside a commercial company",
+      "Wide set of engines and replication options",
+      "High MySQL compatibility eases migration",
+      "Built-in vector search without an extension"
+    ],
+    "limitations": [
+      "Compatibility with MySQL is high but not complete and diverges with each release",
+      "GPLv2 copyleft applies to derivative works",
+      "Some enterprise-grade tooling is sold separately by MariaDB plc",
+      "Galera clusters need careful handling of large transactions and network partitions"
+    ],
+    "ecosystem": "Most MySQL clients, drivers and administration tools work with it. By convention it is deployed with Galera for clustering, MaxScale as a proxy (a MariaDB plc product with its own licence), and the same backup approaches used for MySQL. It ships as the default MySQL-family package in several Linux distributions (a convention to confirm per distribution).",
+    "alternatives": [
+      "mysql",
+      "postgresql",
+      "sqlite"
+    ],
+    "example_code": {
+      "language": "sql",
+      "caption": "Create a system-versioned table and query it as of an earlier time.",
+      "code": "CREATE TABLE prices (\n  sku VARCHAR(20) PRIMARY KEY,\n  price DECIMAL(10,2)\n) WITH SYSTEM VERSIONING;\nINSERT INTO prices VALUES ('A1', 9.99);\nUPDATE prices SET price = 11.50 WHERE sku = 'A1';\nSELECT * FROM prices\nFOR SYSTEM_TIME AS OF NOW() - INTERVAL 1 MINUTE;"
+    },
+    "configuration_example": {
+      "file": "/etc/mysql/mariadb.conf.d/50-server.cnf",
+      "language": "ini",
+      "caption": "Minimal server settings, using the same option names as MySQL.",
+      "code": "[mysqld]\nbind-address = 127.0.0.1\nport = 3306\ninnodb_buffer_pool_size = 1G\nlog_bin = mariadb-bin\nserver_id = 1"
+    },
+    "learning_resources": [
+      {
+        "title": "MariaDB documentation",
+        "url": "https://mariadb.com/docs/"
+      },
+      {
+        "title": "MariaDB Foundation",
+        "url": "https://mariadb.org/"
+      }
+    ],
+    "meta": {
+      "first_release": "2009-10-29",
+      "maintenance_status": "active",
+      "license": "GPL-2.0 (the repository COPYING file is GNU GPL version 2)",
+      "primary_language": "C++",
+      "official_url": "https://mariadb.org/",
+      "documentation_url": "https://mariadb.com/docs/",
+      "repository_url": "https://github.com/MariaDB/server",
+      "deployment_models": [
+        "self-hosted",
+        "container",
+        "managed cloud service"
+      ]
+    },
+    "versions": [],
+    "as_of": "2026-12-02",
+    "sources": [
+      {
+        "title": "MariaDB server README",
+        "url": "https://raw.githubusercontent.com/MariaDB/server/main/README.md",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "MariaDB server COPYING",
+        "url": "https://raw.githubusercontent.com/MariaDB/server/main/COPYING",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "MariaDB on Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/MariaDB",
+        "kind": "wikipedia",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "MariaDB documentation",
+        "url": "https://mariadb.com/docs/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "Current stable version not verified (the main-branch VERSION file shows 13.3.0 with maturity alpha, which is a development branch).",
+      "The exact release date 2009-10-29 comes from Wikipedia's infobox.",
+      "Primary language C++ and the Linux-distribution default-package claim were not read from a fetched source.",
+      "Whether individual MariaDB components such as MaxScale and ColumnStore use different licences was not checked."
+    ]
+  },
+  {
+    "slug": "sqlite",
+    "name": "SQLite",
+    "category": "databases",
+    "summary": "SQLite is a serverless, self-contained SQL database engine implemented as a C library that reads and writes a single ordinary disk file, with its code dedicated to the public domain.",
+    "subcategory": "embedded relational database",
+    "description": "SQLite is a SQL database engine that runs inside the application process instead of as a separate server. A whole database, with tables, indexes and triggers, lives in one cross-platform file, and applications call the library directly. It supports transactions with ACID properties, a large part of standard SQL, JSON functions, full-text search and R-tree extensions in the main distribution. Because there is no network protocol or administration step, it is the usual choice for application file formats, mobile and desktop apps, browsers, firmware, testing, and small to moderate websites. Concurrency is coarser than in client/server databases: many readers may work at once but writes are serialised per database file. The project states that all of its code and documentation have been dedicated to the public domain, so there is no licence to comply with.",
+    "origin_history": "D. Richard Hipp designed SQLite in the spring of 2000 while working on a contract for General Dynamics and the United States Navy, to remove the need for a database server in a damage-control application; the first version, 1.0, was released in August 2000 with storage based on gdbm, per Wikipedia. Version 2.0 replaced gdbm with a custom B-tree implementation. Development continues under Hipp's team, which also maintains the project's own source control and test suite.",
+    "core_concepts": [
+      {
+        "term": "Single-file database",
+        "explanation": "Schema and data are stored in one file (plus an optional journal or write-ahead log file), which can be copied as a backup when no transaction is active."
+      },
+      {
+        "term": "Serverless library",
+        "explanation": "The engine is linked into the application; there is no daemon, port or user management."
+      },
+      {
+        "term": "Dynamic typing",
+        "explanation": "Column types act as affinities; a value's storage type is chosen per value, with optional STRICT tables for fixed types."
+      },
+      {
+        "term": "Journal and WAL modes",
+        "explanation": "Atomic commit is implemented with a rollback journal or a write-ahead log, which allows readers to proceed during a write."
+      },
+      {
+        "term": "Virtual tables",
+        "explanation": "An extension interface that lets the SQL layer query other data sources such as full-text indexes."
+      }
+    ],
+    "architecture": "SQLite is layered: a tokenizer and parser feed a code generator that compiles each SQL statement into bytecode for a virtual machine, which operates on B-tree structures through a pager. The pager provides caching, locking and atomic commit over the operating-system interface, abstracted by a virtual file system layer so it can run on many platforms.",
+    "how_it_works": "Each SQL statement is compiled to a program for the SQLite virtual machine. The VM opens cursors on B-trees, one per table and index, and the pager reads and writes fixed-size pages. Before a page is changed, the old content is saved in a rollback journal, or the new content is appended to a write-ahead log, so a crash leaves a recoverable file. Locks on the file serialise writers while allowing multiple readers.",
+    "applications": [
+      "Application file format and local data store",
+      "Mobile, desktop and embedded software",
+      "Test and development databases",
+      "Small websites and edge or serverless deployments with low write concurrency"
+    ],
+    "advantages": [
+      "No server to install, configure or secure",
+      "Single portable file",
+      "Public-domain code with no licence obligations",
+      "Small footprint and very wide platform support"
+    ],
+    "limitations": [
+      "One writer at a time per database file limits write concurrency",
+      "No built-in network access or user and role system; access control is the application's job",
+      "Weak support for some ALTER TABLE operations compared with server databases",
+      "Not designed for very large multi-terabyte, highly concurrent workloads"
+    ],
+    "ecosystem": "Bindings exist in nearly every language and the library is built into the standard libraries of several (for example, Python's sqlite3 module, a convention that should be checked per release). Common companions include the sqlite3 command-line shell, the Litestream and rqlite projects for replication (community projects, not part of SQLite), and libSQL-style forks. The project publishes its own documentation and a long list of known uses.",
+    "alternatives": [
+      "postgresql",
+      "mysql",
+      "mariadb"
+    ],
+    "example_code": {
+      "language": "sql",
+      "caption": "Use the sqlite3 shell to create a table in WAL mode and run a query.",
+      "code": "PRAGMA journal_mode = WAL;\nCREATE TABLE notes (\n  id INTEGER PRIMARY KEY,\n  body TEXT NOT NULL,\n  created TEXT DEFAULT CURRENT_TIMESTAMP\n) STRICT;\nINSERT INTO notes (body) VALUES ('hello');\nSELECT id, body FROM notes ORDER BY id DESC LIMIT 10;"
+    },
+    "configuration_example": {
+      "file": "sqlite3 shell session",
+      "language": "sql",
+      "caption": "Pragmas commonly set on each connection; SQLite has no configuration file.",
+      "code": "PRAGMA foreign_keys = ON;\nPRAGMA journal_mode = WAL;\nPRAGMA busy_timeout = 5000;\nPRAGMA synchronous = NORMAL;"
+    },
+    "learning_resources": [
+      {
+        "title": "SQLite documentation",
+        "url": "https://www.sqlite.org/docs.html"
+      },
+      {
+        "title": "About SQLite",
+        "url": "https://www.sqlite.org/about.html"
+      },
+      {
+        "title": "SQLite copyright (public domain statement)",
+        "url": "https://www.sqlite.org/copyright.html"
+      }
+    ],
+    "meta": {
+      "first_release": "2000-08-17",
+      "maintenance_status": "active",
+      "license": "Public domain (code and documentation dedicated to the public domain per the project)",
+      "primary_language": "C",
+      "official_url": "https://www.sqlite.org/",
+      "documentation_url": "https://www.sqlite.org/docs.html",
+      "repository_url": null,
+      "deployment_models": [
+        "embedded library",
+        "self-hosted"
+      ]
+    },
+    "versions": [],
+    "as_of": "2026-12-02",
+    "sources": [
+      {
+        "title": "SQLite Copyright (public domain)",
+        "url": "https://www.sqlite.org/copyright.html",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "SQLite documentation index",
+        "url": "https://www.sqlite.org/docs.html",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "About SQLite",
+        "url": "https://www.sqlite.org/about.html",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "SQLite on Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/SQLite",
+        "kind": "wikipedia",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "Current version not verified.",
+      "The first release date 2000-08-17 is from Wikipedia's infobox; the project uses its own Fossil repository, so repository_url is left null (a GitHub mirror exists but was not verified).",
+      "Architecture details (VDBE, pager, VFS) and the Python built-in module claim are from general knowledge rather than quoted pages.",
+      "Some public-domain jurisdictions are handled by SQLite through separate warranty-of-title and legal-notice options not detailed here."
+    ]
+  },
+  {
+    "slug": "cockroachdb",
+    "name": "CockroachDB",
+    "category": "databases",
+    "summary": "CockroachDB is a distributed SQL database, written in Go, that replicates data across nodes with Raft and is released under the source-available CockroachDB Software License since late 2024.",
+    "subcategory": "distributed SQL database",
+    "description": "CockroachDB is a distributed SQL database aimed at applications that need relational semantics and strong consistency across multiple machines, zones or regions. Its README describes it as a distributed SQL database built on a transactional and strongly consistent key-value store, with a SQL API and PostgreSQL-compatible drivers and ORMs for applications. Data is split into ranges that are replicated by consensus, so the cluster survives node and, with suitable topology, zone or region failures without manual failover, and capacity is added by adding nodes. Because it speaks the PostgreSQL wire protocol, many PostgreSQL clients connect to it, though it is a separate implementation and does not support every PostgreSQL feature. A key point for adopters is licensing: releases from 24.3 onward are under the CockroachDB Software License, a source-available licence that requires a licence key and telemetry for non-trivial production use, and is not an open source licence.",
+    "origin_history": "According to Wikipedia, Cockroach Labs was founded in 2015 by Spencer Kimball, Peter Mattis and Ben Darnell, ex-Google engineers who had used Bigtable and Spanner. Kimball wrote the first design in January 2014 and the open source project began on GitHub in February 2014. Licensing changed more than once: in June 2019 it moved from Apache 2.0 to the Business Source License, and the repository README states that all versions released on or after November 18, 2024 (series v24.3 and later, plus patches to v23.1.29+, v23.2.16+, v24.1.7+ and v24.2.5+) are published under the CockroachDB Software License.",
+    "core_concepts": [
+      {
+        "term": "Ranges",
+        "explanation": "Table data is divided into contiguous key ranges, each replicated across nodes and managed independently."
+      },
+      {
+        "term": "Raft consensus",
+        "explanation": "Each range has a leader and followers that agree on writes through the Raft protocol, so a majority must acknowledge a write."
+      },
+      {
+        "term": "Serializable transactions",
+        "explanation": "The default isolation level is serializable, with distributed transactions coordinated across ranges."
+      },
+      {
+        "term": "Locality and survival goals",
+        "explanation": "Operators describe regions and how many failures must be tolerated; the cluster places replicas to match."
+      },
+      {
+        "term": "SQL on a key-value layer",
+        "explanation": "A SQL layer translates queries into operations on the transactional key-value store beneath it."
+      }
+    ],
+    "architecture": "Every node runs the same binary and holds the same layers: a SQL layer (parser, optimiser, distributed execution), a transactional key-value layer, a distribution layer that maps keys to ranges and finds them, a replication layer using Raft, and a storage layer (an LSM-tree engine, Pebble, in current versions, per the project's design documents). Any node can accept client connections and acts as a gateway that routes work to the nodes holding the relevant ranges.",
+    "how_it_works": "A client connects to any node over the PostgreSQL wire protocol. The gateway node plans the query and issues key-value reads and writes to the leaseholder replica of each affected range. Writes go through Raft in the range's replica group and commit once a majority has persisted them. Transactions use timestamps and write intents to guarantee serializability, and the system retries transactions that conflict. The cluster rebalances ranges automatically as nodes join, leave or fail.",
+    "applications": [
+      "Multi-region applications that need strong consistency",
+      "Systems that must survive node or zone failures without manual failover",
+      "Workloads outgrowing a single-node PostgreSQL primary",
+      "Global tables with data-locality requirements"
+    ],
+    "advantages": [
+      "Horizontal scale-out of both reads and writes",
+      "Automatic replication and failure handling",
+      "Serializable isolation by default",
+      "PostgreSQL-compatible drivers lower adoption effort"
+    ],
+    "limitations": [
+      "Licence is source-available and needs a licence key and telemetry outside limited non-production use, so it is not open source",
+      "Distributed commits add latency compared with a single-node database",
+      "PostgreSQL compatibility is partial; some features and extensions are unsupported or behave differently",
+      "Operating a multi-node cluster is more complex than running a single server"
+    ],
+    "ecosystem": "Clients use PostgreSQL drivers and many ORMs. Cockroach Labs provides a managed cloud service, a Kubernetes operator and its own documentation hub; third-party schema-migration tools often include a CockroachDB mode (a community convention). A documented comparison with other databases is published by the vendor and should be read as vendor material.",
+    "alternatives": [
+      "postgresql",
+      "mysql",
+      "mongodb"
+    ],
+    "example_code": {
+      "language": "sql",
+      "caption": "Create a table and use a hash-sharded index to avoid a hotspot on sequential keys.",
+      "code": "CREATE TABLE events (\n  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),\n  ts TIMESTAMPTZ NOT NULL DEFAULT now(),\n  kind STRING NOT NULL,\n  INDEX ts_idx (ts) USING HASH\n);\nINSERT INTO events (kind) VALUES ('login');\nSELECT kind, count(*) FROM events GROUP BY kind;"
+    },
+    "configuration_example": {
+      "file": "shell",
+      "language": "bash",
+      "caption": "Start a local insecure single-node cluster for development and open the SQL shell (not for production).",
+      "code": "cockroach start-single-node --insecure --listen-addr=localhost:26257 --http-addr=localhost:8080\ncockroach sql --insecure --host=localhost:26257"
+    },
+    "learning_resources": [
+      {
+        "title": "CockroachDB documentation",
+        "url": "https://www.cockroachlabs.com/docs/"
+      },
+      {
+        "title": "CockroachDB source repository README",
+        "url": "https://raw.githubusercontent.com/cockroachdb/cockroach/master/README.md"
+      }
+    ],
+    "meta": {
+      "first_release": "2014",
+      "maintenance_status": "active",
+      "license": "CockroachDB Software License (CSL), source-available and proprietary-style, for all versions released on or after 2024-11-18; earlier versions used the Business Source License (from 2019) and, before that, Apache 2.0",
+      "primary_language": "Go",
+      "official_url": "https://www.cockroachlabs.com/",
+      "documentation_url": "https://www.cockroachlabs.com/docs/",
+      "repository_url": "https://github.com/cockroachdb/cockroach",
+      "deployment_models": [
+        "self-hosted",
+        "container",
+        "managed cloud service"
+      ]
+    },
+    "versions": [],
+    "as_of": "2026-12-02",
+    "sources": [
+      {
+        "title": "CockroachDB README (licensing section)",
+        "url": "https://raw.githubusercontent.com/cockroachdb/cockroach/master/README.md",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "CockroachDB Software License (repository LICENSE)",
+        "url": "https://raw.githubusercontent.com/cockroachdb/cockroach/master/LICENSE",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "CockroachDB on Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/CockroachDB",
+        "kind": "wikipedia",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "CockroachDB documentation",
+        "url": "https://www.cockroachlabs.com/docs/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "first_release 2014 is the start of the open source project per Wikipedia; Wikipedia's infobox lists a stable release in 2017.",
+      "The Apache 2.0 to BSL change in June 2019 is from Wikipedia; the intermediate CockroachDB Community License period (2024 changes before the CSL) was not verified here.",
+      "Primary language Go, Pebble as the storage engine and the layered architecture are from general knowledge and design documents not fetched in this session.",
+      "Current version not verified.",
+      "Exact limits for free (non-production or small-company) use under the CSL were not parsed and should be read from the LICENSE and pricing pages."
+    ]
+  },
+  {
+    "slug": "mongodb",
+    "name": "MongoDB",
+    "category": "databases",
+    "summary": "MongoDB is a document-oriented database that stores JSON-like BSON documents and has been available under the source-available Server Side Public License rather than an open source licence since 2018.",
+    "subcategory": "document database",
+    "description": "MongoDB stores data as documents, JSON-like records in the BSON binary format, grouped into collections inside databases. Documents in one collection do not need identical fields, so schemas can evolve with the application, and optional schema validation can enforce structure where needed. The server (mongod) offers a query language over documents, secondary, compound, text and geospatial indexes, an aggregation pipeline for multi-stage transformations, multi-document ACID transactions (from version 4.0, per Wikipedia), change streams for reacting to writes, and built-in replication through replica sets and horizontal scaling through sharding. It is used for applications whose data naturally arrives as nested objects, such as catalogues, content stores and event data. A managed service, MongoDB Atlas, is sold by MongoDB, Inc. The Community server is distributed under the Server Side Public License v1, which is source-available but not approved by the Open Source Initiative.",
+    "origin_history": "The American company 10gen began developing MongoDB in 2007 as part of a planned platform-as-a-service product, and released it as open source in February 2009; in 2013 10gen renamed itself MongoDB Inc. (per Wikipedia). On November 8, 2018, with stable release 4.0.4, the licence changed from AGPL 3.0 to the Server Side Public License (SSPL), a licence written by MongoDB that requires anyone offering the software as a service to release the source of the service stack. The repository README states the server is licensed under SSPL v1 with per-file exceptions.",
+    "core_concepts": [
+      {
+        "term": "Document and BSON",
+        "explanation": "A record is a BSON document of typed fields, which may contain nested documents and arrays."
+      },
+      {
+        "term": "Collection",
+        "explanation": "A group of documents, comparable to a table but without a fixed schema unless validation rules are set."
+      },
+      {
+        "term": "Replica set",
+        "explanation": "A group of mongod nodes where one primary accepts writes and secondaries replicate its oplog and can take over after failure."
+      },
+      {
+        "term": "Sharding",
+        "explanation": "A collection is split across shards by a shard key, with mongos routers directing queries to the right shards."
+      },
+      {
+        "term": "Aggregation pipeline",
+        "explanation": "A sequence of stages (match, group, lookup and others) that transforms documents server-side."
+      }
+    ],
+    "architecture": "A deployment is either a single mongod, a replica set, or a sharded cluster made of shards (each a replica set), config servers holding cluster metadata, and mongos routers. The mongod process includes a query layer, a storage engine interface (WiredTiger is the default engine in current versions, per general knowledge) and the replication subsystem built around an operation log.",
+    "how_it_works": "A client sends operations over the MongoDB wire protocol. The server parses a query or pipeline, selects an index, and reads documents through the storage engine, which keeps recently used data in a cache and writes changes with journaling for durability. On a replica set, writes go to the primary and are appended to the oplog, which secondaries tail and apply; write concern settings decide how many members must acknowledge a write. In a sharded cluster, mongos uses the shard key and metadata from config servers to route operations to the shards that hold the data.",
+    "applications": [
+      "Content and catalogue stores with variable fields",
+      "Event and log-like data with nested structure",
+      "Applications that evolve their data shape frequently",
+      "Real-time features using change streams"
+    ],
+    "advantages": [
+      "Flexible document model close to application objects",
+      "Built-in replication and sharding",
+      "Rich query and aggregation features",
+      "Wide driver support and a managed cloud option"
+    ],
+    "limitations": [
+      "Licence is SSPL, which is source-available and not open source; offering MongoDB as a service triggers its source-release terms",
+      "Joins and cross-document constraints are weaker than in relational databases, so data modelling needs discipline",
+      "Choosing a poor shard key is hard to undo and can create hotspots",
+      "Multi-document transactions have performance and size limits compared with single-document operations"
+    ],
+    "ecosystem": "Official drivers cover major languages, and MongoDB Compass and mongosh are the standard GUI and shell. Compatible-API systems exist from other vendors (a convention that should not be assumed to give full compatibility). Common ORM-style layers include Mongoose in the Node.js ecosystem (community project). Documentation is hosted by MongoDB.",
+    "alternatives": [
+      "postgresql",
+      "cassandra",
+      "redis"
+    ],
+    "example_code": {
+      "language": "javascript",
+      "caption": "In mongosh: insert a document, create an index, and run an aggregation.",
+      "code": "db.orders.insertOne({ customer: 'acme', items: [{ sku: 'A1', qty: 2 }], total: 19.98 });\ndb.orders.createIndex({ customer: 1 });\ndb.orders.aggregate([\n  { $match: { customer: 'acme' } },\n  { $unwind: '$items' },\n  { $group: { _id: '$items.sku', qty: { $sum: '$items.qty' } } }\n]);"
+    },
+    "configuration_example": {
+      "file": "mongod.conf",
+      "language": "yaml",
+      "caption": "A basic mongod.conf with replication enabled.",
+      "code": "storage:\n  dbPath: /var/lib/mongodb\nnet:\n  port: 27017\n  bindIp: 127.0.0.1\nreplication:\n  replSetName: rs0"
+    },
+    "learning_resources": [
+      {
+        "title": "MongoDB manual",
+        "url": "https://www.mongodb.com/docs/manual/"
+      },
+      {
+        "title": "MongoDB server repository README",
+        "url": "https://raw.githubusercontent.com/mongodb/mongo/master/README.md"
+      }
+    ],
+    "meta": {
+      "first_release": "2009-02-11",
+      "maintenance_status": "active",
+      "license": "SSPL-1.0 (Server Side Public License v1, LICENSE-Community.txt); source-available, not OSI open source; some files carry other licences",
+      "primary_language": "C++",
+      "official_url": "https://www.mongodb.com/",
+      "documentation_url": "https://www.mongodb.com/docs/manual/",
+      "repository_url": "https://github.com/mongodb/mongo",
+      "deployment_models": [
+        "self-hosted",
+        "container",
+        "managed cloud service"
+      ]
+    },
+    "versions": [],
+    "as_of": "2026-12-02",
+    "sources": [
+      {
+        "title": "MongoDB README (license section)",
+        "url": "https://raw.githubusercontent.com/mongodb/mongo/master/README.md",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "MongoDB LICENSE-Community.txt (SSPL v1)",
+        "url": "https://raw.githubusercontent.com/mongodb/mongo/master/LICENSE-Community.txt",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "MongoDB on Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/MongoDB",
+        "kind": "wikipedia",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "MongoDB manual",
+        "url": "https://www.mongodb.com/docs/manual/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "Current server version not verified.",
+      "The AGPL to SSPL change date (2018-11-08, release 4.0.4) is from Wikipedia and was not cross-checked with MongoDB's own announcement.",
+      "WiredTiger as default engine, C++ as primary language and the details of the wire protocol and sharding internals are from general knowledge, not fetched pages.",
+      "Whether the SSPL is OSI-approved: the OSI did not approve it, stated from general knowledge and not re-verified here."
+    ]
+  },
+  {
+    "slug": "redis",
+    "name": "Redis",
+    "category": "databases",
+    "summary": "Redis is an in-memory data structure server used as a cache, database and message broker; its licence changed from BSD to source-available in 2024 and added AGPLv3 as an option from Redis 8.",
+    "subcategory": "in-memory key-value store",
+    "description": "Redis is a server that keeps data primarily in memory and exposes it as typed data structures rather than opaque values: strings, lists, sets, hashes, sorted sets, streams, bitmaps and, in the bundled distribution, JSON, time series, probabilistic structures and a query engine. Clients send commands over a simple text-based protocol (RESP), and each command runs atomically. This design gives sub-millisecond latency and makes Redis a common choice for caches, session stores, queues, rate limiters, leaderboards and pub/sub messaging. Persistence is optional, using point-in-time snapshots, an append-only file, or both. Replication, Sentinel for failover and Redis Cluster for sharding are included. Licensing needs care. Versions 7.2 and earlier are BSD-3-Clause; 7.4 to 7.8 are under RSALv2 or SSPLv1; and 8.0 onward is under a choice of RSALv2, SSPLv1 or AGPLv3, according to the repository's own README.",
+    "origin_history": "Redis was created by Salvatore Sanfilippo (antirez), who began prototyping it in 2009 to scale a real-time web log analyzer for his Italian startup; the first release was on February 26, 2009 (per Wikipedia). From 2015 to 2020 he led a core team sponsored by Redis Labs, then stepped back as maintainer in 2020. In 2024 the main code switched from BSD-3 to dual RSALv2 and SSPLv1 licensing, which prompted the Valkey fork under the Linux Foundation. On May 1, 2025, with Redis 8.0, AGPLv3 was added as a third option (per Wikipedia; the repository's LICENSE.txt describes the tri-licence).",
+    "core_concepts": [
+      {
+        "term": "Data structures",
+        "explanation": "Server-side types such as lists, sets, hashes and sorted sets, each with commands that operate on them atomically."
+      },
+      {
+        "term": "Persistence (RDB and AOF)",
+        "explanation": "RDB takes periodic snapshots; the append-only file logs every write for replay. Either, both or neither can be enabled."
+      },
+      {
+        "term": "Replication and Sentinel",
+        "explanation": "Replicas copy a primary; Sentinel monitors and promotes a replica when the primary fails."
+      },
+      {
+        "term": "Cluster",
+        "explanation": "Keys are distributed over hash slots across nodes for horizontal scaling."
+      },
+      {
+        "term": "Pub/Sub and streams",
+        "explanation": "Messaging primitives, from fire-and-forget channels to durable append-only streams with consumer groups."
+      }
+    ],
+    "architecture": "Redis uses a mostly single-threaded command-execution loop over an event-driven network layer, with background threads for tasks such as I/O, lazy freeing and persistence. All data is held in memory in efficient encodings, while a forked child process or the append-only file provides durability. Optional modules extend it with new data types, and Redis 8 bundles several such features in the core distribution.",
+    "how_it_works": "A client opens a TCP connection and sends commands as RESP-encoded arrays. The server executes each command to completion on the main thread, which makes single commands atomic without locks, and replies. If AOF is on, write commands are appended to a log and fsynced on a configured schedule; RDB snapshots are produced by a forked process. Replicas connect to the primary, receive a full sync and then a stream of write commands. Expiry and eviction policies control memory use when a limit is reached.",
+    "applications": [
+      "Caching in front of a primary database",
+      "Session and token storage",
+      "Rate limiting and counters",
+      "Queues, streams and pub/sub messaging",
+      "Leaderboards using sorted sets"
+    ],
+    "advantages": [
+      "Very low latency for simple operations",
+      "Rich built-in data structures",
+      "Simple protocol with clients in nearly every language",
+      "Replication, failover and clustering included"
+    ],
+    "limitations": [
+      "Data set size is bounded by available memory, so cost grows with scale",
+      "Current licensing (RSALv2/SSPLv1/AGPLv3) is not permissive and needs legal review, unlike the BSD-3 licence of 7.2 and earlier",
+      "Single-threaded command execution means slow commands block other clients",
+      "Durability is weaker than a disk-first database unless AOF fsync policy is tightened, at some cost to speed"
+    ],
+    "ecosystem": "Client libraries exist for most languages. By convention Redis is deployed behind application caches, with Sentinel or Cluster for high availability, and is also offered as a managed service by many cloud providers. Valkey is a community fork that stays under a BSD licence and keeps compatibility with Redis OSS 7.2. Redis Ltd. also sells commercial products and bundles additional modules in current releases.",
+    "alternatives": [
+      "valkey",
+      "mongodb",
+      "postgresql"
+    ],
+    "example_code": {
+      "language": "bash",
+      "caption": "redis-cli: set a key with a TTL, use a sorted set, and read the results.",
+      "code": "SET session:42 \"alice\" EX 3600\nGET session:42\nZADD leaderboard 120 \"alice\" 95 \"bob\"\nZREVRANGE leaderboard 0 1 WITHSCORES\nINCR page:views"
+    },
+    "configuration_example": {
+      "file": "redis.conf",
+      "language": "ini",
+      "caption": "Persistence and memory settings in redis.conf.",
+      "code": "bind 127.0.0.1\nport 6379\nappendonly yes\nappendfsync everysec\nmaxmemory 512mb\nmaxmemory-policy allkeys-lru"
+    },
+    "learning_resources": [
+      {
+        "title": "Redis documentation",
+        "url": "https://redis.io/docs/latest/"
+      },
+      {
+        "title": "Redis source repository (README and licensing)",
+        "url": "https://raw.githubusercontent.com/redis/redis/unstable/README.md"
+      }
+    ],
+    "meta": {
+      "first_release": "2009-02-26",
+      "maintenance_status": "active",
+      "license": "Redis 8.0 and later: your choice of RSALv2, SSPLv1 or AGPLv3 (source-available and one OSI-approved option). 7.4.x to 7.8.x: RSALv2 or SSPLv1. 7.2.x and earlier: BSD-3-Clause.",
+      "primary_language": "C",
+      "official_url": "https://redis.io/",
+      "documentation_url": "https://redis.io/docs/latest/",
+      "repository_url": "https://github.com/redis/redis",
+      "deployment_models": [
+        "self-hosted",
+        "container",
+        "managed cloud service"
+      ]
+    },
+    "versions": [],
+    "as_of": "2026-12-02",
+    "sources": [
+      {
+        "title": "Redis LICENSE.txt",
+        "url": "https://raw.githubusercontent.com/redis/redis/unstable/LICENSE.txt",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Redis README (license history section)",
+        "url": "https://raw.githubusercontent.com/redis/redis/unstable/README.md",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Redis on Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Redis",
+        "kind": "wikipedia",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Redis documentation",
+        "url": "https://redis.io/docs/latest/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "Current released version not verified (the unstable branch version.h reads 255.255.255, a placeholder).",
+      "The 2024 licence change and the 2025-05-01 AGPLv3 addition are from Wikipedia; the repository README confirms the versions-to-licences mapping but not those dates.",
+      "Primary language C, RESP and the single-threaded execution model are from general knowledge, not a fetched page.",
+      "The terms of RSALv2 and SSPLv1 were not analysed beyond noting that they are not permissive."
+    ]
+  },
+  {
+    "slug": "valkey",
+    "name": "Valkey",
+    "category": "databases",
+    "summary": "Valkey is an in-memory key-value data store forked from Redis 7.2.4 in 2024 under the Linux Foundation and released under the BSD 3-Clause licence.",
+    "subcategory": "in-memory key-value store",
+    "description": "Valkey is a high-performance data structure server that primarily serves key/value workloads, with a wide range of native data structures and an extensible module system. It is a fork of the open source Redis project made right before Redis moved to source-available licences, and it keeps a compatibility version of Redis OSS 7.2.4 in its source. Clients can usually use existing Redis client libraries, and the build can install symlinks with Redis names (such as redis-server and redis-cli) for compatibility. It is used for caching, session storage, queues and messaging in the same ways as Redis. The project is hosted by the Linux Foundation and is licensed under the BSD 3-Clause licence, a permissive licence with no copyleft or service-provider restrictions, which is the central reason it exists and why several cloud providers and distributions adopted it.",
+    "origin_history": "After Redis Ltd. moved the core Redis repository from BSD-3 to the RSALv2/SSPLv1 licences in 2024, contributors including people at Alibaba, Amazon, Ericsson, Google, Huawei and Tencent forked Redis 7.2.4 as a Linux Foundation project named Valkey; its first release is dated March 28, 2024 on Wikipedia. The repository README states that the project was forked right before the transition to Redis's source-available licences, and the COPYING file credits Valkey contributors from 2024 as well as Redis Ltd. for the code from 2006-2020.",
+    "core_concepts": [
+      {
+        "term": "Redis compatibility",
+        "explanation": "Valkey keeps the Redis protocol and commands at the 7.2 level, and exposes a compatibility version string of 7.2.4."
+      },
+      {
+        "term": "Data structures",
+        "explanation": "Strings, lists, sets, hashes, sorted sets, streams and others, operated on atomically on the server."
+      },
+      {
+        "term": "Replication and cluster",
+        "explanation": "Primary/replica replication and a hash-slot based cluster mode are part of the server."
+      },
+      {
+        "term": "Modules",
+        "explanation": "An extension API lets new data types and commands be added."
+      },
+      {
+        "term": "Open governance",
+        "explanation": "Development is directed by a Technical Steering Committee under the Linux Foundation, according to the project."
+      }
+    ],
+    "architecture": "The architecture is inherited from Redis: an event-driven server holding data in memory, with an optional append-only file and snapshots for persistence, plus replication and cluster components. Since the fork, the project has changed internals independently, including its I/O threading and other subsystems, but those details are not verified here.",
+    "how_it_works": "Clients connect over TCP and speak the RESP protocol; each command executes atomically against in-memory structures. Persistence is by RDB snapshots and/or the append-only file, replication streams write commands to replicas, and cluster mode shards keys over hash slots. The server reports itself as Valkey but also announces Redis OSS 7.2.4 for client compatibility.",
+    "applications": [
+      "Application caching",
+      "Session storage",
+      "Queues and pub/sub messaging",
+      "Drop-in replacement for Redis 7.2 deployments"
+    ],
+    "advantages": [
+      "Permissive BSD 3-Clause licence",
+      "Vendor-neutral governance under the Linux Foundation",
+      "Compatibility with Redis clients and commands up to 7.2",
+      "Backed by several large cloud and software vendors"
+    ],
+    "limitations": [
+      "Compatibility with newer Redis releases (7.4 and 8.x features, bundled modules) is not guaranteed and diverges over time",
+      "Younger project with a shorter production history than Redis",
+      "Some managed-service features differ by provider",
+      "Same memory-bound economics as any in-memory store"
+    ],
+    "ecosystem": "Redis client libraries work with it, and the build provides redis-named symlinks unless disabled. Managed Valkey offerings are available from several cloud providers (stated in the news around the fork, not re-verified here). The valkey.io site hosts documentation and release notes.",
+    "alternatives": [
+      "redis",
+      "mongodb",
+      "postgresql"
+    ],
+    "example_code": {
+      "language": "bash",
+      "caption": "valkey-cli: use a hash and a list, the same commands as Redis.",
+      "code": "HSET user:1 name alice plan pro\nHGETALL user:1\nLPUSH jobs \"resize:42\"\nRPOP jobs\nEXPIRE user:1 600"
+    },
+    "configuration_example": {
+      "file": "valkey.conf",
+      "language": "ini",
+      "caption": "Basic valkey.conf settings, using the same directive names as redis.conf.",
+      "code": "bind 127.0.0.1\nport 6379\nappendonly yes\nmaxmemory 512mb\nmaxmemory-policy allkeys-lru"
+    },
+    "learning_resources": [
+      {
+        "title": "Valkey documentation",
+        "url": "https://valkey.io/docs/"
+      },
+      {
+        "title": "Valkey project site",
+        "url": "https://valkey.io/"
+      }
+    ],
+    "meta": {
+      "first_release": "2024-03-28",
+      "maintenance_status": "active",
+      "license": "BSD-3-Clause (COPYING: copyright Valkey contributors 2024-present and Redis Ltd. 2006-2020)",
+      "primary_language": "C",
+      "official_url": "https://valkey.io/",
+      "documentation_url": "https://valkey.io/docs/",
+      "repository_url": "https://github.com/valkey-io/valkey",
+      "deployment_models": [
+        "self-hosted",
+        "container",
+        "managed cloud service"
+      ]
+    },
+    "versions": [],
+    "as_of": "2026-12-02",
+    "sources": [
+      {
+        "title": "Valkey COPYING",
+        "url": "https://raw.githubusercontent.com/valkey-io/valkey/unstable/COPYING",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Valkey README",
+        "url": "https://raw.githubusercontent.com/valkey-io/valkey/unstable/README.md",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Valkey version.h (compatibility version)",
+        "url": "https://raw.githubusercontent.com/valkey-io/valkey/unstable/src/version.h",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Valkey on Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Valkey",
+        "kind": "wikipedia",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Valkey documentation",
+        "url": "https://valkey.io/docs/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "Current release number not verified (unstable branch version.h shows a 255.255.255 placeholder).",
+      "Technical Steering Committee governance and the claims about independent internal changes (I/O threading) are from general knowledge, not fetched pages.",
+      "The first_release date 2024-03-28 is from Wikipedia's infobox.",
+      "Which cloud providers offer managed Valkey was not verified."
+    ]
+  },
+  {
+    "slug": "cassandra",
+    "name": "Apache Cassandra",
+    "category": "databases",
+    "summary": "Apache Cassandra is a distributed, partitioned row store built for high write throughput and availability across many machines, licensed under Apache 2.0 and developed by the Apache Software Foundation.",
+    "subcategory": "wide-column distributed database",
+    "description": "Apache Cassandra is a distributed database that spreads rows across a cluster by partition key and replicates each partition to several nodes, with no single master. The project README describes it as a highly scalable partitioned row store in which rows are organised into tables with a required primary key, accessed with the Cassandra Query Language (CQL), a close relative of SQL. Its design favours availability and horizontal scalability: nodes can be added or lost while the cluster keeps serving, and consistency is tunable per query. It is well suited to workloads dominated by writes and key-based reads, such as time-ordered events, messaging and telemetry, and less suited to ad-hoc joins and aggregations. Cassandra runs on the JVM and is distributed under the Apache License 2.0.",
+    "origin_history": "Cassandra was developed at Facebook by Avinash Lakshman, a co-author of Amazon's Dynamo paper, and Prashant Malik to power inbox search, and Facebook released it as open source on Google Code in July 2008. It became an Apache Incubator project in March 2009 and graduated to a top-level Apache project on February 17, 2010 (per Wikipedia). Its design combines the distribution ideas of Dynamo with a log-structured storage model like Bigtable's.",
+    "core_concepts": [
+      {
+        "term": "Partition key and clustering columns",
+        "explanation": "The partition key decides which nodes own a row; clustering columns order rows within a partition."
+      },
+      {
+        "term": "Tunable consistency",
+        "explanation": "Each read or write specifies how many replicas must respond (for example ONE, QUORUM, ALL)."
+      },
+      {
+        "term": "Gossip and ring",
+        "explanation": "Nodes exchange state by gossip and place data on a token ring, so any node can coordinate a request."
+      },
+      {
+        "term": "LSM-tree storage",
+        "explanation": "Writes go to a commit log and an in-memory table, then flush to immutable SSTables that are compacted over time."
+      },
+      {
+        "term": "Replication strategy",
+        "explanation": "Keyspaces define how many replicas exist and how they spread across racks and data centers."
+      }
+    ],
+    "architecture": "Every node is equal. A cluster forms a ring of tokens; each node owns token ranges and replicas of others' ranges. A client contacts any node, which becomes the coordinator and forwards the request to the replicas that own the partition. On each node the storage engine consists of a commit log for durability, memtables in memory, and SSTables on disk with bloom filters and indexes.",
+    "how_it_works": "A write is appended to the commit log and applied to a memtable, then acknowledged according to the requested consistency level once enough replicas respond. Memtables flush to SSTables, and background compaction merges them. Reads gather data from the replicas required by the consistency level and from SSTables and memtables, reconcile by timestamps, and may trigger read repair. Hinted handoff and anti-entropy repair bring replicas that missed writes back into agreement.",
+    "applications": [
+      "High-volume writes of events, logs and telemetry",
+      "Time-series and messaging data modelled by partition",
+      "Multi-data-center deployments needing no single point of failure",
+      "Large key-based lookup tables"
+    ],
+    "advantages": [
+      "No single point of failure and linear horizontal scaling",
+      "Tunable consistency per operation",
+      "Strong write throughput from the log-structured design",
+      "Multi-data-center replication built in"
+    ],
+    "limitations": [
+      "Data models must be designed around queries up front; ad-hoc queries and joins are limited",
+      "Operational complexity: repair, compaction tuning and JVM garbage collection need care",
+      "Eventual consistency by default needs application awareness",
+      "Deleting data uses tombstones that can degrade reads if mismanaged"
+    ],
+    "ecosystem": "Official drivers exist for several languages and the cqlsh shell ships with the server. By convention operators use Medusa or similar tools for backups and Spark or Kafka connectors for data movement (community and vendor projects). ScyllaDB is a re-implementation that is API-compatible with Cassandra's CQL, so some tools work with both. Documentation is hosted at cassandra.apache.org.",
+    "alternatives": [
+      "scylladb",
+      "mongodb",
+      "cockroachdb"
+    ],
+    "example_code": {
+      "language": "sql",
+      "caption": "CQL: define a keyspace and a table partitioned by device, then query one partition.",
+      "code": "CREATE KEYSPACE iot WITH replication =\n  {'class': 'NetworkTopologyStrategy', 'dc1': 3};\nCREATE TABLE iot.readings (\n  device_id text, ts timestamp, temp double,\n  PRIMARY KEY (device_id, ts)\n) WITH CLUSTERING ORDER BY (ts DESC);\nINSERT INTO iot.readings (device_id, ts, temp)\nVALUES ('d1', toTimestamp(now()), 21.5);\nSELECT * FROM iot.readings WHERE device_id = 'd1' LIMIT 10;"
+    },
+    "configuration_example": {
+      "file": "cassandra.yaml",
+      "language": "yaml",
+      "caption": "Key cluster identity and networking settings in cassandra.yaml.",
+      "code": "cluster_name: 'prod-cluster'\nnum_tokens: 16\nseed_provider:\n  - class_name: org.apache.cassandra.locator.SimpleSeedProvider\n    parameters:\n      - seeds: \"10.0.0.1,10.0.0.2\"\nlisten_address: 10.0.0.1\nendpoint_snitch: GossipingPropertyFileSnitch"
+    },
+    "learning_resources": [
+      {
+        "title": "Apache Cassandra documentation",
+        "url": "https://cassandra.apache.org/doc/latest/"
+      },
+      {
+        "title": "Apache Cassandra project site",
+        "url": "https://cassandra.apache.org/"
+      }
+    ],
+    "meta": {
+      "first_release": "2008-07",
+      "maintenance_status": "active",
+      "license": "Apache-2.0",
+      "primary_language": "Java",
+      "official_url": "https://cassandra.apache.org/",
+      "documentation_url": "https://cassandra.apache.org/doc/latest/",
+      "repository_url": "https://github.com/apache/cassandra",
+      "deployment_models": [
+        "self-hosted",
+        "container",
+        "managed cloud service"
+      ]
+    },
+    "versions": [],
+    "as_of": "2026-12-02",
+    "sources": [
+      {
+        "title": "Apache Cassandra README",
+        "url": "https://raw.githubusercontent.com/apache/cassandra/trunk/README.asc",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Apache Cassandra LICENSE.txt",
+        "url": "https://raw.githubusercontent.com/apache/cassandra/trunk/LICENSE.txt",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Apache Cassandra on Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Apache_Cassandra",
+        "kind": "wikipedia",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Cassandra documentation",
+        "url": "https://cassandra.apache.org/doc/latest/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "Current stable version not verified (trunk build.xml shows base.version 7.0, a development branch).",
+      "The Dynamo/Bigtable lineage, ring architecture and the write/read path are from general knowledge and the Wikipedia summary, not a fetched design document.",
+      "Backup and connector tools named are community conventions, not verified here."
+    ]
+  },
+  {
+    "slug": "scylladb",
+    "name": "ScyllaDB",
+    "category": "databases",
+    "summary": "ScyllaDB is a Cassandra- and DynamoDB-compatible distributed database written in C++ on the Seastar framework; it moved from AGPL to a source-available licence with usage limits.",
+    "subcategory": "wide-column distributed database",
+    "description": "ScyllaDB is a distributed NoSQL database that is API-compatible with Apache Cassandra (CQL) and Amazon DynamoDB, according to its README. It is a re-implementation in C++ built on the Seastar asynchronous framework with a shared-nothing, per-core design: each CPU core owns its own data shard and I/O, which avoids locks and JVM garbage collection. The goal is lower and more predictable latency and higher throughput per node than the Java-based Cassandra. Applications use CQL drivers or the DynamoDB-compatible API; the data model of partitions, clustering keys, replication and tunable consistency follows Cassandra's. Licensing changed: it was released under the AGPL, and the repository now carries the ScyllaDB Software License Agreement (version 1.1, last updated April 12, 2026), a source-available licence that restricts eligible users and bars offering the software as a service.",
+    "origin_history": "ScyllaDB was started in December 2014 by Cloudius Systems (later ScyllaDB Inc.), which had earlier created the OSv operating system, with Avi Kivity and Dor Laor as co-founders, and was released as open source in September 2015 under the AGPL (per Wikipedia). Wikipedia reports that in December 2024 ScyllaDB moved to a source-available licence, under which use on a cluster beyond a certain size requires purchasing a licence. The repository's current licence file is the ScyllaDB Software License Agreement.",
+    "core_concepts": [
+      {
+        "term": "Shard per core",
+        "explanation": "Each CPU core runs its own shard with private memory and I/O queues, so cores rarely contend."
+      },
+      {
+        "term": "Seastar",
+        "explanation": "A C++ framework for asynchronous, share-nothing server programming that the database is built on."
+      },
+      {
+        "term": "CQL compatibility",
+        "explanation": "The Cassandra Query Language and wire protocol are supported, so Cassandra drivers work."
+      },
+      {
+        "term": "Alternator",
+        "explanation": "The DynamoDB-compatible API provided by ScyllaDB alongside CQL."
+      },
+      {
+        "term": "Tunable consistency and replication",
+        "explanation": "Like Cassandra, replication factors and per-request consistency levels are configurable."
+      }
+    ],
+    "architecture": "Nodes form a peer-to-peer ring like Cassandra's. Inside a node, the process starts one thread per core, each with its own memory allocation, network queues and slice of the data, and requests are routed to the owning core. The storage engine is an LSM-tree with commit log, memtables and SSTables.",
+    "how_it_works": "A client sends a CQL or DynamoDB-style request to any node; the coordinator hashes the partition key, finds replicas and forwards the operation, and the owning core on each replica executes it without locks. Writes go to the commit log and memtable and later flush to SSTables, followed by compaction, as in Cassandra. A scheduler divides I/O and CPU between foreground work and background tasks such as compaction and repair.",
+    "applications": [
+      "Workloads moved from Cassandra needing lower latency or fewer nodes",
+      "High-throughput event and time-series ingestion",
+      "Key-value lookups at large scale",
+      "Applications built for the DynamoDB API but self-hosted"
+    ],
+    "advantages": [
+      "API compatibility with Cassandra and DynamoDB eases migration",
+      "Per-core design targets predictable latency",
+      "No JVM, so no garbage-collection pauses",
+      "Same data model concepts as Cassandra"
+    ],
+    "limitations": [
+      "The ScyllaDB Software License is source-available and restricts users, including a \"Never Customer\" eligibility rule and a ban on offering the software as a SaaS or database-as-a-service",
+      "Compatibility with every Cassandra or DynamoDB feature is not complete",
+      "Tied to Linux and works best on dedicated, well-provisioned hardware",
+      "Smaller community than Cassandra"
+    ],
+    "ecosystem": "Cassandra drivers (and some ScyllaDB-specific shard-aware drivers) connect to it, and ScyllaDB sells a managed cloud service and enterprise support. Seastar is separately available as a library. A free online learning site, ScyllaDB University, is linked from the README.",
+    "alternatives": [
+      "cassandra",
+      "mongodb",
+      "cockroachdb"
+    ],
+    "example_code": {
+      "language": "sql",
+      "caption": "CQL works unchanged: create a keyspace and a table, then write and read.",
+      "code": "CREATE KEYSPACE shop WITH replication =\n  {'class': 'NetworkTopologyStrategy', 'dc1': 3};\nCREATE TABLE shop.carts (\n  user_id uuid, item text, qty int,\n  PRIMARY KEY (user_id, item)\n);\nINSERT INTO shop.carts (user_id, item, qty)\nVALUES (uuid(), 'book', 1);\nSELECT * FROM shop.carts LIMIT 5;"
+    },
+    "configuration_example": {
+      "file": "scylla.yaml",
+      "language": "yaml",
+      "caption": "Core cluster settings, using Cassandra-style option names.",
+      "code": "cluster_name: 'prod'\nlisten_address: 10.0.0.1\nrpc_address: 10.0.0.1\nseed_provider:\n  - class_name: org.apache.cassandra.locator.SimpleSeedProvider\n    parameters:\n      - seeds: \"10.0.0.1\"\nendpoint_snitch: GossipingPropertyFileSnitch"
+    },
+    "learning_resources": [
+      {
+        "title": "ScyllaDB documentation",
+        "url": "https://docs.scylladb.com/"
+      },
+      {
+        "title": "ScyllaDB project site",
+        "url": "https://www.scylladb.com/"
+      }
+    ],
+    "meta": {
+      "first_release": "2015-09-22",
+      "maintenance_status": "active",
+      "license": "ScyllaDB Software License Agreement v1.1 (source-available, proprietary terms; repository file LICENSE-ScyllaDB-Source-Available.md); earlier releases were AGPL",
+      "primary_language": "C++",
+      "official_url": "https://www.scylladb.com/",
+      "documentation_url": "https://docs.scylladb.com/",
+      "repository_url": "https://github.com/scylladb/scylladb",
+      "deployment_models": [
+        "self-hosted",
+        "container",
+        "managed cloud service"
+      ]
+    },
+    "versions": [],
+    "as_of": "2026-12-02",
+    "sources": [
+      {
+        "title": "ScyllaDB repository README",
+        "url": "https://raw.githubusercontent.com/scylladb/scylladb/master/README.md",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "ScyllaDB Software License Agreement (repository)",
+        "url": "https://raw.githubusercontent.com/scylladb/scylladb/master/LICENSE-ScyllaDB-Source-Available.md",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "ScyllaDB on Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/ScyllaDB",
+        "kind": "wikipedia",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "ScyllaDB documentation",
+        "url": "https://docs.scylladb.com/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "Current release version not verified.",
+      "The December 2024 licence change date is from Wikipedia; the licence file itself shows version 1.1 updated April 12, 2026, so the terms may have changed since 2024.",
+      "Free-tier size limits are defined in the licence text; they were not extracted here, so the exact usage limits are not stated.",
+      "Seastar/shard-per-core internals are from the README and general knowledge; \"no JVM garbage-collection pauses\" is a consequence of C++, not a measured benchmark.",
+      "No performance comparison with Cassandra is claimed."
+    ]
+  },
+  {
+    "slug": "neo4j",
+    "name": "Neo4j",
+    "category": "databases",
+    "summary": "Neo4j is a native graph database, implemented in Java, that stores nodes and relationships and is queried with the Cypher language; its Community edition source is GPLv3.",
+    "subcategory": "graph database",
+    "description": "Neo4j is a graph database management system. Instead of tables, it stores nodes, relationships between them, and properties on both, and it traverses relationships directly rather than reconstructing them with joins. Queries are written in Cypher, a declarative pattern-matching language, and applications connect over the Bolt binary protocol or an HTTP endpoint. Typical uses are problems where the connections matter as much as the records: recommendation, fraud detection, network and dependency analysis, knowledge graphs and identity resolution. The source repository's LICENSE.txt states that the software is licensed under GPLv3 to all third parties, with the note that anyone holding a separate commercial agreement with Neo4j uses it under that agreement instead. Neo4j sells a separate Enterprise edition with clustering and additional features under commercial terms, and a managed service (AuraDB).",
+    "origin_history": "Neo4j began in 2007 in Sweden as an open source project created by Emil Eifrem, Johan Svensson and Peter Neubauer, who founded the company (Neo Technology, later Neo4j, Inc.); Wikipedia states the project was originally called Project Neo and the name Neo4j was adopted when the company was formed. The name combines 'Neo' with the Java naming convention '4j'. The database is implemented in Java.",
+    "core_concepts": [
+      {
+        "term": "Property graph",
+        "explanation": "Data is nodes and directed, typed relationships, each carrying key-value properties."
+      },
+      {
+        "term": "Cypher",
+        "explanation": "A declarative query language that describes graph patterns with an ASCII-art syntax such as (a)-[:KNOWS]->(b)."
+      },
+      {
+        "term": "Index-free adjacency",
+        "explanation": "Relationships are stored as direct references, so following a connection does not need an index lookup."
+      },
+      {
+        "term": "Labels",
+        "explanation": "Tags on nodes that group them and drive indexes and constraints."
+      },
+      {
+        "term": "Bolt protocol",
+        "explanation": "A binary protocol for sessions and transactions used by the official drivers."
+      }
+    ],
+    "architecture": "A Neo4j server hosts one or more databases. Storage files hold nodes, relationships and properties as fixed-size records linked together, with a page cache in memory and a transaction log for recovery. Query processing compiles Cypher into an execution plan run by a runtime, and drivers talk to the server over Bolt. The Enterprise edition adds clustering based on Raft for high availability and read scaling (a feature of the commercial edition).",
+    "how_it_works": "A Cypher query is parsed, planned from statistics and indexes, and executed by following relationship pointers from starting nodes, which are usually found by label and property indexes. Writes occur in ACID transactions recorded in a transaction log before changes reach the store files. Cached store pages in the page cache keep hot parts of the graph in memory, and traversal cost depends on the portion of the graph visited rather than on total data size.",
+    "applications": [
+      "Recommendation engines",
+      "Fraud and anomaly detection over connected data",
+      "Knowledge graphs and master data",
+      "Network, IT and dependency analysis"
+    ],
+    "advantages": [
+      "Relationship traversals stay fast as data grows",
+      "Cypher expresses graph patterns compactly",
+      "ACID transactions",
+      "Large ecosystem of drivers and graph-algorithm libraries"
+    ],
+    "limitations": [
+      "The Community edition lacks clustering and several operational features that are in the commercial Enterprise edition",
+      "Graph databases fit connected queries; bulk aggregations over flat data are usually better in relational or columnar systems",
+      "Horizontal write scaling is harder than in key-partitioned stores",
+      "Cypher is specific to Neo4j and openCypher implementations, though ISO GQL was standardised (not verified here)"
+    ],
+    "ecosystem": "Official drivers exist for Java, Python, JavaScript, Go, .NET and others. Neo4j Browser and Bloom are visual tools, and the Graph Data Science library is a separate commercial product. The openCypher language is implemented by some other graph databases (a convention that should be checked per product). Docs live at neo4j.com/docs.",
+    "alternatives": [
+      "postgresql",
+      "mongodb"
+    ],
+    "example_code": {
+      "language": "cypher",
+      "caption": "Cypher: create two people and a relationship, then find friends of friends.",
+      "code": "CREATE (a:Person {name: 'Ada'})-[:KNOWS]->(b:Person {name: 'Ben'});\nMATCH (a:Person {name: 'Ben'})\nCREATE (a)-[:KNOWS]->(:Person {name: 'Cy'});\nMATCH (p:Person {name: 'Ada'})-[:KNOWS*2]->(fof:Person)\nRETURN fof.name;"
+    },
+    "configuration_example": {
+      "file": "neo4j.conf",
+      "language": "ini",
+      "caption": "Basic network and memory settings in neo4j.conf.",
+      "code": "server.default_listen_address=0.0.0.0\nserver.bolt.listen_address=:7687\nserver.http.listen_address=:7474\nserver.memory.heap.max_size=2G\nserver.memory.pagecache.size=2G"
+    },
+    "learning_resources": [
+      {
+        "title": "Neo4j documentation",
+        "url": "https://neo4j.com/docs/"
+      },
+      {
+        "title": "Neo4j home page",
+        "url": "https://neo4j.com/"
+      }
+    ],
+    "meta": {
+      "first_release": "2007",
+      "maintenance_status": "active",
+      "license": "GPL-3.0 (Community edition source; commercial agreements supersede it where signed). Enterprise edition is under commercial terms.",
+      "primary_language": "Java",
+      "official_url": "https://neo4j.com/",
+      "documentation_url": "https://neo4j.com/docs/",
+      "repository_url": "https://github.com/neo4j/neo4j",
+      "deployment_models": [
+        "self-hosted",
+        "container",
+        "managed cloud service"
+      ]
+    },
+    "versions": [],
+    "as_of": "2026-12-02",
+    "sources": [
+      {
+        "title": "Neo4j repository LICENSE.txt",
+        "url": "https://raw.githubusercontent.com/neo4j/neo4j/dev/LICENSE.txt",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Neo4j on Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Neo4j",
+        "kind": "wikipedia",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Neo4j licensing page",
+        "url": "https://neo4j.com/licensing/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Neo4j documentation",
+        "url": "https://neo4j.com/docs/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "first_release 2007 is the year of the open source project/company start per Wikipedia; the first public database release date was not found.",
+      "Current version not verified.",
+      "Wikipedia mentions parts of the Enterprise code under AGPLv3 with the Commons Clause in the past; the current Enterprise terms were not read.",
+      "Architecture details (record store, page cache, Raft clustering) are from general knowledge; the GQL standard statement was not verified."
+    ]
+  },
+  {
+    "slug": "influxdb",
+    "name": "InfluxDB",
+    "category": "databases",
+    "summary": "InfluxDB is a time series database; the current v3 Core is built in Rust on Apache Arrow, DataFusion and Parquet, and is dual-licensed under MIT or Apache 2.0.",
+    "subcategory": "time series database",
+    "description": "InfluxDB is a database for time series and event data: measurements recorded with timestamps, such as metrics, sensor readings and application events. The InfluxDB 3 Core repository describes it as an open source time series database for real-time events, analytics and monitoring built on Apache Arrow, DataFusion and Parquet. Data is written in the line protocol over HTTP, stored as Parquet files on local disk or object storage (S3, Azure, GCP), and queried with SQL or InfluxQL, including over Flight SQL. It has an embedded Python VM for plugins and triggers, and is compatible with the InfluxDB 1.x and 2.x write APIs and the 1.x InfluxQL query API. The project has gone through three major architectures, which matters when you read documentation or compare versions: v1 and v2 live on separate branches of the repository, and v3 Core is the main branch, generally available since April 2025.",
+    "origin_history": "InfluxDB was created by the company InfluxData and first released in 2013 (per Wikipedia), as a time series database written in Go with its own storage engine. The v2 line combined it with other components and introduced the Flux language. The repository README says v3 Core, the current main branch, is built in Rust on Apache Arrow, DataFusion and Parquet, and that InfluxDB 3 Core has been generally available since April 2025. Earlier versions remain on branches main-2.x and master-1.x.",
+    "core_concepts": [
+      {
+        "term": "Line protocol",
+        "explanation": "A text format of measurement, tags, fields and timestamp used to write points."
+      },
+      {
+        "term": "Measurements, tags and fields",
+        "explanation": "Tags are indexed metadata dimensions; fields hold the measured values."
+      },
+      {
+        "term": "Parquet storage",
+        "explanation": "Data is persisted as columnar Parquet files, readable by other tools in the Arrow ecosystem."
+      },
+      {
+        "term": "SQL and InfluxQL",
+        "explanation": "Queries can be written in SQL (via DataFusion) or the older InfluxQL language."
+      },
+      {
+        "term": "Plugins and triggers",
+        "explanation": "An embedded Python runtime can run code on writes or schedules."
+      }
+    ],
+    "architecture": "InfluxDB 3 Core is a single binary with an HTTP API (default port 8181) for writes and queries. Incoming writes are buffered in memory and a write-ahead log, then persisted as Parquet files to object storage or local disk, and queries are planned and executed by DataFusion over Arrow in-memory data. The README describes a diskless architecture, with object storage as the persistence layer.",
+    "how_it_works": "Clients POST line protocol to the write endpoint; the server validates and indexes the data in memory, logs it, and periodically snapshots it to Parquet. A query arrives as SQL or InfluxQL, and the engine reads recent data from memory and older data from Parquet, pruning files by time. The README reports query-response targets (for example under 10 ms for last-value queries), which are the vendor's claims and not independently verified here.",
+    "applications": [
+      "Infrastructure and application monitoring",
+      "IoT and sensor data",
+      "Real-time analytics on event streams",
+      "Metrics storage behind dashboards such as Grafana"
+    ],
+    "advantages": [
+      "Purpose-built for time-stamped data and high write rates",
+      "Open formats (Parquet, Arrow) allow interoperability",
+      "Dual MIT/Apache-2.0 licence for the v3 Core codebase",
+      "Compatibility with v1 and v2 write APIs eases migration"
+    ],
+    "limitations": [
+      "Version history is fragmented: v1, v2 and v3 differ in storage, language and query support, so documentation must be matched to the version",
+      "The v3 Core edition omits some features sold in the commercial products of InfluxData",
+      "Not a general-purpose relational database; joins and transactions across entities are limited",
+      "Operational maturity of v3 is newer than v1 and v2"
+    ],
+    "ecosystem": "Telegraf, a separate InfluxData agent, is commonly used to collect and write metrics (an optional companion, not required). Grafana can query InfluxDB through documented data source plugins. Client libraries exist for many languages. The InfluxData documentation covers Core and the commercial editions side by side.",
+    "alternatives": [
+      "timescaledb",
+      "postgresql",
+      "elasticsearch"
+    ],
+    "example_code": {
+      "language": "bash",
+      "caption": "Write a point with line protocol over HTTP, then query it with SQL via the CLI (token and database must exist).",
+      "code": "curl -X POST \"http://localhost:8181/api/v3/write_lp?db=metrics\" \\\n  -H \"Authorization: Bearer $TOKEN\" \\\n  --data-raw 'cpu,host=web1 usage=0.64'\ninfluxdb3 query --database metrics --token \"$TOKEN\" \\\n  \"SELECT host, usage FROM cpu ORDER BY time DESC LIMIT 5\""
+    },
+    "configuration_example": {
+      "file": "shell",
+      "language": "bash",
+      "caption": "Start InfluxDB 3 Core with local-disk storage (flags per the project docs; verify against your version).",
+      "code": "influxdb3 serve \\\n  --node-id node0 \\\n  --object-store file \\\n  --data-dir ~/.influxdb3"
+    },
+    "learning_resources": [
+      {
+        "title": "InfluxDB 3 Core documentation",
+        "url": "https://docs.influxdata.com/influxdb3/core/"
+      },
+      {
+        "title": "InfluxDB 3 Core repository README",
+        "url": "https://raw.githubusercontent.com/influxdata/influxdb/main/README.md"
+      },
+      {
+        "title": "Visualize InfluxDB 3 Core data with Grafana",
+        "url": "https://docs.influxdata.com/influxdb3/core/visualize-data/grafana/"
+      }
+    ],
+    "meta": {
+      "first_release": "2013",
+      "maintenance_status": "active",
+      "license": "MIT OR Apache-2.0 (v3 Core, per README badge and the LICENSE-MIT and LICENSE-APACHE files); v1 and v2 branches have their own licences",
+      "primary_language": "Rust",
+      "official_url": "https://www.influxdata.com/",
+      "documentation_url": "https://docs.influxdata.com/influxdb3/core/",
+      "repository_url": "https://github.com/influxdata/influxdb",
+      "deployment_models": [
+        "self-hosted",
+        "container",
+        "managed cloud service"
+      ]
+    },
+    "versions": [],
+    "as_of": "2026-12-02",
+    "sources": [
+      {
+        "title": "InfluxDB 3 Core README",
+        "url": "https://raw.githubusercontent.com/influxdata/influxdb/main/README.md",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "InfluxDB LICENSE-MIT",
+        "url": "https://raw.githubusercontent.com/influxdata/influxdb/main/LICENSE-MIT",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "InfluxDB LICENSE-APACHE",
+        "url": "https://raw.githubusercontent.com/influxdata/influxdb/main/LICENSE-APACHE",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "InfluxDB on Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/InfluxDB",
+        "kind": "wikipedia",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "InfluxDB 3 Core documentation",
+        "url": "https://docs.influxdata.com/influxdb3/core/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "Current v3 version number not verified.",
+      "The statement that v1 and v2 were written in Go and the v2 Flux history are from general knowledge; the README only confirms branch structure.",
+      "Exact CLI flags and the HTTP write endpoint path in the examples follow the v3 documentation pattern but were not individually verified, check against the installed version.",
+      "Licences of the v1 (MIT) and v2 branches were not read from the branch files here.",
+      "Vendor performance figures in the README are not independently verified."
+    ]
+  },
+  {
+    "slug": "timescaledb",
+    "name": "TimescaleDB",
+    "category": "databases",
+    "summary": "TimescaleDB is a PostgreSQL extension for time-series and event data; its core is Apache 2.0 while advanced features are under the source-available Timescale License.",
+    "subcategory": "time series database (PostgreSQL extension)",
+    "description": "TimescaleDB adds time-series capabilities to PostgreSQL as an extension, rather than being a separate database. Its README describes it as a PostgreSQL extension for high-performance real-time analytics on time-series and event data. Tables are converted into hypertables that are automatically partitioned by time (and optionally another key) into chunks, so inserts and recent-data queries touch small pieces, and old data can be compressed, tiered or dropped by policy. Applications keep using ordinary SQL, PostgreSQL drivers and the wider PostgreSQL ecosystem, and can join time-series data with relational tables. Licensing is split: according to the repository's LICENSE file, source outside the tsl directory is Apache License 2.0, while code inside tsl is under the Timescale License, a source-available licence, and the built binaries containing -tsl are Timescale-licensed. The company behind it now trades as Tiger Data.",
+    "origin_history": "TimescaleDB was developed by Timescale, Inc. (the company is now called Tiger Data, per the README branding), and was publicly described in 2017, for instance in a June 2017 O'Reilly Data Show podcast cited by Wikipedia; Wikipedia's infobox lists a release date of November 1, 2018. The motivation was to offer a time-series database that keeps full SQL and PostgreSQL compatibility. In September 2020 the Timescale License text in the repository is dated, marking the split between the Apache and Timescale-licensed parts.",
+    "core_concepts": [
+      {
+        "term": "Hypertable",
+        "explanation": "A table that looks like a normal PostgreSQL table but is partitioned automatically by time into chunks."
+      },
+      {
+        "term": "Chunk",
+        "explanation": "A regular PostgreSQL table holding one time interval of a hypertable."
+      },
+      {
+        "term": "Columnstore / compression",
+        "explanation": "Older chunks can be converted to a compressed columnar form for storage savings and faster scans."
+      },
+      {
+        "term": "Continuous aggregates",
+        "explanation": "Materialised views that refresh incrementally as new data arrives."
+      },
+      {
+        "term": "Policies",
+        "explanation": "Background jobs that automate compression, retention and refresh."
+      }
+    ],
+    "architecture": "TimescaleDB runs inside the PostgreSQL server process as a loadable extension, hooking into the planner and executor. Chunks are ordinary PostgreSQL tables with their own indexes, managed by catalog tables in the extension's schema. The build produces separate shared objects for the Apache-licensed and Timescale-licensed code.",
+    "how_it_works": "When a row is inserted into a hypertable, the extension routes it to the chunk that covers its time (and space) range, creating a chunk if needed. Queries with time predicates are planned to exclude chunks outside the range. Background workers apply policies, such as compressing chunks older than a threshold into columnar format or dropping chunks past retention. Continuous aggregates store pre-computed rollups and merge them with recent raw data at query time.",
+    "applications": [
+      "Metrics and monitoring data",
+      "IoT and sensor telemetry",
+      "Financial tick and event data",
+      "Analytics combining time-series with relational dimension tables"
+    ],
+    "advantages": [
+      "Full PostgreSQL SQL, tools and ecosystem",
+      "Automatic time partitioning and policies",
+      "Compression and continuous aggregates for large histories",
+      "One database for relational and time-series data"
+    ],
+    "limitations": [
+      "Requires PostgreSQL and follows its supported versions and process model",
+      "Key capabilities (for example compression and continuous aggregates) live in the Timescale-licensed code, which is source-available and has usage restrictions for hosted services",
+      "Not a horizontally scalable cluster by default in the Apache-licensed build",
+      "Extension version must match a supported PostgreSQL major version"
+    ],
+    "ecosystem": "It works with PostgreSQL clients, drivers and ORMs and with PostGIS and pgvector in the same database (common combinations, community practice). Tiger Data provides managed cloud service and documentation at docs.tigerdata.com. Grafana and other PostgreSQL-compatible BI tools query it directly.",
+    "alternatives": [
+      "influxdb",
+      "postgresql",
+      "elasticsearch"
+    ],
+    "example_code": {
+      "language": "sql",
+      "caption": "Create a hypertable and query time buckets.",
+      "code": "CREATE EXTENSION IF NOT EXISTS timescaledb;\nCREATE TABLE conditions (\n  time TIMESTAMPTZ NOT NULL,\n  device TEXT NOT NULL,\n  temp DOUBLE PRECISION\n);\nSELECT create_hypertable('conditions', 'time');\nSELECT time_bucket('1 hour', time) AS hour, device, avg(temp)\nFROM conditions\nGROUP BY hour, device ORDER BY hour;"
+    },
+    "configuration_example": {
+      "file": "postgresql.conf",
+      "language": "ini",
+      "caption": "Load the extension library at server start.",
+      "code": "shared_preload_libraries = 'timescaledb'"
+    },
+    "learning_resources": [
+      {
+        "title": "TimescaleDB documentation (Tiger Data)",
+        "url": "https://docs.tigerdata.com/"
+      },
+      {
+        "title": "TimescaleDB repository README",
+        "url": "https://raw.githubusercontent.com/timescale/timescaledb/main/README.md"
+      }
+    ],
+    "meta": {
+      "first_release": "2018-11-01",
+      "maintenance_status": "active",
+      "license": "Apache-2.0 for source outside the tsl directory; Timescale License (source-available) for code inside tsl/ and binaries with -tsl in the name",
+      "primary_language": "C",
+      "official_url": "https://www.tigerdata.com/",
+      "documentation_url": "https://docs.tigerdata.com/",
+      "repository_url": "https://github.com/timescale/timescaledb",
+      "deployment_models": [
+        "self-hosted",
+        "container",
+        "managed cloud service"
+      ]
+    },
+    "versions": [],
+    "as_of": "2026-12-02",
+    "sources": [
+      {
+        "title": "TimescaleDB LICENSE (repository)",
+        "url": "https://raw.githubusercontent.com/timescale/timescaledb/main/LICENSE",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "TimescaleDB README",
+        "url": "https://raw.githubusercontent.com/timescale/timescaledb/main/README.md",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Timescale License Agreement (tsl/LICENSE-TIMESCALE)",
+        "url": "https://raw.githubusercontent.com/timescale/timescaledb/main/tsl/LICENSE-TIMESCALE",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "TimescaleDB on Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/TimescaleDB",
+        "kind": "wikipedia",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "first_release 2018-11-01 is Wikipedia's infobox date; public availability in 2017 is suggested by a 2017 cited podcast, so the first public code predates it.",
+      "Current release not verified (version.config on main shows 2.33.0-dev with previous_version 2.32.2; Wikipedia cites 2.30.1 as of 2026-09-17).",
+      "Which features sit in the Apache versus Timescale-licensed code, and the restrictions of the Timescale License for hosted services, were not itemised here.",
+      "Primary language C and the planner-hook architecture are from general knowledge.",
+      "The company rename to Tiger Data is inferred from the README branding."
+    ]
+  },
+  {
+    "slug": "elasticsearch",
+    "name": "Elasticsearch",
+    "category": "databases",
+    "summary": "Elasticsearch is a distributed search and analytics engine built on Apache Lucene; it was Apache 2.0, moved to SSPL and Elastic License in 2021, and added AGPLv3 as an option in 2024.",
+    "subcategory": "search and analytics engine",
+    "description": "Elasticsearch is a distributed engine for full-text search, structured search and analytics, exposed through a REST API with JSON documents. It is built on Apache Lucene, adding clustering, replication, sharding, aggregations and a query DSL. Documents are indexed into shards spread across nodes; searches run in parallel on shards and are merged. It is used for site and application search, log and event analytics (commonly with Kibana and log shippers, together known as the Elastic Stack), and increasingly for vector and hybrid search. Licensing has changed twice and the current state needs precision. The repository's license notice says source is under a triple licence of AGPL v3.0 only, SSPL v1 and Elastic License 2.0 by default, with code in the x-pack folder under Elastic License 2.0 only. Versions before 7.11 were Apache 2.0, and the fork OpenSearch was created from that last Apache-licensed code.",
+    "origin_history": "Shay Banon created Compass, a Java search framework on top of Lucene, in 2004-2005, and then wrote Elasticsearch as a scalable, distributed successor; he released the first version in February 2010 (per Wikipedia and Elastic's own blog). Elastic announced in January 2021 that, starting with 7.11, Apache 2.0 code in Elasticsearch and Kibana would be dual licensed under the SSPL and the Elastic License, citing cloud providers offering the software as a service. In an Elastic blog post, the company announced it would add the AGPL as another option next to ELv2 and SSPL, allowing Elasticsearch to be called open source again.",
+    "core_concepts": [
+      {
+        "term": "Index and document",
+        "explanation": "An index is a collection of JSON documents; each document is analysed into inverted-index terms."
+      },
+      {
+        "term": "Shards and replicas",
+        "explanation": "An index is split into shards for parallelism, and each shard has replicas for resilience and read throughput."
+      },
+      {
+        "term": "Analyzers",
+        "explanation": "Text processing pipelines (tokenizers and filters) that decide how text is indexed and searched."
+      },
+      {
+        "term": "Query DSL",
+        "explanation": "A JSON-based query language covering full-text, term, range, geo and compound queries."
+      },
+      {
+        "term": "Aggregations",
+        "explanation": "Server-side analytics: bucketing, metrics and pipelines over matching documents."
+      }
+    ],
+    "architecture": "A cluster is a set of nodes with roles (master-eligible, data, ingest, coordinating and others). A master node manages cluster state, and each shard is a self-contained Lucene index on a data node. Requests go to any node, which coordinates them across the relevant shards and merges results. The core is Java, and each node bundles a JDK.",
+    "how_it_works": "On indexing, a document is routed to a primary shard by hashing its id, analysed, written to a Lucene segment buffer and a transaction log, and replicated to replicas. Periodic refresh makes new segments searchable (near-real-time search), and segments are merged in the background. A search is sent to one copy of each relevant shard, which scores matches using Lucene's inverted index, and the coordinating node merges and returns the top results.",
+    "applications": [
+      "Full-text search in applications and websites",
+      "Log and event analytics",
+      "Observability and security analytics",
+      "Vector and hybrid semantic search"
+    ],
+    "advantages": [
+      "Strong full-text relevance features",
+      "Horizontal scaling by sharding",
+      "Near-real-time indexing and search",
+      "Mature tooling and a large community"
+    ],
+    "limitations": [
+      "Licensing is complex: parts are ELv2-only (x-pack folder), and AGPL v3.0 is a strong copyleft licence",
+      "Not a system of record: updates are expensive and consistency guarantees are weaker than in a transactional database",
+      "Cluster sizing, shard counts and mappings need careful design, as mistakes are costly to correct",
+      "Memory and disk costs can be high at large scale"
+    ],
+    "ecosystem": "Kibana, Logstash and Beats (the Elastic Stack) are the commonly paired tools, and official clients exist for many languages. OpenSearch is a fork that keeps Elasticsearch 7.10 API compatibility. Elastic also offers a managed cloud service and a free-and-open Basic tier under its own licence, according to the repository's notes.",
+    "alternatives": [
+      "opensearch",
+      "meilisearch",
+      "postgresql"
+    ],
+    "example_code": {
+      "language": "bash",
+      "caption": "Index a document and search it using the REST API (curl).",
+      "code": "curl -X PUT localhost:9200/articles/_doc/1 -H 'Content-Type: application/json' \\\n  -d '{\"title\":\"Intro to search\",\"views\":10}'\ncurl -X POST localhost:9200/articles/_search -H 'Content-Type: application/json' \\\n  -d '{\"query\":{\"match\":{\"title\":\"search\"}}}'"
+    },
+    "configuration_example": {
+      "file": "elasticsearch.yml",
+      "language": "yaml",
+      "caption": "Basic single-node settings in elasticsearch.yml.",
+      "code": "cluster.name: demo\nnode.name: node-1\npath.data: /var/lib/elasticsearch\nnetwork.host: 127.0.0.1\ndiscovery.type: single-node"
+    },
+    "learning_resources": [
+      {
+        "title": "Elastic documentation",
+        "url": "https://www.elastic.co/docs"
+      },
+      {
+        "title": "Elasticsearch product page",
+        "url": "https://www.elastic.co/elasticsearch"
+      },
+      {
+        "title": "Elasticsearch Is Open Source. Again!",
+        "url": "https://www.elastic.co/blog/elasticsearch-is-open-source-again"
+      }
+    ],
+    "meta": {
+      "first_release": "2010-02-08",
+      "maintenance_status": "active",
+      "license": "Default for the repository: AGPL-3.0-only OR SSPL-1.0 OR Elastic License 2.0 (triple licence); x-pack code is Elastic License 2.0 only; earlier versions up to 7.10 were Apache-2.0",
+      "primary_language": "Java",
+      "official_url": "https://www.elastic.co/elasticsearch",
+      "documentation_url": "https://www.elastic.co/docs",
+      "repository_url": "https://github.com/elastic/elasticsearch",
+      "deployment_models": [
+        "self-hosted",
+        "container",
+        "managed cloud service"
+      ]
+    },
+    "versions": [],
+    "as_of": "2026-12-02",
+    "sources": [
+      {
+        "title": "Elasticsearch LICENSE.txt",
+        "url": "https://raw.githubusercontent.com/elastic/elasticsearch/main/LICENSE.txt",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Elastic: Elasticsearch Is Open Source. Again!",
+        "url": "https://www.elastic.co/blog/elasticsearch-is-open-source-again",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Elastic: Doubling down on open, Part II (licensing change)",
+        "url": "https://www.elastic.co/blog/licensing-change",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Elasticsearch on Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Elasticsearch",
+        "kind": "wikipedia",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "Current version not verified.",
+      "The blog post announcing AGPL carries a 2024-08-29 date string in its page data and says AGPL would be added \"in the coming weeks\"; the exact release in which AGPL first shipped was not verified.",
+      "Compass dates (2004 per Wikipedia versus 2005 in Banon's own post) differ slightly between sources.",
+      "Cluster node roles, shard routing and refresh/translog mechanics are from general knowledge.",
+      "The Basic-tier statement comes from the README trial-license note."
+    ]
+  },
+  {
+    "slug": "opensearch",
+    "name": "OpenSearch",
+    "category": "databases",
+    "summary": "OpenSearch is an Apache 2.0 search and analytics engine forked from Elasticsearch 7.10 in 2021 and now developed under the OpenSearch Software Foundation, a Linux Foundation project.",
+    "subcategory": "search and analytics engine",
+    "description": "OpenSearch is a distributed search and analytics suite: a search engine, also called OpenSearch, and OpenSearch Dashboards, a visualisation interface. The core is derived from Elasticsearch 7.10.2 and Kibana 7.10.2, the last Apache 2.0 versions, and has since developed independently with features such as security, anomaly detection, alerting, observability tooling and vector search. Like Elasticsearch it is built on Apache Lucene, exposes a REST API with JSON documents, shards indexes across nodes and supports aggregations and a query DSL. The project states that all of the software in the OpenSearch project is released under the Apache License, Version 2.0, and that it is written primarily in Java. It is a common choice for log analytics, search and observability workloads where a permissive licence and foundation governance are required.",
+    "origin_history": "OpenSearch was created in 2021 by Amazon Web Services as a fork of Elasticsearch and Kibana after Elastic changed the licence of new versions from Apache 2.0 to the SSPL, according to Wikipedia; its first release is dated April 12, 2021. The project's own FAQ says it forked from the last Apache 2.0 version of Elasticsearch. Governance later moved to the OpenSearch Software Foundation, a Linux Foundation project, as shown in the repository README's badges and conduct contact.",
+    "core_concepts": [
+      {
+        "term": "Index, shard, replica",
+        "explanation": "The same model as Elasticsearch: indexes are split into shards, each replicated for availability."
+      },
+      {
+        "term": "Query DSL and PPL",
+        "explanation": "JSON queries are supported, and observability features add piped-processing languages."
+      },
+      {
+        "term": "Dashboards",
+        "explanation": "OpenSearch Dashboards is the visualisation and management UI derived from Kibana 7.10.2."
+      },
+      {
+        "term": "Plugins",
+        "explanation": "Features such as security, alerting and k-NN vector search are delivered as plugins."
+      },
+      {
+        "term": "Elasticsearch 7.10 compatibility",
+        "explanation": "The FAQ says it provides backward-compatible REST APIs and can use indices from Elasticsearch 6.0 to 7.10."
+      }
+    ],
+    "architecture": "Architecture follows its Elasticsearch ancestry: cluster-manager nodes manage cluster state, data nodes hold shards (each a Lucene index), and coordinating nodes route requests. Plugins run inside the node process. OpenSearch Dashboards is a separate Node.js web application that talks to the cluster over the REST API.",
+    "how_it_works": "Documents are analysed and written into Lucene segments and a transaction log on the primary shard, then replicated. Searches are fanned out to one copy of each relevant shard and the top hits merged by the coordinating node. Vector queries use the k-NN plugin's approximate nearest-neighbour indexes alongside text queries for hybrid search.",
+    "applications": [
+      "Log analytics and observability",
+      "Application and site search",
+      "Security analytics",
+      "Vector and semantic search"
+    ],
+    "advantages": [
+      "Apache 2.0 licence with no copyleft or service restrictions",
+      "Foundation-based governance",
+      "API compatibility with Elasticsearch 7.10 clients",
+      "Integrated security and alerting features in the open distribution"
+    ],
+    "limitations": [
+      "Compatibility with newer Elasticsearch releases is not maintained, so clients and features diverge",
+      "Same operational burden as other Lucene clusters: shard planning and memory tuning",
+      "Not a transactional system of record",
+      "Plugin and API differences from Elasticsearch require testing when migrating"
+    ],
+    "ecosystem": "Widely available as a managed service from AWS and other providers (stated in general knowledge, not verified). Official clients exist for many languages, and OpenSearch Dashboards provides visualisation. Data shippers such as Fluent Bit and Logstash can write to it (common combinations). The docs are hosted at opensearch.org.",
+    "alternatives": [
+      "elasticsearch",
+      "meilisearch",
+      "postgresql"
+    ],
+    "example_code": {
+      "language": "bash",
+      "caption": "Index a document and search it with curl, the same REST pattern as Elasticsearch.",
+      "code": "curl -X PUT localhost:9200/logs/_doc/1 -H 'Content-Type: application/json' \\\n  -d '{\"level\":\"error\",\"msg\":\"disk full\"}'\ncurl -X POST localhost:9200/logs/_search -H 'Content-Type: application/json' \\\n  -d '{\"query\":{\"term\":{\"level\":\"error\"}}}'"
+    },
+    "configuration_example": {
+      "file": "opensearch.yml",
+      "language": "yaml",
+      "caption": "Basic single-node settings in opensearch.yml.",
+      "code": "cluster.name: demo\nnode.name: node-1\npath.data: /var/lib/opensearch\nnetwork.host: 127.0.0.1\ndiscovery.type: single-node"
+    },
+    "learning_resources": [
+      {
+        "title": "OpenSearch documentation",
+        "url": "https://opensearch.org/docs/latest/"
+      },
+      {
+        "title": "OpenSearch FAQ",
+        "url": "https://opensearch.org/faq/"
+      }
+    ],
+    "meta": {
+      "first_release": "2021-04-12",
+      "maintenance_status": "active",
+      "license": "Apache-2.0",
+      "primary_language": "Java",
+      "official_url": "https://opensearch.org/",
+      "documentation_url": "https://opensearch.org/docs/latest/",
+      "repository_url": "https://github.com/opensearch-project/OpenSearch",
+      "deployment_models": [
+        "self-hosted",
+        "container",
+        "managed cloud service"
+      ]
+    },
+    "versions": [],
+    "as_of": "2026-12-02",
+    "sources": [
+      {
+        "title": "OpenSearch repository README",
+        "url": "https://raw.githubusercontent.com/opensearch-project/OpenSearch/main/README.md",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "OpenSearch LICENSE.txt",
+        "url": "https://raw.githubusercontent.com/opensearch-project/OpenSearch/main/LICENSE.txt",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "OpenSearch FAQ",
+        "url": "https://opensearch.org/faq/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "OpenSearch on Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/OpenSearch_(software)",
+        "kind": "wikipedia",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "Current release not verified (main branch version.properties shows 3.11.0, which may be an in-development version).",
+      "Managed-service availability beyond the project's own statements, the dashboards architecture, and the plugin list are from general knowledge.",
+      "Foundation governance is inferred from README badges and Wikipedia; the exact foundation structure was not read from a governance page."
+    ]
+  },
+  {
+    "slug": "meilisearch",
+    "name": "Meilisearch",
+    "category": "databases",
+    "summary": "Meilisearch is a search engine written in Rust for full-text, semantic and hybrid search; its Community edition is MIT-licensed and its Enterprise edition is under the Business Source License.",
+    "subcategory": "search engine",
+    "description": "Meilisearch is a search engine that indexes JSON documents and answers queries over a REST API, aimed at fast, typo-tolerant search-as-you-type experiences in applications and websites. Its README describes it as a search engine for fast, relevant full-text, semantic and hybrid search. It is configured per index with settings such as searchable and filterable attributes, ranking rules, synonyms and stop words, and it returns ranked results with highlighting, facets and filters. Unlike Elasticsearch-style clusters, a single Meilisearch instance is meant to be simple to run and tune. Licensing is split by edition. The Community edition is fully open source under the MIT licence (and the OpenLDAP license for some code) and free for commercial use. The Enterprise edition adds features such as sharding and S3-streaming snapshots under a commercial licence or the Business Source License 1.1, and is not allowed in production without a commercial agreement. A managed Meilisearch Cloud also exists.",
+    "origin_history": "Meilisearch is developed by the French company Meili SAS (copyright notice in the repository LICENSE reads 2019-2025 Meili SAS). Earlier tags of the repository, such as v0.3.0 and v0.5.0, are named meilidb, showing the project's earlier name. The date of the first public release was not found in the sources read here.",
+    "core_concepts": [
+      {
+        "term": "Index",
+        "explanation": "A collection of JSON documents with a primary key and a set of settings."
+      },
+      {
+        "term": "Ranking rules",
+        "explanation": "An ordered list of criteria (words, typos, proximity, attribute, exactness and custom) that decides result order."
+      },
+      {
+        "term": "Typo tolerance",
+        "explanation": "Queries match terms with a small number of misspellings by default."
+      },
+      {
+        "term": "Filterable and sortable attributes",
+        "explanation": "Fields that must be declared before they can be used in filters, facets or sorting."
+      },
+      {
+        "term": "Hybrid search",
+        "explanation": "Combining keyword relevance with vector (semantic) similarity from embedders configured on the index."
+      }
+    ],
+    "architecture": "Meilisearch is a single Rust server process exposing an HTTP API. Indexing runs as asynchronous tasks queued and processed in the background, and documents and indexes are stored in an embedded key-value store on local disk (an LMDB-based store, per general knowledge of the project). The Enterprise edition adds sharding across instances.",
+    "how_it_works": "Documents are sent to an index endpoint and turned into tasks; the engine tokenises text, builds inverted and prefix indexes, and writes them to disk. A search request applies the index settings, matches terms with typo tolerance and prefix matching for search-as-you-type, filters by facets, and orders results with the ranking rules. With an embedder configured, vector similarity is combined with keyword results for hybrid queries.",
+    "applications": [
+      "Search-as-you-type for websites and apps",
+      "E-commerce and catalogue search",
+      "Documentation and content search",
+      "Hybrid keyword and semantic search"
+    ],
+    "advantages": [
+      "Simple single-binary deployment and quick setup",
+      "Typo tolerance and prefix search by default",
+      "MIT-licensed Community edition",
+      "Rich filtering, facets and sorting"
+    ],
+    "limitations": [
+      "Sharding and some advanced features are Enterprise-only and not allowed in production without a commercial agreement",
+      "Designed for moderate data sizes per instance rather than as a general analytics engine",
+      "Not a system of record or a log analytics platform",
+      "Settings changes can trigger re-indexing of large indexes"
+    ],
+    "ecosystem": "Official SDKs are listed for JavaScript, Python, PHP, Ruby, Java, Go, .NET, Dart, Rust and Swift, and instant-meilisearch adapters exist for React, Vue and Angular front-end search UIs. Framework integrations such as Rails and Symfony are listed on the project site. Meilisearch Cloud is the managed option, and the engine collects anonymised telemetry that can be disabled.",
+    "alternatives": [
+      "elasticsearch",
+      "opensearch",
+      "postgresql"
+    ],
+    "example_code": {
+      "language": "bash",
+      "caption": "Add documents to an index and search it over the HTTP API.",
+      "code": "curl -X POST 'http://localhost:7700/indexes/movies/documents' \\\n  -H 'Authorization: Bearer MASTER_KEY' -H 'Content-Type: application/json' \\\n  --data-binary '[{\"id\":1,\"title\":\"Alien\"},{\"id\":2,\"title\":\"Aliens\"}]'\ncurl -X POST 'http://localhost:7700/indexes/movies/search' \\\n  -H 'Authorization: Bearer MASTER_KEY' -H 'Content-Type: application/json' \\\n  --data-binary '{\"q\":\"alein\"}'"
+    },
+    "configuration_example": {
+      "file": "shell",
+      "language": "bash",
+      "caption": "Start the server with a master key and a data directory.",
+      "code": "meilisearch --db-path ./data.ms --http-addr 127.0.0.1:7700 --master-key \"$MEILI_MASTER_KEY\""
+    },
+    "learning_resources": [
+      {
+        "title": "Meilisearch documentation",
+        "url": "https://www.meilisearch.com/docs"
+      },
+      {
+        "title": "Meilisearch repository README",
+        "url": "https://raw.githubusercontent.com/meilisearch/meilisearch/main/README.md"
+      }
+    ],
+    "meta": {
+      "first_release": "2019",
+      "maintenance_status": "active",
+      "license": "MIT (Community edition, plus OpenLDAP License for some code); Enterprise Edition files under the Business Source License 1.1 adapted for Meili SAS or a commercial licence, not allowed in production without a commercial agreement",
+      "primary_language": "Rust",
+      "official_url": "https://www.meilisearch.com/",
+      "documentation_url": "https://www.meilisearch.com/docs",
+      "repository_url": "https://github.com/meilisearch/meilisearch",
+      "deployment_models": [
+        "self-hosted",
+        "container",
+        "managed cloud service"
+      ]
+    },
+    "versions": [],
+    "as_of": "2026-12-02",
+    "sources": [
+      {
+        "title": "Meilisearch README (editions and licensing)",
+        "url": "https://raw.githubusercontent.com/meilisearch/meilisearch/main/README.md",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Meilisearch LICENSE",
+        "url": "https://raw.githubusercontent.com/meilisearch/meilisearch/main/LICENSE",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Meilisearch LICENSE-EE (Business Source License 1.1 adapted)",
+        "url": "https://raw.githubusercontent.com/meilisearch/meilisearch/main/LICENSE-EE",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Meilisearch Cargo.toml (license MIT, Rust crate)",
+        "url": "https://raw.githubusercontent.com/meilisearch/meilisearch/main/Cargo.toml",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Meilisearch documentation",
+        "url": "https://www.meilisearch.com/docs",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "first_release \"2019\" is only the earliest year with verified public artifacts (a Docker Hub repository registered 2019-11-22 and a meilidb v0.3.0 tag); the true first release may be earlier.",
+      "Current version not verified (Cargo.toml on main reads 1.59.0, which may be a development version).",
+      "The LMDB-based storage and task-queue architecture are from general knowledge, not read from the sources here.",
+      "Which features are Enterprise-only is limited to those the README lists (sharding, S3-streaming snapshots, search rule previews).",
+      "The ranking rules list and typo tolerance defaults are from general knowledge of the product."
+    ]
+  },
+  {
+    "slug": "qdrant",
+    "name": "Qdrant",
+    "category": "databases",
+    "summary": "Qdrant is a vector similarity search engine and vector database written in Rust, storing vectors with JSON payloads and licensed under Apache 2.0.",
+    "subcategory": "vector database",
+    "description": "Qdrant is a vector database: a server that stores points, each a vector plus an optional JSON payload, and finds the points nearest to a query vector. The README describes it as a vector similarity search engine and vector database with a production-ready service and a convenient API, tailored for extended filtering, which makes it useful for neural-network or semantic matching, faceted search and recommendation. Applications convert text, images or other data into embeddings with a model, store them in collections, and then query by similarity, optionally restricted by payload filters such as category or date. It is written in Rust, exposes REST and gRPC APIs, and is offered as a self-hosted server, in Docker, and as a managed Qdrant Cloud service with a free tier. It is released under the Apache License 2.0.",
+    "origin_history": "According to Qdrant's about page, in 2021 André Zayarni and Andrey Vasnetsov collaborated on a project to use vector similarity search to build a matching engine for unstructured data; the first version was published on GitHub and drew quick interest. The company, Qdrant, grew from that work. The server is written in Rust.",
+    "core_concepts": [
+      {
+        "term": "Collection",
+        "explanation": "A named set of points with a fixed vector size and distance metric (for example cosine, dot product, Euclidean)."
+      },
+      {
+        "term": "Point",
+        "explanation": "A vector with a unique id and an optional JSON payload."
+      },
+      {
+        "term": "Payload filtering",
+        "explanation": "Conditions on payload fields applied during the vector search so results satisfy both similarity and metadata constraints."
+      },
+      {
+        "term": "HNSW index",
+        "explanation": "A graph-based approximate nearest-neighbour index used for fast search over many vectors."
+      },
+      {
+        "term": "Sharding and replication",
+        "explanation": "Collections can be split across nodes and replicated in distributed mode."
+      }
+    ],
+    "architecture": "Qdrant is a single Rust service that can run as one node or as a cluster. Each collection is divided into shards, each made of segments that hold vectors, payloads and indexes. Search combines an approximate nearest-neighbour index with payload indexes, and persistence uses write-ahead logging with snapshots for backup and recovery.",
+    "how_it_works": "An upsert request writes points into a segment and the write-ahead log; indexes are built in the background. A search request carries a query vector, a limit and optional filters; the engine traverses the HNSW graph for nearest candidates, applies payload conditions, and returns ids, scores and payloads. Quantisation options can reduce memory use at some cost in precision. In distributed mode, queries are fanned out to shards and merged.",
+    "applications": [
+      "Semantic search over text or images",
+      "Recommendation and similar-item lookup",
+      "Retrieval for LLM applications (retrieval-augmented generation)",
+      "Anomaly detection and deduplication via similarity"
+    ],
+    "advantages": [
+      "Purpose-built for vector search with rich metadata filtering",
+      "Apache 2.0 licence",
+      "REST and gRPC APIs with many client libraries",
+      "Self-hosted or managed deployment"
+    ],
+    "limitations": [
+      "Approximate search trades recall for speed and needs tuning",
+      "A separate service to run alongside the primary database, with data duplication to keep in sync",
+      "Memory use grows with vector count and dimension unless quantisation is used",
+      "Not a general relational or transactional database"
+    ],
+    "ecosystem": "Official clients are listed in the README including Python and Rust, and the Python client is installed as qdrant-client. Qdrant integrates with LLM frameworks such as LangChain and LlamaIndex (documented as integrations by the project; not read here). Qdrant Cloud offers a managed service.",
+    "alternatives": [
+      "pgvector",
+      "meilisearch",
+      "elasticsearch",
+      "opensearch"
+    ],
+    "example_code": {
+      "language": "python",
+      "caption": "Create a collection, insert a point and search with the Python client.",
+      "code": "from qdrant_client import QdrantClient, models\nclient = QdrantClient(url=\"http://localhost:6333\")\nclient.create_collection(\n    collection_name=\"docs\",\n    vectors_config=models.VectorParams(size=4, distance=models.Distance.COSINE),\n)\nclient.upsert(\"docs\", points=[models.PointStruct(\n    id=1, vector=[0.1, 0.2, 0.3, 0.4], payload={\"topic\": \"db\"})])\nhits = client.query_points(\"docs\", query=[0.1, 0.2, 0.3, 0.4], limit=3)"
+    },
+    "configuration_example": {
+      "file": "shell",
+      "language": "bash",
+      "caption": "Run Qdrant locally in Docker (insecure, development only), as given in the README.",
+      "code": "docker run -p 6333:6333 qdrant/qdrant"
+    },
+    "learning_resources": [
+      {
+        "title": "Qdrant documentation",
+        "url": "https://qdrant.tech/documentation/"
+      },
+      {
+        "title": "About Qdrant",
+        "url": "https://qdrant.tech/about-us/"
+      },
+      {
+        "title": "Qdrant repository README",
+        "url": "https://raw.githubusercontent.com/qdrant/qdrant/master/README.md"
+      }
+    ],
+    "meta": {
+      "first_release": "2021",
+      "maintenance_status": "active",
+      "license": "Apache-2.0",
+      "primary_language": "Rust",
+      "official_url": "https://qdrant.tech/",
+      "documentation_url": "https://qdrant.tech/documentation/",
+      "repository_url": "https://github.com/qdrant/qdrant",
+      "deployment_models": [
+        "self-hosted",
+        "container",
+        "managed cloud service"
+      ]
+    },
+    "versions": [],
+    "as_of": "2026-12-02",
+    "sources": [
+      {
+        "title": "Qdrant README",
+        "url": "https://raw.githubusercontent.com/qdrant/qdrant/master/README.md",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Qdrant LICENSE",
+        "url": "https://raw.githubusercontent.com/qdrant/qdrant/master/LICENSE",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "About Qdrant",
+        "url": "https://qdrant.tech/about-us/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Qdrant documentation",
+        "url": "https://qdrant.tech/documentation/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "Current version not verified (Cargo.toml on master shows 1.20.3).",
+      "first_release year 2021 comes from the about page text (collaboration started 2021); an exact first-release date was not found.",
+      "The HNSW index, shard/segment structure, WAL, quantisation and REST/gRPC API descriptions are from general knowledge, not fetched docs.",
+      "Python snippet uses the qdrant-client query_points API from recent client versions; older clients used search().",
+      "LangChain/LlamaIndex integrations were not verified."
+    ]
+  },
+  {
+    "slug": "pgvector",
+    "name": "pgvector",
+    "category": "databases",
+    "summary": "pgvector is an open source PostgreSQL extension that adds vector types, distance operators and approximate nearest-neighbour indexes (HNSW and IVFFlat) for similarity search inside PostgreSQL.",
+    "subcategory": "vector search extension for PostgreSQL",
+    "description": "pgvector adds vector similarity search to PostgreSQL. After CREATE EXTENSION vector, a table can have a column of type vector(n) holding an embedding, and queries can order rows by distance using operators such as <-> for L2 distance, <#> for negative inner product and <=> for cosine distance. Because it lives inside PostgreSQL, embeddings sit next to relational data in the same table and benefit from transactions, joins, backups and replication. By default a query does an exact nearest-neighbour scan; adding an HNSW or IVFFlat index makes it approximate, trading some recall for speed. The README says the extension supports Postgres 13 and later and also provides other types such as halfvec and sparsevec, as the changelog shows. It is licensed under the PostgreSQL License, a permissive licence, and is commonly used for retrieval in LLM applications.",
+    "origin_history": "pgvector was created by Andrew Kane; the first release, 0.1.0, is dated 2021-04-20 in the project's changelog, and 0.8.0 followed on 2024-10-30 with iterative index scans. Version 0.8.7 (2026-10-01) is the newest dated entry, with a fix for a buffer overflow in IVFFlat index builds; the changelog also lists a 0.9.0 entry still marked unreleased.",
+    "core_concepts": [
+      {
+        "term": "vector type",
+        "explanation": "A fixed-dimension array of floating-point numbers stored in a column, declared as vector(3) for example."
+      },
+      {
+        "term": "Distance operators",
+        "explanation": "<-> (L2), <#> (negative inner product) and <=> (cosine) are used in ORDER BY to rank rows."
+      },
+      {
+        "term": "HNSW index",
+        "explanation": "A graph-based approximate index with good speed/recall and no training step."
+      },
+      {
+        "term": "IVFFlat index",
+        "explanation": "An inverted-file index that partitions vectors into lists; it needs data present when it is built for good recall."
+      },
+      {
+        "term": "Exact versus approximate search",
+        "explanation": "Without an index results are exact; with an index results can differ from the exact answer."
+      }
+    ],
+    "architecture": "pgvector is a loadable PostgreSQL extension written in C. It registers new data types, operators and operator classes, and implements two index access methods that plug into PostgreSQL's index framework, so vector indexes are stored in ordinary relation files and are logged to the WAL like other indexes.",
+    "how_it_works": "For a query such as ORDER BY embedding <-> $1 LIMIT 5, the planner uses a vector index if one exists. An HNSW index walks a layered proximity graph from entry points to nearby candidates, with the ef_search setting controlling breadth. IVFFlat scans the closest lists chosen by the query's nearest centroids. Because the index is approximate, filters in the WHERE clause may be applied after the scan, which can reduce the number of results; the 0.8.0 iterative scans address this by continuing the search.",
+    "applications": [
+      "Retrieval for LLM applications",
+      "Semantic and similar-item search",
+      "Recommendation features over existing PostgreSQL data",
+      "Combining vector and relational filters in one query"
+    ],
+    "advantages": [
+      "Keeps vectors in the same transactional database as relational data",
+      "Permissive PostgreSQL licence",
+      "Standard SQL and tooling, with WAL and replication support",
+      "No separate service to operate"
+    ],
+    "limitations": [
+      "Vector scale and query features are bounded by a single PostgreSQL server unless scaled out otherwise",
+      "Approximate indexes need tuning and can return less than the requested rows when combined with filters",
+      "Index builds are memory and time intensive for large collections",
+      "Dedicated vector databases may offer more specialised features"
+    ],
+    "ecosystem": "Available as packages for many Linux distributions and as a pre-installed extension on several managed PostgreSQL services (stated generally, not verified here). Client libraries, ORMs and Drizzle ORM support vector columns (the last one documented in the Drizzle docs, not read here). It is commonly combined with embedding APIs and frameworks such as LangChain (community convention).",
+    "alternatives": [
+      "qdrant",
+      "elasticsearch",
+      "opensearch"
+    ],
+    "example_code": {
+      "language": "sql",
+      "caption": "Create a vector column, an HNSW index and run a nearest-neighbour query.",
+      "code": "CREATE EXTENSION vector;\nCREATE TABLE items (id bigserial PRIMARY KEY, embedding vector(3));\nINSERT INTO items (embedding) VALUES ('[1,2,3]'), ('[4,5,6]');\nCREATE INDEX ON items USING hnsw (embedding vector_l2_ops);\nSELECT id FROM items ORDER BY embedding <-> '[3,1,2]' LIMIT 5;"
+    },
+    "configuration_example": {
+      "file": "SQL session",
+      "language": "sql",
+      "caption": "Tune index build and query recall for HNSW.",
+      "code": "SET hnsw.ef_search = 100;\nCREATE INDEX ON items USING hnsw (embedding vector_cosine_ops)\n  WITH (m = 16, ef_construction = 64);"
+    },
+    "learning_resources": [
+      {
+        "title": "pgvector README",
+        "url": "https://raw.githubusercontent.com/pgvector/pgvector/master/README.md"
+      },
+      {
+        "title": "pgvector changelog",
+        "url": "https://raw.githubusercontent.com/pgvector/pgvector/master/CHANGELOG.md"
+      }
+    ],
+    "meta": {
+      "first_release": "2021-04-20",
+      "maintenance_status": "active",
+      "license": "PostgreSQL License (repository LICENSE: Portions Copyright PostgreSQL Global Development Group and the Regents of the University of California)",
+      "primary_language": "C",
+      "official_url": "https://github.com/pgvector/pgvector",
+      "documentation_url": "https://github.com/pgvector/pgvector#readme",
+      "repository_url": "https://github.com/pgvector/pgvector",
+      "deployment_models": [
+        "self-hosted",
+        "container",
+        "managed cloud service"
+      ]
+    },
+    "versions": [
+      {
+        "version": "0.8.7",
+        "released": "2026-10-01",
+        "note": "Dated entry in the project CHANGELOG.md; fixes an IVFFlat index-build buffer overflow."
+      }
+    ],
+    "as_of": "2026-12-02",
+    "sources": [
+      {
+        "title": "pgvector README",
+        "url": "https://raw.githubusercontent.com/pgvector/pgvector/master/README.md",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "pgvector CHANGELOG",
+        "url": "https://raw.githubusercontent.com/pgvector/pgvector/master/CHANGELOG.md",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "pgvector LICENSE",
+        "url": "https://raw.githubusercontent.com/pgvector/pgvector/master/LICENSE",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "pgvector META.json",
+        "url": "https://raw.githubusercontent.com/pgvector/pgvector/master/META.json",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "The author attribution to Andrew Kane is from general knowledge, not a fetched page.",
+      "Managed-service availability and LangChain use are general statements not verified here.",
+      "HNSW traversal and IVFFlat internals are from general knowledge; behaviour with filters follows the README's index notes, which were not read in detail.",
+      "Whether 0.9.0 has been released is unknown (CHANGELOG lists it as unreleased).",
+      "Drizzle ORM vector column support was not verified."
+    ]
+  },
+  {
+    "slug": "minio",
+    "name": "MinIO",
+    "category": "databases",
+    "summary": "MinIO is an S3-compatible object storage server written in Go; its community repository is AGPLv3 but is now marked as no longer maintained, with vendor-directed alternatives.",
+    "subcategory": "object storage",
+    "description": "MinIO is an object storage server that implements the Amazon S3 API, storing files (objects) in buckets on local disks, across disks in a server, or across servers. Applications use S3 SDKs and tools to read and write objects, so it serves as a self-hosted stand-in for S3 for backups, data lakes, build artifacts, media and ML datasets. It uses erasure coding to protect data across drives, supports versioning, object locking, encryption and bucket replication, and runs as a single static binary written in Go. The community repository's README now begins with a notice that the repository is no longer maintained and points users to the commercial AIStor Free and AIStor Enterprise products. The same README states the code is released under the GNU AGPL v3.0 and warns that any commercial or proprietary use of AGPLv3 software is at the user's own risk. Existing deployments exist in large numbers, but new users should weigh the maintenance status.",
+    "origin_history": "MinIO Inc. was founded in November 2014 in Silicon Valley, and the first official release, release-1434511043, is dated June 17, 2015 (per Wikipedia). The software was originally released under Apache License 2.0 and migrated to AGPLv3 in 2021, according to Wikipedia, which cites a May 2021 MinIO blog post. The repository README now carries a notice that the repository is no longer maintained and recommends AIStor Free (a free licence edition) and AIStor Enterprise (distributed edition with commercial support).",
+    "core_concepts": [
+      {
+        "term": "Bucket and object",
+        "explanation": "Objects are stored in flat namespaces called buckets, addressed by key and accessed via the S3 API."
+      },
+      {
+        "term": "S3 API compatibility",
+        "explanation": "Standard S3 SDKs and CLIs work against MinIO by changing the endpoint."
+      },
+      {
+        "term": "Erasure coding",
+        "explanation": "Objects are split into data and parity shards across drives, so data survives drive failures."
+      },
+      {
+        "term": "Server pools",
+        "explanation": "A deployment can be grown by adding pools of servers."
+      },
+      {
+        "term": "Object lock and versioning",
+        "explanation": "Immutable retention and multiple object versions, as in S3."
+      }
+    ],
+    "architecture": "A MinIO deployment is one or more servers each exposing the same S3 endpoint, with drives pooled into erasure sets. Objects are written with metadata alongside the data on the drives, with no separate metadata database. The server is a single Go binary that handles S3 requests, authentication, erasure coding and healing.",
+    "how_it_works": "A PUT request is authenticated, the object is split by Reed-Solomon erasure coding into data and parity blocks, and these are written to drives in an erasure set, with checksums for bit-rot detection. A GET reads enough blocks to reconstruct the object, and background healing replaces missing or corrupt blocks. Servers coordinate with locks and use distributed mode to treat many nodes as one namespace.",
+    "applications": [
+      "Self-hosted S3 for backups and artifacts",
+      "Data lake and analytics storage",
+      "ML datasets and model artifacts",
+      "Development and test replacement for Amazon S3"
+    ],
+    "advantages": [
+      "S3 API compatibility with a large tool ecosystem",
+      "Simple single-binary deployment",
+      "Erasure coding for durability",
+      "Runs on commodity hardware and Kubernetes"
+    ],
+    "limitations": [
+      "The community repository is marked no longer maintained, so it may not receive fixes or features",
+      "AGPLv3 obligations apply to modified network-facing use, and the README warns of risk for commercial or proprietary use",
+      "Newer functionality is shifting to the vendor's commercial AIStor editions",
+      "Not a filesystem or block store; object semantics only"
+    ],
+    "ecosystem": "Any S3-compatible client works, including the AWS SDKs and rclone. MinIO's own mc command-line client and operator for Kubernetes were part of its ecosystem; their current status was not verified. Alternatives for self-hosted S3-compatible storage exist from other projects, outside this registry.",
+    "alternatives": [],
+    "example_code": {
+      "language": "bash",
+      "caption": "Use the MinIO client (mc) against a local server to create a bucket and upload a file.",
+      "code": "mc alias set local http://localhost:9000 minioadmin minioadmin\nmc mb local/backups\nmc cp ./db.dump local/backups/\nmc ls local/backups"
+    },
+    "configuration_example": {
+      "file": "shell",
+      "language": "bash",
+      "caption": "Start a single-node server with one data directory (credentials from environment).",
+      "code": "export MINIO_ROOT_USER=admin\nexport MINIO_ROOT_PASSWORD=change-me-please\nminio server /data --console-address \":9001\""
+    },
+    "learning_resources": [
+      {
+        "title": "MinIO site",
+        "url": "https://min.io/"
+      },
+      {
+        "title": "MinIO repository README (maintenance notice and licence)",
+        "url": "https://raw.githubusercontent.com/minio/minio/master/README.md"
+      }
+    ],
+    "meta": {
+      "first_release": "2015-06-17",
+      "maintenance_status": "discontinued",
+      "license": "AGPL-3.0 (repository LICENSE: GNU Affero General Public License v3); earlier versions were Apache-2.0 per Wikipedia",
+      "primary_language": "Go",
+      "official_url": "https://min.io/",
+      "documentation_url": null,
+      "repository_url": "https://github.com/minio/minio",
+      "deployment_models": [
+        "self-hosted",
+        "container",
+        "managed cloud service"
+      ]
+    },
+    "versions": [],
+    "as_of": "2026-12-02",
+    "sources": [
+      {
+        "title": "MinIO repository README",
+        "url": "https://raw.githubusercontent.com/minio/minio/master/README.md",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "MinIO repository LICENSE (AGPL v3)",
+        "url": "https://raw.githubusercontent.com/minio/minio/master/LICENSE",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "MinIO go.mod",
+        "url": "https://raw.githubusercontent.com/minio/minio/master/go.mod",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "MinIO on Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/MinIO",
+        "kind": "wikipedia",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "MinIO site",
+        "url": "https://min.io/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "maintenance_status is set to discontinued for the community repository because its README says \"THIS REPOSITORY IS NO LONGER MAINTAINED\"; the vendor's commercial AIStor products continue, and the repository's archived state was not verified (the GitHub API is blocked).",
+      "The 2021 Apache-to-AGPLv3 relicensing is from Wikipedia (citing a MinIO blog); the blog itself was not fetched.",
+      "Erasure coding details, mc, the Kubernetes operator and distributed-mode internals are from general knowledge; the README snippet only confirms S3 compatibility and the AGPL.",
+      "The documentation URL is left null because the documentation lives in a separate project not fetched here.",
+      "Whether the mc client and operator are also unmaintained was not checked."
+    ]
+  },
+  {
+    "slug": "drizzle-orm",
+    "name": "Drizzle ORM",
+    "category": "backend",
+    "summary": "Drizzle ORM is a lightweight TypeScript ORM and SQL query builder for PostgreSQL, MySQL and SQLite, with typed schemas declared in code and Apache 2.0 licensing.",
+    "subcategory": "ORM and query builder",
+    "description": "Drizzle ORM is a TypeScript library for talking to SQL databases. The README describes it as a headless ORM for Node.js, TypeScript and JavaScript that supports PostgreSQL, MySQL and SQLite, including serverless variants such as Turso and Neon, and says it has zero dependencies and is tree-shakeable. You declare tables in TypeScript, and the library gives you both a SQL-like query builder, where each call maps closely to a SQL clause, and a relational query API for fetching nested data. Types for results are inferred from the schema, so queries are checked by the compiler. It runs in Node.js, Bun, Deno, Cloudflare Workers, edge runtimes and browsers, by pairing with a database driver. A companion tool, drizzle-kit, generates and applies SQL migrations from schema changes. It is distributed on npm under the Apache-2.0 licence.",
+    "origin_history": "Drizzle ORM is developed by the Drizzle Team. The npm registry shows the package drizzle-orm was first published on 2021-09-09, and the latest tag then was version 0.45.4, published 2026-10-08, while a 1.0 line is available under beta and rc tags. The README links the project to State of DB tooling listings but gives no formal origin story.",
+    "core_concepts": [
+      {
+        "term": "Schema in TypeScript",
+        "explanation": "Tables, columns, indexes and relations are declared with TypeScript functions such as pgTable, and types are inferred from them."
+      },
+      {
+        "term": "SQL-like query builder",
+        "explanation": "Methods such as select, from, where and join mirror SQL so generated queries are predictable."
+      },
+      {
+        "term": "Relational queries",
+        "explanation": "A higher-level API for loading nested related rows in one call."
+      },
+      {
+        "term": "Drivers",
+        "explanation": "Drizzle sits on top of a driver (for example node-postgres, postgres.js, mysql2, better-sqlite3 or an HTTP driver) rather than replacing it."
+      },
+      {
+        "term": "drizzle-kit",
+        "explanation": "A CLI that diffs the schema and generates or pushes SQL migrations."
+      }
+    ],
+    "architecture": "Drizzle is a library, not a server. A dialect module (pg-core, mysql-core or sqlite-core) defines the typed schema and query builder for each database, and a driver adapter executes the generated SQL and maps results. It has no runtime dependencies, which keeps the bundle small for edge environments.",
+    "how_it_works": "When you write a query, Drizzle's builder assembles an expression tree and renders it to a parameterised SQL string and a list of values, which the chosen driver sends to the database. Result rows are mapped back into objects shaped by the selected columns, with TypeScript types derived at compile time from the schema, so no code generation step is needed for types. Migrations are produced by drizzle-kit by comparing the current schema to the previous snapshot.",
+    "applications": [
+      "Typed data access in Node.js, Bun and Deno back ends",
+      "Serverless and edge functions with HTTP database drivers",
+      "Full-stack TypeScript frameworks",
+      "SQL-first teams that want type safety without hiding SQL"
+    ],
+    "advantages": [
+      "Types inferred directly from code-first schema",
+      "Thin layer whose queries resemble SQL",
+      "Small size, zero dependencies and runs in many runtimes",
+      "Supports PostgreSQL, MySQL and SQLite families"
+    ],
+    "limitations": [
+      "The 0.x stable line is pre-1.0 and has had breaking changes, with 1.0 still on beta/rc tags",
+      "Fewer abstractions than full ORMs (for example, no identity map or unit of work)",
+      "Migration tooling is a separate package with its own behaviour to learn",
+      "Each database dialect has its own import path and feature differences"
+    ],
+    "ecosystem": "drizzle-kit handles migrations and Drizzle Studio provides a database browser (both from the same team). It is commonly used with TypeScript frameworks and with validators through add-on packages such as drizzle-zod (community practice). It pairs with PostgreSQL, MySQL, SQLite and hosted services such as Neon and Turso, and can define pgvector columns (a documented feature not verified here).",
+    "alternatives": [],
+    "example_code": {
+      "language": "typescript",
+      "caption": "Declare a table and run typed insert and select queries on PostgreSQL.",
+      "code": "import { pgTable, serial, text } from 'drizzle-orm/pg-core';\nimport { drizzle } from 'drizzle-orm/node-postgres';\nimport { eq } from 'drizzle-orm';\n\nexport const users = pgTable('users', {\n  id: serial('id').primaryKey(),\n  name: text('name').notNull(),\n});\nconst db = drizzle(process.env.DATABASE_URL!);\nawait db.insert(users).values({ name: 'Ada' });\nconst rows = await db.select().from(users).where(eq(users.name, 'Ada'));"
+    },
+    "configuration_example": {
+      "file": "drizzle.config.ts",
+      "language": "typescript",
+      "caption": "A drizzle-kit configuration pointing at a schema file and a PostgreSQL database.",
+      "code": "import { defineConfig } from 'drizzle-kit';\n\nexport default defineConfig({\n  dialect: 'postgresql',\n  schema: './src/schema.ts',\n  out: './drizzle',\n  dbCredentials: { url: process.env.DATABASE_URL! },\n});"
+    },
+    "learning_resources": [
+      {
+        "title": "Drizzle ORM documentation",
+        "url": "https://orm.drizzle.team/docs/overview"
+      },
+      {
+        "title": "Drizzle ORM site",
+        "url": "https://orm.drizzle.team/"
+      },
+      {
+        "title": "Drizzle ORM repository README",
+        "url": "https://raw.githubusercontent.com/drizzle-team/drizzle-orm/main/README.md"
+      }
+    ],
+    "meta": {
+      "first_release": "2021-09-09",
+      "maintenance_status": "active",
+      "license": "Apache-2.0",
+      "primary_language": "TypeScript",
+      "official_url": "https://orm.drizzle.team/",
+      "documentation_url": "https://orm.drizzle.team/docs/overview",
+      "repository_url": "https://github.com/drizzle-team/drizzle-orm",
+      "deployment_models": [
+        "library"
+      ]
+    },
+    "versions": [
+      {
+        "version": "0.45.4",
+        "released": "2026-10-08",
+        "note": "npm dist-tag \"latest\" at fetch time; a 1.0.0 release candidate is published under the rc tag."
+      }
+    ],
+    "as_of": "2026-12-02",
+    "sources": [
+      {
+        "title": "Drizzle ORM README",
+        "url": "https://raw.githubusercontent.com/drizzle-team/drizzle-orm/main/README.md",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Drizzle ORM LICENSE (Apache 2.0)",
+        "url": "https://raw.githubusercontent.com/drizzle-team/drizzle-orm/main/LICENSE",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "drizzle-orm on the npm registry",
+        "url": "https://registry.npmjs.org/drizzle-orm",
+        "kind": "other",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Drizzle ORM documentation",
+        "url": "https://orm.drizzle.team/docs/overview",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "first_release 2021-09-09 is the npm package creation time, which may be later than the first public repository activity.",
+      "The latest-tag figure 0.45.4 and the 1.0 rc tag were read from the npm registry at fetch time and may have changed.",
+      "Driver names, drizzle-kit behaviour, Drizzle Studio and the code snippets are from general knowledge of the library API, not checked against current docs; the 1.0 line may change import paths or APIs.",
+      "Primary language TypeScript is inferred from the README description and package type.",
+      "Drizzle ORM is registered under category backend; a database-oriented section tag exists in the registry."
+    ]
+  }
+]

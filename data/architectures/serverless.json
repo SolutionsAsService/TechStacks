@@ -1,0 +1,233 @@
+{
+  "slug": "serverless",
+  "name": "Serverless",
+  "summary": "Serverless architecture runs application code as short-lived functions or managed services that a cloud provider provisions, scales and bills per use, without the team managing servers.",
+  "description": "Serverless computing is a cloud model in which the provider allocates machine resources on demand and the developer does not manage servers. Martin Fowler distinguishes two parts: Backend as a Service, which replaces own server components with third-party hosted services (databases, authentication), and Functions as a Service, in which code runs in stateless, event-triggered, ephemeral containers that the provider manages. A function is invoked by an event such as an HTTP request, a queue message or a schedule, runs for a bounded time, and is billed for the time it runs. Capacity scales with the number of events, including to zero. The trade-offs are real: cold starts can add latency when a new instance must start, functions must be stateless so state lives in external services, execution time and memory are limited, local development and debugging are harder, and the design ties the application to a provider event model and services.",
+  "when_to_use": [
+    "Spiky or unpredictable workloads where paying only for execution time and scaling to zero is attractive.",
+    "Event-driven glue and background work: image processing on upload, webhooks, scheduled jobs.",
+    "Small teams that want to avoid operating servers for the parts of an application that fit short, stateless handlers."
+  ],
+  "when_to_avoid": [
+    "Latency-sensitive paths that cannot tolerate cold-start delays.",
+    "Long-running or heavy compute that exceeds provider execution limits.",
+    "Steady, high, predictable load where reserved servers may cost less, and workloads that need to avoid provider lock-in."
+  ],
+  "diagram": {
+    "nodes": [
+      {
+        "id": "client",
+        "label": "Client",
+        "kind": "client",
+        "purpose": "Browser or app that triggers the application through a public endpoint.",
+        "responsibilities": [
+          "Send requests",
+          "Handle slow first calls"
+        ],
+        "communication": "HTTPS to the API front door.",
+        "data_flow": "Request out, response in.",
+        "depends_on": [
+          "api-gateway"
+        ],
+        "failure_modes": [
+          "A cold start makes the first request after idle noticeably slower."
+        ],
+        "technologies": [
+          "http",
+          "tls"
+        ]
+      },
+      {
+        "id": "api-gateway",
+        "label": "API gateway or HTTP trigger",
+        "kind": "proxy",
+        "purpose": "Managed front door that turns HTTP requests into function invocations.",
+        "responsibilities": [
+          "Route requests to functions",
+          "Authenticate and throttle",
+          "Map requests to events"
+        ],
+        "communication": "Receives HTTPS; invokes the function runtime through the provider internal API.",
+        "data_flow": "Request becomes an event payload; function result becomes the response.",
+        "depends_on": [
+          "function-runtime"
+        ],
+        "failure_modes": [
+          "Throttling or payload-size limits reject requests that a traditional server would accept."
+        ],
+        "technologies": [
+          "aws",
+          "cloudflare",
+          "vercel"
+        ]
+      },
+      {
+        "id": "function-runtime",
+        "label": "Function runtime",
+        "kind": "compute",
+        "purpose": "Provider-managed environment that starts a function instance on demand, runs the handler and may freeze it for reuse.",
+        "responsibilities": [
+          "Start and scale instances",
+          "Run handler code with limits",
+          "Bill by execution time"
+        ],
+        "communication": "Invoked by events from the gateway, queues or schedulers; calls external services over the network from within the handler.",
+        "data_flow": "Input event in; result out; local memory is not guaranteed to persist between calls.",
+        "depends_on": [
+          "managed-database",
+          "object-storage"
+        ],
+        "failure_modes": [
+          "Cold starts add latency.",
+          "Concurrency limits or a downstream database that cannot absorb a burst of parallel instances cause throttling and errors.",
+          "Execution timeouts abort long work."
+        ],
+        "technologies": [
+          "nodejs",
+          "python",
+          "go",
+          "firecracker"
+        ]
+      },
+      {
+        "id": "event-source",
+        "label": "Event source",
+        "kind": "messaging",
+        "purpose": "Queue, schedule or storage notification that triggers functions without a user request.",
+        "responsibilities": [
+          "Emit events",
+          "Buffer and retry delivery"
+        ],
+        "communication": "Provider-integrated triggers invoke the runtime with an event payload; delivery is typically at-least-once.",
+        "data_flow": "Events flow to the function runtime, which must tolerate duplicates.",
+        "depends_on": [],
+        "failure_modes": [
+          "At-least-once delivery means handlers run more than once and must be idempotent."
+        ],
+        "technologies": [
+          "kafka"
+        ]
+      },
+      {
+        "id": "managed-database",
+        "label": "Managed database",
+        "kind": "datastore",
+        "purpose": "External state store, since function instances are stateless and short-lived.",
+        "responsibilities": [
+          "Persist application state",
+          "Provide connection handling suitable for many short-lived clients"
+        ],
+        "communication": "Network connection from the function, often via HTTP-based or pooled connections.",
+        "data_flow": "Each invocation reads and writes state remotely.",
+        "depends_on": [],
+        "failure_modes": [
+          "Many parallel instances can exhaust connection limits of a traditional database."
+        ],
+        "technologies": [
+          "postgresql",
+          "sqlite",
+          "redis"
+        ]
+      },
+      {
+        "id": "object-storage",
+        "label": "Object storage",
+        "kind": "datastore",
+        "purpose": "Stores files and large payloads that functions read and write.",
+        "responsibilities": [
+          "Store blobs",
+          "Emit upload events"
+        ],
+        "communication": "HTTP API (commonly S3-style) from the function.",
+        "data_flow": "Functions fetch or write objects; uploads can trigger further functions.",
+        "depends_on": [],
+        "failure_modes": [
+          "Eventual-consistency or permission mistakes cause missing or inaccessible objects."
+        ],
+        "technologies": [
+          "minio",
+          "aws"
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "from": "client",
+        "to": "api-gateway",
+        "label": "HTTP request",
+        "protocol": "HTTPS"
+      },
+      {
+        "from": "api-gateway",
+        "to": "function-runtime",
+        "label": "invoke handler",
+        "protocol": "provider invocation API"
+      },
+      {
+        "from": "event-source",
+        "to": "function-runtime",
+        "label": "trigger on event",
+        "protocol": "provider event delivery"
+      },
+      {
+        "from": "function-runtime",
+        "to": "managed-database",
+        "label": "read and write state",
+        "protocol": "database driver or HTTP"
+      },
+      {
+        "from": "function-runtime",
+        "to": "object-storage",
+        "label": "read and write objects",
+        "protocol": "HTTP"
+      }
+    ]
+  },
+  "examples": [
+    {
+      "title": "Function behind an HTTP trigger with managed database",
+      "technologies": [
+        "aws",
+        "nodejs",
+        "postgresql"
+      ],
+      "notes": "A Node.js handler on a provider function service, invoked by an HTTP gateway, with state held in an external database."
+    },
+    {
+      "title": "Edge and frontend platform functions",
+      "technologies": [
+        "cloudflare",
+        "vercel"
+      ],
+      "notes": "Platform functions that run request handlers close to users, with different runtime limits per provider; details are provider-specific and should be checked in their docs."
+    }
+  ],
+  "related": [
+    "event-driven",
+    "microservices",
+    "edge-computing"
+  ],
+  "sources": [
+    {
+      "title": "Martin Fowler: Serverless Architectures",
+      "url": "https://martinfowler.com/articles/serverless.html",
+      "kind": "other",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "AWS Lambda Developer Guide: What is Lambda?",
+      "url": "https://docs.aws.amazon.com/lambda/latest/dg/welcome.html",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Wikipedia: Serverless computing",
+      "url": "https://en.wikipedia.org/wiki/Serverless_computing",
+      "kind": "wikipedia",
+      "accessed": "2026-12-02"
+    }
+  ],
+  "uncertain": [
+    "Specific limits (timeouts, memory, concurrency) differ by provider and change over time, so none are stated."
+  ]
+}

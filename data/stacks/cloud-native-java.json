@@ -1,0 +1,249 @@
+{
+  "slug": "cloud-native-java",
+  "name": "Cloud-native Java stack",
+  "kind": "modern",
+  "era": "2020s (container and Kubernetes-oriented Java frameworks)",
+  "summary": "Java services on Spring Boot, Quarkus or Micronaut, packaged as containers or GraalVM native images, running on Kubernetes with Kafka, PostgreSQL and metrics via Micrometer or OpenTelemetry.",
+  "description": "Cloud-native Java here means Java applications designed for containers and orchestrators. Spring Boot's documentation describes production-grade features such as embedded servers, health checks, metrics and externalized configuration, container image support through Dockerfiles or Cloud Native Buildpacks, and optional GraalVM native images that start faster and use less memory than a JVM but require ahead-of-time processing. Quarkus describes itself as built for Kubernetes with generated Kubernetes resources and both imperative and reactive code. Micronaut is a JVM framework with compile-time dependency injection and GraalVM Native Image support. This entry covers the shared shape and names the three frameworks as alternatives; none is a requirement of the others.",
+  "architecture": "A service is a Java application, built with Maven or Gradle, containing an embedded HTTP server and the framework's configuration and dependency-injection container. It exposes REST endpoints and health and metrics endpoints, reads configuration from environment variables or mounted files, and talks to a database and a message broker. It is packaged either as a JVM container image or as a native executable compiled ahead of time. Kubernetes runs replicas of the container behind a Service, using liveness and readiness probes that the framework's health endpoints can feed. Telemetry is exported through Micrometer or OpenTelemetry.",
+  "layers": [
+    {
+      "layer": "Language and runtime",
+      "technologies": [
+        "java"
+      ],
+      "others": [
+        "JVM",
+        "GraalVM Native Image (optional)"
+      ]
+    },
+    {
+      "layer": "Application framework",
+      "technologies": [
+        "spring-boot"
+      ],
+      "others": [
+        "Quarkus (alternative)",
+        "Micronaut (alternative)"
+      ]
+    },
+    {
+      "layer": "Messaging and data",
+      "technologies": [
+        "postgresql",
+        "kafka"
+      ],
+      "others": [
+        "Flyway or Liquibase (migrations, a common choice)"
+      ]
+    },
+    {
+      "layer": "Observability",
+      "technologies": [
+        "prometheus",
+        "grafana",
+        "opentelemetry"
+      ],
+      "others": [
+        "Micrometer"
+      ]
+    },
+    {
+      "layer": "Packaging and orchestration",
+      "technologies": [
+        "docker",
+        "kubernetes",
+        "argo-cd"
+      ],
+      "others": [
+        "Helm",
+        "Cloud Native Buildpacks"
+      ]
+    }
+  ],
+  "components": [
+    {
+      "technology": "java",
+      "role": "The language and JVM on which the services run, or the source from which a native executable is compiled."
+    },
+    {
+      "technology": "spring-boot",
+      "role": "Framework providing embedded servers, auto-configuration, Actuator health and metrics endpoints, and container and native-image packaging support."
+    },
+    {
+      "technology": "kubernetes",
+      "role": "Runs container replicas, restarts failed ones and routes traffic using the service's health endpoints as probes."
+    },
+    {
+      "technology": "kafka",
+      "role": "A common event broker for service-to-service messaging in this style of system (a convention, not a requirement of the frameworks)."
+    },
+    {
+      "technology": "postgresql",
+      "role": "A typical relational database owned by one service."
+    },
+    {
+      "technology": "prometheus",
+      "role": "Collects the metrics that the services expose."
+    }
+  ],
+  "request_lifecycle": [
+    "A request enters the cluster through an ingress or gateway and is routed by a Kubernetes Service to one of several pods running the application container.",
+    "The embedded server in the framework receives the request and the framework's routing and dependency-injection machinery dispatches it to a controller method.",
+    "The controller calls service code that reads or writes PostgreSQL and may publish an event to a Kafka topic.",
+    "The response is returned to the client, and the framework records metrics and traces for the request through Micrometer or OpenTelemetry.",
+    "Meanwhile Kubernetes probes poll the application's health endpoints, and the platform restarts or removes pods that fail."
+  ],
+  "data_flow": [
+    "Configuration flows in from environment variables, ConfigMaps and Secrets rather than being baked into the image.",
+    "Business data flows between the service and its own database; other services receive changes as events on Kafka rather than reading that database directly.",
+    "Metrics flow to Prometheus by scraping, and traces flow to a collector in the OpenTelemetry format.",
+    "Container images flow from CI to a registry and then to the cluster."
+  ],
+  "deployment": {
+    "summary": "Services are built into container images, pushed to a registry and run as Kubernetes Deployments. A GitOps tool such as Argo CD can apply the manifests from Git. Databases and brokers run as managed services or as separate workloads.",
+    "nodes": [
+      {
+        "id": "ingress",
+        "label": "Ingress or gateway",
+        "technologies": [
+          "kubernetes"
+        ]
+      },
+      {
+        "id": "java-service",
+        "label": "Java service pods",
+        "technologies": [
+          "java",
+          "spring-boot",
+          "docker"
+        ]
+      },
+      {
+        "id": "event-broker",
+        "label": "Event broker",
+        "technologies": [
+          "kafka"
+        ]
+      },
+      {
+        "id": "database",
+        "label": "PostgreSQL",
+        "technologies": [
+          "postgresql"
+        ]
+      },
+      {
+        "id": "observability",
+        "label": "Prometheus and Grafana",
+        "technologies": [
+          "prometheus",
+          "grafana"
+        ]
+      },
+      {
+        "id": "gitops-controller",
+        "label": "GitOps controller",
+        "technologies": [
+          "argo-cd"
+        ]
+      }
+    ],
+    "links": [
+      {
+        "from": "ingress",
+        "to": "java-service",
+        "label": "HTTP"
+      },
+      {
+        "from": "java-service",
+        "to": "database",
+        "label": "JDBC or R2DBC"
+      },
+      {
+        "from": "java-service",
+        "to": "event-broker",
+        "label": "Kafka protocol"
+      },
+      {
+        "from": "observability",
+        "to": "java-service",
+        "label": "scrapes metrics"
+      },
+      {
+        "from": "gitops-controller",
+        "to": "java-service",
+        "label": "applies manifests from Git"
+      }
+    ]
+  },
+  "advantages": [
+    "Frameworks bundle health checks, metrics, externalized configuration and container packaging for production use.",
+    "A mature JVM ecosystem of libraries, drivers and tooling is available.",
+    "Native-image compilation can reduce startup time and memory, according to the Spring Boot documentation, which suits autoscaling and serverless.",
+    "Several competing frameworks (Spring Boot, Quarkus, Micronaut) allow a choice between runtime and compile-time approaches."
+  ],
+  "limitations": [
+    "Native images need ahead-of-time analysis: reflection, resources, serialization and dynamic proxies must be declared, and the classpath is fixed at build time.",
+    "JVM images are larger and start more slowly than native or non-JVM services, which affects scale-to-zero designs.",
+    "The three frameworks differ in annotations, extensions and configuration, so skills and libraries are only partly portable between them.",
+    "The full pattern (Kubernetes, broker, observability, GitOps) is a lot of infrastructure for a small application."
+  ],
+  "alternatives": [
+    "java-enterprise",
+    "modern-go",
+    "modern-rust",
+    "dotnet-enterprise",
+    "kubernetes-platform"
+  ],
+  "use_cases": [
+    "Microservices on Kubernetes with event-driven integration",
+    "Enterprise back ends moving from application servers to containers",
+    "Services with strict startup or memory goals using native images",
+    "Teams standardising on one JVM framework for many services"
+  ],
+  "sources": [
+    {
+      "title": "Spring Boot README",
+      "url": "https://raw.githubusercontent.com/spring-projects/spring-boot/main/README.adoc",
+      "kind": "repository",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Spring Boot reference: Introducing GraalVM Native Images",
+      "url": "https://raw.githubusercontent.com/spring-projects/spring-boot/main/documentation/spring-boot-docs/src/docs/antora/modules/reference/pages/packaging/native-image/introducing-graalvm-native-images.adoc",
+      "kind": "repository",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Spring Boot reference: Container Images",
+      "url": "https://raw.githubusercontent.com/spring-projects/spring-boot/main/documentation/spring-boot-docs/src/docs/antora/modules/reference/pages/packaging/container-images/index.adoc",
+      "kind": "repository",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Spring Boot reference: Observability",
+      "url": "https://raw.githubusercontent.com/spring-projects/spring-boot/main/documentation/spring-boot-docs/src/docs/antora/modules/reference/pages/actuator/observability.adoc",
+      "kind": "repository",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Quarkus: About",
+      "url": "https://quarkus.io/about/",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Micronaut Framework README",
+      "url": "https://raw.githubusercontent.com/micronaut-projects/micronaut-core/4.10.x/README.md",
+      "kind": "repository",
+      "accessed": "2026-12-02"
+    }
+  ],
+  "uncertain": [
+    "The Quarkus statement 'built from the ground up for Kubernetes' is the project's own wording from its about page.",
+    "Micronaut's compile-time dependency injection is from its website; its README was read only in part.",
+    "Kafka, Flyway, Liquibase, Helm and Argo CD are conventional companions, not parts of any of the three frameworks.",
+    "Current framework versions were not verified."
+  ]
+}

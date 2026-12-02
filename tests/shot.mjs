@@ -1,0 +1,11 @@
+import { createRequire } from 'node:module';
+const { chromium } = createRequire('/opt/node22/lib/node_modules/')('playwright');
+const [,, path, out, w, h, full] = process.argv;
+const b = await chromium.launch({ args: ['--no-sandbox'] });
+const p = await (await b.newContext({ viewport: { width: Number(w || 1280), height: Number(h || 800) } })).newPage();
+const errs = [];
+p.on('console', (m) => { if (m.type() === 'error') errs.push(m.text().slice(0, 160)); }); p.on('pageerror', (e) => errs.push('pageerror ' + e.message.slice(0, 200)));
+await p.goto('http://localhost:4180' + path, { waitUntil: 'networkidle' }); await p.waitForTimeout(1800);
+await p.screenshot({ path: out, fullPage: full === 'full' });
+console.log(JSON.stringify({ scrollW: await p.evaluate(() => document.documentElement.scrollWidth), inner: Number(w || 1280), errs: errs.slice(0, 4) }));
+await b.close();

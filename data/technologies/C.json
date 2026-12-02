@@ -1,0 +1,2462 @@
+[
+  {
+    "summary": "Node.js is a cross-platform JavaScript runtime built on the V8 engine that runs JavaScript outside a browser, with an event loop and non-blocking I/O for network programs.",
+    "subcategory": "JavaScript runtime",
+    "description": "Node.js is a runtime: a program that embeds a JavaScript engine (V8) and adds what a bare engine lacks, namely an event loop, access to the file system, sockets, processes and timers, a module loader and a standard library. It does not compile or bundle your project; it executes JavaScript files. A runtime differs from a package manager (npm, pnpm and Yarn fetch and link dependencies, they do not run your program), from a bundler (webpack, Rollup and esbuild turn a module graph into output files) and from a transpiler (Babel and SWC rewrite syntax). In practice one Node.js installation is the execution layer under all of those tools, because they are themselves Node.js programs or ship native binaries that Node.js launches. Typical uses are HTTP servers, command-line tools, build tooling and scripts.",
+    "origin_history": "Node.js was created by Ryan Dahl, and its first release is dated 27 May 2009 on the project history that Wikipedia cites. It is developed under the OpenJS Foundation and licensed under the MIT license. The design goal, as the project describes it, was to make network programs scale by using an event loop and asynchronous I/O instead of one operating-system thread per connection. Its package manager, npm, became the default way to distribute libraries for it, which is a large part of why JavaScript tooling is mostly written for Node.js.",
+    "core_concepts": [
+      {
+        "term": "Event loop",
+        "explanation": "Node.js enters an event loop after running the entry script and exits when no callbacks remain. Application code runs on one main thread, and I/O completes through callbacks, promises or async functions."
+      },
+      {
+        "term": "Non-blocking I/O",
+        "explanation": "Almost no standard-library function performs I/O synchronously, so a process waiting on a socket can serve other work. Synchronous variants exist and do block the loop."
+      },
+      {
+        "term": "Modules (CommonJS and ESM)",
+        "explanation": "Node.js loads both CommonJS (require) and ECMAScript modules (import). The \"type\" field in package.json and file extensions (.mjs, .cjs) select which one a file is."
+      },
+      {
+        "term": "Child processes and cluster",
+        "explanation": "To use several cores, Node.js spawns child processes with child_process.fork(), and the cluster module shares server sockets between them."
+      },
+      {
+        "term": "Built-in node: modules",
+        "explanation": "The standard library (node:http, node:fs, node:net and others) is imported with the node: prefix, which makes clear that a name refers to a built-in and not an npm package."
+      }
+    ],
+    "architecture": "A Node.js process embeds the V8 JavaScript engine, which parses and executes the code, and a native layer written in C++ and C that exposes operating-system facilities to JavaScript. The event loop, which schedules callbacks for timers, network and file events, is part of that native layer. On top sit the JavaScript parts of the standard library and the module loaders for CommonJS and ES modules. Add-ons can load native code through Node-API. The runtime does not include a package manager in the sense of a separate program, but npm is distributed with the standard installers.",
+    "how_it_works": "You run node file.js. The runtime starts V8, loads the entry module, runs it to completion, and then enters the event loop. When the script has registered a listener such as server.listen, the loop stays alive and invokes callbacks as sockets become readable. When nothing is pending the process exits. Each import or require is resolved against the file system and the node_modules directories, then compiled by V8 and cached. JavaScript is not compiled ahead of time by Node.js itself; V8 compiles it just in time while it runs.",
+    "applications": [
+      "HTTP and API servers, usually through a framework such as Express or Fastify",
+      "Command-line tools and scripts",
+      "The execution environment for build tools (bundlers, linters, formatters, test runners)",
+      "Server-side rendering of web frameworks",
+      "Backend-for-frontend and real-time services"
+    ],
+    "advantages": [
+      "Large package ecosystem through npm, and most JavaScript tooling targets it first",
+      "One language for browser and server code",
+      "Mature, long-term-support release lines with documented schedules",
+      "Efficient for workloads dominated by waiting on I/O"
+    ],
+    "limitations": [
+      "Application code runs on a single main thread, so CPU-heavy work blocks the event loop unless moved to workers or other processes",
+      "Scripts and dependencies have full access to the file system, network and environment by default, unlike runtimes with a permission model",
+      "CommonJS and ES modules coexist and their interoperability rules cause real friction",
+      "It does not type check; TypeScript still needs a separate compiler or checker"
+    ],
+    "ecosystem": "Packages are distributed through the npm registry and installed by npm, pnpm or Yarn. Common frameworks include Express, Fastify, NestJS and Hono. Release lines follow a published schedule with long-term-support versions (the official release index lists them). Version managers such as nvm are a community convention and not part of the project. Deno and Bun are alternative runtimes that aim at Node.js compatibility.",
+    "alternatives": [
+      "deno",
+      "bun"
+    ],
+    "example_code": {
+      "language": "javascript",
+      "caption": "A minimal HTTP server using only the built-in node:http module (ES module form).",
+      "code": "import { createServer } from 'node:http';\n\nconst server = createServer((req, res) => {\n  res.statusCode = 200;\n  res.setHeader('Content-Type', 'text/plain');\n  res.end('Hello World');\n});\n\nserver.listen(3000, '127.0.0.1', () => {\n  console.log('Server running at http://127.0.0.1:3000/');\n});"
+    },
+    "configuration_example": {
+      "file": "package.json",
+      "language": "json",
+      "caption": "The \"type\" field makes .js files ES modules; scripts name the commands npm runs.",
+      "code": "{\n  \"name\": \"demo\",\n  \"version\": \"1.0.0\",\n  \"type\": \"module\",\n  \"scripts\": {\n    \"start\": \"node server.js\"\n  }\n}"
+    },
+    "learning_resources": [
+      {
+        "title": "About Node.js (official)",
+        "url": "https://nodejs.org/en/about"
+      },
+      {
+        "title": "Node.js API documentation",
+        "url": "https://nodejs.org/docs/latest/api/"
+      }
+    ],
+    "meta": {
+      "first_release": "2009-05-27",
+      "maintenance_status": "active",
+      "license": "MIT (the Node.js LICENSE file also lists third-party component licenses)",
+      "primary_language": "C++",
+      "official_url": "https://nodejs.org/",
+      "documentation_url": "https://nodejs.org/docs/latest/api/",
+      "repository_url": "https://github.com/nodejs/node",
+      "deployment_models": [
+        "local process",
+        "container",
+        "serverless function",
+        "managed platform"
+      ]
+    },
+    "versions": [
+      {
+        "version": "v26.14.0",
+        "released": "2026-11-30",
+        "note": "Newest entry flagged as a long-term-support line (codename Lithium) in nodejs.org/dist/index.json on 2026-12-02; a v27 alpha also appears there."
+      }
+    ],
+    "sources": [
+      {
+        "title": "About Node.js",
+        "url": "https://nodejs.org/en/about",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Node.js release index (dist/index.json)",
+        "url": "https://nodejs.org/dist/index.json",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Node.js LICENSE",
+        "url": "https://raw.githubusercontent.com/nodejs/node/main/LICENSE",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Node.js (Wikipedia)",
+        "url": "https://en.wikipedia.org/wiki/Node.js",
+        "kind": "wikipedia",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "Release dates for the first release come from Wikipedia citing the project history, not from an official page.",
+      "Support status of individual release lines was not checked against the official release schedule page."
+    ],
+    "slug": "nodejs",
+    "name": "Node.js",
+    "category": "backend",
+    "as_of": "2026-12-02"
+  },
+  {
+    "summary": "Deno is an open-source runtime for JavaScript, TypeScript and WebAssembly built on V8 and Rust, with a permission sandbox and a built-in toolchain of formatter, linter and test runner.",
+    "subcategory": "JavaScript and TypeScript runtime",
+    "description": "Deno is a runtime in the same family as Node.js and Bun: one executable that embeds a JavaScript engine (V8) and supplies the operating-system APIs, module loading and a standard library. Its distinguishing choices are that code runs without access to the file system, network or environment until you grant it with flags or a prompt, that TypeScript files run directly, and that the executable also bundles tools that other ecosystems install separately: a formatter, a linter, a test runner, a dependency installer, and a task runner. This is why it overlaps with several categories at once, yet its core job is still executing code. It is not a bundler or a transpiler in the sense of Rollup or Babel, even though it strips and transforms TypeScript and JSX internally so that it can run them. Deno can also run projects that use package.json and npm packages.",
+    "origin_history": "Deno was co-created by Ryan Dahl, the creator of Node.js, and Bert Belder; Wikipedia gives 13 May 2018 as the first release date. It is developed by Deno Land Inc and contributors and is released under the MIT license. The first public releases favoured URL imports and a break with Node.js conventions, while current documentation emphasises compatibility with existing package.json and npm projects, and the JSR registry for typed packages.",
+    "core_concepts": [
+      {
+        "term": "Permissions",
+        "explanation": "A program has no file system, network or environment access unless granted by flags such as --allow-net or by a runtime prompt. Loading the static module graph is exempt from this check."
+      },
+      {
+        "term": "TypeScript-first execution",
+        "explanation": "A .ts file runs directly with no separate compile step. Deno removes the types to execute the file; running a type checker is a separate command."
+      },
+      {
+        "term": "deno.json",
+        "explanation": "One configuration file holds tasks, import maps and formatter or linter settings, covering what package.json plus several tool configs do elsewhere."
+      },
+      {
+        "term": "npm and JSR specifiers",
+        "explanation": "Dependencies can be imported as npm:package or jsr:@scope/package, as well as plain URLs, so npm libraries work without a node_modules-first workflow."
+      },
+      {
+        "term": "Integrated toolchain",
+        "explanation": "deno fmt, deno lint, deno test and deno task are subcommands of the same binary, so there is no devDependency set to assemble."
+      }
+    ],
+    "architecture": "Deno is a single executable written in Rust, with V8 as the JavaScript engine, and it exposes operating-system access through a Rust layer that checks permissions before each privileged call. Module resolution, TypeScript and JSX handling, the formatter, linter and test runner live in the same binary. The Deno namespace carries Deno-specific APIs and many standard Web APIs are provided as globals. A Node.js compatibility layer implements node: modules and package.json handling.",
+    "how_it_works": "deno run main.ts resolves the import graph, loads remote and local modules into a cache, removes type annotations and transforms JSX where needed, and runs the result in V8. Each privileged operation such as opening a socket first asks the permission system, which consults the flags given at startup or prompts. Dependencies from npm are downloaded into a global cache, and a node_modules directory is created only when configuration asks for one.",
+    "applications": [
+      "HTTP servers using Deno.serve",
+      "Scripts and command-line tools that benefit from explicit permissions",
+      "TypeScript projects that want formatting, linting and testing without extra packages",
+      "Running or migrating existing Node.js projects"
+    ],
+    "advantages": [
+      "Secure-by-default permission model",
+      "TypeScript runs without a build step or configuration",
+      "Formatter, linter, test runner and task runner ship in the same binary",
+      "Web-standard APIs such as fetch, Request and Response are the primary interface"
+    ],
+    "limitations": [
+      "Node.js compatibility is a layer and some packages or native add-ons may not behave the same way",
+      "Permission flags add friction for scripts that legitimately need broad access",
+      "Deno strips types and does not make type errors fail execution by itself; checking is a separate command",
+      "The ecosystem of Deno-specific tutorials and hosting integrations is smaller than Node.js"
+    ],
+    "ecosystem": "Packages come from npm (npm: specifiers), JSR, and URL imports. The standard library is published as @std packages. Deno Deploy is the vendor hosting platform. Frameworks that target Web-standard handlers run on it, and many Node.js frameworks work through the compatibility layer.",
+    "alternatives": [
+      "nodejs",
+      "bun"
+    ],
+    "example_code": {
+      "language": "typescript",
+      "caption": "A server in main.ts, run with: deno run --allow-net main.ts",
+      "code": "Deno.serve((_req: Request) => {\n  return new Response(\"Hello from Deno\");\n});"
+    },
+    "configuration_example": {
+      "file": "deno.json",
+      "language": "json",
+      "caption": "Tasks and import aliases live in deno.json (run a task with: deno task dev).",
+      "code": "{\n  \"tasks\": {\n    \"dev\": \"deno run --allow-net --watch main.ts\"\n  },\n  \"imports\": {\n    \"@std/assert\": \"jsr:@std/assert@1\"\n  }\n}"
+    },
+    "learning_resources": [
+      {
+        "title": "Get started with Deno",
+        "url": "https://docs.deno.com/runtime/"
+      },
+      {
+        "title": "Security and permissions",
+        "url": "https://docs.deno.com/runtime/fundamentals/security/"
+      }
+    ],
+    "meta": {
+      "first_release": "2018-05-13",
+      "maintenance_status": "active",
+      "license": "MIT",
+      "primary_language": "Rust",
+      "official_url": "https://deno.com/",
+      "documentation_url": "https://docs.deno.com/runtime/",
+      "repository_url": "https://github.com/denoland/deno",
+      "deployment_models": [
+        "local process",
+        "container",
+        "managed platform (Deno Deploy)"
+      ]
+    },
+    "versions": [
+      {
+        "version": "2.9.6",
+        "released": "2026-08-27",
+        "note": "Latest version of the \"deno\" npm wrapper package on registry.npmjs.org; the runtime has its own release channel that was not checked."
+      }
+    ],
+    "sources": [
+      {
+        "title": "Get started with Deno",
+        "url": "https://docs.deno.com/runtime/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Security and permissions (Deno docs)",
+        "url": "https://docs.deno.com/runtime/fundamentals/security/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Deno LICENSE.md",
+        "url": "https://raw.githubusercontent.com/denoland/deno/main/LICENSE.md",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "deno on the npm registry",
+        "url": "https://registry.npmjs.org/deno",
+        "kind": "other",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Deno (software) (Wikipedia)",
+        "url": "https://en.wikipedia.org/wiki/Deno_(software)",
+        "kind": "wikipedia",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "First release date comes from Wikipedia; the official repository history was not read.",
+      "Current version of the native binary distribution was not verified; the version listed is the npm wrapper package.",
+      "How closely any given Node.js package behaves on Deno was not tested."
+    ],
+    "slug": "deno",
+    "name": "Deno",
+    "category": "backend",
+    "as_of": "2026-12-02"
+  },
+  {
+    "summary": "Bun is a JavaScript and TypeScript runtime built on JavaScriptCore that ships as one executable with a package manager, bundler and test runner, designed as a Node.js replacement.",
+    "subcategory": "JavaScript runtime and toolkit",
+    "description": "Bun is a runtime that is also a toolkit: one executable called bun runs JavaScript and TypeScript, installs packages, bundles code and runs tests. The distinction matters. As a runtime it plays the role of Node.js, and unlike Node.js it uses Apple JavaScriptCore as the engine instead of V8. As a package manager (bun install) it reads package.json and fetches from npm-compatible registries like npm, pnpm and Yarn. As a bundler (bun build) it resembles esbuild and Rollup. As a transpiler it strips TypeScript and transforms JSX so that files can run directly. These roles are independent subcommands that happen to share one binary, and you can use bun install in a project that still runs on Node.js. The documentation states a goal of compatibility with Node.js globals and built-in modules.",
+    "origin_history": "Bun was created by Jarred Sumner, who is the author of the release notes on the project blog; the earliest post there, for v0.1.1, is dated 5 July 2022. A 2023 post on the Yarn blog calls Oven the company behind Bun, and the current Bun site footer says Bun is now part of Anthropic. The project positions itself as a faster, leaner, more modern replacement for Node.js and as an all-in-one toolkit. The bun package name on the npm registry has versions dating from 2013, which predate the runtime and are not evidence of its first release.",
+    "core_concepts": [
+      {
+        "term": "JavaScriptCore engine",
+        "explanation": "Bun uses the engine developed by Apple for Safari, not V8, so some web APIs such as URL and Headers reuse Safari implementations."
+      },
+      {
+        "term": "Built-in transpiler",
+        "explanation": "Bun runs .ts, .tsx and .jsx files directly by converting them to plain JavaScript before execution; it does not type check them."
+      },
+      {
+        "term": "Node.js compatibility",
+        "explanation": "Bun implements Node-style module resolution plus many Node globals and built-in modules, so many Node projects run with few changes."
+      },
+      {
+        "term": "bun install",
+        "explanation": "A Node.js-compatible package manager that reads package.json, supports workspaces and writes its own lockfile."
+      },
+      {
+        "term": "Bun.serve",
+        "explanation": "The built-in HTTP server API, taking a fetch handler that receives a Request and returns a Response."
+      }
+    ],
+    "architecture": "Bun is one dependency-free executable. The documentation describes the engine as JavaScriptCore and the implementation language as Rust. The same binary contains the runtime, the module loader and transpiler, the package manager, the bundler and the test runner. Web-standard APIs and Bun-specific APIs (Bun.serve, file and database helpers) are exposed as globals and built-in modules.",
+    "how_it_works": "bun run index.ts parses the file with the built-in transpiler, resolves imports with Node-style rules plus extra file types, and executes the result on JavaScriptCore. bun install resolves dependencies from package.json, downloads them into a global cache and links them into node_modules. bun build walks the import graph and emits bundled output for a chosen target (browser, bun or node).",
+    "applications": [
+      "Running TypeScript scripts and servers without a separate build step",
+      "Installing dependencies faster in CI or monorepos",
+      "Bundling front-end or server code with bun build",
+      "Test suites using the Jest-compatible bun test"
+    ],
+    "advantages": [
+      "Runtime, package manager, bundler and test runner in a single binary",
+      "Runs TypeScript and JSX directly",
+      "Documented to start processes faster than Node.js",
+      "Can be adopted piecemeal, for example only as a package manager"
+    ],
+    "limitations": [
+      "Node.js compatibility is a goal, not a guarantee, and edge cases in built-in modules or native add-ons can differ",
+      "JavaScriptCore differs from V8 in performance profile and some behaviour",
+      "Performance claims on the project site come from its own benchmarks and depend on the workload",
+      "Bundler options such as cjs and iife output are documented as experimental"
+    ],
+    "ecosystem": "Bun consumes packages from the npm registry and works with common frameworks through Node.js compatibility. It documents a Jest-compatible test runner, a bundler API (Bun.build) and bunfig.toml for configuration. Whether a given framework is officially supported varies and should be checked in its own documentation.",
+    "alternatives": [
+      "nodejs",
+      "deno"
+    ],
+    "example_code": {
+      "language": "typescript",
+      "caption": "A server using Bun.serve (run with: bun run server.ts).",
+      "code": "Bun.serve({\n  port: 3000,\n  fetch(req: Request) {\n    return new Response(\"Hello from Bun\");\n  },\n});"
+    },
+    "configuration_example": {
+      "file": "package.json",
+      "language": "json",
+      "caption": "Scripts that call the bundler and test runner of the same binary.",
+      "code": "{\n  \"scripts\": {\n    \"build\": \"bun build ./index.tsx --outdir ./build\",\n    \"test\": \"bun test\"\n  }\n}"
+    },
+    "learning_resources": [
+      {
+        "title": "Welcome to Bun",
+        "url": "https://bun.sh/docs"
+      },
+      {
+        "title": "Bun bundler",
+        "url": "https://bun.sh/docs/bundler"
+      }
+    ],
+    "meta": {
+      "first_release": "2022-07-05",
+      "maintenance_status": "active",
+      "license": "MIT for Bun itself; statically linked JavaScriptCore/WebKit is LGPL-2 licensed (see LICENSE.md)",
+      "primary_language": "Rust",
+      "official_url": "https://bun.sh/",
+      "documentation_url": "https://bun.sh/docs",
+      "repository_url": "https://github.com/oven-sh/bun",
+      "deployment_models": [
+        "local process",
+        "container",
+        "single executable"
+      ]
+    },
+    "versions": [
+      {
+        "version": "1.4.5",
+        "released": "2026-11-19",
+        "note": "Latest on registry.npmjs.org for the bun package; the docs header shows v1.4.5 as well."
+      }
+    ],
+    "sources": [
+      {
+        "title": "Welcome to Bun",
+        "url": "https://bun.sh/docs",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Bun bundler documentation",
+        "url": "https://bun.sh/docs/bundler",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Bun LICENSE.md",
+        "url": "https://raw.githubusercontent.com/oven-sh/bun/main/LICENSE.md",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "bun on the npm registry",
+        "url": "https://registry.npmjs.org/bun",
+        "kind": "other",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Bun v0.1.1 release notes",
+        "url": "https://bun.sh/blog/bun-v0.1.1",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "A word about Bun (Yarn blog)",
+        "url": "https://yarnpkg.com/blog/",
+        "kind": "other",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "The implementation language is stated as Rust by the current documentation; earlier versions may have used a different language, which was not checked.",
+      "Speed claims are the project's own and were not reproduced.",
+      "The earliest release note on the blog is v0.1.1 (2022-07-05); an earlier v0.1.0 release may exist and was not found, so the first-release date is the earliest documented one.",
+      "Ownership (Oven, then the footer statement about Anthropic) is as stated on third-party and project pages and was not verified further."
+    ],
+    "slug": "bun",
+    "name": "Bun",
+    "category": "backend",
+    "as_of": "2026-12-02"
+  },
+  {
+    "summary": "npm is the default package manager for Node.js: a command-line client plus the public registry of JavaScript packages, which installs dependencies named in package.json.",
+    "subcategory": "package manager",
+    "description": "npm has two parts: a command-line client, and the npm registry, an online database of public and private packages that the client downloads from. As a package manager it resolves the dependency ranges in package.json, fetches tarballs, places them in node_modules, records exact versions in package-lock.json and runs the scripts defined in package.json. It does not compile, bundle or run your application; those jobs belong to compilers, bundlers (webpack, Rollup, esbuild) and runtimes such as Node.js. npm run is a simple script launcher, not a task orchestrator with caching, which is what Turborepo and Nx add on top. The same registry is used by pnpm, Yarn, Bun and Deno, so the packages are shared across managers even where the install layouts differ.",
+    "origin_history": "npm was written by Isaac Z. Schlueter, and Wikipedia cites 12 January 2010 as the earliest releases. The company npm, Inc. became a subsidiary of GitHub, itself a subsidiary of Microsoft, after an acquisition announced in March 2020 according to the sources cited by Wikipedia. The client is released under the Artistic License 2.0. Although often read as Node Package Manager, the project says it is not an acronym.",
+    "core_concepts": [
+      {
+        "term": "package.json",
+        "explanation": "The manifest naming the package, its dependency ranges (dependencies, devDependencies), and its scripts."
+      },
+      {
+        "term": "Lockfile",
+        "explanation": "package-lock.json records the exact resolved tree so installs are reproducible."
+      },
+      {
+        "term": "Registry",
+        "explanation": "The hosted service from which packages are downloaded, with scopes, public and private packages and dist-tags such as latest."
+      },
+      {
+        "term": "Semantic versioning",
+        "explanation": "Dependency ranges in package.json are interpreted using semver conventions."
+      },
+      {
+        "term": "Workspaces",
+        "explanation": "A set of npm features for managing several packages from one top-level root package."
+      }
+    ],
+    "architecture": "npm is a Node.js program distributed with Node.js installers. Its client resolves a dependency tree from package.json and the lockfile, fetches package tarballs from the registry with integrity checks, and lays them out in a node_modules directory using a hoisted layout. The registry is a separate hosted service with an HTTP API, which is also what other package managers talk to.",
+    "how_it_works": "npm install reads package.json and package-lock.json, computes the tree that satisfies the version ranges, downloads missing tarballs into a local cache, and extracts them under node_modules. npm run <script> executes the command string from the scripts field in a shell with node_modules/.bin on the path. npm publish packs the project and uploads it to the registry.",
+    "applications": [
+      "Installing and updating project dependencies",
+      "Running package.json scripts",
+      "Publishing libraries and tools to the public or a private registry",
+      "Managing several packages in one repository through workspaces"
+    ],
+    "advantages": [
+      "Shipped with Node.js installers, so it is almost always available",
+      "Same registry and package.json format used by every other JavaScript package manager",
+      "Audit and provenance features documented for supply-chain checks",
+      "Workspaces support without extra tools"
+    ],
+    "limitations": [
+      "The hoisted node_modules layout lets code import packages it did not declare, which pnpm avoids by default",
+      "Every project keeps its own copy of each dependency on disk, unlike a content-addressable store",
+      "Script running has no task graph or caching, so large monorepos usually add a tool like Turborepo or Nx",
+      "Registry packages run install scripts and are a supply-chain risk to be managed"
+    ],
+    "ecosystem": "The npm registry is the main distribution point for JavaScript packages. pnpm, Yarn, Bun and Deno can install from it. Tooling conventions such as package.json scripts, npx for running package binaries and semver ranges are widely assumed by other tools. npm ships with Node.js, whose release index lists the bundled npm version.",
+    "alternatives": [
+      "pnpm",
+      "yarn",
+      "bun"
+    ],
+    "example_code": {
+      "language": "bash",
+      "caption": "Typical npm commands: install a dev dependency, then run a script from package.json.",
+      "code": "npm install --save-dev eslint\nnpm run build\nnpm test"
+    },
+    "configuration_example": {
+      "file": "package.json",
+      "language": "json",
+      "caption": "A root package that declares workspaces under packages/.",
+      "code": "{\n  \"name\": \"my-monorepo\",\n  \"private\": true,\n  \"workspaces\": [\"packages/*\"]\n}"
+    },
+    "learning_resources": [
+      {
+        "title": "npm documentation",
+        "url": "https://docs.npmjs.com/about-npm"
+      },
+      {
+        "title": "Using workspaces",
+        "url": "https://docs.npmjs.com/cli/v11/using-npm/workspaces"
+      }
+    ],
+    "meta": {
+      "first_release": "2010-01-12",
+      "maintenance_status": "active",
+      "license": "Artistic License 2.0 (npm CLI)",
+      "primary_language": "JavaScript",
+      "official_url": "https://www.npmjs.com/",
+      "documentation_url": "https://docs.npmjs.com/",
+      "repository_url": "https://github.com/npm/cli",
+      "deployment_models": [
+        "local CLI",
+        "hosted registry"
+      ]
+    },
+    "versions": [
+      {
+        "version": "12.2.3",
+        "released": "2026-11-18",
+        "note": "Latest tag for the npm package on registry.npmjs.org; the Node.js 26 line bundles npm 11.x per nodejs.org/dist/index.json."
+      }
+    ],
+    "sources": [
+      {
+        "title": "About npm (npm docs)",
+        "url": "https://docs.npmjs.com/about-npm",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "npm workspaces (npm docs)",
+        "url": "https://docs.npmjs.com/cli/v11/using-npm/workspaces",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "npm CLI LICENSE",
+        "url": "https://raw.githubusercontent.com/npm/cli/latest/LICENSE",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "npm on the npm registry",
+        "url": "https://registry.npmjs.org/npm",
+        "kind": "other",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Npm (Wikipedia)",
+        "url": "https://en.wikipedia.org/wiki/Npm",
+        "kind": "wikipedia",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "First release date comes from Wikipedia citing early GitHub releases.",
+      "The ownership chain (npm, Inc. to GitHub to Microsoft) is as reported by Wikipedia and was not checked against an official announcement."
+    ],
+    "slug": "npm",
+    "name": "npm",
+    "category": "devops",
+    "as_of": "2026-12-02"
+  },
+  {
+    "summary": "pnpm is a JavaScript package manager that keeps one content-addressable store on disk and links files into a non-flat node_modules, saving space and preventing undeclared imports.",
+    "subcategory": "package manager",
+    "description": "pnpm does the same job as npm and Yarn: it resolves dependencies from package.json, downloads packages from the npm registry and records versions in a lockfile. It differs in how it lays them out. Files of every installed package version are stored once in a content-addressable store, and projects get hard links or copy-on-write clones from that store. Inside a project, node_modules contains symlinks to direct dependencies only, so code cannot accidentally import a package it did not declare. Like the other package managers it does not compile or bundle code and it is not a runtime; Node.js executes the program. Its workspace support and filtering also make it a common base for monorepos, which are then often combined with a task orchestrator such as Turborepo or Nx.",
+    "origin_history": "The pnpm licence file credits Rico Sta. Cruz (2015-2016) and Zoltan Kochan (2016-2026) together with other contributors, so the project dates to at least 2015. The npm registry lists a 0.0.1 version from 2013 and then 0.16.0 on 1 February 2016, so the first documented registry release of the current manager is early 2016. The licence is MIT. The project blog lists frequent releases up to 12.26.0 on 2 December 2026.",
+    "core_concepts": [
+      {
+        "term": "Content-addressable store",
+        "explanation": "Each file of each package version is stored once on the machine, and installs link to it, so a hundred projects do not hold a hundred copies."
+      },
+      {
+        "term": "Non-flat node_modules",
+        "explanation": "Only direct dependencies are symlinked at the top of node_modules, which prevents imports of undeclared packages."
+      },
+      {
+        "term": "Workspaces",
+        "explanation": "A pnpm-workspace.yaml file lists package globs that belong to one repository."
+      },
+      {
+        "term": "nodeLinker",
+        "explanation": "A setting that can switch to a hoisted layout similar to npm for tools that cannot handle symlinks."
+      },
+      {
+        "term": "Lockfile",
+        "explanation": "pnpm-lock.yaml records resolved versions for reproducible installs."
+      }
+    ],
+    "architecture": "pnpm is a command-line program, itself distributed through npm, with a global store directory and per-project node_modules trees made of links into that store. Installation is pipelined: dependency resolution, directory structure calculation and linking proceed per package as soon as the previous step for that package is complete. Workspace configuration is read from pnpm-workspace.yaml.",
+    "how_it_works": "pnpm install resolves the dependency graph, fetches missing package files into the store, computes the node_modules structure, and hard-links or clones files from the store into place; if neither is supported by the file system it copies. Direct dependencies appear as symlinks in the top node_modules, and the packages they need are arranged beside them.",
+    "applications": [
+      "Monorepos with many internal packages",
+      "Machines or CI caches where disk space and install time matter",
+      "Projects that want strict dependency declarations"
+    ],
+    "advantages": [
+      "Disk space shared across all projects through the store",
+      "Strict dependency isolation by default",
+      "Per-package pipelining of the install stages",
+      "Workspace and filter features for repositories with many packages"
+    ],
+    "limitations": [
+      "Tools that assume a flat node_modules may need the hoisted nodeLinker setting",
+      "Symlinks can cause problems on some file systems and tooling",
+      "A different lockfile format from npm, so teams must standardise on one manager",
+      "It is another tool to install, whereas npm ships with Node.js"
+    ],
+    "ecosystem": "pnpm uses the npm registry, so any npm package is available. It is commonly paired with Turborepo or Nx for orchestration in monorepos, which is a common practice and not a requirement. Configuration lives in pnpm-workspace.yaml and .npmrc.",
+    "alternatives": [
+      "npm",
+      "yarn",
+      "bun"
+    ],
+    "example_code": {
+      "language": "bash",
+      "caption": "Add a development dependency and run a script with pnpm.",
+      "code": "pnpm add -D vite\npnpm run build\npnpm install --frozen-lockfile"
+    },
+    "configuration_example": {
+      "file": "pnpm-workspace.yaml",
+      "language": "yaml",
+      "caption": "Workspace globs; the root package is always included.",
+      "code": "packages:\n  - 'apps/*'\n  - 'packages/*'\n  - '!**/test/**'"
+    },
+    "learning_resources": [
+      {
+        "title": "pnpm motivation",
+        "url": "https://pnpm.io/motivation"
+      },
+      {
+        "title": "pnpm-workspace.yaml reference",
+        "url": "https://pnpm.io/pnpm-workspace_yaml"
+      }
+    ],
+    "meta": {
+      "first_release": "2016-02-01",
+      "maintenance_status": "active",
+      "license": "MIT",
+      "primary_language": "TypeScript",
+      "official_url": "https://pnpm.io/",
+      "documentation_url": "https://pnpm.io/motivation",
+      "repository_url": "https://github.com/pnpm/pnpm",
+      "deployment_models": [
+        "local CLI",
+        "CI"
+      ]
+    },
+    "versions": [
+      {
+        "version": "12.26.0",
+        "released": "2026-12-02",
+        "note": "Newest release listed on the pnpm blog on the access date; the npm registry copy fetched earlier showed 12.25.1."
+      }
+    ],
+    "sources": [
+      {
+        "title": "Motivation (pnpm docs)",
+        "url": "https://pnpm.io/motivation",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "pnpm-workspace.yaml (pnpm docs)",
+        "url": "https://pnpm.io/pnpm-workspace_yaml",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "pnpm LICENSE",
+        "url": "https://raw.githubusercontent.com/pnpm/pnpm/main/LICENSE",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "pnpm blog (release notes)",
+        "url": "https://pnpm.io/blog",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "pnpm on the npm registry",
+        "url": "https://registry.npmjs.org/pnpm",
+        "kind": "other",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "The implementation language is TypeScript from general knowledge of the repository; it was not confirmed in this session.",
+      "The 2016-02-01 date is the earliest registry version after a 2013 0.0.1 placeholder, not a confirmed first public release."
+    ],
+    "slug": "pnpm",
+    "name": "pnpm",
+    "category": "devops",
+    "as_of": "2026-12-02"
+  },
+  {
+    "summary": "Yarn is a JavaScript package manager and project manager with workspaces, a Plug'n'Play install mode that replaces node_modules, offline caches and a plugin system.",
+    "subcategory": "package manager",
+    "description": "Yarn installs and manages JavaScript dependencies from the npm registry, like npm and pnpm, and is not a runtime or a compiler. Two generations exist and they differ a lot. Yarn Classic (1.x) was the original, with a lockfile and a hoisted node_modules. Modern Yarn (2 and later, also called Berry, currently documented as 4) is a rewrite whose default install strategy is Plug'n'Play: instead of a node_modules folder, Yarn writes a loader file .pnp.cjs that tells Node.js where each package is on disk. It can instead be configured to create node_modules or a pnpm-style symlink layout. The project describes itself as a package manager that is also a project manager, built around workspaces, with constraints, release workflow and plugin features.",
+    "origin_history": "Yarn was announced on 11 October 2016 as an open-source release from a collaboration between Facebook, Exponent, Google and Tilde, according to the Yarn Classic blog; the Facebook engineering post gives its motivation as consistency, security and performance problems when using the npm client on a growing codebase. Yarn Classic ends at 1.22.22 (March 2024 on the registry). Modern Yarn (2 and later, developed in the berry repository) is a rewrite, and its docs now describe Yarn as an independent open-source project tied to no company. The licence is BSD 2-Clause.",
+    "core_concepts": [
+      {
+        "term": "Plug'n'Play (PnP)",
+        "explanation": "The default install strategy of modern Yarn: a generated .pnp.cjs loader maps packages to cache locations instead of node_modules."
+      },
+      {
+        "term": "Workspaces",
+        "explanation": "Yarn was described as the first package manager built specifically around workspaces, splitting a project into sub-packages."
+      },
+      {
+        "term": "Offline cache and zero-installs",
+        "explanation": "Packages can be stored in a project-local folder (.yarn/cache) that is committed, so installs need no network."
+      },
+      {
+        "term": "Plugins",
+        "explanation": "The tool can be extended through plugins that add commands and behaviours."
+      },
+      {
+        "term": "nodeLinker",
+        "explanation": "The setting that chooses between pnp, node-modules and pnpm-style installs."
+      }
+    ],
+    "architecture": "Modern Yarn is a JavaScript program (distributed as a bundled binary and managed per project) with a core plus plugins. The install pipeline resolves dependencies, fetches archives into a cache, and then a linker writes the result according to the nodeLinker setting: a .pnp.cjs file for PnP, or a node_modules tree. Version selection is per project so contributors use the same Yarn version.",
+    "how_it_works": "yarn install reads package.json and .yarnrc.yml, resolves versions into yarn.lock, downloads package archives into the cache, and runs the linker. Under PnP the only generated artefact in the project is the loader file; Node.js is pointed at it so that require and import resolve through the table. Tools that read node_modules directly need PnP support or the node-modules linker.",
+    "applications": [
+      "Monorepos using workspaces and constraints",
+      "Projects that want reproducible installs from a committed offline cache",
+      "Existing projects that already use Yarn Classic"
+    ],
+    "advantages": [
+      "Plug'n'Play avoids the node_modules copying step and enforces declared dependencies",
+      "Workspaces and plugin architecture",
+      "Offline mirror and cache settings suited to CI",
+      "Can be configured to produce a node_modules layout for compatibility"
+    ],
+    "limitations": [
+      "PnP breaks tools that scan node_modules, which may require patches or the node-modules linker",
+      "Yarn Classic and modern Yarn behave differently, which causes confusion in documentation and projects",
+      "Committing the cache for zero-installs enlarges the repository",
+      "Yarn is not distributed with Node.js installers; it must be enabled or installed"
+    ],
+    "ecosystem": "Yarn installs from the npm registry. Configuration is in .yarnrc.yml. Release channels and docs are versioned (Yarn 4 docs, 3.x and 1.22 docs are kept). Workspaces are commonly combined with Turborepo or Nx in monorepos, as a convention.",
+    "alternatives": [
+      "npm",
+      "pnpm",
+      "bun"
+    ],
+    "example_code": {
+      "language": "bash",
+      "caption": "Common Yarn commands: install, add a dependency, run a script.",
+      "code": "yarn install\nyarn add react\nyarn run build"
+    },
+    "configuration_example": {
+      "file": ".yarnrc.yml",
+      "language": "yaml",
+      "caption": "Opt out of Plug'n'Play and use a node_modules layout.",
+      "code": "nodeLinker: node-modules"
+    },
+    "learning_resources": [
+      {
+        "title": "Yarn documentation",
+        "url": "https://yarnpkg.com/"
+      },
+      {
+        "title": "Plug'n'Play",
+        "url": "https://yarnpkg.com/features/pnp"
+      },
+      {
+        "title": "Zero-installs",
+        "url": "https://yarnpkg.com/features/zero-installs"
+      }
+    ],
+    "meta": {
+      "first_release": "2016-10-11",
+      "maintenance_status": "active",
+      "license": "BSD-2-Clause",
+      "primary_language": "TypeScript",
+      "official_url": "https://yarnpkg.com/",
+      "documentation_url": "https://yarnpkg.com/",
+      "repository_url": "https://github.com/yarnpkg/berry",
+      "deployment_models": [
+        "local CLI",
+        "CI"
+      ]
+    },
+    "versions": [
+      {
+        "version": "4.19.0",
+        "released": "2026-11-21",
+        "note": "@yarnpkg/cli-dist (modern Yarn) on registry.npmjs.org; Yarn Classic 1.22.22 is the last 1.x release listed."
+      }
+    ],
+    "sources": [
+      {
+        "title": "Yarn home page",
+        "url": "https://yarnpkg.com/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Yarn Plug'n'Play",
+        "url": "https://yarnpkg.com/features/pnp",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Yarn Berry LICENSE",
+        "url": "https://raw.githubusercontent.com/yarnpkg/berry/master/LICENSE.md",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Yarn: A new package manager for JavaScript (Yarn Classic blog)",
+        "url": "https://classic.yarnpkg.com/blog/2016/10/11/introducing-yarn/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Yarn: A new package manager for JavaScript (Engineering at Meta)",
+        "url": "https://engineering.fb.com/2016/10/11/web/yarn-a-new-package-manager-for-javascript/",
+        "kind": "other",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "@yarnpkg/cli-dist on the npm registry",
+        "url": "https://registry.npmjs.org/@yarnpkg/cli-dist",
+        "kind": "other",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "The implementation language is TypeScript from general knowledge; not confirmed here.",
+      "The home page text about workspaces is the project's own claim."
+    ],
+    "slug": "yarn",
+    "name": "Yarn",
+    "category": "devops",
+    "as_of": "2026-12-02"
+  },
+  {
+    "summary": "Vite is a front-end build tool with a development server that serves source modules on demand and a production build step that bundles them, now using a Rust-based toolchain (Rolldown and Oxc).",
+    "subcategory": "build tool and dev server",
+    "description": "Vite is a build tool, which is a different thing from a bundler, a compiler or a runtime. It has two jobs. In development it runs a server that transforms each source file when the browser requests it, relying on native ES modules, and that applies hot module replacement. For production it runs a bundler to produce optimised static assets. Vite itself orchestrates and configures these parts: historically it used esbuild for fast compilation in development and Rollup for production builds, and Vite 8 documentation says it now unifies both on Rolldown, a Rust bundler that uses Oxc for parsing, transforming and minifying. Vite does not execute your code on the server (Node.js does that) and it is not a package manager. TypeScript is transformed to JavaScript without type checking, so tsc or an editor still checks types. Frameworks such as Nuxt, SvelteKit and Astro use it as their build layer.",
+    "origin_history": "Vite was created by Evan You, who is listed on the Vite team page as the creator of Vue.js and Vite. The first version on the npm registry, 0.1.0, was published on 21 April 2020. The project documentation explains the origin: browsers had just gained wide support for ES modules, and serving source files over native ESM avoided bundling a whole app before the first page could appear, which Snowpack had already explored. Over successive major versions Vite moved from the esbuild plus Rollup pair to Rolldown, as the project's \"Why Vite\" page describes. It is released under the MIT licence.",
+    "core_concepts": [
+      {
+        "term": "Native-ESM dev server",
+        "explanation": "In development, source modules are transformed and served on request, so startup does not depend on the size of the app. Dependencies are pre-bundled once."
+      },
+      {
+        "term": "Hot module replacement",
+        "explanation": "When a file changes, Vite updates only that module in the browser instead of reloading the whole page."
+      },
+      {
+        "term": "Production bundling",
+        "explanation": "Unbundled ESM is not used for shipping because nested imports cost network round trips, so vite build produces bundled, optimised output."
+      },
+      {
+        "term": "Plugin API",
+        "explanation": "Vite plugins follow Rollup conventions with extra hooks, which lets many Rollup plugins work and lets frameworks integrate."
+      },
+      {
+        "term": "Environment API",
+        "explanation": "A way for frameworks to define custom build and run environments beyond client and server, such as edge runtimes."
+      }
+    ],
+    "architecture": "Vite is a Node.js-based command-line tool plus library. The dev server resolves and transforms modules on request, using pre-bundled dependencies, and pushes updates over a WebSocket for hot replacement. vite build hands the module graph to the bundler (Rolldown in Vite 8, Rollup in earlier majors) with Vite's plugin pipeline. Configuration is a vite.config file exporting an object, usually through the defineConfig helper. Framework integrations are plugins on top.",
+    "how_it_works": "Running vite starts the dev server. The browser requests index.html, which imports modules by URL; for each request Vite transforms the file (TypeScript, JSX or CSS to what the browser accepts) and returns it, while third-party dependencies are bundled once ahead of time. On save, the server tells the page which module changed. Running vite build instead resolves the whole graph, applies tree shaking, code splitting and minification, and writes static files that any web server can host.",
+    "applications": [
+      "Single-page applications with React, Vue, Svelte, Solid or Preact",
+      "The build layer of meta-frameworks such as Nuxt, SvelteKit and Astro",
+      "Component library development and Storybook or Vitest setups",
+      "Asset pipelines for backend frameworks"
+    ],
+    "advantages": [
+      "Fast dev server startup that does not grow with app size",
+      "One config format and plugin system across dev and build",
+      "Large plugin and framework ecosystem built on Rollup conventions",
+      "Sensible defaults with little configuration"
+    ],
+    "limitations": [
+      "Development (served modules) and production (bundled) differ, so rare bugs appear only in one of them",
+      "It does not type check TypeScript",
+      "Very large apps can make many network requests in unbundled dev mode, which the project says it is addressing with a full bundle mode",
+      "The toolchain changes between majors (esbuild and Rollup, then Rolldown), so plugin compatibility needs attention on upgrades"
+    ],
+    "ecosystem": "Frameworks (Nuxt, SvelteKit, Astro, React Router, SolidStart) and tools (Vitest, Storybook) build on Vite. Scaffolding is done with npm create vite or the pnpm, Yarn, Bun and Deno equivalents. Vite requires a recent Node.js version (the guide states 20.19+ or 22.12+).",
+    "alternatives": [
+      "webpack",
+      "rollup",
+      "esbuild",
+      "turbopack"
+    ],
+    "example_code": {
+      "language": "bash",
+      "caption": "Scaffold a project, start the dev server and build for production.",
+      "code": "npm create vite@latest my-app\ncd my-app\nnpm install\nnpm run dev\nnpm run build"
+    },
+    "configuration_example": {
+      "file": "vite.config.ts",
+      "language": "typescript",
+      "caption": "A config file using the defineConfig helper for type hints.",
+      "code": "import { defineConfig } from 'vite'\n\nexport default defineConfig({\n  server: { port: 5173 },\n  build: { sourcemap: true },\n})"
+    },
+    "learning_resources": [
+      {
+        "title": "Why Vite",
+        "url": "https://vite.dev/guide/why"
+      },
+      {
+        "title": "Getting started",
+        "url": "https://vite.dev/guide/"
+      },
+      {
+        "title": "Configuring Vite",
+        "url": "https://vite.dev/config/"
+      }
+    ],
+    "meta": {
+      "first_release": "2020-04-21",
+      "maintenance_status": "active",
+      "license": "MIT",
+      "primary_language": null,
+      "official_url": "https://vite.dev/",
+      "documentation_url": "https://vite.dev/guide/",
+      "repository_url": "https://github.com/vitejs/vite",
+      "deployment_models": [
+        "dev server",
+        "static build output"
+      ]
+    },
+    "versions": [
+      {
+        "version": "8.4.0",
+        "released": "2026-11-26",
+        "note": "Latest version of the vite package on registry.npmjs.org; the docs header shows v8.4.0."
+      }
+    ],
+    "sources": [
+      {
+        "title": "Why Vite",
+        "url": "https://vite.dev/guide/why",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Getting Started (Vite)",
+        "url": "https://vite.dev/guide/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Configuring Vite",
+        "url": "https://vite.dev/config/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Meet the Team (Vite)",
+        "url": "https://vite.dev/team",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "vite on the npm registry",
+        "url": "https://registry.npmjs.org/vite",
+        "kind": "other",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "First release date is the first npm registry publication, not a statement from the project.",
+      "The implementation language of Vite itself was not verified, so it is left empty.",
+      "Whether Vite 8 can still use Rollup or esbuild as options was not checked."
+    ],
+    "slug": "vite",
+    "name": "Vite",
+    "category": "frontend",
+    "as_of": "2026-12-02"
+  },
+  {
+    "summary": "webpack is a static module bundler for JavaScript applications that builds a dependency graph from entry points and emits bundles, using loaders to process non-JavaScript files and plugins to extend the build.",
+    "subcategory": "module bundler",
+    "description": "webpack is a bundler: it starts from one or more entry points, follows every import, and combines the modules into one or more output files (bundles) that a browser or server can load. That differs from a transpiler or compiler (Babel, SWC, tsc), which rewrite a single file's source code and know nothing about the graph, and from a task runner (the older Grunt and Gulp style, which webpack's own docs describe as tools that concatenate files), and from a package manager, which only installs files into node_modules. webpack uses all of those parts: loaders convert files such as TypeScript, CSS or images into modules (often by calling Babel or SWC), plugins hook into the build lifecycle for tasks such as minification or HTML generation, and webpack then handles chunking, code splitting and tree shaking. Since version 4 it works without a configuration file. It runs on Node.js.",
+    "origin_history": "webpack's npm package shows its first release, 0.1.0, on 11 March 2012, and it is licensed under the MIT license. The project's own explanation of why it exists traces the problem history: scripts wrapped in immediately invoked function expressions, build tools such as Make, Grunt and Gulp that concatenate files, then module systems arriving through Node.js and npm, and finally ECMAScript modules, which webpack bundles. The docs also describe Module Federation, a feature for sharing code between separately built applications.",
+    "core_concepts": [
+      {
+        "term": "Entry and output",
+        "explanation": "The entry is where webpack starts building its dependency graph; the output setting says where the resulting bundles are written and how they are named."
+      },
+      {
+        "term": "Loaders",
+        "explanation": "Loaders transform files that webpack does not understand by itself (it natively handles JavaScript and JSON) into modules it can add to the graph."
+      },
+      {
+        "term": "Plugins",
+        "explanation": "Plugins tap into the compiler lifecycle to do wider jobs than a loader, such as bundle optimisation, asset management and environment variable injection."
+      },
+      {
+        "term": "Mode",
+        "explanation": "A setting (development, production) that switches built-in defaults such as minification."
+      },
+      {
+        "term": "Chunks and code splitting",
+        "explanation": "Modules are grouped into chunks so that a page can load only the code it needs now and fetch the rest later."
+      }
+    ],
+    "architecture": "webpack is a Node.js library with a CLI. A compiler object runs the build lifecycle; modules are created by resolving requests and running loaders; the module graph is divided into chunks; and output assets are rendered with a small runtime that loads chunks and resolves modules in the browser. Nearly every stage is exposed to plugins through hooks, and its own features are implemented as plugins on top of that.",
+    "how_it_works": "webpack reads the configuration, then for each entry resolves the file, applies the loaders matching its type, parses the result for further imports, and repeats until the graph is complete. It then optimises the graph (tree shaking, code splitting, minification in production mode) and emits assets. In watch or dev-server mode it keeps the graph in memory and rebuilds or hot-replaces only affected modules.",
+    "applications": [
+      "Bundling front-end applications for browsers",
+      "Applications that need fine control over chunking, asset handling and loaders",
+      "Module Federation setups sharing code between separately deployed apps",
+      "Bundling code for Node.js targets"
+    ],
+    "advantages": [
+      "Very configurable through loaders and plugins",
+      "Handles non-JavaScript assets as part of the same graph",
+      "Long-established with a large plugin ecosystem",
+      "Built-in features such as code splitting and hot module replacement"
+    ],
+    "limitations": [
+      "Configuration for non-trivial projects is more complex than with newer tools",
+      "It is written in JavaScript, so builds are slower than native bundlers such as esbuild on large projects (the esbuild site shows a benchmark of its own)",
+      "It does not type check; a loader or separate tsc is needed",
+      "Output format and plugin interfaces differ from Rollup-style tools, so plugins are not interchangeable"
+    ],
+    "ecosystem": "Loaders such as babel-loader and swc-loader (the SWC site documents swc-loader), plugins for HTML, CSS extraction and minification, and webpack-dev-server. Frameworks configure it internally, though Next.js now documents Turbopack as its default with webpack as an opt-in flag. Rspack is a separate project not in this atlas.",
+    "alternatives": [
+      "vite",
+      "rollup",
+      "esbuild",
+      "turbopack"
+    ],
+    "example_code": {
+      "language": "javascript",
+      "caption": "A minimal webpack.config.js with an entry, an output and a production mode.",
+      "code": "const path = require('path');\n\nmodule.exports = {\n  mode: 'production',\n  entry: './src/index.js',\n  output: {\n    filename: 'bundle.js',\n    path: path.resolve(__dirname, 'dist'),\n  },\n};"
+    },
+    "configuration_example": {
+      "file": "webpack.config.js",
+      "language": "javascript",
+      "caption": "A loader rule that sends .js files through babel-loader (an optional integration).",
+      "code": "module.exports = {\n  module: {\n    rules: [\n      { test: /\\.js$/, exclude: /node_modules/, use: 'babel-loader' },\n    ],\n  },\n};"
+    },
+    "learning_resources": [
+      {
+        "title": "webpack concepts",
+        "url": "https://webpack.js.org/concepts/"
+      },
+      {
+        "title": "Why webpack",
+        "url": "https://webpack.js.org/concepts/why-webpack/"
+      },
+      {
+        "title": "webpack configuration",
+        "url": "https://webpack.js.org/configuration/"
+      }
+    ],
+    "meta": {
+      "first_release": "2012-03-11",
+      "maintenance_status": "active",
+      "license": "MIT",
+      "primary_language": null,
+      "official_url": "https://webpack.js.org/",
+      "documentation_url": "https://webpack.js.org/concepts/",
+      "repository_url": "https://github.com/webpack/webpack",
+      "deployment_models": [
+        "build step",
+        "dev server"
+      ]
+    },
+    "versions": [
+      {
+        "version": "5.113.0",
+        "released": "2026-11-19",
+        "note": "Latest version of the webpack package on registry.npmjs.org."
+      }
+    ],
+    "sources": [
+      {
+        "title": "Concepts (webpack)",
+        "url": "https://webpack.js.org/concepts/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Why webpack",
+        "url": "https://webpack.js.org/concepts/why-webpack/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "webpack configuration",
+        "url": "https://webpack.js.org/configuration/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "webpack on the npm registry",
+        "url": "https://registry.npmjs.org/webpack",
+        "kind": "other",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "webpack README",
+        "url": "https://raw.githubusercontent.com/webpack/webpack/main/README.md",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "First release date is the first npm registry publication; its creator was not stated in a source read this session and is omitted.",
+      "License is read from the npm registry metadata, not from the LICENSE file.",
+      "The primary language was not verified and is left empty."
+    ],
+    "slug": "webpack",
+    "name": "webpack",
+    "category": "frontend",
+    "as_of": "2026-12-02"
+  },
+  {
+    "summary": "Rollup is a JavaScript module bundler built around ES modules that statically analyses imports to tree shake unused code and can output ESM, CommonJS, IIFE and UMD bundles.",
+    "subcategory": "module bundler",
+    "description": "Rollup is a bundler: it takes an entry module, follows the import graph and writes one or more output files. Its design centres on the ES module format and static analysis, so it can drop exports that are never used (tree shaking). Because it can emit several output formats from one source (ES module, CommonJS, an IIFE for a script tag, UMD), it is especially common for publishing libraries. Rollup does not itself transform TypeScript, JSX or older syntax; those are handled by plugins that call a transpiler such as Babel or a compiler such as SWC, and CommonJS dependencies are converted by a plugin. It is also not a development server. Its plugin conventions were reused by other tools: Vite's plugin API is based on Rollup's, and Vite used Rollup for production builds before the move to Rolldown.",
+    "origin_history": "The rollup package on the npm registry shows its first release, 0.1.0, on 14 May 2015. The project documentation presents the motivation: JavaScript had no native module system until ES6, and Rollup lets code be written with the new standardised import and export syntax and then compiled down to formats that existing environments support. It is licensed under the MIT license.",
+    "core_concepts": [
+      {
+        "term": "Tree shaking",
+        "explanation": "Rollup statically analyses the code being imported and excludes anything that is not actually used."
+      },
+      {
+        "term": "Output formats",
+        "explanation": "The same input can be written as es, cjs, iife or umd, selected with the --format option."
+      },
+      {
+        "term": "Plugins",
+        "explanation": "Plugins add behaviour such as resolving node_modules packages, converting CommonJS or transpiling syntax; many tools reuse the interface."
+      },
+      {
+        "term": "Input and output options",
+        "explanation": "A configuration has an input entry and one or more output blocks, each with a file or directory and a format."
+      }
+    ],
+    "architecture": "Rollup is a JavaScript library with a command-line interface and an API. A build has two phases: the build phase parses modules (through plugin hooks for resolving, loading and transforming) into a graph and analyses it; the output phase generates chunks and renders them in the requested formats. Plugins are objects with named hook functions.",
+    "how_it_works": "rollup main.js --file bundle.js --format iife reads main.js, resolves each import, parses the module and records which bindings are used, links modules into a single scope where possible, removes unused code, and writes the result. With several entries or dynamic imports it produces multiple chunks in an output directory.",
+    "applications": [
+      "Publishing libraries in several module formats",
+      "Bundling applications where tree shaking matters",
+      "The production build engine behind Vite 7 and earlier",
+      "Building plugins and tooling that reuse its plugin interface"
+    ],
+    "advantages": [
+      "Clean output from static ES module analysis and tree shaking",
+      "Multiple output formats from one source",
+      "Simple, well-documented plugin interface that other tools adopted",
+      "Small configuration surface for library builds"
+    ],
+    "limitations": [
+      "Needs plugins for CommonJS packages, node_modules resolution and non-JavaScript assets",
+      "No built-in dev server or hot module replacement",
+      "Written in JavaScript, so slower than native bundlers on large builds",
+      "Application features such as asset pipelines require more assembly than in webpack or Vite"
+    ],
+    "ecosystem": "A plugin ecosystem (the official @rollup plugins and many community plugins). Vite's plugin API extends Rollup conventions, and Rolldown is a Rust bundler that aims at the same plugin API according to the Vite docs. Rollup is commonly paired with Babel or SWC plugins for syntax transformation.",
+    "alternatives": [
+      "webpack",
+      "esbuild",
+      "vite"
+    ],
+    "example_code": {
+      "language": "bash",
+      "caption": "Bundle main.js into bundle.js in three formats for browsers and Node.js.",
+      "code": "rollup main.js --file bundle.js --format iife\nrollup main.js --file bundle.js --format cjs\nrollup main.js --file bundle.js --format umd --name \"myBundle\""
+    },
+    "configuration_example": {
+      "file": "rollup.config.mjs",
+      "language": "javascript",
+      "caption": "A configuration file with one input and ES module output.",
+      "code": "export default {\n  input: 'src/main.js',\n  output: {\n    file: 'dist/bundle.js',\n    format: 'es',\n  },\n};"
+    },
+    "learning_resources": [
+      {
+        "title": "Rollup introduction",
+        "url": "https://rollupjs.org/introduction/"
+      },
+      {
+        "title": "Configuration options",
+        "url": "https://rollupjs.org/configuration-options/"
+      }
+    ],
+    "meta": {
+      "first_release": "2015-05-14",
+      "maintenance_status": "active",
+      "license": "MIT",
+      "primary_language": null,
+      "official_url": "https://rollupjs.org/",
+      "documentation_url": "https://rollupjs.org/introduction/",
+      "repository_url": "https://github.com/rollup/rollup",
+      "deployment_models": [
+        "build step"
+      ]
+    },
+    "versions": [
+      {
+        "version": "4.69.2",
+        "released": "2026-12-01",
+        "note": "Latest version of the rollup package on registry.npmjs.org."
+      }
+    ],
+    "sources": [
+      {
+        "title": "Introduction (Rollup)",
+        "url": "https://rollupjs.org/introduction/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Configuration options (Rollup)",
+        "url": "https://rollupjs.org/configuration-options/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Rollup LICENSE.md",
+        "url": "https://raw.githubusercontent.com/rollup/rollup/master/LICENSE.md",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "rollup on the npm registry",
+        "url": "https://registry.npmjs.org/rollup",
+        "kind": "other",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "First release date is the first npm registry publication; the original author was not verified and is omitted.",
+      "Implementation language was not verified and is left empty."
+    ],
+    "slug": "rollup",
+    "name": "Rollup",
+    "category": "frontend",
+    "as_of": "2026-12-02"
+  },
+  {
+    "summary": "esbuild is a very fast JavaScript and CSS bundler and minifier written in Go, with built-in TypeScript and JSX support and CLI, JavaScript and Go APIs.",
+    "subcategory": "bundler and minifier",
+    "description": "esbuild is a bundler and minifier: it reads an entry file, follows imports, and writes bundled, optionally minified output, with tree shaking and source maps. It also contains a transformer, so it understands TypeScript and JSX natively and removes type annotations, but it does not type check, and its documentation says to run tsc --noEmit in parallel for that. This is the precise distinction between its roles: a compiler or transpiler converts one file's syntax, a bundler joins a graph of files, a minifier shrinks output, and esbuild does these three in one pass, in one native binary. It is not a package manager and not a runtime, though it needs a Node.js or Go program to call it. It is often used inside other tools: Vite used it for development-time compilation, and many build setups use it for fast transforms.",
+    "origin_history": "The esbuild repository is owned by evanw, and the project's stated goal is a new era of build tool performance, claiming that other web build tools are 10 to 100 times slower than they could be. On the npm registry the package name has a 2017 placeholder version, and real releases begin with 0.0.11 on 7 April 2020. The licence is MIT. The FAQ explains the speed in terms of Go compiling to native code and using parallelism, in contrast to bundlers written in JavaScript.",
+    "core_concepts": [
+      {
+        "term": "Bundle and transform",
+        "explanation": "The build API follows imports and joins them into output files; the transform API converts one string of source without resolving imports."
+      },
+      {
+        "term": "Loaders",
+        "explanation": "Each file extension is mapped to a loader (js, ts, tsx, css, json, file and so on) that decides how the file is parsed."
+      },
+      {
+        "term": "No type checking",
+        "explanation": "TypeScript types are parsed and discarded, so type errors never fail an esbuild build; use tsc separately."
+      },
+      {
+        "term": "Plugins",
+        "explanation": "Plugins can intercept resolving and loading, with documented limits compared with the plugin systems of Rollup or webpack."
+      },
+      {
+        "term": "Multiple APIs",
+        "explanation": "The same engine is exposed through a CLI, a JavaScript API and a Go API."
+      }
+    ],
+    "architecture": "esbuild is a Go program compiled to a native executable; the JavaScript package downloads or bundles that binary and talks to it. The parser, linker, printer and minifier are written to work in parallel, and the project says it needs no cache to be fast. The Go library can also be called directly from other Go programs.",
+    "how_it_works": "Given an entry point, esbuild parses files in parallel, resolves and loads imports (applying the loader for each extension), builds the module graph, tree shakes and links, then prints and optionally minifies the output with source maps. With a transform call it only converts one file's syntax and does not resolve imports.",
+    "applications": [
+      "Fast bundling and minification in build scripts",
+      "Transforming TypeScript and JSX in other tools",
+      "Bundling libraries and command-line tools",
+      "Providing a fast compile step inside dev servers"
+    ],
+    "advantages": [
+      "Very fast, with native code and parallelism (the project's benchmark shows large differences against other bundlers)",
+      "TypeScript and JSX supported out of the box",
+      "Straightforward API with few options",
+      "Usable from JavaScript and Go"
+    ],
+    "limitations": [
+      "No type checking",
+      "Plugin API is more limited than webpack or Rollup, as its own docs note",
+      "Does not support TypeScript features that need a type system to compile, per its documentation",
+      "Fewer built-in application features than webpack: no framework-level asset pipeline, and the project's roadmap lists missing items"
+    ],
+    "ecosystem": "esbuild is used inside other tools (the Vite docs say Vite relied on it for development-time compilation, and Bun documents a bundler it compares to esbuild). Plugins exist for asset handling and frameworks. Its package version numbers are still 0.x on the registry.",
+    "alternatives": [
+      "webpack",
+      "rollup",
+      "swc",
+      "vite"
+    ],
+    "example_code": {
+      "language": "javascript",
+      "caption": "Bundle app.ts into dist/ using the JavaScript build API.",
+      "code": "import * as esbuild from 'esbuild'\n\nawait esbuild.build({\n  entryPoints: ['app.ts'],\n  bundle: true,\n  outdir: 'dist',\n})"
+    },
+    "configuration_example": null,
+    "learning_resources": [
+      {
+        "title": "esbuild",
+        "url": "https://esbuild.github.io/"
+      },
+      {
+        "title": "esbuild API",
+        "url": "https://esbuild.github.io/api/"
+      },
+      {
+        "title": "esbuild FAQ",
+        "url": "https://esbuild.github.io/faq/"
+      },
+      {
+        "title": "esbuild content types",
+        "url": "https://esbuild.github.io/content-types/"
+      }
+    ],
+    "meta": {
+      "first_release": "2020-04-07",
+      "maintenance_status": "active",
+      "license": "MIT",
+      "primary_language": "Go",
+      "official_url": "https://esbuild.github.io/",
+      "documentation_url": "https://esbuild.github.io/api/",
+      "repository_url": "https://github.com/evanw/esbuild",
+      "deployment_models": [
+        "build step",
+        "library"
+      ]
+    },
+    "versions": [
+      {
+        "version": "0.28.2",
+        "released": "2026-08-08",
+        "note": "Latest version of the esbuild package on registry.npmjs.org."
+      }
+    ],
+    "sources": [
+      {
+        "title": "esbuild home page",
+        "url": "https://esbuild.github.io/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "esbuild API",
+        "url": "https://esbuild.github.io/api/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "esbuild FAQ",
+        "url": "https://esbuild.github.io/faq/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "esbuild content types",
+        "url": "https://esbuild.github.io/content-types/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "esbuild README",
+        "url": "https://raw.githubusercontent.com/evanw/esbuild/main/README.md",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "esbuild on the npm registry",
+        "url": "https://registry.npmjs.org/esbuild",
+        "kind": "other",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "The 2020-04-07 date is the first non-placeholder registry version, not a statement from the author.",
+      "Whether esbuild is pinned by dependents because of its 0.x version number was not checked.",
+      "The roadmap claim in limitations refers to the \"Upcoming roadmap\" entry in the FAQ index, whose contents were not read."
+    ],
+    "slug": "esbuild",
+    "name": "esbuild",
+    "category": "frontend",
+    "as_of": "2026-12-02"
+  },
+  {
+    "summary": "Turbopack is an incremental bundler for JavaScript and TypeScript, written in Rust, built into Next.js and used there as the default bundler for development and builds.",
+    "subcategory": "incremental bundler",
+    "description": "Turbopack is a bundler, specifically one built into the Next.js framework. According to the Next.js documentation it is written in Rust, is incremental (it caches work down to function level and persists results to disk), bundles lazily (only what the dev server requests) and uses a single unified graph for client and server environments instead of stitching separate compilers together. It is not a general-purpose standalone tool in the way Rollup or esbuild are: the documented way to use it is through next dev and next build, where it is now the default and webpack is selected with a --webpack flag. Like other bundlers it follows imports to build output, and for syntax transformation Next.js uses the SWC compiler, which the Next.js documentation lists among supported platform bindings. It does not install packages or run your server.",
+    "origin_history": "Turbopack was announced as an alpha in the Next.js 13 release post on 25 October 2022, described there as a Rust-based replacement for webpack. It is developed by Vercel as part of the Next.js repository, which uses the MIT licence. The Next.js docs now state that Turbopack is the default bundler in Next.js and that webpack can be opted into with the --webpack flag.",
+    "core_concepts": [
+      {
+        "term": "Incremental computation",
+        "explanation": "Work is cached down to the function level and results persist to disk, so repeated runs avoid redoing finished work."
+      },
+      {
+        "term": "Unified graph",
+        "explanation": "One module graph covers client, server and other output environments, avoiding separate compilers for each."
+      },
+      {
+        "term": "Lazy bundling",
+        "explanation": "In development only the code that is requested is bundled, reducing initial compile time and memory use."
+      },
+      {
+        "term": "Platform bindings",
+        "explanation": "Turbopack needs native bindings for the platform. Where only WebAssembly bindings exist, Next.js falls back to webpack."
+      }
+    ],
+    "architecture": "Turbopack is a Rust library with platform-specific native bindings, loaded by the Next.js CLI. It sits inside Next.js rather than beside it: Next.js decides the entries and configuration, and Turbopack produces the bundles for the client and server environments. Its caching layer is incremental and persistent.",
+    "how_it_works": "When next dev or next build runs, Next.js hands the application's routes and configuration to Turbopack, which builds a graph across environments, computes only the pieces that are requested or changed, stores the results on disk, and emits the output Next.js serves. Where native bindings do not exist (the docs mention FreeBSD and OpenBSD), the --webpack flag is needed.",
+    "applications": [
+      "Development server and production builds for Next.js apps",
+      "Large Next.js projects where incremental caching matters"
+    ],
+    "advantages": [
+      "Incremental, persistent caching in a native implementation",
+      "Zero configuration for common cases inside Next.js",
+      "Single graph for several output environments",
+      "Lazy bundling reduces start-up work in development"
+    ],
+    "limitations": [
+      "Documented for use through Next.js, not as a general standalone bundler",
+      "Requires native bindings, so some platforms fall back to webpack",
+      "Fewer third-party plugins than webpack, which has a long-established loader and plugin ecosystem",
+      "Behaviour and feature coverage follow Next.js releases, so it is tied to that framework's release cycle"
+    ],
+    "ecosystem": "Turbopack is part of the Next.js distribution and configured through next.config. Existing webpack-based projects can opt back into webpack with a flag. It uses SWC for compilation in Next.js and is released with the same tooling as the framework.",
+    "alternatives": [
+      "webpack",
+      "vite",
+      "esbuild"
+    ],
+    "example_code": {
+      "language": "json",
+      "caption": "package.json scripts for Next.js; Turbopack is used by default, and --webpack opts out.",
+      "code": "{\n  \"scripts\": {\n    \"dev\": \"next dev\",\n    \"build\": \"next build\",\n    \"start\": \"next start\",\n    \"dev:webpack\": \"next dev --webpack\"\n  }\n}"
+    },
+    "configuration_example": null,
+    "learning_resources": [
+      {
+        "title": "Turbopack (Next.js docs)",
+        "url": "https://nextjs.org/docs/app/api-reference/turbopack"
+      },
+      {
+        "title": "Next.js 13 announcement",
+        "url": "https://nextjs.org/blog/next-13"
+      }
+    ],
+    "meta": {
+      "first_release": "2022-10-25",
+      "maintenance_status": "active",
+      "license": "MIT (as part of the Next.js repository)",
+      "primary_language": "Rust",
+      "official_url": "https://nextjs.org/docs/app/api-reference/turbopack",
+      "documentation_url": "https://nextjs.org/docs/app/api-reference/turbopack",
+      "repository_url": "https://github.com/vercel/next.js",
+      "deployment_models": [
+        "build step",
+        "dev server"
+      ]
+    },
+    "versions": [],
+    "sources": [
+      {
+        "title": "Turbopack (Next.js documentation)",
+        "url": "https://nextjs.org/docs/app/api-reference/turbopack",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Next.js 13 announcement",
+        "url": "https://nextjs.org/blog/next-13",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Next.js license",
+        "url": "https://raw.githubusercontent.com/vercel/next.js/canary/license.md",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "Turbopack has no separate version number in the sources read; the current version is not verified (the docs header shows Next.js 16.4.6).",
+      "Whether Turbopack is usable outside Next.js was not verified; only the Next.js integration is documented in the sources read.",
+      "The repository location of Turbopack's code inside the Next.js repository was not checked."
+    ],
+    "slug": "turbopack",
+    "name": "Turbopack",
+    "category": "frontend",
+    "as_of": "2026-12-02"
+  },
+  {
+    "summary": "SWC (Speedy Web Compiler) is a JavaScript and TypeScript compiler written in Rust that transforms modern syntax and TypeScript to older JavaScript and also minifies and bundles code.",
+    "subcategory": "compiler and transpiler",
+    "description": "SWC is a compiler in the source-to-source sense: it parses JavaScript or TypeScript into a syntax tree, applies transformations (remove type annotations, convert JSX, lower modern syntax to a chosen target such as es5) and prints JavaScript again. That is why it is also called a transpiler. It does not produce machine code and does not run programs, so it is not a runtime; it does not install packages, so it is not a package manager; and it is not primarily a bundler, although the SWC site says it can be used for compilation and bundling and ships minification. It is built as a library usable from Rust and JavaScript. Tools such as webpack (through swc-loader), Jest (through @swc/jest) and Next.js use it as their compile step, and it is a faster alternative to Babel for syntax transformation.",
+    "origin_history": "SWC was created by kdy1, as the project site says, and the first version of @swc/core on the npm registry, 1.0.11, was published on 15 February 2019. The site lists companies using it, including Vercel, ByteDance, Tencent and Shopify. The project is licensed under Apache-2.0 per the registry package metadata. Its homepage claims it is 20 times faster than Babel on a single thread and 70 times faster on four cores.",
+    "core_concepts": [
+      {
+        "term": "Compilation",
+        "explanation": "Taking JavaScript or TypeScript that uses modern features and emitting JavaScript that the chosen targets support."
+      },
+      {
+        "term": ".swcrc",
+        "explanation": "The configuration file; its jsc section sets the parser syntax (ecmascript or typescript) and the compile target."
+      },
+      {
+        "term": "Plugins",
+        "explanation": "The project site lists support for custom plugins and for transforming with WebAssembly."
+      },
+      {
+        "term": "Rust library with JS bindings",
+        "explanation": "The same core is a Rust crate and an npm package with prebuilt binaries for several operating systems and architectures."
+      }
+    ],
+    "architecture": "SWC is a Rust workspace (parser, transformer, minifier, bundler crates) with a Node.js wrapper in @swc/core that loads prebuilt native binaries per platform. A CLI package (@swc/cli) calls the same core. It reads configuration from .swcrc or options passed through an API.",
+    "how_it_works": "npx swc ./file.js reads the file, parses it into an AST using the configured syntax, runs the transform passes selected by the configuration (for example TypeScript stripping and a target such as es5), generates output code and a source map, and prints it. Integrations like swc-loader call the same function once per module inside a bundler.",
+    "applications": [
+      "Compiling TypeScript and modern JavaScript as a faster alternative to Babel",
+      "The compile step inside bundlers and frameworks (webpack with swc-loader, Next.js)",
+      "Making Jest faster through @swc/jest",
+      "Minifying JavaScript"
+    ],
+    "advantages": [
+      "Native speed; the project claims 20 times faster than Babel on a single thread",
+      "Covers TypeScript, JSX and modern syntax in one tool",
+      "Usable from Rust and JavaScript",
+      "Prebuilt binaries for many platforms"
+    ],
+    "limitations": [
+      "It does not type check TypeScript",
+      "Babel has the larger plugin ecosystem, so a niche transform may exist only for Babel",
+      "Compatibility with Babel plugins is not complete, so some Babel-only transforms have no equivalent",
+      "Behaviour differs in places from Babel and tsc, so output should be tested when switching"
+    ],
+    "ecosystem": "The npm packages are @swc/core and @swc/cli. Integrations include swc-loader for webpack and Rspack, @swc/jest, and use inside Next.js. Many binary builds are published per platform; Alpine requires an extra musl package according to the project site.",
+    "alternatives": [
+      "babel",
+      "esbuild"
+    ],
+    "example_code": {
+      "language": "bash",
+      "caption": "Install SWC and transpile a file to stdout.",
+      "code": "npm i -D @swc/cli @swc/core\nnpx swc ./file.js"
+    },
+    "configuration_example": {
+      "file": ".swcrc",
+      "language": "json",
+      "caption": "Parse TypeScript and compile to an older JavaScript target.",
+      "code": "{\n  \"$schema\": \"https://swc.rs/schema.json\",\n  \"jsc\": {\n    \"parser\": { \"syntax\": \"typescript\" },\n    \"target\": \"es2018\"\n  }\n}"
+    },
+    "learning_resources": [
+      {
+        "title": "SWC home",
+        "url": "https://swc.rs/"
+      },
+      {
+        "title": ".swcrc configuration",
+        "url": "https://swc.rs/docs/configuration/swcrc"
+      }
+    ],
+    "meta": {
+      "first_release": "2019-02-15",
+      "maintenance_status": "active",
+      "license": "Apache-2.0",
+      "primary_language": "Rust",
+      "official_url": "https://swc.rs/",
+      "documentation_url": "https://swc.rs/docs/configuration/swcrc",
+      "repository_url": "https://github.com/swc-project/swc",
+      "deployment_models": [
+        "build step",
+        "library"
+      ]
+    },
+    "versions": [
+      {
+        "version": "1.16.22",
+        "released": "2026-11-05",
+        "note": "Latest version of @swc/core on registry.npmjs.org."
+      }
+    ],
+    "sources": [
+      {
+        "title": "SWC home page",
+        "url": "https://swc.rs/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": ".swcrc configuration (SWC)",
+        "url": "https://swc.rs/docs/configuration/swcrc",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "SWC README",
+        "url": "https://raw.githubusercontent.com/swc-project/swc/main/README.md",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "@swc/core on the npm registry",
+        "url": "https://registry.npmjs.org/@swc/core",
+        "kind": "other",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "The \"target\": \"es2018\" value in the example is a valid SWC target but was not itself shown on the fetched page (the page showed \"es5\").",
+      "Whether SWC fully matches Babel plugin features was not tested.",
+      "The performance figure is from the project site and was not reproduced.",
+      "That SWC does not type check was not stated on the pages read; it is general knowledge about the tool."
+    ],
+    "slug": "swc",
+    "name": "SWC",
+    "category": "frontend",
+    "as_of": "2026-12-02"
+  },
+  {
+    "summary": "Babel is a JavaScript compiler that converts modern ECMAScript, JSX and type-annotated code into JavaScript that older environments can run, through a pipeline of plugins and presets.",
+    "subcategory": "compiler and transpiler",
+    "description": "Babel is a toolchain that transforms source code to source code. Its documentation calls it a JavaScript compiler, and the more specific word is transpiler: its input and output are both JavaScript (or something very close, such as JSX or Flow and TypeScript syntax with types removed), at the same abstraction level, in contrast to a compiler that produces bytecode or machine code. It parses a file into a syntax tree, applies plugins that rewrite the tree, and prints code and a source map. What it does not do: it does not combine modules into bundles (that is a bundler), it does not type check (the docs state this explicitly), it does not install packages, and it does not run the result. Polyfilling missing runtime features is done through third-party libraries such as core-js, not by syntax transforms alone. Babel is used inside bundlers through loaders and plugins, and by test runners, to apply syntax transforms or custom codemods.",
+    "origin_history": "The Babel blog's earliest posts, such as the 15 February 2015 post by James Kyle titled Not Born to Die, still refer to the tool by its earlier name 6to5, and the following posts announce Babel 5 and 6. The project has since moved through Babel 7 and, according to the blog, Babel 8 was released in 2026 with ESM-only packaging and a change in default targeting. The @babel/core package is published under the MIT licence. Babel's blog also discusses the project's funding difficulties in 2021.",
+    "core_concepts": [
+      {
+        "term": "Plugins",
+        "explanation": "Each plugin implements one transformation on the syntax tree, such as arrow function lowering or JSX conversion."
+      },
+      {
+        "term": "Presets",
+        "explanation": "A preset is a shareable set of plugins, for example the React or TypeScript preset."
+      },
+      {
+        "term": "Transpiling versus polyfilling",
+        "explanation": "Syntax can be rewritten by Babel, but missing runtime features need a polyfill library such as core-js."
+      },
+      {
+        "term": "Configuration files",
+        "explanation": "babel.config.json applies project-wide, including to node_modules; .babelrc.json applies to one part of a project."
+      },
+      {
+        "term": "No type checking",
+        "explanation": "The TypeScript and Flow presets only remove annotations; Flow or TypeScript must still check types."
+      }
+    ],
+    "architecture": "Babel is a set of npm packages: @babel/core (the compiler pipeline), the parser, the generator, plugins and presets, and a CLI. A transformation parses code to an AST, traverses it with plugin visitors, and generates code and source maps. Integration packages connect it to build tools, for example babel-loader for webpack.",
+    "how_it_works": "Given an input file and a configuration, Babel parses the file into an AST, merges the enabled plugins' visitors, walks the tree so each plugin can modify nodes, then prints the changed tree back to JavaScript. For example an arrow function used in a map call is output as an ES5 function expression.",
+    "applications": [
+      "Converting modern JavaScript and JSX for older browsers and runtimes",
+      "Removing TypeScript or Flow annotations as part of a build",
+      "Codemods and custom syntax transformations",
+      "Transform step inside bundlers and test runners"
+    ],
+    "advantages": [
+      "Large plugin and preset ecosystem, including support for proposals before they are standardised",
+      "Highly configurable transformations",
+      "Well documented and long established",
+      "Output readable enough to inspect"
+    ],
+    "limitations": [
+      "Slower than native tools such as SWC (SWC's site claims 20 times on one thread)",
+      "No type checking, bundling or polyfilling by itself",
+      "Configuration can be complicated across babel.config.json, .babelrc.json and package.json",
+      "Major version changes (such as Babel 8 becoming ESM-only) require migration work"
+    ],
+    "ecosystem": "Packages are scoped @babel/*, with presets like @babel/preset-react and @babel/preset-typescript. It is used with webpack through babel-loader, with Rollup through a plugin, and by tools that need codemods. SWC is a Rust alternative with a similar role.",
+    "alternatives": [
+      "swc",
+      "esbuild"
+    ],
+    "example_code": {
+      "language": "javascript",
+      "caption": "The documented example: an ES2015 arrow function and its ES5 output.",
+      "code": "// Babel Input: ES2015 arrow function\n[1, 2, 3].map(n => n + 1);\n\n// Babel Output: ES5 equivalent\n[1, 2, 3].map(function (n) {\n  return n + 1;\n});"
+    },
+    "configuration_example": {
+      "file": "babel.config.json",
+      "language": "json",
+      "caption": "Project-wide configuration with the React preset (installed as @babel/preset-react).",
+      "code": "{\n  \"presets\": [\"@babel/preset-react\"],\n  \"plugins\": []\n}"
+    },
+    "learning_resources": [
+      {
+        "title": "What is Babel?",
+        "url": "https://babeljs.io/docs/"
+      },
+      {
+        "title": "Configuring Babel",
+        "url": "https://babeljs.io/docs/configuration"
+      },
+      {
+        "title": "Babel blog",
+        "url": "https://babeljs.io/blog/2015/02/15/not-born-to-die"
+      }
+    ],
+    "meta": {
+      "first_release": "2015-02-15",
+      "maintenance_status": "active",
+      "license": "MIT",
+      "primary_language": null,
+      "official_url": "https://babeljs.io/",
+      "documentation_url": "https://babeljs.io/docs/",
+      "repository_url": "https://github.com/babel/babel",
+      "deployment_models": [
+        "build step",
+        "library"
+      ]
+    },
+    "versions": [
+      {
+        "version": "8.1.4",
+        "released": "2026-11-27",
+        "note": "@babel/core latest on registry.npmjs.org (the blog lists 8.1.0 as a 2026 release)."
+      }
+    ],
+    "sources": [
+      {
+        "title": "What is Babel?",
+        "url": "https://babeljs.io/docs/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Configuring Babel",
+        "url": "https://babeljs.io/docs/configuration",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Babel blog: Not Born to Die",
+        "url": "https://babeljs.io/blog/2015/02/15/not-born-to-die",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "@babel/core on the npm registry",
+        "url": "https://registry.npmjs.org/@babel/core",
+        "kind": "other",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "The first-release date is the earliest dated blog post (about 6to5, the project's earlier name), not a first release; earlier 6to5 releases and the rename date were not verified.",
+      "Implementation language was not verified and is left empty.",
+      "The details of Babel 8 changes were read only from blog post titles, not the posts themselves."
+    ],
+    "slug": "babel",
+    "name": "Babel",
+    "category": "frontend",
+    "as_of": "2026-12-02"
+  },
+  {
+    "summary": "Turborepo is a build system for JavaScript and TypeScript monorepos that runs package scripts in dependency order, caches task results by input hash and can share that cache remotely.",
+    "subcategory": "monorepo task orchestrator",
+    "description": "Turborepo is a task runner and orchestrator, which is a different layer from every other tool in this group. A package manager (npm, pnpm, Yarn) installs dependencies and links the workspace packages of a monorepo. A compiler, transpiler or bundler (SWC, Babel, esbuild, webpack, Vite) transforms the source of one package. Turborepo does neither: it takes the scripts you already have in each package (build, test, lint), works out the order they must run in from a task graph, runs independent ones in parallel, and skips any whose inputs have not changed by restoring the outputs from a cache. It therefore sits above compilers and bundlers and calls them as ordinary commands. It works in a single-package repository too, though its main value is in monorepos with many packages.",
+    "origin_history": "Turborepo was founded by Jared Palmer. On 9 December 2021 Vercel announced that it had acquired Turborepo and was making the CLI open source, with Palmer joining Vercel. The tool is released under the MIT licence and is developed in the vercel/turborepo repository, whose README describes it as made by Vercel. The documentation at turborepo.dev now calls it the build system for coding agents, which is the project's own wording.",
+    "core_concepts": [
+      {
+        "term": "Task graph",
+        "explanation": "Tasks are defined in turbo.json with dependsOn relations, for example build depending on the build of its dependencies (^build), and Turborepo runs them in that order."
+      },
+      {
+        "term": "Caching by fingerprint",
+        "explanation": "Each cacheable task gets a hash of its known inputs; when the hash matches an earlier run, the logged output and files are restored instead of running the task again."
+      },
+      {
+        "term": "Remote Caching",
+        "explanation": "The cache can be shared across a team and CI so that work done once on one machine is reused on another."
+      },
+      {
+        "term": "Outputs",
+        "explanation": "A task lists the files it produces (such as dist/**) so they can be stored in and restored from the cache."
+      },
+      {
+        "term": "Determinism assumption",
+        "explanation": "The docs state that Turborepo assumes tasks are deterministic; a task that gives different results for identical known inputs may be cached incorrectly."
+      }
+    ],
+    "architecture": "Turborepo is a command-line program (turbo, installed from npm) that reads turbo.json and the workspace layout provided by the package manager, builds a task graph over packages and their tasks, and runs the commands in each package. A local cache stores hashes and outputs; an optional remote cache backend is used for sharing. It does not contain a compiler or bundler and does not install dependencies.",
+    "how_it_works": "turbo run build finds every package with a build script, orders them by the dependsOn rules in turbo.json, hashes each task from its inputs, and either replays the cached result or executes the package script and stores its outputs. Independent tasks run in parallel. The same cache can be hit by another developer or a CI job when remote caching is enabled.",
+    "applications": [
+      "Speeding up build, test and lint tasks in JavaScript and TypeScript monorepos",
+      "Shared caching between developers and CI",
+      "Running package scripts in the right order across internal packages",
+      "Single-package repositories that want task caching"
+    ],
+    "advantages": [
+      "Skips unchanged work by hashing inputs and caching outputs",
+      "Reuses existing package.json scripts instead of replacing them",
+      "Parallel execution derived from the task graph",
+      "Works with npm, pnpm, Yarn and Bun workspaces"
+    ],
+    "limitations": [
+      "Correct caching depends on tasks being deterministic and on declaring inputs and outputs accurately",
+      "It orchestrates but does not compile, bundle or install, so other tools are still required",
+      "Remote Caching needs a configured backend",
+      "Scope is JavaScript and TypeScript monorepos; polyglot repositories may fit other tools better"
+    ],
+    "ecosystem": "Starter projects are created with create-turbo using npx, pnpm dlx, yarn dlx or bunx. Pairing it with pnpm workspaces is a common convention, not a requirement. Nx is the closest comparable tool. Remote Caching is documented as a way to share the cache across a team and CI.",
+    "alternatives": [
+      "nx"
+    ],
+    "example_code": {
+      "language": "bash",
+      "caption": "Create a Turborepo project, then run the build task across all packages.",
+      "code": "npx create-turbo@latest\ncd my-turborepo\nturbo build"
+    },
+    "configuration_example": {
+      "file": "turbo.json",
+      "language": "json",
+      "caption": "build depends on the build of dependencies and caches its outputs; dev is never cached.",
+      "code": "{\n  \"tasks\": {\n    \"build\": {\n      \"dependsOn\": [\"^build\"],\n      \"outputs\": [\"dist/**\"]\n    },\n    \"test\": {\n      \"dependsOn\": [\"build\"]\n    },\n    \"dev\": {\n      \"cache\": false,\n      \"persistent\": true\n    }\n  }\n}"
+    },
+    "learning_resources": [
+      {
+        "title": "Turborepo documentation",
+        "url": "https://turborepo.dev/docs"
+      },
+      {
+        "title": "Caching",
+        "url": "https://turborepo.dev/docs/crafting-your-repository/caching"
+      },
+      {
+        "title": "Configuration reference",
+        "url": "https://turborepo.dev/docs/reference/configuration"
+      }
+    ],
+    "meta": {
+      "first_release": "2021-12-09",
+      "maintenance_status": "active",
+      "license": "MIT",
+      "primary_language": null,
+      "official_url": "https://turborepo.dev/",
+      "documentation_url": "https://turborepo.dev/docs",
+      "repository_url": "https://github.com/vercel/turborepo",
+      "deployment_models": [
+        "local CLI",
+        "CI"
+      ]
+    },
+    "versions": [
+      {
+        "version": "2.11.13",
+        "released": "2026-11-18",
+        "note": "Latest version of the turbo package on registry.npmjs.org."
+      }
+    ],
+    "sources": [
+      {
+        "title": "Turborepo documentation",
+        "url": "https://turborepo.dev/docs",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Turborepo caching docs",
+        "url": "https://turborepo.dev/docs/crafting-your-repository/caching",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Vercel acquires Turborepo",
+        "url": "https://vercel.com/blog/vercel-acquires-turborepo",
+        "kind": "other",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Turborepo LICENSE",
+        "url": "https://raw.githubusercontent.com/vercel/turborepo/main/LICENSE",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "turbo on the npm registry",
+        "url": "https://registry.npmjs.org/turbo",
+        "kind": "other",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "2021-12-09 is the date Vercel announced the acquisition and the open-source CLI release, not necessarily the first public release; earlier versions may exist.",
+      "The implementation language was not found in the sources read, so it is left empty.",
+      "Whether Vercel hosts the Remote Cache was not verified in the docs read."
+    ],
+    "slug": "turborepo",
+    "name": "Turborepo",
+    "category": "devops",
+    "as_of": "2026-12-02"
+  },
+  {
+    "summary": "Nx is a build system for JavaScript and TypeScript monorepos that builds a project graph, runs only affected tasks, caches results and extends to other languages through plugins.",
+    "subcategory": "monorepo build system",
+    "description": "Nx is a monorepo build system, which places it in the same orchestration layer as Turborepo and above compilers, bundlers and package managers. A package manager installs dependencies; Babel, SWC, esbuild, webpack and Vite transform code; Nx coordinates them. It builds a graph of projects and the dependencies between them, runs the right tasks in the right order, runs only what is affected by a change, and caches task results so unchanged work is not repeated. Unlike a minimal task runner it also has plugins that infer tasks from tool configuration (it lists plugins for Vite, webpack, Rollup, esbuild, ESLint, Node.js and frameworks) and generators and boundary rules for architecture. Nx is built with Rust for performance and is extensible with TypeScript, according to its README.",
+    "origin_history": "Nx is developed by Nrwl and is licensed under the MIT licence; the LICENSE file gives the copyright holder as Narwhal Technologies Inc. with years from 2017. The nx package on the npm registry has older 0.x versions from 2011 that predate this project and are not its history. The docs describe monorepo challenges (slow builds, complex task pipelines, flaky CI and architectural erosion) as the problems it targets. Nx Cloud is a separate hosted service for remote caching and CI.",
+    "core_concepts": [
+      {
+        "term": "Project graph",
+        "explanation": "Nx analyses the workspace to build a graph of projects and dependencies, used to order tasks and to determine what a change affects."
+      },
+      {
+        "term": "Computation caching",
+        "explanation": "Task results are cached by their inputs, so a task with unchanged inputs is replayed instead of re-run; targetDefaults in nx.json can enable it with the cache option."
+      },
+      {
+        "term": "Affected tasks",
+        "explanation": "Only tasks for projects affected by a change are run, which keeps CI time lower as the repository grows."
+      },
+      {
+        "term": "Plugins",
+        "explanation": "Plugins infer tasks from tools already configured in a project and support frameworks and build tools, so teams do not have to hand-write every target."
+      },
+      {
+        "term": "nx.json",
+        "explanation": "The workspace configuration file, which holds named inputs, targetDefaults (dependsOn, inputs, cache) and plugin settings."
+      }
+    ],
+    "architecture": "Nx is a command-line program and library installed from npm (or Homebrew and other package managers). A core written in Rust computes the project and task graphs and hashing; TypeScript APIs and plugins sit on top. It reads nx.json and project configuration. The docs navigation also lists an Nx Daemon page. Remote caching is provided through Nx Cloud, a separate service.",
+    "how_it_works": "When you run nx build app, Nx computes the project graph, resolves the target's dependsOn rules to a task graph, hashes each task from its inputs (files, environment variables, dependency outputs), and runs or replays it. Tasks run with the underlying tools such as tsc, Vite or webpack, which Nx calls rather than replaces.",
+    "applications": [
+      "Monorepos with many applications and libraries",
+      "Reducing CI time by running only affected projects",
+      "Standardising tasks across frameworks through plugins",
+      "Enforcing module boundaries inside a repository"
+    ],
+    "advantages": [
+      "Project graph enables affected-only runs and correct task ordering",
+      "Computation caching with optional remote sharing",
+      "Plugins for common build tools and frameworks",
+      "Extends beyond JavaScript through plugins"
+    ],
+    "limitations": [
+      "More concepts and configuration than a plain task runner",
+      "Remote caching and some CI features rely on Nx Cloud, which is a separate commercial service",
+      "Cache correctness depends on declared inputs and outputs",
+      "Teams must learn its graph, plugin and generator model"
+    ],
+    "ecosystem": "Plugins cover Vite, webpack, Rollup, esbuild, ESLint, Node.js, Next.js, React and more per the docs navigation. It works alongside npm, pnpm, Yarn or Bun as the package manager. Nx Console provides editor integration. Turborepo is the main alternative in the JavaScript monorepo space.",
+    "alternatives": [
+      "turborepo"
+    ],
+    "example_code": {
+      "language": "bash",
+      "caption": "Install Nx globally, then run a target for one project and for all projects.",
+      "code": "npm add --global nx\nnx --version\nnx build my-app\nnx run-many -t test"
+    },
+    "configuration_example": {
+      "file": "nx.json",
+      "language": "json",
+      "caption": "Enable caching for the build target and make it depend on the build of dependencies.",
+      "code": "{\n  \"targetDefaults\": {\n    \"build\": {\n      \"dependsOn\": [\"^build\"],\n      \"cache\": true\n    }\n  }\n}"
+    },
+    "learning_resources": [
+      {
+        "title": "Nx intro",
+        "url": "https://nx.dev/getting-started/intro"
+      },
+      {
+        "title": "How caching works",
+        "url": "https://nx.dev/concepts/how-caching-works"
+      },
+      {
+        "title": "nx.json reference",
+        "url": "https://nx.dev/reference/nx-json"
+      }
+    ],
+    "meta": {
+      "first_release": "2017",
+      "maintenance_status": "active",
+      "license": "MIT",
+      "primary_language": "Rust",
+      "official_url": "https://nx.dev/",
+      "documentation_url": "https://nx.dev/getting-started/intro",
+      "repository_url": "https://github.com/nrwl/nx",
+      "deployment_models": [
+        "local CLI",
+        "CI"
+      ]
+    },
+    "versions": [
+      {
+        "version": "24.1.0",
+        "released": "2026-11-27",
+        "note": "Latest version of the nx package on registry.npmjs.org (the docs page showed an earlier example output of 23.1.1)."
+      }
+    ],
+    "sources": [
+      {
+        "title": "Intro to Nx",
+        "url": "https://nx.dev/getting-started/intro",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "How caching works (Nx)",
+        "url": "https://nx.dev/concepts/how-caching-works",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "nx.json reference",
+        "url": "https://nx.dev/reference/nx-json",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Nx README",
+        "url": "https://raw.githubusercontent.com/nrwl/nx/master/README.md",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Nx LICENSE",
+        "url": "https://raw.githubusercontent.com/nrwl/nx/master/LICENSE",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "nx on the npm registry",
+        "url": "https://registry.npmjs.org/nx",
+        "kind": "other",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "The first-release year 2017 is taken from the LICENSE copyright range, not from a release record.",
+      "The role of a background daemon is inferred from the existence of an \"Nx Daemon\" docs page whose text was not read.",
+      "Nx Cloud was characterised from general knowledge as a hosted commercial service; the docs read here only reference it by name."
+    ],
+    "slug": "nx",
+    "name": "Nx",
+    "category": "devops",
+    "as_of": "2026-12-02"
+  },
+  {
+    "summary": "ESLint is a pluggable linter for JavaScript that statically analyses code against configurable rules to report problems and enforce consistency, and can automatically fix some of them.",
+    "subcategory": "linter",
+    "description": "ESLint is a linter: a static analysis tool that reads source code, builds a syntax tree and reports patterns that are likely bugs or that break agreed conventions, without running the program. That makes it different from a formatter, which only rewrites layout (Prettier), from a compiler or transpiler, which convert code for execution (Babel, SWC), and from a type checker, which reasons about types (TypeScript). The docs describe ESLint as completely pluggable: every rule is a plugin, and parsers, configurations and plugins from the community extend it. Because linting and formatting overlap in some rules, ESLint is usually run beside Prettier with conflicting style rules turned off, or replaced by Biome which does both. ESLint runs on Node.js and its current docs require a recent Node.js release.",
+    "origin_history": "ESLint's own About page says it is an open source JavaScript linting utility originally created by Nicholas C. Zakas in June 2013, and the first version on the npm registry, 0.0.4, is dated 4 July 2013. It is released under the MIT licence. Recent versions use flat configuration files named eslint.config.js (with mjs, cjs and TypeScript variants), and the documentation covers a migration guide to version 10.",
+    "core_concepts": [
+      {
+        "term": "Rules",
+        "explanation": "Each rule checks one pattern and is set to off, warn or error; for example semi and prefer-const in the docs example."
+      },
+      {
+        "term": "Flat config",
+        "explanation": "eslint.config.js exports an array of configuration objects, each with rules and optional file matchers; the defineConfig helper comes from eslint/config."
+      },
+      {
+        "term": "Plugins and shareable configs",
+        "explanation": "Plugins add rules, parsers and processors, and shareable configurations package settings for reuse."
+      },
+      {
+        "term": "Parsers",
+        "explanation": "A parser produces the syntax tree; custom parsers let ESLint read other syntaxes such as TypeScript."
+      },
+      {
+        "term": "Autofix",
+        "explanation": "Some rules can rewrite code to fix a violation when run with the fix option."
+      }
+    ],
+    "architecture": "ESLint is a Node.js package with a CLI and an API. For each file it parses the source into an AST using the configured parser, traverses the tree while rules register listeners on node types, collects reported problems and optionally applies fixes. Configuration objects are matched to files to decide which rules and language options apply. Formatters control how results are printed.",
+    "how_it_works": "Running eslint . loads eslint.config.js, finds the files matched by the configuration, parses each, runs the enabled rules during one traversal, and prints the messages with line and column. With --fix, fixable problems are rewritten in place. Rules that need type information rely on plugins and parsers that integrate with TypeScript.",
+    "applications": [
+      "Finding likely bugs in JavaScript and TypeScript code",
+      "Enforcing team conventions in CI and editors",
+      "Custom project rules through plugins",
+      "Automated fixes of simple violations"
+    ],
+    "advantages": [
+      "Pluggable: rules, parsers and processors are all replaceable",
+      "Large ecosystem of plugins and shareable configurations",
+      "Editor and CI integration widely available",
+      "Autofix for many rules"
+    ],
+    "limitations": [
+      "It runs as JavaScript, so on very large repositories native-code linters such as Biome are likely to be faster (not measured here)",
+      "It is not a formatter, and overlapping style rules conflict with Prettier unless disabled",
+      "Configuration changed from eslintrc files to flat config, so older guides are outdated",
+      "Version and Node.js requirements move; the docs list a minimum Node.js release"
+    ],
+    "ecosystem": "Plugins and configs for React, TypeScript and other frameworks are community packages. Prettier documents eslint-config-prettier, a pre-made config that turns off rules that conflict with Prettier. Nx lists ESLint among its plugins. Biome offers a linter that implements rules from ESLint and TypeScript ESLint.",
+    "alternatives": [
+      "biome"
+    ],
+    "example_code": {
+      "language": "bash",
+      "caption": "Install ESLint, lint the project and apply automatic fixes (the --fix flag).",
+      "code": "npm install --save-dev eslint\nnpx eslint .\nnpx eslint . --fix"
+    },
+    "configuration_example": {
+      "file": "eslint.config.js",
+      "language": "javascript",
+      "caption": "A flat config with two rules, as shown in the ESLint documentation.",
+      "code": "import { defineConfig } from \"eslint/config\";\n\nexport default defineConfig([\n  {\n    rules: {\n      semi: \"error\",\n      \"prefer-const\": \"error\",\n    },\n  },\n]);"
+    },
+    "learning_resources": [
+      {
+        "title": "Getting started with ESLint",
+        "url": "https://eslint.org/docs/latest/use/getting-started"
+      },
+      {
+        "title": "Configuration files",
+        "url": "https://eslint.org/docs/latest/use/configure/configuration-files"
+      },
+      {
+        "title": "About ESLint",
+        "url": "https://eslint.org/docs/latest/about/"
+      }
+    ],
+    "meta": {
+      "first_release": "2013-07-04",
+      "maintenance_status": "active",
+      "license": "MIT",
+      "primary_language": null,
+      "official_url": "https://eslint.org/",
+      "documentation_url": "https://eslint.org/docs/latest/",
+      "repository_url": "https://github.com/eslint/eslint",
+      "deployment_models": [
+        "local CLI",
+        "editor integration",
+        "CI"
+      ]
+    },
+    "versions": [
+      {
+        "version": "10.16.0",
+        "released": "2026-11-27",
+        "note": "Latest version of the eslint package on registry.npmjs.org; the docs list v10.16.0, v9.39.5 and v8.57.1."
+      }
+    ],
+    "sources": [
+      {
+        "title": "Getting Started with ESLint",
+        "url": "https://eslint.org/docs/latest/use/getting-started",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "About ESLint",
+        "url": "https://eslint.org/docs/latest/about/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Configuration files (ESLint)",
+        "url": "https://eslint.org/docs/latest/use/configure/configuration-files",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Integrating Prettier with linters",
+        "url": "https://prettier.io/docs/integrating-with-linters",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "eslint on the npm registry",
+        "url": "https://registry.npmjs.org/eslint",
+        "kind": "other",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "The relative speed of ESLint versus native-code linters was not measured; it is inferred from the implementation difference.",
+      "The primary language was not verified and is left empty.",
+      "The \"--fix\" flag and \".\" as a target are standard CLI usage not shown on the pages read."
+    ],
+    "slug": "eslint",
+    "name": "ESLint",
+    "category": "devops",
+    "as_of": "2026-12-02"
+  },
+  {
+    "summary": "Biome is a Rust toolchain for web projects that combines a formatter compatible with Prettier and a linter with hundreds of rules in one fast, mostly zero-configuration command.",
+    "subcategory": "formatter and linter",
+    "description": "Biome is one program that does the jobs of two separate tools: a formatter, which only rewrites layout, and a linter, which reports suspicious code, both in one pass over a shared parser. It covers JavaScript, TypeScript, JSX, JSON, HTML, CSS, SCSS, GraphQL, YAML and Markdown according to its site, which says its formatter scores 97 percent compatibility with Prettier and its linter has 844 rules drawn from ESLint, TypeScript ESLint and other sources. It is not a compiler, a bundler or a type checker. Because it is a native binary, it does not run on Node.js, though it is installed through npm packages (@biomejs/biome) that include the binary. The biome check command runs the formatter, linter and import organisation together and can write fixes.",
+    "origin_history": "Biome was announced on 29 August 2023 as the official fork of Rome and its continuation, led and maintained by the same people who had maintained Rome. The announcement gives background on the fork and notes that Rome was young and written in TypeScript when its author joined. The project is licensed MIT OR Apache-2.0, as the npm package metadata shows, with an MIT license file that credits Rome Tools and Biome developers. The site describes Biome 2.6 as adding Markdown, SCSS and YAML support, JavaScript plugins and better Tailwind integration.",
+    "core_concepts": [
+      {
+        "term": "Formatter",
+        "explanation": "Rewrites code layout to a consistent style, aiming at Prettier compatibility, and can format code that has syntax errors while you type in an editor."
+      },
+      {
+        "term": "Linter",
+        "explanation": "Reports code problems using rule groups, with diagnostics that point to the location and explain a fix."
+      },
+      {
+        "term": "biome check",
+        "explanation": "A single command that runs formatter, linter and assist actions such as organising imports; --write applies safe fixes."
+      },
+      {
+        "term": "biome.json",
+        "explanation": "The configuration file, with sections for formatter (indentStyle, lineWidth), linter (enabled, rules) and files."
+      },
+      {
+        "term": "Zero configuration",
+        "explanation": "The site claims it needs no configuration to start, with options available when wanted."
+      }
+    ],
+    "architecture": "Biome is a Rust program, with architecture the site says is inspired by rust-analyzer, that parses each file once into a concrete syntax tree shared by the formatter, linter and other features. It runs as a CLI and as a language server for editors, and is distributed as native binaries through npm packages and an install script.",
+    "how_it_works": "biome check --write reads biome.json, finds files, parses them (also tolerating invalid code), runs lint rules and applies fixes that are safe, formats the code, and prints diagnostics for what remains. biome format and biome lint run only one part. Editors talk to it through a language server.",
+    "applications": [
+      "Replacing the pair ESLint plus Prettier in JavaScript and TypeScript projects",
+      "Fast formatting and linting in CI",
+      "Formatting web files other than JavaScript, such as CSS and JSON"
+    ],
+    "advantages": [
+      "One tool and one config instead of several",
+      "Native speed, as a Rust binary",
+      "97 percent Prettier compatibility stated by the project",
+      "Detailed diagnostics with fix suggestions"
+    ],
+    "limitations": [
+      "The 97 percent figure is not 100 percent, so output differs from Prettier in some cases",
+      "Its rules are its own implementation (844 per the site), not the whole ESLint plugin ecosystem, so a project that relies on a niche ESLint plugin needs to check for an equivalent",
+      "JavaScript plugin support is newer than ESLint's plugin system",
+      "Configuration options and rule names changed across major versions (v1 and v2 docs exist)"
+    ],
+    "ecosystem": "Installation is by npm, pnpm, Bun, Deno and Yarn packages or an install script. Editor integrations use its language server. Migration commands from ESLint and Prettier are believed to exist but were not checked in the pages read.",
+    "alternatives": [
+      "eslint",
+      "prettier"
+    ],
+    "example_code": {
+      "language": "bash",
+      "caption": "Install Biome as a dev dependency, then format, lint and apply fixes in one command.",
+      "code": "npm i -D -E @biomejs/biome\nnpx biome format --write .\nnpx biome lint .\nnpx biome check --write ."
+    },
+    "configuration_example": {
+      "file": "biome.json",
+      "language": "json",
+      "caption": "Formatter and linter settings (option names from the configuration reference).",
+      "code": "{\n  \"formatter\": {\n    \"enabled\": true,\n    \"indentStyle\": \"space\",\n    \"lineWidth\": 100\n  },\n  \"linter\": {\n    \"enabled\": true\n  }\n}"
+    },
+    "learning_resources": [
+      {
+        "title": "Biome",
+        "url": "https://biomejs.dev/"
+      },
+      {
+        "title": "Getting started",
+        "url": "https://biomejs.dev/guides/getting-started/"
+      },
+      {
+        "title": "Configuration reference",
+        "url": "https://biomejs.dev/reference/configuration/"
+      },
+      {
+        "title": "Announcing Biome",
+        "url": "https://biomejs.dev/blog/annoucing-biome/"
+      }
+    ],
+    "meta": {
+      "first_release": "2023-08-29",
+      "maintenance_status": "active",
+      "license": "MIT OR Apache-2.0",
+      "primary_language": "Rust",
+      "official_url": "https://biomejs.dev/",
+      "documentation_url": "https://biomejs.dev/guides/getting-started/",
+      "repository_url": "https://github.com/biomejs/biome",
+      "deployment_models": [
+        "local CLI",
+        "editor integration",
+        "CI"
+      ]
+    },
+    "versions": [
+      {
+        "version": "2.6.9",
+        "released": "2026-11-24",
+        "note": "Latest version of @biomejs/biome on registry.npmjs.org; the site headline mentions v2.6."
+      }
+    ],
+    "sources": [
+      {
+        "title": "Biome home page",
+        "url": "https://biomejs.dev/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Getting started (Biome)",
+        "url": "https://biomejs.dev/guides/getting-started/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Biome configuration reference",
+        "url": "https://biomejs.dev/reference/configuration/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Announcing Biome",
+        "url": "https://biomejs.dev/blog/annoucing-biome/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Biome LICENSE-MIT",
+        "url": "https://raw.githubusercontent.com/biomejs/biome/main/LICENSE-MIT",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "@biomejs/biome on the npm registry",
+        "url": "https://registry.npmjs.org/@biomejs/biome",
+        "kind": "other",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "The first-release date is the date of the announcement post; npm nightly builds date from 2023-08-17.",
+      "The 97 percent Prettier compatibility and 844-rule figures are the project's own claims at the access date.",
+      "The lineWidth value 100 and indentStyle \"space\" in the example are illustrative values; only the option names were checked."
+    ],
+    "slug": "biome",
+    "name": "Biome",
+    "category": "devops",
+    "as_of": "2026-12-02"
+  },
+  {
+    "summary": "Prettier is an opinionated code formatter that reprints source files in one consistent style, ending style debates, and supports many languages including JavaScript, TypeScript, CSS and Markdown.",
+    "subcategory": "code formatter",
+    "description": "Prettier is a formatter: it parses code into a syntax tree and prints it again from scratch according to its own style rules and a small set of options (line width, quotes, semicolons and similar). It decides layout only and never changes what the program does. This separates it from a linter, which reports possible bugs or rule violations (ESLint), from a compiler or transpiler, which convert code to run elsewhere (Babel, SWC), and from a bundler. The project's own rationale is to stop style discussions entirely by being fully automatic rather than to match any one team's preferences. Prettier is usually run on save in an editor, as a pre-commit hook and in CI with a check mode, and next to ESLint with the rules that conflict with it turned off using a shared config such as eslint-config-prettier.",
+    "origin_history": "The prettier package on the npm registry has its first release, 0.0.1, on 10 January 2017. The project's rationale page states that the goal is to end style debates, and the blog index lists a long series of releases through Prettier 3.10 in November 2026. Prettier is released under the MIT licence. Biome's site reports that its formatter is 97 percent compatible with Prettier, so Prettier's output is the target that native formatters aim at.",
+    "core_concepts": [
+      {
+        "term": "Opinionated output",
+        "explanation": "There are few options; Prettier prints code from the syntax tree, so formatting does not depend on how the input was laid out."
+      },
+      {
+        "term": "Check mode",
+        "explanation": "prettier --check reports unformatted files without changing them, which suits CI; --write rewrites files in place."
+      },
+      {
+        "term": "Configuration file",
+        "explanation": "Options live in .prettierrc (JSON or YAML), prettier.config.js and other documented names, or a \"prettier\" key in package.json."
+      },
+      {
+        "term": "Plugins and parsers",
+        "explanation": "Support for additional languages and syntax comes through built-in parsers and plugins."
+      },
+      {
+        "term": "Formatter versus linter",
+        "explanation": "Prettier changes layout only; ESLint finds problems. The docs recommend disabling conflicting lint rules with a config such as eslint-config-prettier."
+      }
+    ],
+    "architecture": "Prettier is a JavaScript library with a CLI and an API. A parser for each language creates an AST, a printer converts it into an intermediate document representation, and a layout algorithm prints that document fitting a target line width. Languages and syntaxes beyond the core are added through plugins. It runs in Node.js and has a browser build (the docs list a browser page).",
+    "how_it_works": "prettier --write . resolves the configuration for each file, picks a parser from the extension, parses, discards the original whitespace layout, builds the document representation with groups that break only when they do not fit the line width, and writes the result. Comments are re-attached to nearby nodes. Running it twice gives the same output.",
+    "applications": [
+      "Formatting JavaScript, TypeScript, JSX, CSS, JSON and Markdown consistently",
+      "Editor format-on-save and pre-commit hooks",
+      "CI checks that code is formatted",
+      "Large teams that want no style arguments"
+    ],
+    "advantages": [
+      "Eliminates style debate through automatic output",
+      "Supports many languages and embedded code",
+      "Widely integrated in editors and tools",
+      "Stable behaviour across runs"
+    ],
+    "limitations": [
+      "Few options, so teams cannot tune it to a house style",
+      "Does not find bugs; a linter is still needed",
+      "As a JavaScript program it is likely slower than native-code formatters such as Biome (not measured here); the blog lists an experimental fast CLI in Prettier 3.6",
+      "Reformatting an existing codebase creates a large one-time diff"
+    ],
+    "ecosystem": "Install with npm, Yarn, pnpm, Bun or Deno. Combine with ESLint using eslint-config-prettier; the Prettier docs list eslint-plugin-prettier and similar plugins but do not generally recommend them. Biome and other native formatters aim at compatibility with Prettier output.",
+    "alternatives": [
+      "biome"
+    ],
+    "example_code": {
+      "language": "bash",
+      "caption": "Install Prettier, write formatted files, and check formatting in CI.",
+      "code": "npm install --save-dev --save-exact prettier\nnpx prettier --write .\nnpx prettier --check ."
+    },
+    "configuration_example": {
+      "file": ".prettierrc",
+      "language": "json",
+      "caption": "A configuration file in JSON; the file may also be YAML or a JavaScript module.",
+      "code": "{\n  \"semi\": false,\n  \"singleQuote\": true,\n  \"printWidth\": 100\n}"
+    },
+    "learning_resources": [
+      {
+        "title": "Why Prettier?",
+        "url": "https://prettier.io/docs/why-prettier"
+      },
+      {
+        "title": "Install",
+        "url": "https://prettier.io/docs/install"
+      },
+      {
+        "title": "Configuration file",
+        "url": "https://prettier.io/docs/configuration"
+      },
+      {
+        "title": "Integrating with linters",
+        "url": "https://prettier.io/docs/integrating-with-linters"
+      }
+    ],
+    "meta": {
+      "first_release": "2017-01-10",
+      "maintenance_status": "active",
+      "license": "MIT",
+      "primary_language": null,
+      "official_url": "https://prettier.io/",
+      "documentation_url": "https://prettier.io/docs/why-prettier",
+      "repository_url": "https://github.com/prettier/prettier",
+      "deployment_models": [
+        "local CLI",
+        "editor integration",
+        "CI"
+      ]
+    },
+    "versions": [
+      {
+        "version": "3.10.1",
+        "released": "2026-11-12",
+        "note": "Latest version of the prettier package on registry.npmjs.org; the install docs pin prettier@3.10.1."
+      }
+    ],
+    "sources": [
+      {
+        "title": "Why Prettier?",
+        "url": "https://prettier.io/docs/why-prettier",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Install (Prettier)",
+        "url": "https://prettier.io/docs/install",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Configuration file (Prettier)",
+        "url": "https://prettier.io/docs/configuration",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Integrating with linters (Prettier)",
+        "url": "https://prettier.io/docs/integrating-with-linters",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Prettier blog",
+        "url": "https://prettier.io/blog/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "prettier on the npm registry",
+        "url": "https://registry.npmjs.org/prettier",
+        "kind": "other",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "The first-release date is the first npm registry publication; the original author was not verified and is omitted.",
+      "The internal pipeline (document representation, layout algorithm) is described from general knowledge and was not verified in the docs read.",
+      "The printWidth value 100 in the example is illustrative; the option name was not checked on the options page."
+    ],
+    "slug": "prettier",
+    "name": "Prettier",
+    "category": "devops",
+    "as_of": "2026-12-02"
+  }
+]

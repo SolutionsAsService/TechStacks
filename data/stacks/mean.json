@@ -1,0 +1,172 @@
+{
+  "name": "MEAN",
+  "kind": "classic",
+  "era": "2013 onward (term coined in 2013)",
+  "summary": "MEAN is a JavaScript stack of MongoDB, Express, Angular and Node.js, so the browser, server and database all use JavaScript and JSON-like data.",
+  "description": "MEAN stands for MongoDB, Express.js, AngularJS (or Angular) and Node.js. Wikipedia describes it as a source-available JavaScript software stack for dynamic web sites and web applications, with the acronym introduced by Valeri Karpov in a 2013 blog post. All parts run JavaScript, so one language covers the client and the server, and MongoDB stores JSON-like BSON documents. Unlike LAMP, it describes the application layers only and not the operating system.",
+  "architecture": "A single-page application written in Angular runs in the browser and calls a JSON HTTP API. The API is an Express application running on Node.js, which reads and writes documents in MongoDB. Server-side rendering of the first page is possible in some implementations, but the usual shape fetches data with Ajax and renders on the client. Express is often placed behind a reverse proxy such as nginx or Apache.",
+  "layers": [
+    {
+      "layer": "Presentation",
+      "technologies": [
+        "angular"
+      ],
+      "others": [
+        "Angular templates and components run in the browser"
+      ]
+    },
+    {
+      "layer": "Application",
+      "technologies": [
+        "express",
+        "nodejs"
+      ],
+      "others": []
+    },
+    {
+      "layer": "Data",
+      "technologies": [
+        "mongodb"
+      ],
+      "others": []
+    },
+    {
+      "layer": "Reverse proxy (common addition)",
+      "technologies": [
+        "nginx"
+      ],
+      "others": []
+    }
+  ],
+  "components": [
+    {
+      "technology": "angular",
+      "role": "Client-side framework that renders views in the browser and calls the API."
+    },
+    {
+      "technology": "express",
+      "role": "Web application framework on Node.js that defines the HTTP routes and middleware of the JSON API."
+    },
+    {
+      "technology": "nodejs",
+      "role": "JavaScript runtime that executes the server code."
+    },
+    {
+      "technology": "mongodb",
+      "role": "Document database that stores JSON-like BSON documents."
+    }
+  ],
+  "request_lifecycle": [
+    "The browser loads the Angular application (HTML, JavaScript, CSS), usually as static files served by Express or a proxy.",
+    "The Angular code issues an HTTP request, typically JSON over fetch or XHR, to an API route.",
+    "Express runs its middleware chain and the matching route handler on Node.js.",
+    "The handler queries MongoDB and receives documents.",
+    "Express serializes the result as JSON and Angular updates the view from it."
+  ],
+  "data_flow": [
+    "Documents are stored in MongoDB as BSON and reach Node.js as JavaScript objects.",
+    "Express sends them as JSON, which the browser parses back into objects with no format change in between.",
+    "User input travels the same way in reverse, as JSON bodies validated on the server before being stored."
+  ],
+  "deployment": {
+    "summary": "Commonly one Node.js process (or several) serves the API and the built Angular files, with MongoDB on its own host or a managed service, and an optional reverse proxy in front.",
+    "nodes": [
+      {
+        "id": "browser",
+        "label": "Browser running Angular",
+        "technologies": [
+          "angular"
+        ]
+      },
+      {
+        "id": "proxy",
+        "label": "Reverse proxy",
+        "technologies": [
+          "nginx"
+        ]
+      },
+      {
+        "id": "app",
+        "label": "Node.js application server",
+        "technologies": [
+          "nodejs",
+          "express"
+        ]
+      },
+      {
+        "id": "db",
+        "label": "MongoDB",
+        "technologies": [
+          "mongodb"
+        ]
+      }
+    ],
+    "links": [
+      {
+        "from": "browser",
+        "to": "proxy",
+        "label": "HTTPS"
+      },
+      {
+        "from": "proxy",
+        "to": "app",
+        "label": "HTTP proxying"
+      },
+      {
+        "from": "app",
+        "to": "db",
+        "label": "MongoDB wire protocol"
+      }
+    ]
+  },
+  "advantages": [
+    "One language (JavaScript) and one data shape (JSON-like) across the whole stack.",
+    "Express is a small framework and leaves structure to the developer.",
+    "MongoDB documents map naturally onto JavaScript objects.",
+    "Sources describe the stack as higher level than LAMP, covering the presentation layer."
+  ],
+  "limitations": [
+    "Wikipedia describes MEAN as source-available, so the license of each component should be checked rather than assumed.",
+    "Express gives little structure, so large code bases need conventions of their own.",
+    "A client-rendered single-page application needs extra work for first-load speed and search indexing unless server-side rendering is added.",
+    "MongoDB does not enforce relational integrity in the way a relational database does, so consistency rules move into application code."
+  ],
+  "alternatives": [
+    "mern",
+    "mevn",
+    "lamp",
+    "django"
+  ],
+  "use_cases": [
+    "Single-page applications with JSON APIs",
+    "Prototypes where one team writes both client and server",
+    "Applications whose data is naturally document-shaped",
+    "Real-time features built on Node.js"
+  ],
+  "sources": [
+    {
+      "title": "MEAN (solution stack) - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/MEAN_(solution_stack)",
+      "kind": "wikipedia",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Express",
+      "url": "https://expressjs.com/",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Node.js",
+      "url": "https://nodejs.org/",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    }
+  ],
+  "uncertain": [
+    "The license status of each MEAN component was not checked beyond the Wikipedia statement.",
+    "Angular versus AngularJS differences are not covered here.",
+    "Node.js site was fetched for identification only; no Node.js claim here depends on it."
+  ],
+  "slug": "mean"
+}

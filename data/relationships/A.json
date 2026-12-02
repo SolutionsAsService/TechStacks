@@ -1,0 +1,443 @@
+[
+  {
+    "source": "javascript",
+    "target": "java",
+    "type": "INSPIRED_BY",
+    "description": "JavaScript was designed under the constraint that it look like Java, though the two languages are otherwise unrelated and the name is a marketing legacy.",
+    "requirement": "historical",
+    "evidence": "https://en.wikipedia.org/wiki/JavaScript",
+    "confidence": "documented"
+  },
+  {
+    "source": "javascript",
+    "target": "nodejs",
+    "type": "RUNS_ON",
+    "description": "JavaScript runs in browsers and also in server-side runtimes such as Node.js; the language does not require any one of them.",
+    "requirement": "optional",
+    "evidence": "https://developer.mozilla.org/en-US/docs/Web/JavaScript",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "typescript",
+    "target": "javascript",
+    "type": "TRANSPILES_TO",
+    "description": "The TypeScript compiler checks types and emits plain JavaScript, which is what actually runs in browsers and runtimes.",
+    "requirement": "required",
+    "evidence": "https://www.typescriptlang.org/docs/",
+    "confidence": "verified"
+  },
+  {
+    "source": "typescript",
+    "target": "javascript",
+    "type": "EXTENDS",
+    "description": "TypeScript is a strict syntactic superset of JavaScript: valid JavaScript is valid TypeScript, with added static types.",
+    "requirement": "required",
+    "evidence": "https://en.wikipedia.org/wiki/TypeScript",
+    "confidence": "documented"
+  },
+  {
+    "source": "typescript",
+    "target": "csharp",
+    "type": "INSPIRED_BY",
+    "description": "Wikipedia lists C# among TypeScript's influences; Anders Hejlsberg, C#'s lead designer, is credited among TypeScript's designers.",
+    "requirement": "historical",
+    "evidence": "https://en.wikipedia.org/wiki/TypeScript",
+    "confidence": "documented"
+  },
+  {
+    "source": "typescript",
+    "target": "nodejs",
+    "type": "INTEGRATES_WITH",
+    "description": "The TypeScript compiler is distributed as an npm package and is commonly run under Node.js, though it can also be used in other environments.",
+    "requirement": "optional",
+    "evidence": "https://registry.npmjs.org/typescript/latest",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "python",
+    "target": "ruby",
+    "type": "ALTERNATIVE_TO",
+    "description": "Python and Ruby are both dynamic, general-purpose scripting languages often chosen for the same web and automation tasks.",
+    "requirement": "conceptual",
+    "evidence": "https://en.wikipedia.org/wiki/Python_(programming_language)",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "python",
+    "target": "go",
+    "type": "ALTERNATIVE_TO",
+    "description": "Teams choose between Python and Go for back-end services and tools, trading Python's brevity for Go's compiled speed and static typing.",
+    "requirement": "conceptual",
+    "evidence": "https://en.wikipedia.org/wiki/Go_(programming_language)",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "go",
+    "target": "c",
+    "type": "INSPIRED_BY",
+    "description": "Wikipedia describes Go as influenced by C, especially in syntax and the Plan 9 dialect, while adding garbage collection and concurrency.",
+    "requirement": "historical",
+    "evidence": "https://en.wikipedia.org/wiki/Go_(programming_language)",
+    "confidence": "documented"
+  },
+  {
+    "source": "go",
+    "target": "rust",
+    "type": "ALTERNATIVE_TO",
+    "description": "Go and Rust are both modern compiled languages used for network services and tooling, differing in memory model and complexity.",
+    "requirement": "conceptual",
+    "evidence": "https://en.wikipedia.org/wiki/Rust_(programming_language)",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "go",
+    "target": "java",
+    "type": "ALTERNATIVE_TO",
+    "description": "Go and Java are both used for back-end services; Go compiles to native binaries while Java runs on the JVM.",
+    "requirement": "conceptual",
+    "evidence": "https://en.wikipedia.org/wiki/Java_(programming_language)",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "rust",
+    "target": "cpp",
+    "type": "INSPIRED_BY",
+    "description": "Wikipedia lists C++ among Rust's influences; Rust aims at similar performance with compile-time memory safety.",
+    "requirement": "historical",
+    "evidence": "https://en.wikipedia.org/wiki/Rust_(programming_language)",
+    "confidence": "documented"
+  },
+  {
+    "source": "rust",
+    "target": "cpp",
+    "type": "ALTERNATIVE_TO",
+    "description": "Rust is used for work traditionally done in C++, such as systems and performance-critical software.",
+    "requirement": "conceptual",
+    "evidence": "https://en.wikipedia.org/wiki/Rust_(programming_language)",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "rust",
+    "target": "c",
+    "type": "COMPATIBLE_WITH",
+    "description": "Rust can call C functions and expose C-compatible functions through its foreign function interface, which allows incremental adoption.",
+    "requirement": "optional",
+    "evidence": "https://doc.rust-lang.org/nomicon/ffi.html",
+    "confidence": "verified"
+  },
+  {
+    "source": "rust",
+    "target": "haskell",
+    "type": "INSPIRED_BY",
+    "description": "Wikipedia lists Haskell among Rust's influences, notably traits and algebraic data types.",
+    "requirement": "historical",
+    "evidence": "https://en.wikipedia.org/wiki/Rust_(programming_language)",
+    "confidence": "documented"
+  },
+  {
+    "source": "c",
+    "target": "rust",
+    "type": "ALTERNATIVE_TO",
+    "description": "Rust is positioned as a memory-safe alternative to C for systems programming.",
+    "requirement": "conceptual",
+    "evidence": "https://en.wikipedia.org/wiki/Rust_(programming_language)",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "c",
+    "target": "zig",
+    "type": "ALTERNATIVE_TO",
+    "description": "Zig describes itself as a replacement for C, with explicit memory control and better compile-time facilities.",
+    "requirement": "conceptual",
+    "evidence": "https://en.wikipedia.org/wiki/Zig_(programming_language)",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "cpp",
+    "target": "c",
+    "type": "INSPIRED_BY",
+    "description": "C++ grew out of C with Classes and retains substantial source compatibility with C.",
+    "requirement": "historical",
+    "evidence": "https://en.wikipedia.org/wiki/C%2B%2B",
+    "confidence": "documented"
+  },
+  {
+    "source": "cpp",
+    "target": "c",
+    "type": "COMPATIBLE_WITH",
+    "description": "C++ programs routinely include C headers and link C libraries, though the two languages are not identical subsets.",
+    "requirement": "common-combination",
+    "evidence": "https://en.wikipedia.org/wiki/C%2B%2B",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "cpp",
+    "target": "rust",
+    "type": "ALTERNATIVE_TO",
+    "description": "C++ and Rust overlap in performance-critical and systems work, with different safety models.",
+    "requirement": "conceptual",
+    "evidence": "https://en.wikipedia.org/wiki/Rust_(programming_language)",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "csharp",
+    "target": "cpp",
+    "type": "INSPIRED_BY",
+    "description": "Wikipedia lists C++ among C#'s influences, notably in syntax.",
+    "requirement": "historical",
+    "evidence": "https://en.wikipedia.org/wiki/C_Sharp_(programming_language)",
+    "confidence": "documented"
+  },
+  {
+    "source": "csharp",
+    "target": "java",
+    "type": "INSPIRED_BY",
+    "description": "Wikipedia lists Java among C#'s influences; both are managed, garbage-collected, object-oriented languages.",
+    "requirement": "historical",
+    "evidence": "https://en.wikipedia.org/wiki/C_Sharp_(programming_language)",
+    "confidence": "documented"
+  },
+  {
+    "source": "csharp",
+    "target": "haskell",
+    "type": "INSPIRED_BY",
+    "description": "Wikipedia lists Haskell among C#'s influences, as in LINQ's functional style.",
+    "requirement": "conceptual",
+    "evidence": "https://en.wikipedia.org/wiki/C_Sharp_(programming_language)",
+    "confidence": "documented"
+  },
+  {
+    "source": "csharp",
+    "target": "java",
+    "type": "ALTERNATIVE_TO",
+    "description": "C# and Java occupy similar roles for enterprise back-end and application development on managed runtimes.",
+    "requirement": "conceptual",
+    "evidence": "https://en.wikipedia.org/wiki/Java_(programming_language)",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "java",
+    "target": "cpp",
+    "type": "INSPIRED_BY",
+    "description": "Wikipedia states that Java's syntax is largely influenced by C++ and C.",
+    "requirement": "historical",
+    "evidence": "https://en.wikipedia.org/wiki/Java_(programming_language)",
+    "confidence": "documented"
+  },
+  {
+    "source": "java",
+    "target": "csharp",
+    "type": "ALTERNATIVE_TO",
+    "description": "Java and C# are the two best-known managed object-oriented languages for enterprise services.",
+    "requirement": "conceptual",
+    "evidence": "https://en.wikipedia.org/wiki/C_Sharp_(programming_language)",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "kotlin",
+    "target": "java",
+    "type": "INSPIRED_BY",
+    "description": "Wikipedia lists Java among Kotlin's influences, and Kotlin is designed to coexist with Java code.",
+    "requirement": "historical",
+    "evidence": "https://en.wikipedia.org/wiki/Kotlin",
+    "confidence": "documented"
+  },
+  {
+    "source": "kotlin",
+    "target": "java",
+    "type": "COMPATIBLE_WITH",
+    "description": "Kotlin code can call Java libraries and be called from Java within one project, which supports gradual adoption.",
+    "requirement": "common-combination",
+    "evidence": "https://kotlinlang.org/",
+    "confidence": "documented"
+  },
+  {
+    "source": "kotlin",
+    "target": "swift",
+    "type": "ALTERNATIVE_TO",
+    "description": "Kotlin and Swift are the modern first-party languages for Android and Apple platform apps respectively and are often compared.",
+    "requirement": "conceptual",
+    "evidence": "https://en.wikipedia.org/wiki/Swift_(programming_language)",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "swift",
+    "target": "kotlin",
+    "type": "ALTERNATIVE_TO",
+    "description": "Swift and Kotlin are comparable modern, null-safe application languages for their respective mobile platforms.",
+    "requirement": "conceptual",
+    "evidence": "https://en.wikipedia.org/wiki/Kotlin",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "swift",
+    "target": "macos",
+    "type": "RUNS_ON",
+    "description": "Swift is Apple's language for its platforms, including macOS, though it is also available on other systems.",
+    "requirement": "common-combination",
+    "evidence": "https://en.wikipedia.org/wiki/Swift_(programming_language)",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "ruby",
+    "target": "python",
+    "type": "ALTERNATIVE_TO",
+    "description": "Ruby and Python are dynamic scripting languages used for similar web and automation work.",
+    "requirement": "conceptual",
+    "evidence": "https://en.wikipedia.org/wiki/Ruby_(programming_language)",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "ruby",
+    "target": "php",
+    "type": "ALTERNATIVE_TO",
+    "description": "Ruby and PHP are both common choices for server-side web applications.",
+    "requirement": "conceptual",
+    "evidence": "https://en.wikipedia.org/wiki/PHP",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "ruby",
+    "target": "c",
+    "type": "BUILT_WITH",
+    "description": "Wikipedia states that the reference implementation, MRI or CRuby, is written in C.",
+    "requirement": "required",
+    "evidence": "https://en.wikipedia.org/wiki/Ruby_(programming_language)",
+    "confidence": "documented"
+  },
+  {
+    "source": "php",
+    "target": "c",
+    "type": "INSPIRED_BY",
+    "description": "Wikipedia lists C among PHP's influences, notably in syntax.",
+    "requirement": "historical",
+    "evidence": "https://en.wikipedia.org/wiki/PHP",
+    "confidence": "documented"
+  },
+  {
+    "source": "php",
+    "target": "mysql",
+    "type": "INTEGRATES_WITH",
+    "description": "PHP is commonly paired with MySQL through its mysqli and PDO extensions, but it works with other databases too.",
+    "requirement": "common-combination",
+    "evidence": "https://www.php.net/manual/en/",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "php",
+    "target": "ruby",
+    "type": "ALTERNATIVE_TO",
+    "description": "PHP and Ruby are alternatives for server-side web development.",
+    "requirement": "conceptual",
+    "evidence": "https://en.wikipedia.org/wiki/Ruby_(programming_language)",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "elixir",
+    "target": "erlang",
+    "type": "RUNS_ON",
+    "description": "Elixir compiles to bytecode for the Erlang virtual machine and uses its OTP runtime.",
+    "requirement": "required",
+    "evidence": "https://elixir-lang.org/",
+    "confidence": "verified"
+  },
+  {
+    "source": "elixir",
+    "target": "erlang",
+    "type": "INSPIRED_BY",
+    "description": "Wikipedia lists Erlang among Elixir's influences, especially processes and supervision.",
+    "requirement": "historical",
+    "evidence": "https://en.wikipedia.org/wiki/Elixir_(programming_language)",
+    "confidence": "documented"
+  },
+  {
+    "source": "elixir",
+    "target": "ruby",
+    "type": "INSPIRED_BY",
+    "description": "Wikipedia lists Ruby among Elixir's influences, in syntax and developer experience.",
+    "requirement": "historical",
+    "evidence": "https://en.wikipedia.org/wiki/Elixir_(programming_language)",
+    "confidence": "documented"
+  },
+  {
+    "source": "erlang",
+    "target": "elixir",
+    "type": "COMPATIBLE_WITH",
+    "description": "Erlang and Elixir code run on the same virtual machine and can call each other's libraries.",
+    "requirement": "common-combination",
+    "evidence": "https://en.wikipedia.org/wiki/Elixir_(programming_language)",
+    "confidence": "documented"
+  },
+  {
+    "source": "haskell",
+    "target": "rust",
+    "type": "ALTERNATIVE_TO",
+    "description": "Both languages have expressive static type systems with algebraic data types; Rust is chosen for systems work, Haskell for lazy functional style.",
+    "requirement": "conceptual",
+    "evidence": "https://en.wikipedia.org/wiki/Haskell",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "haskell",
+    "target": "erlang",
+    "type": "ALTERNATIVE_TO",
+    "description": "Haskell and Erlang are both functional languages, with Haskell favouring types and purity and Erlang favouring fault tolerance.",
+    "requirement": "conceptual",
+    "evidence": "https://en.wikipedia.org/wiki/Erlang_(programming_language)",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "zig",
+    "target": "c",
+    "type": "INSPIRED_BY",
+    "description": "Wikipedia lists C among Zig's influences.",
+    "requirement": "historical",
+    "evidence": "https://en.wikipedia.org/wiki/Zig_(programming_language)",
+    "confidence": "documented"
+  },
+  {
+    "source": "zig",
+    "target": "c",
+    "type": "COMPATIBLE_WITH",
+    "description": "Zig can import C headers and link C libraries directly, which supports gradual replacement of C code.",
+    "requirement": "optional",
+    "evidence": "https://ziglang.org/documentation/master/",
+    "confidence": "documented"
+  },
+  {
+    "source": "zig",
+    "target": "rust",
+    "type": "ALTERNATIVE_TO",
+    "description": "Zig and Rust are both modern systems languages offering alternatives to C and C++ with different safety approaches.",
+    "requirement": "conceptual",
+    "evidence": "https://en.wikipedia.org/wiki/Rust_(programming_language)",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "solidity",
+    "target": "javascript",
+    "type": "INSPIRED_BY",
+    "description": "Wikipedia lists JavaScript, C++ and Python among Solidity's influences.",
+    "requirement": "historical",
+    "evidence": "https://en.wikipedia.org/wiki/Solidity",
+    "confidence": "documented"
+  },
+  {
+    "source": "solidity",
+    "target": "cpp",
+    "type": "INSPIRED_BY",
+    "description": "Solidity's curly-brace syntax and some of its semantics were influenced by C++.",
+    "requirement": "historical",
+    "evidence": "https://en.wikipedia.org/wiki/Solidity",
+    "confidence": "documented"
+  },
+  {
+    "source": "solidity",
+    "target": "ethereum",
+    "type": "RUNS_ON",
+    "description": "Solidity compiles to EVM bytecode and contracts execute on Ethereum and other EVM-compatible chains.",
+    "requirement": "required",
+    "evidence": "https://docs.soliditylang.org/en/latest/",
+    "confidence": "verified"
+  }
+]

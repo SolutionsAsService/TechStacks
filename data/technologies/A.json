@@ -1,0 +1,2158 @@
+[
+  {
+    "slug": "javascript",
+    "name": "JavaScript",
+    "category": "languages",
+    "summary": "JavaScript is the dynamic, multi-paradigm language of the web, standardised as ECMAScript, that runs in every browser and in server-side runtimes such as Node.js.",
+    "subcategory": "scripting language",
+    "description": "JavaScript is a high-level, dynamically typed language with first-class functions, prototype-based objects and an event-driven, single-threaded execution model per realm. It was created to script web pages and is now the only language that every major browser executes natively, which is why almost all interactive front ends depend on it. Its core is specified as ECMAScript by Ecma International's TC39; the host environment (browser, Node.js, Deno, Bun) adds the APIs for the DOM, files or networking. Programs are usually shipped as source text and run by an engine that parses, interprets and just-in-time compiles them. JavaScript is also used on servers, in command-line tools, in desktop shells and on embedded devices, and it is the compilation target for TypeScript and many other languages.",
+    "origin_history": "Brendan Eich created the first version at Netscape in 1995; Wikipedia gives the first release as December 1995. In November 1996 Netscape submitted the language to Ecma International, which led to the first ECMAScript specification (ECMA-262) in 1997. The name is a marketing legacy of the period and does not mean the language is related to Java, although it was designed to look somewhat like Java at the time. Since ES2015 the standard has been revised yearly by TC39.",
+    "core_concepts": [
+      {
+        "term": "Prototypes",
+        "explanation": "Objects inherit directly from other objects through a prototype chain; the class syntax added in ES2015 is built on this mechanism."
+      },
+      {
+        "term": "First-class functions and closures",
+        "explanation": "Functions are values that can be passed around and capture variables from the scope in which they were created."
+      },
+      {
+        "term": "Event loop",
+        "explanation": "A single thread runs tasks from a queue; asynchronous work (timers, I/O, promises) schedules callbacks instead of blocking."
+      },
+      {
+        "term": "Promises and async/await",
+        "explanation": "Promises represent a future value, and async/await is syntax that lets asynchronous code read as sequential code."
+      },
+      {
+        "term": "ECMAScript modules",
+        "explanation": "import and export statements define module boundaries that engines and bundlers can analyse statically."
+      }
+    ],
+    "architecture": "The language itself is defined by the ECMAScript specification: syntax, types, abstract operations and the standard built-in objects. An implementation consists of an engine (for example V8, SpiderMonkey or JavaScriptCore) plus a host that provides an event loop and platform APIs. The browser host exposes the DOM and Web APIs; server hosts expose file, network and process APIs. Code is organised in scripts or ES modules and linked at load time by the host.",
+    "how_it_works": "An engine parses source into an abstract syntax tree and generates bytecode, which an interpreter runs. Hot code is observed and compiled to machine code by a just-in-time compiler, with fallbacks when type assumptions fail. The host runs one task at a time from a queue; when a task finishes, microtasks such as promise reactions drain before the next task. Memory is managed by a garbage collector, so programs do not free memory explicitly.",
+    "applications": [
+      "Interactive web front ends",
+      "Server-side services and APIs on runtimes like Node.js",
+      "Command-line tools and build tooling",
+      "Cross-platform desktop and mobile shells"
+    ],
+    "advantages": [
+      "Runs natively in every mainstream browser without installation",
+      "Very large ecosystem of packages and tooling",
+      "Same language on client and server",
+      "Standardised with a yearly, public evolution process"
+    ],
+    "limitations": [
+      "Dynamic typing and implicit coercion make some bugs surface only at run time",
+      "Single-threaded execution model per realm; parallelism needs workers or separate processes",
+      "Behaviour and available APIs vary by host and version, so compatibility must be managed",
+      "Historic quirks are kept for backward compatibility"
+    ],
+    "ecosystem": "The npm registry is the main package source, and Node.js, Deno and Bun are the common non-browser runtimes. Bundlers, linters, formatters and test runners form a large tooling layer; which of them a project uses is a community convention, not a requirement of the language. TypeScript is a popular typed layer over it.",
+    "alternatives": [
+      "typescript",
+      "python",
+      "go"
+    ],
+    "example_code": {
+      "language": "javascript",
+      "caption": "Fetching JSON with async/await and handling failure.",
+      "code": "async function getUser(id) {\n  const res = await fetch(`https://example.com/api/users/${id}`);\n  if (!res.ok) throw new Error(`HTTP ${res.status}`);\n  return res.json();\n}\n\ngetUser(1)\n  .then((u) => console.log(u.name))\n  .catch((e) => console.error(e.message));"
+    },
+    "configuration_example": {
+      "file": "package.json",
+      "language": "json",
+      "caption": "Minimal package manifest that opts a Node.js project into ES modules.",
+      "code": "{\n  \"name\": \"demo\",\n  \"version\": \"1.0.0\",\n  \"type\": \"module\",\n  \"scripts\": { \"start\": \"node index.js\" }\n}"
+    },
+    "learning_resources": [
+      {
+        "title": "MDN JavaScript documentation",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript"
+      },
+      {
+        "title": "ECMAScript language specification (TC39)",
+        "url": "https://tc39.es/ecma262/"
+      }
+    ],
+    "meta": {
+      "first_release": "1995-12",
+      "maintenance_status": "active",
+      "license": "No single software license: a language specified by Ecma International (ECMA-262); engines carry their own licenses",
+      "primary_language": null,
+      "official_url": "https://ecma-international.org/publications-and-standards/standards/ecma-262/",
+      "documentation_url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript",
+      "repository_url": null,
+      "deployment_models": [
+        "browser",
+        "server runtime",
+        "embedded engine"
+      ]
+    },
+    "versions": [],
+    "as_of": "2026-12-02",
+    "sources": [
+      {
+        "title": "JavaScript (Wikipedia)",
+        "url": "https://en.wikipedia.org/wiki/JavaScript",
+        "kind": "wikipedia",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "MDN JavaScript",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "ECMAScript specification",
+        "url": "https://tc39.es/ecma262/",
+        "kind": "specification",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "current version not verified",
+      "Exact current ECMAScript edition year not read this session"
+    ]
+  },
+  {
+    "slug": "typescript",
+    "name": "TypeScript",
+    "category": "languages",
+    "summary": "TypeScript is a statically typed superset of JavaScript from Microsoft whose compiler checks types and emits plain JavaScript.",
+    "subcategory": "typed superset of JavaScript",
+    "description": "TypeScript adds a static type system, interfaces, generics and a few syntax extensions on top of JavaScript. A TypeScript program is checked by the compiler for type errors and then the type annotations are erased, producing ordinary JavaScript that runs wherever JavaScript runs. Its types are structural: compatibility depends on the shape of a value, not on a declared name. Type information also powers editor features such as completion and safe refactoring. Because the output is JavaScript, TypeScript has no runtime of its own and works with existing npm packages, using declaration files to describe libraries written in plain JavaScript. It is common in large front-end and Node.js code bases where the cost of untyped changes grows with team size.",
+    "origin_history": "Microsoft released TypeScript publicly in October 2012; Anders Hejlsberg is credited among its designers, and Wikipedia lists Microsoft and Luke Hoban as designers as well. It was created to make large JavaScript applications easier to maintain. The compiler is developed as open source under the Apache License 2.0.",
+    "core_concepts": [
+      {
+        "term": "Structural typing",
+        "explanation": "Two types are compatible when their members match, regardless of the names given to the types."
+      },
+      {
+        "term": "Type inference",
+        "explanation": "The compiler deduces many types from initial values and return statements, so annotations are often optional."
+      },
+      {
+        "term": "Union and intersection types",
+        "explanation": "Types can be combined to express a value that is one of several shapes or all of several shapes at once."
+      },
+      {
+        "term": "Generics",
+        "explanation": "Functions and types can be parameterised over other types to stay reusable while keeping checks."
+      },
+      {
+        "term": "Declaration files",
+        "explanation": "Files ending in .d.ts describe the types of JavaScript code that has no annotations of its own."
+      }
+    ],
+    "architecture": "The toolchain centres on the compiler (tsc), which contains the parser, a binder, the type checker and emitters, and a language service used by editors. A tsconfig.json file defines the project: input files, strictness flags, target JavaScript version and module format. Type declarations for third-party packages come either bundled with them or from separate declaration packages.",
+    "how_it_works": "The compiler parses source into a syntax tree, resolves modules and symbols, and checks each expression against inferred or declared types. Emission then removes type-only syntax and rewrites newer syntax to the chosen target, yielding .js files and optionally .d.ts and source maps. Type checking does not change runtime behaviour, so a value can still violate its declared type if data from outside the program is not validated.",
+    "applications": [
+      "Large front-end applications",
+      "Node.js back-end services",
+      "Shared libraries with typed public APIs",
+      "Tooling and SDKs where editor support matters"
+    ],
+    "advantages": [
+      "Catches many type errors before the code runs",
+      "Strong editor tooling driven by types",
+      "Gradual adoption: any JavaScript file is a starting point",
+      "Types document intent in the code"
+    ],
+    "limitations": [
+      "Types are erased, so runtime data still needs validation",
+      "Adds a compile step and configuration to maintain",
+      "Advanced type-level code can be hard to read",
+      "Typings for some untyped libraries may be missing or imprecise"
+    ],
+    "ecosystem": "Most npm packages ship type declarations or have community-maintained ones. Frameworks such as Angular are written for TypeScript by default, and many others support it. Linters, bundlers and test runners integrate through plugins; which combination to use is a project convention.",
+    "alternatives": [
+      "javascript"
+    ],
+    "example_code": {
+      "language": "typescript",
+      "caption": "An interface and a generic helper checked at compile time.",
+      "code": "interface User {\n  id: number;\n  name: string;\n}\n\nfunction first<T>(items: T[]): T | undefined {\n  return items[0];\n}\n\nconst u = first<User>([{ id: 1, name: \"Ada\" }]);\nconsole.log(u?.name);"
+    },
+    "configuration_example": {
+      "file": "tsconfig.json",
+      "language": "json",
+      "caption": "A strict compiler configuration targeting modern JavaScript.",
+      "code": "{\n  \"compilerOptions\": {\n    \"target\": \"ES2022\",\n    \"module\": \"ESNext\",\n    \"strict\": true,\n    \"outDir\": \"dist\"\n  },\n  \"include\": [\"src\"]\n}"
+    },
+    "learning_resources": [
+      {
+        "title": "TypeScript documentation",
+        "url": "https://www.typescriptlang.org/docs/"
+      },
+      {
+        "title": "TypeScript on npm",
+        "url": "https://www.npmjs.com/package/typescript"
+      }
+    ],
+    "meta": {
+      "first_release": "2012-10",
+      "maintenance_status": "active",
+      "license": "Apache-2.0",
+      "primary_language": "TypeScript",
+      "official_url": "https://www.typescriptlang.org/",
+      "documentation_url": "https://www.typescriptlang.org/docs/",
+      "repository_url": "https://github.com/microsoft/TypeScript",
+      "deployment_models": [
+        "compiler (build time)",
+        "editor language service"
+      ]
+    },
+    "versions": [
+      {
+        "version": "7.0.2",
+        "released": "2026-07-08",
+        "note": "Latest dist-tag of the typescript package on the npm registry as read on 2026-12-02."
+      }
+    ],
+    "as_of": "2026-12-02",
+    "sources": [
+      {
+        "title": "TypeScript (Wikipedia)",
+        "url": "https://en.wikipedia.org/wiki/TypeScript",
+        "kind": "wikipedia",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "TypeScript documentation",
+        "url": "https://www.typescriptlang.org/docs/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "typescript package metadata (npm registry)",
+        "url": "https://registry.npmjs.org/typescript/latest",
+        "kind": "other",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "TypeScript LICENSE",
+        "url": "https://raw.githubusercontent.com/microsoft/TypeScript/main/LICENSE.txt",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": []
+  },
+  {
+    "slug": "python",
+    "name": "Python",
+    "category": "languages",
+    "summary": "Python is a high-level, dynamically typed, general-purpose language with a readable syntax, widely used for scripting, web back ends, data work and machine learning.",
+    "subcategory": "general-purpose scripting language",
+    "description": "Python is an interpreted, garbage-collected language that supports procedural, object-oriented and functional styles. Its syntax uses indentation to mark blocks, and its standard library covers files, networking, text, concurrency and much more. The reference implementation, CPython, compiles source to bytecode that a virtual machine executes; other implementations exist for different targets. Python is dynamically typed, but optional type hints can be checked by external tools. It is popular for automation, web back ends, scientific computing and machine learning, where much of the heavy numeric work happens in compiled extension libraries called from Python code. Its strengths are readability and a very large package ecosystem; its weaknesses are raw speed for CPU-bound pure Python code.",
+    "origin_history": "Guido van Rossum designed Python and Wikipedia lists its first release as 20 February 1991. Development is now stewarded by the Python Software Foundation and a core team, and changes are proposed through Python Enhancement Proposals. The language moved from version 2 to version 3 with a deliberately incompatible break.",
+    "core_concepts": [
+      {
+        "term": "Indentation-based blocks",
+        "explanation": "Block structure is expressed by indentation rather than braces."
+      },
+      {
+        "term": "Duck typing",
+        "explanation": "Objects are used by the methods and attributes they provide instead of by a declared type."
+      },
+      {
+        "term": "Generators and iterators",
+        "explanation": "Functions with yield produce values lazily, supporting streaming processing."
+      },
+      {
+        "term": "Decorators",
+        "explanation": "Functions that wrap other functions or classes, applied with the @ syntax."
+      },
+      {
+        "term": "Global interpreter lock",
+        "explanation": "In CPython a lock has traditionally limited threads running Python bytecode in parallel; this is an implementation detail under active change."
+      }
+    ],
+    "architecture": "CPython is a compiler plus a bytecode virtual machine with reference-counted memory management and a cyclic garbage collector. Programs are organised into modules and packages that are located through an import system. A C API lets extension modules written in other languages be loaded, which is how many numeric and system libraries are exposed.",
+    "how_it_works": "Source files are parsed to an abstract syntax tree, compiled to bytecode, often cached in .pyc files, and executed by the interpreter loop. Names are resolved at run time through dictionaries and attribute lookups, which gives flexibility at a cost in speed. Dependencies are installed into virtual environments so that projects keep separate versions of packages.",
+    "applications": [
+      "Automation and scripting",
+      "Web back ends",
+      "Data analysis and scientific computing",
+      "Machine learning model code"
+    ],
+    "advantages": [
+      "Readable, compact syntax",
+      "Large standard library and package index",
+      "Strong fit for glue code around compiled libraries",
+      "Broad community and learning material"
+    ],
+    "limitations": [
+      "Pure Python is slow for CPU-bound loops compared with compiled languages",
+      "Dynamic typing defers many errors to run time unless type checkers are used",
+      "Packaging and environment management can be confusing",
+      "Threading for CPU-bound work has historically been limited by the GIL"
+    ],
+    "ecosystem": "Packages are published on the Python Package Index and installed with pip or other installers. Virtual environments are the common convention for isolating projects. Well known libraries exist for web, data and machine learning; which of them to choose is a project decision rather than part of the language.",
+    "alternatives": [
+      "javascript",
+      "go",
+      "ruby"
+    ],
+    "example_code": {
+      "language": "python",
+      "caption": "A generator pipeline that counts words lazily.",
+      "code": "from collections import Counter\n\ndef words(lines):\n    for line in lines:\n        yield from line.lower().split()\n\ntext = [\"the cat sat\", \"the dog sat\"]\nprint(Counter(words(text)).most_common(2))"
+    },
+    "configuration_example": {
+      "file": "pyproject.toml",
+      "language": "toml",
+      "caption": "Minimal project metadata using the standard pyproject format.",
+      "code": "[project]\nname = \"demo\"\nversion = \"0.1.0\"\nrequires-python = \">=3.10\"\ndependencies = [\"requests\"]"
+    },
+    "learning_resources": [
+      {
+        "title": "The Python Tutorial",
+        "url": "https://docs.python.org/3/tutorial/"
+      },
+      {
+        "title": "python.org",
+        "url": "https://www.python.org/"
+      }
+    ],
+    "meta": {
+      "first_release": "1991-02-20",
+      "maintenance_status": "active",
+      "license": "Python Software Foundation License",
+      "primary_language": null,
+      "official_url": "https://www.python.org/",
+      "documentation_url": "https://docs.python.org/3/",
+      "repository_url": null,
+      "deployment_models": [
+        "interpreter",
+        "embedded interpreter",
+        "containerised service"
+      ]
+    },
+    "versions": [],
+    "as_of": "2026-12-02",
+    "sources": [
+      {
+        "title": "Python (Wikipedia)",
+        "url": "https://en.wikipedia.org/wiki/Python_(programming_language)",
+        "kind": "wikipedia",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Python license page",
+        "url": "https://docs.python.org/3/license.html",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "python.org",
+        "url": "https://www.python.org/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "python.org lists Python 3.15.2 as latest on 2026-12-02 but no release date was read, so no version entry is given"
+    ]
+  },
+  {
+    "slug": "go",
+    "name": "Go",
+    "category": "languages",
+    "summary": "Go is a statically typed, compiled language from Google with garbage collection, built-in concurrency primitives and fast builds, aimed at networked services and tools.",
+    "subcategory": "compiled systems and services language",
+    "description": "Go is a small, statically typed language that compiles to native executables, usually statically linked into a single binary. It has garbage collection, structural interfaces, a module system and concurrency built into the language through goroutines and channels. The specification is short and the standard library includes an HTTP server, JSON, cryptography and testing tools, so many services need few dependencies. The go command bundles building, testing, formatting and dependency management. Go favours simplicity and readability over expressiveness: it has no class inheritance, and generics were added only later in a restrained form. It is common for cloud infrastructure, command-line tools and back-end services.",
+    "origin_history": "Robert Griesemer, Rob Pike and Ken Thompson designed Go at Google; it was announced publicly in November 2009 and version 1.0 was released in March 2012. It was created to make building large networked software on multicore machines faster and less complex. The project is open source under a BSD-style license.",
+    "core_concepts": [
+      {
+        "term": "Goroutines",
+        "explanation": "Lightweight functions scheduled by the Go runtime onto operating system threads."
+      },
+      {
+        "term": "Channels",
+        "explanation": "Typed conduits for communication between goroutines, supporting the idea of sharing memory by communicating."
+      },
+      {
+        "term": "Interfaces",
+        "explanation": "Types satisfy an interface implicitly by having the required methods; no declaration of intent is needed."
+      },
+      {
+        "term": "Explicit errors",
+        "explanation": "Functions return an error value that callers check, instead of using exceptions."
+      },
+      {
+        "term": "Modules",
+        "explanation": "A module is a versioned collection of packages described by a go.mod file."
+      }
+    ],
+    "architecture": "A Go program is a set of packages compiled together with the Go runtime, which provides the scheduler, garbage collector and channel implementation. The toolchain includes the compiler, linker, formatter (gofmt), test runner and module resolver. Binaries target a chosen operating system and CPU architecture through environment variables, which makes cross-compilation simple.",
+    "how_it_works": "The compiler turns packages into machine code and the linker produces an executable that embeds the runtime. At run time the scheduler multiplexes many goroutines over a smaller number of threads and parks them when they block on channels or I/O. A concurrent garbage collector reclaims unused memory with short pauses. Dependencies are resolved from module versions recorded in go.mod and go.sum.",
+    "applications": [
+      "Network services and APIs",
+      "Cloud and infrastructure tooling",
+      "Command-line programs",
+      "Concurrent data processing"
+    ],
+    "advantages": [
+      "Fast compilation and single-binary deployment",
+      "Built-in concurrency model",
+      "Rich standard library for networking",
+      "Consistent formatting and tooling"
+    ],
+    "limitations": [
+      "Garbage collection adds some latency and memory overhead compared with manual management",
+      "Error handling is verbose by design",
+      "Less expressive type system than some alternatives",
+      "Not suited to hard real-time or very low-level work"
+    ],
+    "ecosystem": "Modules are fetched through a proxy and checksum database by default and imported by path. Common conventions include gofmt formatting, table-driven tests and small interfaces. Many cloud infrastructure projects are written in Go, though that is a pattern in the ecosystem and not a requirement of the language.",
+    "alternatives": [
+      "rust",
+      "java",
+      "python"
+    ],
+    "example_code": {
+      "language": "go",
+      "caption": "A goroutine sending results over a channel.",
+      "code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tch := make(chan int)\n\tgo func() {\n\t\tfor i := 1; i <= 3; i++ {\n\t\t\tch <- i * i\n\t\t}\n\t\tclose(ch)\n\t}()\n\tfor v := range ch {\n\t\tfmt.Println(v)\n\t}\n}"
+    },
+    "configuration_example": {
+      "file": "go.mod",
+      "language": "go",
+      "caption": "A minimal module file declaring the module path and Go version.",
+      "code": "module example.com/demo\n\ngo 1.22"
+    },
+    "learning_resources": [
+      {
+        "title": "Go documentation",
+        "url": "https://go.dev/doc/"
+      },
+      {
+        "title": "go.dev",
+        "url": "https://go.dev/"
+      }
+    ],
+    "meta": {
+      "first_release": "2009-11-10",
+      "maintenance_status": "active",
+      "license": "BSD-3-Clause (as written in the LICENSE file)",
+      "primary_language": "Go",
+      "official_url": "https://go.dev/",
+      "documentation_url": "https://go.dev/doc/",
+      "repository_url": "https://github.com/golang/go",
+      "deployment_models": [
+        "native binary",
+        "containerised service",
+        "serverless function"
+      ]
+    },
+    "versions": [
+      {
+        "version": "go1.27.4",
+        "released": "2026-11-02",
+        "note": "Value and timestamp returned by go.dev/VERSION?m=text on 2026-12-02 (the toolchain download endpoint)."
+      }
+    ],
+    "as_of": "2026-12-02",
+    "sources": [
+      {
+        "title": "Go (Wikipedia)",
+        "url": "https://en.wikipedia.org/wiki/Go_(programming_language)",
+        "kind": "wikipedia",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "go.dev",
+        "url": "https://go.dev/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Go LICENSE",
+        "url": "https://raw.githubusercontent.com/golang/go/master/LICENSE",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Go version endpoint",
+        "url": "https://go.dev/VERSION?m=text",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": []
+  },
+  {
+    "slug": "rust",
+    "name": "Rust",
+    "category": "languages",
+    "summary": "Rust is a compiled, statically typed systems language that enforces memory safety at compile time through ownership and borrowing, without a garbage collector.",
+    "subcategory": "systems programming language",
+    "description": "Rust targets the same problem space as C and C++ (operating-system components, network services, embedded code, performance-critical libraries) while preventing whole classes of memory errors such as use-after-free and data races in safe code. It does this with an ownership model checked by the compiler: every value has one owner, references are borrowed under rules about aliasing and mutation, and lifetimes describe how long references stay valid. There is no garbage collector, so memory is released deterministically when owners go out of scope. Rust has traits, generics with monomorphisation, pattern matching and algebraic data types, and it offers an unsafe escape hatch for operations the compiler cannot verify. The cost is a steeper learning curve and longer compile times.",
+    "origin_history": "Wikipedia gives the first release as January 2012, the date of the Rust compiler 0.1 announcement; the language began earlier as a project at Mozilla. Rust 1.0 and the stable release train followed, and the language is now governed by the Rust project with the Rust Foundation supporting it. The compiler and standard library are dual licensed under MIT and Apache 2.0.",
+    "core_concepts": [
+      {
+        "term": "Ownership",
+        "explanation": "Each value has a single owner; when the owner leaves scope the value is dropped."
+      },
+      {
+        "term": "Borrowing",
+        "explanation": "References either share read-only access or give exclusive mutable access, never both at once."
+      },
+      {
+        "term": "Lifetimes",
+        "explanation": "Annotations and inference that let the compiler prove references do not outlive the data they point to."
+      },
+      {
+        "term": "Traits",
+        "explanation": "Interfaces that define shared behaviour and drive generic code and operator overloading."
+      },
+      {
+        "term": "Result and Option",
+        "explanation": "Enum types that represent failure and absence explicitly instead of using exceptions or null."
+      }
+    ],
+    "architecture": "The toolchain is built around rustc, the compiler, and Cargo, the package manager and build tool. Source is organised into crates and modules; a crate is the unit of compilation and of publication. rustc lowers code through several intermediate representations and uses LLVM to generate machine code. The standard library is layered into core, alloc and std so that code can target environments without an operating system.",
+    "how_it_works": "The borrow checker analyses the program's control flow to verify ownership and borrowing rules before code generation, so violations are compile errors. Generics are monomorphised, producing specialised machine code per concrete type, which gives performance at the cost of binary size. Cargo resolves dependency versions from a manifest and lock file and invokes rustc for each crate.",
+    "applications": [
+      "Operating-system and embedded components",
+      "Performance-sensitive network services",
+      "Command-line tools",
+      "WebAssembly modules"
+    ],
+    "advantages": [
+      "Memory safety in safe code without a garbage collector",
+      "Performance comparable to other compiled systems languages",
+      "Expressive type system with pattern matching",
+      "Integrated tooling through Cargo"
+    ],
+    "limitations": [
+      "Steep learning curve around ownership and lifetimes",
+      "Compile times can be long on large projects",
+      "Unsafe code is still needed for some low-level work and is not checked",
+      "Smaller pool of existing libraries than long-established languages in some domains"
+    ],
+    "ecosystem": "Crates are published on crates.io and managed with Cargo. rustfmt and Clippy are the usual formatter and linter by community convention, and the project ships a regular release train. Interoperation with C through a foreign function interface is a common way to adopt Rust incrementally.",
+    "alternatives": [
+      "c",
+      "cpp",
+      "go",
+      "zig"
+    ],
+    "example_code": {
+      "language": "rust",
+      "caption": "Borrowing a slice and returning an Option.",
+      "code": "fn longest<'a>(words: &'a [&'a str]) -> Option<&'a str> {\n    words.iter().copied().max_by_key(|w| w.len())\n}\n\nfn main() {\n    let w = [\"ox\", \"horse\", \"cat\"];\n    println!(\"{:?}\", longest(&w));\n}"
+    },
+    "configuration_example": {
+      "file": "Cargo.toml",
+      "language": "toml",
+      "caption": "A minimal Cargo manifest with one dependency.",
+      "code": "[package]\nname = \"demo\"\nversion = \"0.1.0\"\nedition = \"2021\"\n\n[dependencies]\nserde = \"1\""
+    },
+    "learning_resources": [
+      {
+        "title": "The Rust Programming Language (book)",
+        "url": "https://doc.rust-lang.org/book/"
+      },
+      {
+        "title": "rust-lang.org",
+        "url": "https://www.rust-lang.org/"
+      },
+      {
+        "title": "The Rustonomicon (FFI chapter)",
+        "url": "https://doc.rust-lang.org/nomicon/ffi.html"
+      }
+    ],
+    "meta": {
+      "first_release": "2012-01-20",
+      "maintenance_status": "active",
+      "license": "MIT OR Apache-2.0",
+      "primary_language": "Rust",
+      "official_url": "https://www.rust-lang.org/",
+      "documentation_url": "https://doc.rust-lang.org/book/",
+      "repository_url": "https://github.com/rust-lang/rust",
+      "deployment_models": [
+        "native binary",
+        "WebAssembly module",
+        "embedded firmware"
+      ]
+    },
+    "versions": [
+      {
+        "version": "1.100.1",
+        "released": "2026-11-27",
+        "note": "Newest entry in RELEASES.md of the rust-lang/rust repository as read on 2026-12-02."
+      }
+    ],
+    "as_of": "2026-12-02",
+    "sources": [
+      {
+        "title": "Rust (Wikipedia)",
+        "url": "https://en.wikipedia.org/wiki/Rust_(programming_language)",
+        "kind": "wikipedia",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "rust-lang.org",
+        "url": "https://www.rust-lang.org/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Rust release notes",
+        "url": "https://raw.githubusercontent.com/rust-lang/rust/master/RELEASES.md",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Rust LICENSE-MIT",
+        "url": "https://raw.githubusercontent.com/rust-lang/rust/master/LICENSE-MIT",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "Rust 1.0 release date not verified this session"
+    ]
+  },
+  {
+    "slug": "c",
+    "name": "C",
+    "category": "languages",
+    "summary": "C is a low-level, statically typed, compiled language created in the early 1970s that gives direct control over memory and underlies operating systems and embedded software.",
+    "subcategory": "systems programming language",
+    "description": "C is a small procedural language that maps closely to the machine: it has pointers, manual memory management, a minimal runtime and a preprocessor for textual inclusion and macros. It is specified by an ISO/IEC standard, with revisions identified by year, and is implemented by many independent compilers. Programs are compiled ahead of time to native code, and the language's calling conventions make it the common interface through which other languages call into system libraries. C trades safety for control: the compiler does not check array bounds or the validity of pointers, so errors can lead to undefined behaviour. It remains a common choice for kernels, device drivers, firmware and portable libraries.",
+    "origin_history": "Dennis Ritchie developed C at Bell Labs, and Wikipedia gives 1972 as its first appearance, describing development between 1972 and 1973 as a successor to B, for building utilities for Unix. It was standardised by ANSI from 1989 and subsequently jointly by ISO and IEC; the latest revision named in the Wikipedia infobox is C23, dated 31 October 2024.",
+    "core_concepts": [
+      {
+        "term": "Pointers",
+        "explanation": "Variables holding memory addresses, used for arrays, strings, dynamic data and function arguments."
+      },
+      {
+        "term": "Manual memory management",
+        "explanation": "Heap memory is allocated and released explicitly with malloc and free."
+      },
+      {
+        "term": "Undefined behaviour",
+        "explanation": "Operations the standard does not define, such as out-of-bounds access, allow the compiler to assume they never happen."
+      },
+      {
+        "term": "Preprocessor",
+        "explanation": "A text-processing stage that handles includes, conditional compilation and macros before compilation."
+      },
+      {
+        "term": "Translation units",
+        "explanation": "Each source file with its includes is compiled separately and combined by the linker."
+      }
+    ],
+    "architecture": "A C implementation consists of a compiler, an assembler and linker, and a standard library (libc) that provides I/O, strings, memory and math. The standard separates the language from the library and defines a freestanding subset for environments without an operating system. Code is organised in headers that declare interfaces and source files that define them, linked into executables or libraries following a platform's application binary interface.",
+    "how_it_works": "The preprocessor expands includes and macros; the compiler translates each translation unit to object code, applying optimisations allowed by the abstract machine described in the standard. The linker resolves symbols across object files and libraries to produce an executable. At run time the program uses a stack for locals and calls, and a heap managed through library calls; there is no built-in garbage collector or bounds checking.",
+    "applications": [
+      "Operating-system kernels and drivers",
+      "Embedded firmware",
+      "Language runtimes and system libraries",
+      "Portable low-level utilities"
+    ],
+    "advantages": [
+      "Close control over memory layout and hardware",
+      "Small runtime and predictable performance",
+      "Compilers exist for nearly every platform",
+      "Stable foreign-function interface used by other languages"
+    ],
+    "limitations": [
+      "No memory safety guarantees; buffer overflows and use-after-free are common bug classes",
+      "Undefined behaviour makes some mistakes hard to diagnose",
+      "Weak abstraction facilities and no built-in modules or generics",
+      "Build configuration and header management are manual"
+    ],
+    "ecosystem": "Toolchains such as GCC and Clang are widely used (named here as common implementations, not required by the standard), together with make or CMake for builds and tools such as sanitizers and static analysers. There is no single official package manager, so dependency handling is by convention and platform packages.",
+    "alternatives": [
+      "cpp",
+      "rust",
+      "zig"
+    ],
+    "example_code": {
+      "language": "c",
+      "caption": "Reading a line safely into a fixed buffer.",
+      "code": "#include <stdio.h>\n#include <string.h>\n\nint main(void) {\n    char buf[64];\n    if (fgets(buf, sizeof buf, stdin)) {\n        buf[strcspn(buf, \"\\n\")] = '\\0';\n        printf(\"hello, %s\\n\", buf);\n    }\n    return 0;\n}"
+    },
+    "configuration_example": {
+      "file": "Makefile",
+      "language": "makefile",
+      "caption": "A minimal Makefile compiling one source file with warnings enabled.",
+      "code": "CC ?= cc\nCFLAGS = -std=c17 -Wall -Wextra -O2\n\nhello: hello.c\n\t$(CC) $(CFLAGS) -o hello hello.c"
+    },
+    "learning_resources": [
+      {
+        "title": "ISO/IEC JTC1/SC22/WG14 (C committee)",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/"
+      }
+    ],
+    "meta": {
+      "first_release": "1972",
+      "maintenance_status": "active",
+      "license": "No single license: an ISO/IEC standard; implementations carry their own licenses",
+      "primary_language": null,
+      "official_url": "https://www.open-std.org/jtc1/sc22/wg14/",
+      "documentation_url": null,
+      "repository_url": null,
+      "deployment_models": [
+        "native binary",
+        "firmware",
+        "shared library"
+      ]
+    },
+    "versions": [],
+    "as_of": "2026-12-02",
+    "sources": [
+      {
+        "title": "C (Wikipedia)",
+        "url": "https://en.wikipedia.org/wiki/C_(programming_language)",
+        "kind": "wikipedia",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "WG14 home page",
+        "url": "https://www.open-std.org/jtc1/sc22/wg14/",
+        "kind": "standard",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "current version not verified (latest ISO revision per Wikipedia is C23)",
+      "Compiler example choice of GCC and Clang is a common-practice statement"
+    ]
+  },
+  {
+    "slug": "cpp",
+    "name": "C++",
+    "category": "languages",
+    "summary": "C++ is a compiled, statically typed language derived from C that adds classes, templates and a large standard library while keeping low-level control over memory.",
+    "subcategory": "systems programming language",
+    "description": "C++ supports procedural, object-oriented, generic and, increasingly, functional styles in one language. It keeps C's direct access to memory and hardware and adds classes, inheritance, templates, exceptions, operator overloading and a standard library of containers and algorithms. A key idiom is RAII, where resource cleanup is tied to object lifetime through destructors, which lets programs manage memory and other resources deterministically. The language is defined by an ISO standard that is revised on a regular cycle, and compilers implement different revisions at different speeds. It is used where performance and control matter, such as game engines, browsers, databases and trading systems, and its large feature set also makes it complex.",
+    "origin_history": "Bjarne Stroustrup designed C++, and Wikipedia gives 1985 as its first release; it grew out of work on C with Classes. The language is standardised by ISO/IEC JTC 1/SC 22 working group WG 21. Wikipedia lists Ada, ALGOL 68, C and others among its influences.",
+    "core_concepts": [
+      {
+        "term": "RAII",
+        "explanation": "Resources are acquired in constructors and released in destructors so cleanup follows scope exit."
+      },
+      {
+        "term": "Templates",
+        "explanation": "Compile-time generic programming that produces specialised code for each type used."
+      },
+      {
+        "term": "Classes and inheritance",
+        "explanation": "User-defined types with member functions, access control and polymorphism through virtual functions."
+      },
+      {
+        "term": "Standard library containers",
+        "explanation": "Generic containers and algorithms such as vector, map and sort, decoupled through iterators."
+      },
+      {
+        "term": "Undefined behaviour",
+        "explanation": "As in C, some operations have no defined result and the compiler may assume they do not occur."
+      }
+    ],
+    "architecture": "A C++ implementation has a compiler front end, optimiser and linker much like C, plus a standard library that is largely header-based templates. Programs are split into translation units that include headers; a newer module system is intended to replace header inclusion. The language retains substantial source compatibility with C, so C libraries can be used directly.",
+    "how_it_works": "Templates are instantiated at compile time for the types used, and the optimiser inlines and specialises aggressively, which is why abstractions can be cheap at run time. Object lifetimes are determined statically by scope or dynamically by explicit or smart-pointer ownership. Exceptions unwind the stack and run destructors. Linking combines object files, and name mangling encodes function signatures so overloads can coexist.",
+    "applications": [
+      "Game engines and graphics",
+      "Browsers and desktop applications",
+      "Databases and high-performance servers",
+      "Embedded and real-time systems"
+    ],
+    "advantages": [
+      "Abstraction with low or no run-time overhead",
+      "Deterministic resource management",
+      "Interoperability with C code",
+      "Mature compilers and libraries across platforms"
+    ],
+    "limitations": [
+      "Large and complex language with many ways to do the same thing",
+      "Manual memory control allows memory-safety errors",
+      "Long compile times with heavy template use",
+      "Different compilers support different standard revisions to different degrees"
+    ],
+    "ecosystem": "Major compilers (GCC, Clang, MSVC) and build tools like CMake are common conventions. Library distribution is fragmented, with package managers such as Conan and vcpkg used by community convention rather than as part of the standard. The standards committee WG21 publishes papers openly.",
+    "alternatives": [
+      "c",
+      "rust",
+      "zig"
+    ],
+    "example_code": {
+      "language": "cpp",
+      "caption": "RAII and a standard algorithm over a vector.",
+      "code": "#include <algorithm>\n#include <iostream>\n#include <memory>\n#include <vector>\n\nint main() {\n    auto v = std::make_unique<std::vector<int>>(std::vector<int>{3, 1, 2});\n    std::sort(v->begin(), v->end());\n    for (int x : *v) std::cout << x << ' ';\n    std::cout << '\\n';\n}"
+    },
+    "configuration_example": {
+      "file": "CMakeLists.txt",
+      "language": "cmake",
+      "caption": "A minimal CMake project requesting the C++20 standard.",
+      "code": "cmake_minimum_required(VERSION 3.20)\nproject(demo CXX)\nset(CMAKE_CXX_STANDARD 20)\nset(CMAKE_CXX_STANDARD_REQUIRED ON)\nadd_executable(demo main.cpp)"
+    },
+    "learning_resources": [
+      {
+        "title": "ISO C++ committee (WG21)",
+        "url": "https://www.open-std.org/jtc1/sc22/wg21/"
+      }
+    ],
+    "meta": {
+      "first_release": "1985",
+      "maintenance_status": "active",
+      "license": "No single license: an ISO/IEC standard; implementations carry their own licenses",
+      "primary_language": null,
+      "official_url": "https://www.open-std.org/jtc1/sc22/wg21/",
+      "documentation_url": null,
+      "repository_url": null,
+      "deployment_models": [
+        "native binary",
+        "shared library",
+        "firmware"
+      ]
+    },
+    "versions": [],
+    "as_of": "2026-12-02",
+    "sources": [
+      {
+        "title": "C++ (Wikipedia)",
+        "url": "https://en.wikipedia.org/wiki/C%2B%2B",
+        "kind": "wikipedia",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "WG21 home page",
+        "url": "https://www.open-std.org/jtc1/sc22/wg21/",
+        "kind": "standard",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "current version not verified",
+      "Library and compiler names (GCC, Clang, MSVC, CMake, Conan, vcpkg) are described as common conventions and were not individually verified"
+    ]
+  },
+  {
+    "slug": "csharp",
+    "name": "C#",
+    "category": "languages",
+    "summary": "C# is a statically typed, object-oriented language from Microsoft that compiles to intermediate language for the .NET runtime and is used for web, desktop, cloud and game code.",
+    "subcategory": "managed object-oriented language",
+    "description": "C# is a general-purpose language with a C-family syntax that combines object-oriented, component-oriented and functional features. Code is compiled to an intermediate language and executed by the .NET runtime, which provides garbage collection, a just-in-time compiler and a large base class library. The language has generics, properties, events, delegates, LINQ query expressions, async/await, pattern matching and nullable reference type annotations. It is used for web back ends with ASP.NET Core, desktop and mobile applications, cloud services and, through the Unity engine, games. C# is standardised through Ecma, while the main compiler and runtime are developed in the open by Microsoft and the .NET community.",
+    "origin_history": "Anders Hejlsberg led the design of C# at Microsoft. Wikipedia reports that it was first widely distributed in July 2000 and later approved as an Ecma standard. It was influenced by C++ and Java among others. The compiler platform, Roslyn, is published under the MIT license.",
+    "core_concepts": [
+      {
+        "term": "Common language runtime",
+        "explanation": "The managed runtime that loads intermediate language, compiles it just in time and manages memory."
+      },
+      {
+        "term": "LINQ",
+        "explanation": "Language-integrated query syntax over collections, databases and other sources."
+      },
+      {
+        "term": "async/await",
+        "explanation": "Syntax for asynchronous methods that return tasks and resume after awaited work completes."
+      },
+      {
+        "term": "Properties",
+        "explanation": "Members with accessor methods that look like fields to callers."
+      },
+      {
+        "term": "Nullable reference types",
+        "explanation": "Annotations and compiler analysis that flag possible null dereferences."
+      }
+    ],
+    "architecture": "Source compiled by the Roslyn compiler becomes assemblies of intermediate language plus metadata. The .NET runtime loads assemblies, verifies and compiles them, and provides the garbage collector and base class library. Applications are structured as projects described by project files and restored from NuGet packages. Ahead-of-time compilation is also available for some scenarios.",
+    "how_it_works": "At build time the compiler emits an assembly. At run time the just-in-time compiler turns methods into machine code on first call, optionally re-optimising hot paths. A generational garbage collector reclaims managed memory. Asynchronous methods are rewritten by the compiler into state machines that yield to the caller while waiting on tasks.",
+    "applications": [
+      "Web back ends and APIs with ASP.NET Core",
+      "Windows and cross-platform desktop applications",
+      "Cloud services",
+      "Game development with Unity"
+    ],
+    "advantages": [
+      "Rich language features and strong tooling",
+      "Garbage-collected managed runtime",
+      "Large base class library",
+      "Open-source compiler and runtime"
+    ],
+    "limitations": [
+      "Requires a runtime or ahead-of-time compilation step",
+      "Garbage collection adds some latency and memory overhead",
+      "Some libraries and frameworks are tied to the Microsoft ecosystem",
+      "Rapid language evolution adds features to learn"
+    ],
+    "ecosystem": "NuGet is the package source and .NET the runtime family; ASP.NET Core and Entity Framework are common companions, named here as common combinations rather than requirements. IDE support is strong in Visual Studio, JetBrains Rider and Visual Studio Code.",
+    "alternatives": [
+      "java",
+      "kotlin"
+    ],
+    "example_code": {
+      "language": "csharp",
+      "caption": "A LINQ query and a record type.",
+      "code": "var people = new[] { new Person(\"Ada\", 36), new Person(\"Linus\", 28) };\nvar names = people.Where(p => p.Age > 30).Select(p => p.Name);\nConsole.WriteLine(string.Join(\", \", names));\n\nrecord Person(string Name, int Age);"
+    },
+    "configuration_example": {
+      "file": "app.csproj",
+      "language": "xml",
+      "caption": "A minimal SDK-style project file.",
+      "code": "<Project Sdk=\"Microsoft.NET.Sdk\">\n  <PropertyGroup>\n    <OutputType>Exe</OutputType>\n    <TargetFramework>net8.0</TargetFramework>\n    <Nullable>enable</Nullable>\n  </PropertyGroup>\n</Project>"
+    },
+    "learning_resources": [
+      {
+        "title": "C# documentation (Microsoft Learn)",
+        "url": "https://learn.microsoft.com/en-us/dotnet/csharp/"
+      }
+    ],
+    "meta": {
+      "first_release": "2000-07",
+      "maintenance_status": "active",
+      "license": "MIT (Roslyn compiler); the language is also an Ecma standard",
+      "primary_language": "C#",
+      "official_url": "https://learn.microsoft.com/en-us/dotnet/csharp/",
+      "documentation_url": "https://learn.microsoft.com/en-us/dotnet/csharp/",
+      "repository_url": "https://github.com/dotnet/roslyn",
+      "deployment_models": [
+        "managed runtime",
+        "ahead-of-time native",
+        "containerised service"
+      ]
+    },
+    "versions": [],
+    "as_of": "2026-12-02",
+    "sources": [
+      {
+        "title": "C# (Wikipedia)",
+        "url": "https://en.wikipedia.org/wiki/C_Sharp_(programming_language)",
+        "kind": "wikipedia",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "C# documentation",
+        "url": "https://learn.microsoft.com/en-us/dotnet/csharp/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Roslyn license",
+        "url": "https://raw.githubusercontent.com/dotnet/roslyn/main/License.txt",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "current version not verified",
+      "The net8.0 target in the configuration example is illustrative; newer target frameworks exist and the current one was not verified"
+    ]
+  },
+  {
+    "slug": "java",
+    "name": "Java",
+    "category": "languages",
+    "summary": "Java is a statically typed, object-oriented language that compiles to bytecode for the Java Virtual Machine, widely used for enterprise services and Android-era tooling.",
+    "subcategory": "managed object-oriented language",
+    "description": "Java is a general-purpose language designed for portability: source is compiled to bytecode that runs on any platform with a Java Virtual Machine. It is class-based and object-oriented, with automatic memory management, strong static typing, generics, lambdas and, more recently, records, sealed types and pattern matching. The platform includes a large standard library, a just-in-time compiling runtime and mature tooling for build, profiling and monitoring. Java is the basis of a large share of enterprise back ends, frameworks such as Spring, big-data systems and application servers. Its specifications are developed through the Java Community Process and the reference implementation is OpenJDK.",
+    "origin_history": "James Gosling designed Java at Sun Microsystems and Wikipedia reports it was released in May 1995. Oracle acquired Sun in 2009 to 2010 and now stewards the platform. OpenJDK, the open-source reference implementation, is licensed under GPL version 2 with the Classpath Exception. Wikipedia lists the latest release as Java SE 27, dated 15 September 2026.",
+    "core_concepts": [
+      {
+        "term": "Java Virtual Machine",
+        "explanation": "An abstract machine that loads, verifies and executes bytecode and manages memory."
+      },
+      {
+        "term": "Bytecode",
+        "explanation": "The platform-neutral instruction format produced by the compiler."
+      },
+      {
+        "term": "Garbage collection",
+        "explanation": "Automatic reclamation of unreachable objects with several collector implementations."
+      },
+      {
+        "term": "Interfaces and classes",
+        "explanation": "Single class inheritance with multiple interface implementation as the main abstraction mechanism."
+      },
+      {
+        "term": "Modules",
+        "explanation": "The module system introduced in Java 9 groups packages and declares explicit dependencies."
+      }
+    ],
+    "architecture": "The platform consists of the language, the compiler (javac), the JVM and the standard class libraries. Code is packaged into JAR files and optionally modules. The JVM contains class loading, a bytecode verifier, an interpreter, just-in-time compilers and one or more garbage collectors. Build tools such as Maven and Gradle manage dependencies by community convention.",
+    "how_it_works": "javac produces class files of bytecode. The JVM loads them, starts by interpreting, profiles execution and compiles hot methods to optimised machine code. Objects live on a managed heap whose unreachable parts are collected. Threads map to operating-system threads, and virtual threads in recent releases give a lighter alternative for blocking workloads.",
+    "applications": [
+      "Enterprise back-end services",
+      "Big-data and messaging infrastructure",
+      "Long-lived business systems",
+      "Long-running server applications"
+    ],
+    "advantages": [
+      "Portable bytecode across operating systems",
+      "Mature runtime with strong tooling and monitoring",
+      "Very large library and framework ecosystem",
+      "Backward-compatibility culture"
+    ],
+    "limitations": [
+      "JVM start-up time and memory footprint can be significant",
+      "Verbose compared with some newer languages",
+      "Garbage-collection tuning may be needed for latency-sensitive systems",
+      "Some features arrive slowly through the standards process"
+    ],
+    "ecosystem": "Maven Central is the main package repository and Maven and Gradle are the common build tools by convention. Spring and Jakarta EE are widely used frameworks. Many other JVM languages, including Kotlin, interoperate with Java libraries.",
+    "alternatives": [
+      "csharp",
+      "kotlin",
+      "go"
+    ],
+    "example_code": {
+      "language": "java",
+      "caption": "A record and a stream pipeline.",
+      "code": "import java.util.List;\n\npublic class Main {\n    record Person(String name, int age) {}\n\n    public static void main(String[] args) {\n        var people = List.of(new Person(\"Ada\", 36), new Person(\"Linus\", 28));\n        people.stream().filter(p -> p.age() > 30)\n              .forEach(p -> System.out.println(p.name()));\n    }\n}"
+    },
+    "configuration_example": {
+      "file": "pom.xml",
+      "language": "xml",
+      "caption": "A minimal Maven project descriptor setting the Java release.",
+      "code": "<project xmlns=\"http://maven.apache.org/POM/4.0.0\">\n  <modelVersion>4.0.0</modelVersion>\n  <groupId>com.example</groupId>\n  <artifactId>demo</artifactId>\n  <version>1.0.0</version>\n  <properties><maven.compiler.release>21</maven.compiler.release></properties>\n</project>"
+    },
+    "learning_resources": [
+      {
+        "title": "dev.java learning",
+        "url": "https://dev.java/learn/"
+      }
+    ],
+    "meta": {
+      "first_release": "1995-05-23",
+      "maintenance_status": "active",
+      "license": "GPL-2.0 with Classpath Exception (OpenJDK)",
+      "primary_language": "Java",
+      "official_url": "https://www.oracle.com/java/",
+      "documentation_url": "https://dev.java/learn/",
+      "repository_url": "https://github.com/openjdk/jdk",
+      "deployment_models": [
+        "JVM application",
+        "containerised service",
+        "application server"
+      ]
+    },
+    "versions": [
+      {
+        "version": "Java SE 27",
+        "released": "2026-09-15",
+        "note": "Latest release as stated in Wikipedia's Java article, read 2026-12-02; not cross-checked against Oracle or OpenJDK pages."
+      }
+    ],
+    "as_of": "2026-12-02",
+    "sources": [
+      {
+        "title": "Java (Wikipedia)",
+        "url": "https://en.wikipedia.org/wiki/Java_(programming_language)",
+        "kind": "wikipedia",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "dev.java",
+        "url": "https://dev.java/learn/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "OpenJDK LICENSE",
+        "url": "https://raw.githubusercontent.com/openjdk/jdk/master/LICENSE",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "Java SE 27 date comes from a secondary source (Wikipedia)",
+      "Maven and Gradle as common build tools is a community-convention claim not checked against their sites"
+    ]
+  },
+  {
+    "slug": "kotlin",
+    "name": "Kotlin",
+    "category": "languages",
+    "summary": "Kotlin is a statically typed language from JetBrains that targets the JVM, Android, JavaScript and native code, with concise syntax and full interoperability with Java.",
+    "subcategory": "multiplatform JVM language",
+    "description": "Kotlin is an object-oriented and functional language with type inference, null safety built into the type system, data classes, extension functions and coroutines for asynchronous code. It compiles to JVM bytecode and can call Java libraries directly, which made incremental adoption in Java code bases straightforward. The same language also targets JavaScript, WebAssembly and native binaries, and Kotlin Multiplatform allows code sharing across targets. It is widely used for Android development and for server-side services, and is the language used for Gradle build scripts in the Kotlin DSL. The compiler and tooling are open source and developed principally by JetBrains.",
+    "origin_history": "JetBrains developed Kotlin; Wikipedia lists Andrey Breslav as designer and gives 22 July 2011 as the first release date, when the project was publicly announced. Its influences include Java, C#, Scala and others. The compiler is licensed under Apache 2.0 according to the project license file.",
+    "core_concepts": [
+      {
+        "term": "Null safety",
+        "explanation": "Types distinguish nullable from non-nullable values and the compiler enforces checks."
+      },
+      {
+        "term": "Data classes",
+        "explanation": "Classes whose main purpose is holding data get equals, hashCode and copy generated."
+      },
+      {
+        "term": "Extension functions",
+        "explanation": "New functions can be added to existing types without inheriting from them."
+      },
+      {
+        "term": "Coroutines",
+        "explanation": "Suspendable functions that provide structured asynchronous programming."
+      },
+      {
+        "term": "Java interoperability",
+        "explanation": "Kotlin and Java code can call each other within the same project."
+      }
+    ],
+    "architecture": "The Kotlin compiler has front ends and back ends for each target: JVM bytecode, JavaScript, WebAssembly and native code. A standard library sits on top, and kotlinx libraries add coroutines and serialization. Build integration is provided through Gradle and Maven plugins, and IDE support comes from IntelliJ IDEA and Android Studio.",
+    "how_it_works": "The compiler analyses types and nullability, then lowers high-level constructs such as coroutines and data classes into plain bytecode or target code. On the JVM the output is ordinary class files that run with the standard runtime and can be called from Java. Coroutines are compiled to state machines that suspend and resume without blocking threads.",
+    "applications": [
+      "Android applications",
+      "Server-side services",
+      "Shared code across platforms with Kotlin Multiplatform",
+      "Gradle build scripts"
+    ],
+    "advantages": [
+      "Concise syntax with null safety",
+      "Seamless Java interoperability",
+      "Coroutines for asynchronous code",
+      "Multiple compilation targets"
+    ],
+    "limitations": [
+      "Compile times can be longer than Java in some projects",
+      "Tooling is closely tied to JetBrains and Gradle",
+      "Multiple targets differ in library support",
+      "Two ways to do some things (Java and Kotlin idioms) in mixed code bases"
+    ],
+    "ecosystem": "Kotlin uses the JVM ecosystem and Maven Central libraries, plus kotlinx libraries. Frameworks such as Ktor and Spring support it. IntelliJ IDEA and Android Studio provide integrated tooling, named here as common tools.",
+    "alternatives": [
+      "java",
+      "swift",
+      "csharp"
+    ],
+    "example_code": {
+      "language": "kotlin",
+      "caption": "A data class, null safety and a collection pipeline.",
+      "code": "data class User(val name: String, val email: String?)\n\nfun main() {\n    val users = listOf(User(\"Ada\", \"ada@example.com\"), User(\"Linus\", null))\n    users.filter { it.email != null }\n        .forEach { println(\"${it.name}: ${it.email}\") }\n}"
+    },
+    "configuration_example": {
+      "file": "build.gradle.kts",
+      "language": "kotlin",
+      "caption": "Gradle Kotlin DSL applying the Kotlin JVM plugin.",
+      "code": "plugins {\n    kotlin(\"jvm\") version \"2.0.0\"\n}\n\nrepositories { mavenCentral() }\n\nkotlin { jvmToolchain(17) }"
+    },
+    "learning_resources": [
+      {
+        "title": "Kotlin documentation",
+        "url": "https://kotlinlang.org/docs/home.html"
+      },
+      {
+        "title": "kotlinlang.org",
+        "url": "https://kotlinlang.org/"
+      }
+    ],
+    "meta": {
+      "first_release": "2011-07-22",
+      "maintenance_status": "active",
+      "license": "Apache-2.0",
+      "primary_language": "Kotlin",
+      "official_url": "https://kotlinlang.org/",
+      "documentation_url": "https://kotlinlang.org/docs/home.html",
+      "repository_url": "https://github.com/JetBrains/kotlin",
+      "deployment_models": [
+        "JVM application",
+        "Android app",
+        "native binary",
+        "JavaScript or WebAssembly"
+      ]
+    },
+    "versions": [],
+    "as_of": "2026-12-02",
+    "sources": [
+      {
+        "title": "Kotlin (Wikipedia)",
+        "url": "https://en.wikipedia.org/wiki/Kotlin",
+        "kind": "wikipedia",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "kotlinlang.org",
+        "url": "https://kotlinlang.org/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Kotlin license file",
+        "url": "https://raw.githubusercontent.com/JetBrains/kotlin/master/license/LICENSE.txt",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Kotlin ChangeLog",
+        "url": "https://raw.githubusercontent.com/JetBrains/kotlin/master/ChangeLog.md",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "current version not verified (ChangeLog top entry reads 2.4.21 but no date was read)",
+      "The plugin version in the Gradle example is illustrative, not the latest"
+    ]
+  },
+  {
+    "slug": "swift",
+    "name": "Swift",
+    "category": "languages",
+    "summary": "Swift is Apple's compiled, statically typed language with type inference, optionals and value types, used mainly for apps on Apple platforms and also available on Linux.",
+    "subcategory": "compiled application language",
+    "description": "Swift is a multi-paradigm language that combines object-oriented, protocol-oriented and functional features. It emphasises safety through optionals, which make absence of a value explicit, value types such as structs and enums with associated values, and automatic reference counting for class instances. Code compiles ahead of time to native machine code through LLVM. Modern Swift includes generics, protocol extensions, error handling with throws, structured concurrency with async/await and actors, and macros. It is the main language for iOS, iPadOS, macOS, watchOS and visionOS applications, and the open-source project also supports server-side and command-line use on Linux and other systems. Interoperability with Objective-C and C lets it use existing platform frameworks.",
+    "origin_history": "Apple introduced Swift in June 2014 (Wikipedia gives 2 June 2014), designed initially by Chris Lattner with colleagues. It was released as open source under the Apache License 2.0 starting with Swift 2.2; earlier versions were proprietary. Wikipedia lists Objective-C and Haskell among its influences, and Rust among languages it has influenced.",
+    "core_concepts": [
+      {
+        "term": "Optionals",
+        "explanation": "A type wrapper that represents either a value or its absence, which the compiler forces code to handle."
+      },
+      {
+        "term": "Value semantics",
+        "explanation": "Structs and enums are copied on assignment, reducing shared mutable state."
+      },
+      {
+        "term": "Protocols",
+        "explanation": "Interfaces with default implementations through extensions, used for abstraction and generics."
+      },
+      {
+        "term": "Automatic reference counting",
+        "explanation": "Class instances are freed when their reference count reaches zero, without a tracing collector."
+      },
+      {
+        "term": "Structured concurrency",
+        "explanation": "async/await, tasks and actors provide concurrency with compile-time checks against data races."
+      }
+    ],
+    "architecture": "The Swift toolchain contains a compiler front end that produces an intermediate language (SIL), which is optimised and lowered to LLVM IR. Swift Package Manager handles dependencies and builds. A standard library and the Foundation framework supply core types, and Apple platforms add UI frameworks such as SwiftUI on top. A stable binary interface on Apple platforms lets the runtime ship with the operating system.",
+    "how_it_works": "The compiler type-checks the program, optimises it at the SIL level to remove retain and release overhead where possible, and emits native code. Memory for classes is managed by reference counting inserted by the compiler, and retain cycles must be broken with weak or unowned references. Async functions are transformed into resumable state machines scheduled by the runtime's concurrency system.",
+    "applications": [
+      "iOS, iPadOS and macOS applications",
+      "Apple Watch and Vision Pro software",
+      "Server-side services",
+      "Command-line tools"
+    ],
+    "advantages": [
+      "Safe-by-default constructs such as optionals and bounds-checked arrays",
+      "Native performance without a garbage collector",
+      "Modern concurrency model",
+      "First-class support from platform frameworks and tools"
+    ],
+    "limitations": [
+      "Most mature on Apple platforms; other platforms have fewer libraries",
+      "Retain cycles can still leak memory under reference counting",
+      "Long compile times for complex expressions",
+      "Language changes between major versions have sometimes required source migration"
+    ],
+    "ecosystem": "Swift Package Manager is the official dependency tool, and Xcode is the main IDE on Apple platforms, named as a common tool rather than a requirement. SwiftUI and UIKit are Apple's UI frameworks; server frameworks exist from the community.",
+    "alternatives": [
+      "kotlin",
+      "rust"
+    ],
+    "example_code": {
+      "language": "swift",
+      "caption": "An optional, a struct and a closure.",
+      "code": "struct User {\n    let name: String\n    let email: String?\n}\n\nlet users = [User(name: \"Ada\", email: \"ada@example.com\"), User(name: \"Linus\", email: nil)]\nfor u in users {\n    if let e = u.email { print(\"\\(u.name): \\(e)\") }\n}\nlet names = users.map { $0.name }"
+    },
+    "configuration_example": {
+      "file": "Package.swift",
+      "language": "swift",
+      "caption": "A minimal Swift package manifest with one executable target.",
+      "code": "// swift-tools-version:5.9\nimport PackageDescription\n\nlet package = Package(\n    name: \"Demo\",\n    targets: [.executableTarget(name: \"Demo\")]\n)"
+    },
+    "learning_resources": [
+      {
+        "title": "Swift documentation",
+        "url": "https://www.swift.org/documentation/"
+      }
+    ],
+    "meta": {
+      "first_release": "2014-06-02",
+      "maintenance_status": "active",
+      "license": "Apache-2.0 (Swift 2.2 onward; earlier versions proprietary)",
+      "primary_language": null,
+      "official_url": "https://www.swift.org/",
+      "documentation_url": "https://www.swift.org/documentation/",
+      "repository_url": "https://github.com/swiftlang/swift",
+      "deployment_models": [
+        "native app",
+        "server binary",
+        "command-line tool"
+      ]
+    },
+    "versions": [],
+    "as_of": "2026-12-02",
+    "sources": [
+      {
+        "title": "Swift (Wikipedia)",
+        "url": "https://en.wikipedia.org/wiki/Swift_(programming_language)",
+        "kind": "wikipedia",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Swift LICENSE",
+        "url": "https://raw.githubusercontent.com/swiftlang/swift/main/LICENSE.txt",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Swift CHANGELOG",
+        "url": "https://raw.githubusercontent.com/swiftlang/swift/main/CHANGELOG.md",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "current version not verified",
+      "Language details such as macros, actors and SIL are stated from general knowledge of the language, not read from a page this session",
+      "Linux support stated from Wikipedia; swift.org documentation page returned little content"
+    ]
+  },
+  {
+    "slug": "ruby",
+    "name": "Ruby",
+    "category": "languages",
+    "summary": "Ruby is a dynamic, object-oriented scripting language designed for programmer happiness, in which everything is an object, and best known as the language of the Rails web framework.",
+    "subcategory": "dynamic scripting language",
+    "description": "Ruby is an interpreted, dynamically typed language where every value, including numbers, is an object with methods. It has blocks and closures, mixins through modules, open classes that can be extended at run time, and extensive metaprogramming facilities that allow concise domain-specific languages. The reference implementation, CRuby (also called MRI), is written in C and runs Ruby on a bytecode virtual machine. Ruby's syntax favours readability and flexibility, often offering several ways to express the same idea. It is widely used for web applications through Ruby on Rails, for scripting and automation, and in tools such as build and configuration utilities. Performance has improved over time with a just-in-time compiler, but is generally below compiled languages.",
+    "origin_history": "Yukihiro Matsumoto (Matz) designed Ruby, and Wikipedia gives 1995 as its first release. The language is distributed under the Ruby license or the 2-clause BSD license, as stated in the COPYING file. Wikipedia lists Ada, C++, Lisp, Perl and others among its influences.",
+    "core_concepts": [
+      {
+        "term": "Everything is an object",
+        "explanation": "Values such as integers, strings and nil are instances of classes and respond to methods."
+      },
+      {
+        "term": "Blocks and procs",
+        "explanation": "Anonymous code passed to methods, the basis of iteration and callbacks."
+      },
+      {
+        "term": "Modules and mixins",
+        "explanation": "Collections of methods that classes can include to share behaviour without multiple inheritance."
+      },
+      {
+        "term": "Open classes",
+        "explanation": "Existing classes can be reopened and extended, including built-in ones."
+      },
+      {
+        "term": "Metaprogramming",
+        "explanation": "Code can define and modify methods and classes at run time."
+      }
+    ],
+    "architecture": "CRuby consists of a parser, a compiler to bytecode, and a virtual machine with a garbage collector. A standard library and bundled gems provide common functionality, and RubyGems is the packaging system. Other implementations exist, targeting the JVM or other platforms.",
+    "how_it_works": "Source is parsed and compiled to bytecode that the virtual machine executes. Method calls are resolved dynamically through the class hierarchy and modules, with inline caches to speed up repeated calls. A global VM lock traditionally limits parallel execution of Ruby threads within one process, so parallelism is often achieved with multiple processes or newer concurrency features.",
+    "applications": [
+      "Web applications",
+      "Automation and scripting",
+      "Developer and DevOps tooling",
+      "Prototyping and internal tools"
+    ],
+    "advantages": [
+      "Expressive, readable syntax",
+      "Strong metaprogramming for building DSLs",
+      "Mature web framework ecosystem",
+      "Gentle learning curve for scripting"
+    ],
+    "limitations": [
+      "Slower than compiled languages for CPU-bound code",
+      "Dynamic typing defers errors to run time",
+      "Memory use can be high in large applications",
+      "Metaprogramming can make code hard to trace"
+    ],
+    "ecosystem": "Libraries are distributed as gems through RubyGems and managed with Bundler by community convention. Rails is the dominant web framework, and RSpec and Minitest are common testing tools. Version managers are commonly used to install multiple Ruby versions.",
+    "alternatives": [
+      "python",
+      "php",
+      "elixir"
+    ],
+    "example_code": {
+      "language": "ruby",
+      "caption": "Blocks, a hash and string formatting.",
+      "code": "scores = { \"ada\" => 90, \"linus\" => 72 }\n\nscores.each do |name, score|\n  puts \"#{name.capitalize}: #{score}\"\nend\n\nbest = scores.max_by { |_, s| s }\nputs \"Top: #{best.first}\""
+    },
+    "configuration_example": {
+      "file": "Gemfile",
+      "language": "ruby",
+      "caption": "A Bundler Gemfile declaring a source and dependencies.",
+      "code": "source \"https://rubygems.org\"\n\nruby \">= 3.0\"\n\ngem \"rack\"\ngem \"rspec\", group: :test"
+    },
+    "learning_resources": [
+      {
+        "title": "Ruby documentation",
+        "url": "https://www.ruby-lang.org/en/documentation/"
+      },
+      {
+        "title": "ruby-lang.org",
+        "url": "https://www.ruby-lang.org/en/"
+      }
+    ],
+    "meta": {
+      "first_release": "1995",
+      "maintenance_status": "active",
+      "license": "Ruby License or BSD-2-Clause (see COPYING)",
+      "primary_language": "C",
+      "official_url": "https://www.ruby-lang.org/en/",
+      "documentation_url": "https://www.ruby-lang.org/en/documentation/",
+      "repository_url": "https://github.com/ruby/ruby",
+      "deployment_models": [
+        "interpreter",
+        "containerised service"
+      ]
+    },
+    "versions": [],
+    "as_of": "2026-12-02",
+    "sources": [
+      {
+        "title": "Ruby (Wikipedia)",
+        "url": "https://en.wikipedia.org/wiki/Ruby_(programming_language)",
+        "kind": "wikipedia",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "ruby-lang.org",
+        "url": "https://www.ruby-lang.org/en/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Ruby COPYING",
+        "url": "https://raw.githubusercontent.com/ruby/ruby/master/COPYING",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "ruby-lang.org news lists 4.0.10, 3.4.13 and 3.3.14 releases but no dates or current-branch statement was verified, so versions are empty",
+      "Rails, RSpec, Minitest and Bundler roles are community-convention statements not checked against their sites"
+    ]
+  },
+  {
+    "slug": "php",
+    "name": "PHP",
+    "category": "languages",
+    "summary": "PHP is a server-side scripting language built for web development, embedded in HTML or run as standalone code, and the basis of WordPress, Laravel and much of the web.",
+    "subcategory": "server-side scripting language",
+    "description": "PHP is a dynamically typed language designed for generating web pages and handling HTTP requests. Scripts run per request under a web server or process manager, which gives a share-nothing model: state does not persist between requests unless stored externally. Modern PHP has classes, interfaces, traits, namespaces, anonymous functions, enums, attributes and optional static type declarations, and the engine includes a bytecode cache called OPcache. It integrates directly with many databases through extensions and PDO. PHP powers a large part of the web, including content management systems and frameworks such as Laravel and Symfony. Its early design left inconsistencies in function names and behaviour that remain for compatibility.",
+    "origin_history": "Rasmus Lerdorf created PHP, and Wikipedia gives its first release as 8 June 1995. It is developed by the PHP development team and supported by the PHP Foundation. The project's LICENSE file is a BSD-style license, which Wikipedia describes as a Modified BSD License. The php.net release feed lists PHP 8.6.0 as released on 19 November 2026.",
+    "core_concepts": [
+      {
+        "term": "Request lifecycle",
+        "explanation": "Each HTTP request starts a fresh execution, so state must be kept in sessions, caches or databases."
+      },
+      {
+        "term": "Superglobals",
+        "explanation": "Predefined arrays such as $_GET, $_POST and $_SERVER expose request data."
+      },
+      {
+        "term": "Namespaces and autoloading",
+        "explanation": "Classes are organised into namespaces and loaded on demand following conventions such as PSR-4."
+      },
+      {
+        "term": "Type declarations",
+        "explanation": "Optional types on parameters, returns and properties, with a strict-types mode."
+      },
+      {
+        "term": "Extensions",
+        "explanation": "Compiled modules, such as PDO drivers, add capabilities to the engine."
+      }
+    ],
+    "architecture": "PHP runs inside a SAPI (server API) such as PHP-FPM, Apache module or CLI, which connects the Zend Engine to the host environment. The engine compiles scripts to opcodes, which OPcache can store in shared memory. Extensions provide database access, string functions, cryptography and more. Composer is the dependency manager used by convention.",
+    "how_it_works": "For each request the web server hands control to a PHP worker, which parses or fetches cached opcodes and executes them. Variables live only for the duration of the request and are freed at its end. Output is sent back through the SAPI. Long-running alternatives such as application servers exist, but the classic model creates a new execution context each time.",
+    "applications": [
+      "Content management systems",
+      "Web applications and APIs",
+      "E-commerce back ends",
+      "Command-line scripts"
+    ],
+    "advantages": [
+      "Easy to deploy on commodity hosting",
+      "Built for the request/response web model",
+      "Large ecosystem of frameworks and CMSs",
+      "Modern language features and a mature engine"
+    ],
+    "limitations": [
+      "Inconsistent standard library naming from its history",
+      "Per-request model means start-up work repeats unless cached",
+      "Weak typing by default unless strict types are enabled",
+      "Legacy code bases often vary widely in quality"
+    ],
+    "ecosystem": "Composer and the Packagist registry distribute libraries by community convention. Frameworks such as Laravel and Symfony and the WordPress CMS are widely used. PHP-FPM behind Nginx or Apache is a common deployment combination, not a requirement.",
+    "alternatives": [
+      "python",
+      "ruby",
+      "javascript"
+    ],
+    "example_code": {
+      "language": "php",
+      "caption": "A typed function and an array pipeline.",
+      "code": "<?php\ndeclare(strict_types=1);\n\nfunction total(array $prices): float {\n    return array_sum($prices);\n}\n\n$items = [9.99, 4.50, 12.00];\necho number_format(total($items), 2), PHP_EOL;"
+    },
+    "configuration_example": {
+      "file": "composer.json",
+      "language": "json",
+      "caption": "A Composer manifest with a PHP version constraint and PSR-4 autoloading.",
+      "code": "{\n  \"require\": { \"php\": \">=8.2\" },\n  \"autoload\": { \"psr-4\": { \"App\\\\\": \"src/\" } }\n}"
+    },
+    "learning_resources": [
+      {
+        "title": "PHP manual",
+        "url": "https://www.php.net/manual/en/"
+      }
+    ],
+    "meta": {
+      "first_release": "1995-06-08",
+      "maintenance_status": "active",
+      "license": "BSD-style license (PHP LICENSE file)",
+      "primary_language": "C",
+      "official_url": "https://www.php.net/",
+      "documentation_url": "https://www.php.net/manual/en/",
+      "repository_url": "https://github.com/php/php-src",
+      "deployment_models": [
+        "PHP-FPM behind web server",
+        "Apache module",
+        "CLI"
+      ]
+    },
+    "versions": [
+      {
+        "version": "8.6.0",
+        "released": "2026-11-19",
+        "note": "Latest release returned by the php.net releases JSON feed on 2026-12-02."
+      }
+    ],
+    "as_of": "2026-12-02",
+    "sources": [
+      {
+        "title": "PHP (Wikipedia)",
+        "url": "https://en.wikipedia.org/wiki/PHP",
+        "kind": "wikipedia",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "PHP manual",
+        "url": "https://www.php.net/manual/en/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "PHP LICENSE",
+        "url": "https://raw.githubusercontent.com/php/php-src/master/LICENSE",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "php.net releases feed",
+        "url": "https://www.php.net/releases/index.php?json&max=1",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "The exact BSD variant (clause count) was not confirmed beyond the file's numbered conditions",
+      "primary_language C (the engine) was not verified this session",
+      "Composer, Packagist, Laravel, Symfony and WordPress roles are community statements not checked against their sites"
+    ]
+  },
+  {
+    "slug": "elixir",
+    "name": "Elixir",
+    "category": "languages",
+    "summary": "Elixir is a functional, dynamically typed language that runs on the Erlang virtual machine, built for concurrent, fault-tolerant and distributed systems.",
+    "subcategory": "functional language on the BEAM",
+    "description": "Elixir compiles to bytecode for the BEAM, the Erlang virtual machine, and so inherits its lightweight processes, message passing and supervision model. The language adds a Ruby-influenced syntax, macros for metaprogramming, protocols for polymorphism, a pipe operator for composing function calls, and the Mix build tool and Hex package manager. Data is immutable and programs are built from many small isolated processes that communicate by messages and are restarted by supervisors when they fail. Elixir can call Erlang libraries directly, which gives access to OTP and decades of Erlang code. It is used for web back ends with Phoenix, real-time systems, messaging and embedded firmware.",
+    "origin_history": "José Valim created Elixir; Wikipedia gives the first release date as 25 May 2012, citing the v0.5.0 announcement. It runs on the Erlang platform and, according to Wikipedia, was influenced by Clojure, Erlang and Ruby. The project is licensed under the Apache License 2.0, as shown in its repository.",
+    "core_concepts": [
+      {
+        "term": "Processes",
+        "explanation": "Isolated, lightweight units of execution that share no memory and communicate by messages."
+      },
+      {
+        "term": "Supervisors",
+        "explanation": "Processes that monitor others and restart them according to a strategy, supporting a let-it-crash style."
+      },
+      {
+        "term": "Pattern matching",
+        "explanation": "Values are destructured and matched in assignments, function heads and case expressions."
+      },
+      {
+        "term": "Pipe operator",
+        "explanation": "The |> operator passes the result of one call as the first argument of the next."
+      },
+      {
+        "term": "Macros",
+        "explanation": "Compile-time code transformation over the language's abstract syntax tree."
+      }
+    ],
+    "architecture": "Elixir source compiles to BEAM bytecode and runs on the Erlang runtime system, with OTP libraries providing behaviours such as GenServer and Supervisor. Mix is the build tool and task runner, Hex is the package manager, and ExUnit is the bundled test framework. Applications are organised as supervision trees of processes.",
+    "how_it_works": "The BEAM schedules very many lightweight processes across CPU cores with preemptive scheduling, and each process has its own heap and garbage collection, which limits the effect of one process on others. Message passing copies data between processes. When a process crashes, its supervisor receives the exit signal and restarts it. Hot code upgrades are supported by the runtime.",
+    "applications": [
+      "Real-time web applications with Phoenix",
+      "Messaging and chat systems",
+      "Distributed and fault-tolerant back ends",
+      "Embedded and IoT firmware"
+    ],
+    "advantages": [
+      "Excellent concurrency and fault tolerance inherited from the BEAM",
+      "Friendly syntax with strong tooling",
+      "Direct access to Erlang and OTP libraries",
+      "Immutable data simplifies reasoning about state"
+    ],
+    "limitations": [
+      "Raw numeric computation is slower than in compiled native languages",
+      "Smaller talent pool and library set than the largest ecosystems",
+      "Dynamic typing; gradual type support is still evolving",
+      "Functional style and OTP concepts have a learning curve"
+    ],
+    "ecosystem": "Hex hosts the packages and Mix is the standard task tool. Phoenix is the main web framework and Ecto a common database library, named here as common combinations. Elixir interoperates with Erlang packages from the same repository.",
+    "alternatives": [
+      "erlang",
+      "go",
+      "ruby"
+    ],
+    "example_code": {
+      "language": "elixir",
+      "caption": "Pattern matching and the pipe operator.",
+      "code": "defmodule Demo do\n  def greet({:ok, name}), do: \"hello, #{name}\"\n  def greet({:error, _}), do: \"who?\"\nend\n\n[\"ada\", \"linus\"]\n|> Enum.map(&String.capitalize/1)\n|> Enum.each(fn n -> IO.puts(Demo.greet({:ok, n})) end)"
+    },
+    "configuration_example": {
+      "file": "mix.exs",
+      "language": "elixir",
+      "caption": "A minimal Mix project definition with one dependency.",
+      "code": "defmodule Demo.MixProject do\n  use Mix.Project\n\n  def project do\n    [app: :demo, version: \"0.1.0\", deps: [{:jason, \"~> 1.4\"}]]\n  end\nend"
+    },
+    "learning_resources": [
+      {
+        "title": "Elixir website and guides",
+        "url": "https://elixir-lang.org/"
+      }
+    ],
+    "meta": {
+      "first_release": "2012-05-25",
+      "maintenance_status": "active",
+      "license": "Apache-2.0",
+      "primary_language": "Elixir",
+      "official_url": "https://elixir-lang.org/",
+      "documentation_url": "https://elixir-lang.org/",
+      "repository_url": "https://github.com/elixir-lang/elixir",
+      "deployment_models": [
+        "BEAM release",
+        "containerised service",
+        "embedded firmware"
+      ]
+    },
+    "versions": [],
+    "as_of": "2026-12-02",
+    "sources": [
+      {
+        "title": "Elixir (Wikipedia)",
+        "url": "https://en.wikipedia.org/wiki/Elixir_(programming_language)",
+        "kind": "wikipedia",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "elixir-lang.org",
+        "url": "https://elixir-lang.org/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Elixir LICENSE",
+        "url": "https://raw.githubusercontent.com/elixir-lang/elixir/main/LICENSE",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "elixir-lang.org mentions v1.20 but the exact current release and date were not verified",
+      "Phoenix, Ecto, Hex, Mix and ExUnit roles are stated from general knowledge, not read from their sites"
+    ]
+  },
+  {
+    "slug": "erlang",
+    "name": "Erlang",
+    "category": "languages",
+    "summary": "Erlang is a functional language and runtime built at Ericsson for concurrent, fault-tolerant, soft real-time systems such as telecom switches.",
+    "subcategory": "functional language and runtime",
+    "description": "Erlang is a dynamically typed functional language with built-in support for lightweight processes, message passing and supervision. A program is a set of isolated processes that share no memory and communicate asynchronously, so a failure in one is contained and can be handled by another process that monitors it. The BEAM virtual machine schedules these processes preemptively across cores and supports hot code loading, which allows systems to be upgraded without stopping. The OTP framework supplies standard behaviours such as servers, state machines and supervisors, plus distribution between nodes. Erlang is used in telecommunications, messaging brokers, databases and other systems that must stay available, and it is the base for the Elixir language.",
+    "origin_history": "Joe Armstrong, Robert Virding and Mike Williams developed Erlang at Ericsson, beginning in 1986 according to Wikipedia, as an in-house proprietary language for telephony switching. It was later released as open source. The current source repository is licensed under the Apache License 2.0.",
+    "core_concepts": [
+      {
+        "term": "Processes",
+        "explanation": "Extremely light units of concurrency with their own heap and mailbox."
+      },
+      {
+        "term": "Message passing",
+        "explanation": "Processes communicate by sending asynchronous messages, and no memory is shared."
+      },
+      {
+        "term": "Supervision trees",
+        "explanation": "Supervisors restart failed workers, building recovery into the structure of the program."
+      },
+      {
+        "term": "OTP behaviours",
+        "explanation": "Generic patterns such as gen_server that standardise process roles."
+      },
+      {
+        "term": "Hot code loading",
+        "explanation": "New versions of modules can be loaded into a running system."
+      }
+    ],
+    "architecture": "The Erlang runtime system (ERTS) runs the BEAM virtual machine with its schedulers, per-process garbage collection and I/O layer. OTP provides libraries and the release and application model. Nodes connect over a distribution protocol so processes can message each other across machines. Code is organised into modules and applications and built with tools such as rebar3 by community convention.",
+    "how_it_works": "Source compiles to BEAM bytecode, which the virtual machine runs with one scheduler per core. Each process is scheduled for a bounded number of reductions before being preempted, which keeps latency predictable. Process isolation means garbage collection occurs per process rather than stopping the whole system. Links and monitors deliver exit signals so supervisors can react to crashes.",
+    "applications": [
+      "Telecommunications systems",
+      "Message brokers and databases",
+      "Highly available back ends",
+      "Distributed systems infrastructure"
+    ],
+    "advantages": [
+      "Built-in concurrency and fault tolerance",
+      "Low and predictable latency under load",
+      "Hot code upgrades",
+      "Proven in long-running production systems"
+    ],
+    "limitations": [
+      "Unusual syntax for programmers from mainstream languages",
+      "Slow for heavy numeric computation unless using native code",
+      "Smaller library ecosystem than mainstream platforms",
+      "Dynamic typing; static checking relies on external tools"
+    ],
+    "ecosystem": "OTP ships with the language distribution. Community packages are published through Hex and built with rebar3, named as common conventions. Systems such as RabbitMQ are written in Erlang, and Elixir shares the same runtime.",
+    "alternatives": [
+      "elixir",
+      "go"
+    ],
+    "example_code": {
+      "language": "erlang",
+      "caption": "A process receiving and replying to messages.",
+      "code": "-module(echo).\n-export([start/0, loop/0]).\n\nstart() -> spawn(fun loop/0).\n\nloop() ->\n    receive\n        {From, Msg} ->\n            From ! {echo, Msg},\n            loop();\n        stop -> ok\n    end."
+    },
+    "configuration_example": {
+      "file": "rebar.config",
+      "language": "erlang",
+      "caption": "A minimal rebar3 configuration with one dependency.",
+      "code": "{erl_opts, [debug_info]}.\n{deps, [{cowboy, \"2.10.0\"}]}."
+    },
+    "learning_resources": [
+      {
+        "title": "Erlang documentation",
+        "url": "https://www.erlang.org/doc/"
+      },
+      {
+        "title": "Erlang getting started",
+        "url": "https://www.erlang.org/doc/system/getting_started.html"
+      }
+    ],
+    "meta": {
+      "first_release": "1986",
+      "maintenance_status": "active",
+      "license": "Apache-2.0",
+      "primary_language": "Erlang",
+      "official_url": "https://www.erlang.org/",
+      "documentation_url": "https://www.erlang.org/doc/",
+      "repository_url": "https://github.com/erlang/otp",
+      "deployment_models": [
+        "BEAM release",
+        "containerised service",
+        "embedded node"
+      ]
+    },
+    "versions": [],
+    "as_of": "2026-12-02",
+    "sources": [
+      {
+        "title": "Erlang (Wikipedia)",
+        "url": "https://en.wikipedia.org/wiki/Erlang_(programming_language)",
+        "kind": "wikipedia",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "erlang.org",
+        "url": "https://www.erlang.org/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Erlang getting started",
+        "url": "https://www.erlang.org/doc/system/getting_started.html",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Erlang/OTP LICENSE",
+        "url": "https://raw.githubusercontent.com/erlang/otp/master/LICENSE.txt",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "erlang.org mentions OTP 29 but release date was not read",
+      "Cowboy, rebar3 and Hex as common tools, and RabbitMQ being written in Erlang, were not checked against their own sites",
+      "The 1986 date marks the start of development; the first public release date was not verified"
+    ]
+  },
+  {
+    "slug": "haskell",
+    "name": "Haskell",
+    "category": "languages",
+    "summary": "Haskell is a purely functional, statically typed, lazily evaluated language with type inference and type classes, defined by a community-written language report.",
+    "subcategory": "purely functional language",
+    "description": "Haskell is a general-purpose language whose functions are pure by default: side effects are represented in the type system, so a function that performs input and output has a type that says so. Evaluation is lazy, meaning expressions are computed only when their values are needed, which enables infinite data structures and compositional definitions. A strong static type system with type inference, algebraic data types and type classes supports high-level abstraction, and extensions add features such as generalised algebraic data types and type families. The language is specified by the Haskell report, with Haskell 2010 the last numbered revision named in Wikipedia's infobox, while the Glasgow Haskell Compiler (GHC) is the dominant implementation and defines many extensions. Haskell is used in research, teaching, compilers and some finance and infrastructure code.",
+    "origin_history": "A committee of researchers designed Haskell starting around 1987 to unify the many lazy functional languages then in use; Wikipedia gives the first release as 1990. The language report has gone through revisions, with Haskell 2010 listed as the latest numbered one. GHC, whose license file is titled the Glasgow Haskell Compiler License, is a BSD-style license.",
+    "core_concepts": [
+      {
+        "term": "Purity",
+        "explanation": "Functions have no side effects; effects are made explicit through types such as IO."
+      },
+      {
+        "term": "Lazy evaluation",
+        "explanation": "Expressions are evaluated only when their result is needed and shared once computed."
+      },
+      {
+        "term": "Type classes",
+        "explanation": "A mechanism for overloading functions across types with shared interfaces, such as Eq or Monad."
+      },
+      {
+        "term": "Algebraic data types",
+        "explanation": "Types defined as sums and products of other types, consumed with pattern matching."
+      },
+      {
+        "term": "Monads",
+        "explanation": "A common abstraction used to sequence computations with effects, for example IO or Maybe."
+      }
+    ],
+    "architecture": "Haskell source is processed by GHC, which parses, renames and type-checks the program, desugars it to a small core language, optimises that, and generates native code (or other back ends). A runtime system provides lazy evaluation machinery, garbage collection and concurrency. Build and dependency management is typically through Cabal or Stack by community convention, with packages distributed via Hackage.",
+    "how_it_works": "Lazy evaluation is implemented by representing unevaluated expressions as thunks that are updated with their value when forced. GHC uses strictness analysis and other optimisations to avoid thunk overhead where it can prove values are always needed. A generational garbage collector manages the heap, and lightweight green threads provide concurrency on top of operating-system threads.",
+    "applications": [
+      "Compilers and language tools",
+      "Research and teaching of functional programming",
+      "Financial and domain-specific modelling",
+      "Back-end services where correctness is prioritised"
+    ],
+    "advantages": [
+      "Strong type system catches many errors at compile time",
+      "Purity makes code easier to reason about and test",
+      "Powerful abstraction through type classes",
+      "Mature optimising compiler"
+    ],
+    "limitations": [
+      "Lazy evaluation makes performance and memory use harder to predict",
+      "Steep learning curve for monads and advanced type features",
+      "Smaller ecosystem and talent pool than mainstream languages",
+      "Build tooling and library compatibility can be fragmented"
+    ],
+    "ecosystem": "GHC is the main compiler and Cabal and Stack are common build tools; Hackage is the central package archive, named here as community conventions. The language report defines the standard, while many extensions are GHC-specific.",
+    "alternatives": [
+      "rust",
+      "erlang"
+    ],
+    "example_code": {
+      "language": "haskell",
+      "caption": "A lazy infinite list and a type class instance.",
+      "code": "fibs :: [Integer]\nfibs = 0 : 1 : zipWith (+) fibs (tail fibs)\n\ndata Shape = Circle Double | Square Double\n\narea :: Shape -> Double\narea (Circle r) = pi * r * r\narea (Square s) = s * s\n\nmain :: IO ()\nmain = print (take 10 fibs) >> print (area (Square 3))"
+    },
+    "configuration_example": {
+      "file": "demo.cabal",
+      "language": "cabal",
+      "caption": "A minimal Cabal package description for an executable.",
+      "code": "cabal-version: 2.4\nname:          demo\nversion:       0.1.0.0\n\nexecutable demo\n  main-is:          Main.hs\n  build-depends:    base\n  default-language: Haskell2010"
+    },
+    "learning_resources": [
+      {
+        "title": "Haskell documentation",
+        "url": "https://www.haskell.org/documentation/"
+      },
+      {
+        "title": "haskell.org",
+        "url": "https://www.haskell.org/"
+      }
+    ],
+    "meta": {
+      "first_release": "1990",
+      "maintenance_status": "active",
+      "license": "Language report is a specification; GHC uses the Glasgow Haskell Compiler License (BSD-style)",
+      "primary_language": "Haskell",
+      "official_url": "https://www.haskell.org/",
+      "documentation_url": "https://www.haskell.org/documentation/",
+      "repository_url": "https://github.com/ghc/ghc",
+      "deployment_models": [
+        "native binary",
+        "containerised service"
+      ]
+    },
+    "versions": [],
+    "as_of": "2026-12-02",
+    "sources": [
+      {
+        "title": "Haskell (Wikipedia)",
+        "url": "https://en.wikipedia.org/wiki/Haskell",
+        "kind": "wikipedia",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "haskell.org",
+        "url": "https://www.haskell.org/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "GHC LICENSE",
+        "url": "https://raw.githubusercontent.com/ghc/ghc/master/LICENSE",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "haskell.org mentions GHC 9.14.2 but no release date was read, so versions is empty",
+      "Cabal, Stack and Hackage roles are stated from general knowledge, not read from their sites",
+      "GHC internals described (thunks, strictness analysis, green threads) are general knowledge, not read this session"
+    ]
+  },
+  {
+    "slug": "zig",
+    "name": "Zig",
+    "category": "languages",
+    "summary": "Zig is a compiled, statically typed systems language that aims to replace C with explicit memory control, compile-time code execution and no hidden control flow.",
+    "subcategory": "systems programming language",
+    "description": "Zig is a general-purpose systems language with manual memory management and no garbage collector. It favours explicitness: there are no hidden allocations, no operator overloading and no hidden control flow, so reading a function shows what it does. Its distinctive feature is comptime, which lets ordinary Zig code run at compile time to generate types and functions, replacing a preprocessor and much template machinery. Errors are values in an error union type that the compiler requires callers to handle. The compiler can also build C and C++ code and cross-compile to many targets, and Zig code can call C libraries directly. Zig is a pre-1.0 language, so its syntax and standard library still change between releases.",
+    "origin_history": "Andrew Kelley created Zig and Wikipedia gives 8 February 2016 as the first release. It is developed by the Zig Software Foundation. The language is influenced by C, C++, Go and Rust according to Wikipedia. The project license is the MIT (Expat) license.",
+    "core_concepts": [
+      {
+        "term": "comptime",
+        "explanation": "Code can execute at compile time, including generating types, which replaces macros and templates."
+      },
+      {
+        "term": "Explicit allocators",
+        "explanation": "Functions that allocate take an allocator argument, so memory use is visible and swappable."
+      },
+      {
+        "term": "Error unions",
+        "explanation": "A function return type can be an error set union with a value, and callers must handle or propagate it."
+      },
+      {
+        "term": "Optionals",
+        "explanation": "A type can be nullable only if marked so, and the compiler enforces unwrapping."
+      },
+      {
+        "term": "C interoperability",
+        "explanation": "Zig can import C headers and link C libraries without a separate binding layer."
+      }
+    ],
+    "architecture": "The Zig toolchain is a single executable containing the compiler, build system and standard library, and it includes a bundled C compiler front end for building C code. Builds are described in a build.zig file written in Zig itself. The compiler has multiple back ends, including LLVM and self-hosted ones, and supports cross-compilation to many operating systems and architectures.",
+    "how_it_works": "The compiler analyses a program lazily, executing comptime code with an interpreter to resolve types and constants, then emits machine code. Safety checks such as bounds checking and integer overflow detection are enabled in debug and some release modes and can be disabled for maximum speed. Memory is obtained from allocators chosen by the caller, so leaks and arena strategies are visible in the code.",
+    "applications": [
+      "Systems and embedded programming",
+      "Replacement for C in existing code bases",
+      "Cross-compilation toolchains",
+      "Performance-sensitive tools and games"
+    ],
+    "advantages": [
+      "Very explicit semantics with no hidden control flow",
+      "Powerful compile-time execution",
+      "Simple cross-compilation and C interoperability",
+      "Single self-contained toolchain"
+    ],
+    "limitations": [
+      "Pre-1.0: language and standard library still change between releases",
+      "Smaller ecosystem and fewer learning resources",
+      "Manual memory management without a borrow checker, so memory errors remain possible",
+      "Fewer mature libraries and IDE integrations than older languages"
+    ],
+    "ecosystem": "The build system and a package manifest are built into the toolchain. The community is smaller than for Rust or Go, and many libraries track the moving language version. Interoperation with existing C libraries is the common route to functionality.",
+    "alternatives": [
+      "c",
+      "rust",
+      "cpp"
+    ],
+    "example_code": {
+      "language": "zig",
+      "caption": "An allocator-aware function and an error union.",
+      "code": "const std = @import(\"std\");\n\nfn double(allocator: std.mem.Allocator, n: usize) ![]u8 {\n    const buf = try allocator.alloc(u8, n * 2);\n    @memset(buf, 'x');\n    return buf;\n}\n\npub fn main() !void {\n    const a = std.heap.page_allocator;\n    const s = try double(a, 3);\n    defer a.free(s);\n    std.debug.print(\"{s}\\n\", .{s});\n}"
+    },
+    "configuration_example": {
+      "file": "build.zig",
+      "language": "zig",
+      "caption": "A minimal build script; the API shifts between pre-1.0 releases.",
+      "code": "const std = @import(\"std\");\n\npub fn build(b: *std.Build) void {\n    const exe = b.addExecutable(.{\n        .name = \"demo\",\n        .root_source_file = b.path(\"src/main.zig\"),\n        .target = b.standardTargetOptions(.{}),\n    });\n    b.installArtifact(exe);\n}"
+    },
+    "learning_resources": [
+      {
+        "title": "Zig language documentation",
+        "url": "https://ziglang.org/documentation/master/"
+      },
+      {
+        "title": "ziglang.org",
+        "url": "https://ziglang.org/"
+      }
+    ],
+    "meta": {
+      "first_release": "2016-02-08",
+      "maintenance_status": "active",
+      "license": "MIT",
+      "primary_language": "Zig",
+      "official_url": "https://ziglang.org/",
+      "documentation_url": "https://ziglang.org/documentation/master/",
+      "repository_url": null,
+      "deployment_models": [
+        "native binary",
+        "firmware",
+        "WebAssembly module"
+      ]
+    },
+    "versions": [],
+    "as_of": "2026-12-02",
+    "sources": [
+      {
+        "title": "Zig (Wikipedia)",
+        "url": "https://en.wikipedia.org/wiki/Zig_(programming_language)",
+        "kind": "wikipedia",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "ziglang.org",
+        "url": "https://ziglang.org/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Zig documentation",
+        "url": "https://ziglang.org/documentation/master/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Zig LICENSE",
+        "url": "https://raw.githubusercontent.com/ziglang/zig/master/LICENSE",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "download index lists 0.17.1 and 0.17.0 as releases and a 0.18.0-dev master but release dates for the stable ones were not read",
+      "The build.zig and example APIs change between pre-1.0 releases and may not compile against the current release",
+      "repository_url is null because Zig's canonical repository is hosted on a site that was not fetched as a repository page",
+      "Multi-back-end and bundled C compiler claims come from general knowledge, not a read page"
+    ]
+  },
+  {
+    "slug": "solidity",
+    "name": "Solidity",
+    "category": "languages",
+    "summary": "Solidity is a statically typed, contract-oriented language for writing smart contracts that run on the Ethereum Virtual Machine and compatible blockchains.",
+    "subcategory": "smart contract language",
+    "description": "Solidity is a curly-brace language designed for writing programs, called smart contracts, that are deployed to and executed on blockchains that implement the Ethereum Virtual Machine. A contract has persistent storage, functions, events and modifiers, and supports inheritance, libraries and user-defined types. Code is compiled by the solc compiler to EVM bytecode and an application binary interface (ABI) description that clients use to call the contract. Execution is metered: each operation costs gas, so storage use and loops directly affect cost. Because deployed contracts are generally immutable and hold value, language features and conventions focus on explicit visibility, checked arithmetic by default in recent versions and careful handling of external calls. Solidity is pre-1.0 and has breaking changes between minor versions.",
+    "origin_history": "Gavin Wood proposed Solidity in August 2014 according to Wikipedia, and it was later developed by the Ethereum project's Solidity team, with Christian Reitwiessner among the developers named. Its syntax was influenced by JavaScript, C++ and Python per Wikipedia. The compiler is licensed under GPL version 3, as shown in the repository's license file.",
+    "core_concepts": [
+      {
+        "term": "Contracts",
+        "explanation": "The unit of code and state, similar to a class, deployed at an address on the chain."
+      },
+      {
+        "term": "Gas",
+        "explanation": "A unit measuring computation cost that bounds execution and is paid by the transaction sender."
+      },
+      {
+        "term": "Storage, memory and calldata",
+        "explanation": "Different data locations with different persistence and cost characteristics."
+      },
+      {
+        "term": "Events",
+        "explanation": "Log entries emitted by contracts that off-chain clients can index and read."
+      },
+      {
+        "term": "Modifiers",
+        "explanation": "Reusable preconditions attached to functions, often used for access control."
+      }
+    ],
+    "architecture": "The solc compiler parses Solidity, analyses it, and emits EVM bytecode with an ABI and metadata. Development frameworks wrap the compiler with testing, deployment and debugging tools. On chain, contracts run inside the EVM, which has a stack, memory, persistent storage and a fixed instruction set, and interacts with other contracts through message calls.",
+    "how_it_works": "A transaction invokes a contract function: the EVM executes the compiled bytecode, charges gas per operation, and writes state changes only if execution completes without reverting. If gas runs out or a revert occurs, state changes are undone. The ABI defines how function selectors and arguments are encoded in the call data, so clients and other contracts can interact consistently.",
+    "applications": [
+      "Smart contracts for tokens and decentralised finance",
+      "On-chain governance and registries",
+      "NFT and marketplace contracts",
+      "Contracts on EVM-compatible networks"
+    ],
+    "advantages": [
+      "Direct target for the most widely used smart-contract platform",
+      "Familiar curly-brace syntax",
+      "Extensive documentation and tooling",
+      "Large body of audited reference code"
+    ],
+    "limitations": [
+      "Deployed code is hard to change and bugs can lose funds",
+      "Gas costs push design toward storage-minimal patterns",
+      "Pre-1.0 language with breaking changes between versions",
+      "Execution is limited to the EVM model; no general I/O"
+    ],
+    "ecosystem": "Foundry and Hardhat are common development frameworks, and OpenZeppelin provides widely used contract libraries, named here as common community conventions. Block explorers support verifying source code against deployed bytecode. Other EVM languages such as Vyper exist.",
+    "alternatives": [
+      "rust"
+    ],
+    "example_code": {
+      "language": "solidity",
+      "caption": "A minimal contract with state, an event and access control.",
+      "code": "// SPDX-License-Identifier: MIT\npragma solidity ^0.8.20;\n\ncontract Counter {\n    address public owner = msg.sender;\n    uint256 public count;\n    event Incremented(uint256 value);\n\n    function increment() external {\n        require(msg.sender == owner, \"not owner\");\n        count += 1;\n        emit Incremented(count);\n    }\n}"
+    },
+    "configuration_example": {
+      "file": "foundry.toml",
+      "language": "toml",
+      "caption": "A minimal Foundry configuration selecting the compiler version.",
+      "code": "[profile.default]\nsrc = \"src\"\nout = \"out\"\nlibs = [\"lib\"]\nsolc_version = \"0.8.24\""
+    },
+    "learning_resources": [
+      {
+        "title": "Solidity documentation",
+        "url": "https://docs.soliditylang.org/en/latest/"
+      },
+      {
+        "title": "soliditylang.org",
+        "url": "https://soliditylang.org/"
+      }
+    ],
+    "meta": {
+      "first_release": "2014-08",
+      "maintenance_status": "active",
+      "license": "GPL-3.0",
+      "primary_language": "C++",
+      "official_url": "https://soliditylang.org/",
+      "documentation_url": "https://docs.soliditylang.org/en/latest/",
+      "repository_url": "https://github.com/ethereum/solidity",
+      "deployment_models": [
+        "on-chain smart contract (EVM)"
+      ]
+    },
+    "versions": [],
+    "as_of": "2026-12-02",
+    "sources": [
+      {
+        "title": "Solidity (Wikipedia)",
+        "url": "https://en.wikipedia.org/wiki/Solidity",
+        "kind": "wikipedia",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Solidity documentation",
+        "url": "https://docs.soliditylang.org/en/latest/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Solidity LICENSE",
+        "url": "https://raw.githubusercontent.com/ethereum/solidity/develop/LICENSE.txt",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Solidity Changelog",
+        "url": "https://raw.githubusercontent.com/ethereum/solidity/develop/Changelog.md",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "current version not verified (changelog head shows 0.9.0 as unreleased; no released version read)",
+      "Wikipedia dates the proposal to August 2014; the first public compiler release date was not verified",
+      "primary_language C++ for the compiler was not verified this session",
+      "Foundry, Hardhat, OpenZeppelin and Vyper roles are not checked against their sites",
+      "Checked arithmetic by default (0.8+) is stated from general knowledge"
+    ]
+  }
+]

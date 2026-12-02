@@ -1,0 +1,240 @@
+{
+  "slug": "event-driven",
+  "name": "Event-driven architecture",
+  "summary": "Event-driven architecture uses events, records that something happened, to decouple producers from consumers through a broker or log.",
+  "description": "In an event-driven system, components communicate by publishing events and by reacting to events, rather than by calling each other directly. A producer does not know which consumers exist. Martin Fowler separates four patterns that are often conflated under the name: event notification (a thin event that triggers a callback), event-carried state transfer (the event carries enough data that consumers keep their own copy), event sourcing (events are the system of record) and CQRS. Events travel through a broker or log (Kafka, RabbitMQ, NATS) that buffers them and may retain them for replay. The approach loosens coupling and time dependence: consumers can be added without changing the producer and can be offline temporarily. The costs are indirection (the flow of a business process is spread over many handlers), eventual consistency, at-least-once delivery that forces idempotent consumers, ordering limits, and harder end-to-end testing and debugging.",
+  "when_to_use": [
+    "Several independent consumers react to the same fact and the producer should not know them.",
+    "Producers and consumers need to be decoupled in time, absorbing bursts through a buffer.",
+    "Systems need an audit trail or replay of past events, using a retained log."
+  ],
+  "when_to_avoid": [
+    "The caller needs an immediate answer and a simple request-response call is clearer.",
+    "The team cannot handle eventual consistency, duplicates and out-of-order delivery.",
+    "Business flows must be easy to read end to end, since event chains scatter the logic."
+  ],
+  "diagram": {
+    "nodes": [
+      {
+        "id": "producer",
+        "label": "Event producer",
+        "kind": "service",
+        "purpose": "Service that records a fact (order placed, file uploaded) and publishes it as an event.",
+        "responsibilities": [
+          "Detect state changes",
+          "Publish events with a stable schema",
+          "Avoid knowing its consumers"
+        ],
+        "communication": "Publishes to a topic or exchange over the broker client protocol; often writes the event with its own data change in one transaction (outbox pattern).",
+        "data_flow": "State change leads to an event leaving the service.",
+        "depends_on": [
+          "event-broker",
+          "schema-registry"
+        ],
+        "failure_modes": [
+          "If the event is lost between the database write and the publish, consumers never learn of the change unless an outbox is used."
+        ],
+        "technologies": [
+          "java",
+          "go"
+        ]
+      },
+      {
+        "id": "schema-registry",
+        "label": "Event schema and contract",
+        "kind": "contract",
+        "purpose": "The agreed event format that producers and consumers share, versioned over time.",
+        "responsibilities": [
+          "Define event fields",
+          "Control compatible changes"
+        ],
+        "communication": "Schemas are published and read at build or run time, for example Protocol Buffers definitions.",
+        "data_flow": "Producers serialize to the schema; consumers deserialize with it.",
+        "depends_on": [],
+        "failure_modes": [
+          "An incompatible change breaks consumers that are deployed later or earlier."
+        ],
+        "technologies": [
+          "protobuf"
+        ]
+      },
+      {
+        "id": "event-broker",
+        "label": "Broker or event log",
+        "kind": "messaging",
+        "purpose": "Durable intermediary that receives events, stores them and delivers them to subscribers.",
+        "responsibilities": [
+          "Persist events",
+          "Fan out to subscribers",
+          "Provide ordering within a partition or queue"
+        ],
+        "communication": "Clients connect over the broker protocol; topics are partitioned or queues are bound by routing keys.",
+        "data_flow": "Events in from producers, out to each consumer group at the consumer pace.",
+        "depends_on": [],
+        "failure_modes": [
+          "A broker outage halts event flow.",
+          "Ordering is guaranteed only within a partition or queue, not across all events.",
+          "Consumers that fall behind cause lag."
+        ],
+        "technologies": [
+          "kafka",
+          "rabbitmq",
+          "nats",
+          "redpanda",
+          "pulsar"
+        ]
+      },
+      {
+        "id": "consumer-a",
+        "label": "Consumer service A",
+        "kind": "service",
+        "purpose": "A subscriber that reacts to events by updating its own state or triggering work.",
+        "responsibilities": [
+          "Subscribe to topics",
+          "Process events idempotently",
+          "Commit its position"
+        ],
+        "communication": "Pulls or receives events from the broker; writes to its own datastore.",
+        "data_flow": "Event in; local state change; possibly a new event out.",
+        "depends_on": [
+          "event-broker",
+          "consumer-store"
+        ],
+        "failure_modes": [
+          "Duplicate delivery without idempotency causes double processing.",
+          "A poison message that always fails can block a partition."
+        ],
+        "technologies": [
+          "kafka",
+          "postgresql"
+        ]
+      },
+      {
+        "id": "consumer-b",
+        "label": "Consumer service B",
+        "kind": "service",
+        "purpose": "A second independent subscriber, showing fan-out without producer changes.",
+        "responsibilities": [
+          "Subscribe to the same events",
+          "Maintain a derived read model"
+        ],
+        "communication": "Subscribes to the same topic in its own consumer group.",
+        "data_flow": "Builds its own view of the data from the stream.",
+        "depends_on": [
+          "event-broker"
+        ],
+        "failure_modes": [
+          "Each consumer can fall behind independently, so views differ in freshness."
+        ],
+        "technologies": [
+          "elasticsearch"
+        ]
+      },
+      {
+        "id": "consumer-store",
+        "label": "Consumer datastore",
+        "kind": "datastore",
+        "purpose": "Private store where a consumer keeps the state it derives from events.",
+        "responsibilities": [
+          "Store derived state",
+          "Be written only by its owning consumer"
+        ],
+        "communication": "Accessed only by its owning consumer.",
+        "data_flow": "Written when events are processed.",
+        "depends_on": [],
+        "failure_modes": [
+          "If events are lost or reprocessed incorrectly the store can drift from the source of truth."
+        ],
+        "technologies": [
+          "postgresql",
+          "redis"
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "from": "producer",
+        "to": "event-broker",
+        "label": "publish event",
+        "protocol": "broker protocol"
+      },
+      {
+        "from": "schema-registry",
+        "to": "producer",
+        "label": "event schema",
+        "protocol": "build-time or runtime lookup"
+      },
+      {
+        "from": "event-broker",
+        "to": "consumer-a",
+        "label": "deliver event",
+        "protocol": "broker protocol"
+      },
+      {
+        "from": "event-broker",
+        "to": "consumer-b",
+        "label": "deliver event",
+        "protocol": "broker protocol"
+      },
+      {
+        "from": "consumer-a",
+        "to": "consumer-store",
+        "label": "update derived state",
+        "protocol": "SQL or key-value protocol"
+      },
+      {
+        "from": "schema-registry",
+        "to": "consumer-a",
+        "label": "event schema",
+        "protocol": "build-time or runtime lookup"
+      }
+    ]
+  },
+  "examples": [
+    {
+      "title": "Kafka log with independent consumers",
+      "technologies": [
+        "kafka",
+        "postgresql"
+      ],
+      "notes": "Producers append to partitioned topics; each consumer group tracks its own offset and writes to its own database."
+    },
+    {
+      "title": "Queue-based work distribution",
+      "technologies": [
+        "rabbitmq",
+        "python"
+      ],
+      "notes": "Messages are routed to queues and acknowledged by workers; a different delivery model from a retained log, with different replay properties."
+    }
+  ],
+  "related": [
+    "microservices",
+    "serverless",
+    "event-sourcing",
+    "cqrs"
+  ],
+  "sources": [
+    {
+      "title": "Martin Fowler: What do you mean by Event-Driven?",
+      "url": "https://martinfowler.com/articles/201701-event-driven.html",
+      "kind": "other",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Microsoft Azure Architecture Center: Event-driven architecture style",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/guide/architecture-styles/event-driven",
+      "kind": "other",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Apache Kafka documentation",
+      "url": "https://kafka.apache.org/documentation/",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    }
+  ],
+  "uncertain": [
+    "Delivery guarantees differ per broker and configuration; the diagram states the common at-least-once case without claiming it for every product."
+  ]
+}

@@ -1,0 +1,184 @@
+{
+  "name": "ASP.NET",
+  "kind": "classic",
+  "era": "2016 onward for ASP.NET Core (1.0 release; earlier ASP.NET dates from the early 2000s, not verified)",
+  "summary": "The ASP.NET stack runs C# web applications on ASP.NET Core and .NET, hosted by the Kestrel server (optionally behind IIS or another proxy) with a relational database.",
+  "description": "ASP.NET Core is an open-source, modular web framework that unifies the earlier ASP.NET MVC and Web API into a single programming model. It supports C#, F# and Visual Basic, and since version 3.0 it runs on .NET (not the Windows-only .NET Framework). Microsoft describes it as a cross-platform, high-performance framework for building web apps on .NET. As a stack it combines C# and ASP.NET Core with the Kestrel HTTP server, a data store (commonly SQL Server or another database through Entity Framework Core) and, for the browser, Razor views, Blazor or a separate JavaScript client.",
+  "architecture": "The application is a pipeline of middleware components hosted by Kestrel, the built-in cross-platform HTTP server. Routing sends a request to a controller, minimal API handler or Razor page, which calls services registered in the built-in dependency injection container and uses a data access layer such as Entity Framework Core. Microsoft's docs describe running Kestrel behind a reverse proxy such as IIS or nginx as one hosting option.",
+  "layers": [
+    {
+      "layer": "Presentation",
+      "technologies": [
+        "aspnet-core"
+      ],
+      "others": [
+        "Razor views and Razor Pages",
+        "Blazor",
+        "Optional JavaScript client"
+      ]
+    },
+    {
+      "layer": "Application",
+      "technologies": [
+        "csharp",
+        "aspnet-core"
+      ],
+      "others": [
+        ".NET runtime",
+        "Kestrel HTTP server"
+      ]
+    },
+    {
+      "layer": "Data",
+      "technologies": [
+        "postgresql",
+        "sqlite"
+      ],
+      "others": [
+        "SQL Server",
+        "Entity Framework Core"
+      ]
+    },
+    {
+      "layer": "Hosting",
+      "technologies": [
+        "windows",
+        "linux-kernel"
+      ],
+      "others": [
+        "IIS as a reverse proxy on Windows"
+      ]
+    }
+  ],
+  "components": [
+    {
+      "technology": "csharp",
+      "role": "The most commonly used language for ASP.NET Core applications."
+    },
+    {
+      "technology": "aspnet-core",
+      "role": "The web framework: middleware pipeline, routing, MVC, Razor Pages, minimal APIs and dependency injection."
+    },
+    {
+      "technology": "windows",
+      "role": "One supported operating system for hosting (with IIS as an option); ASP.NET Core also runs on Linux."
+    },
+    {
+      "technology": "postgresql",
+      "role": "An example of a relational database used from .NET; SQL Server is the common Microsoft choice."
+    }
+  ],
+  "request_lifecycle": [
+    "The browser sends an HTTP request that reaches Kestrel, directly or through a reverse proxy such as IIS or nginx.",
+    "The request passes through the middleware pipeline (for example HTTPS redirection, authentication and routing).",
+    "Endpoint routing picks a controller action, Razor page or minimal API handler.",
+    "The handler uses injected services, for example Entity Framework Core, to query the database.",
+    "The result is rendered as HTML or serialized as JSON and returned back through the middleware pipeline."
+  ],
+  "data_flow": [
+    "Rows are read by the data access layer and mapped to C# objects.",
+    "Handlers turn them into view models or JSON representations.",
+    "Model binding converts request data to typed parameters, which validation checks before changes are written back.",
+    "Configuration and secrets are supplied from the host environment through the configuration system."
+  ],
+  "deployment": {
+    "summary": "Kestrel serves the app directly or behind a reverse proxy; the database runs on its own host or as a managed service. Windows with IIS and Linux with nginx are both possible hosts.",
+    "nodes": [
+      {
+        "id": "browser",
+        "label": "Browser",
+        "technologies": []
+      },
+      {
+        "id": "proxy",
+        "label": "Reverse proxy (IIS or nginx)",
+        "technologies": [
+          "nginx"
+        ]
+      },
+      {
+        "id": "app",
+        "label": "ASP.NET Core app on Kestrel",
+        "technologies": [
+          "aspnet-core",
+          "csharp"
+        ]
+      },
+      {
+        "id": "db",
+        "label": "Relational database",
+        "technologies": [
+          "postgresql"
+        ]
+      }
+    ],
+    "links": [
+      {
+        "from": "browser",
+        "to": "proxy",
+        "label": "HTTPS requests"
+      },
+      {
+        "from": "proxy",
+        "to": "app",
+        "label": "HTTP to Kestrel"
+      },
+      {
+        "from": "app",
+        "to": "db",
+        "label": "SQL over TCP"
+      }
+    ]
+  },
+  "advantages": [
+    "Cross-platform: runs on Windows, Linux and macOS using .NET.",
+    "Built-in dependency injection, configuration and middleware pipeline.",
+    "Kestrel is a built-in HTTP server, so no separate web server is required to run the app.",
+    "Supports MVC, Razor Pages, minimal APIs and Blazor in the same framework."
+  ],
+  "limitations": [
+    "Much of the surrounding tooling and documentation assumes the Microsoft ecosystem (Visual Studio, Azure, SQL Server), though alternatives exist.",
+    "Migration of older ASP.NET (System.Web) applications to ASP.NET Core requires porting, because the framework is a redesign.",
+    "Blazor WebAssembly raises download size and browser support questions compared with plain server-rendered pages.",
+    "Each .NET release has a support lifecycle, so applications must be upgraded on a schedule."
+  ],
+  "alternatives": [
+    "dotnet-enterprise",
+    "java-enterprise",
+    "django",
+    "ruby-on-rails"
+  ],
+  "use_cases": [
+    "Business web applications and APIs",
+    "Web front ends rendered by Razor Pages",
+    "Interactive UIs written in C# with Blazor",
+    "Services deployed on Windows or Linux hosts"
+  ],
+  "sources": [
+    {
+      "title": "ASP.NET Core - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/ASP.NET_Core",
+      "kind": "wikipedia",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Introduction to ASP.NET Core (Microsoft Learn)",
+      "url": "https://learn.microsoft.com/en-us/aspnet/core/introduction-to-aspnet-core",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Kestrel web server in ASP.NET Core (Microsoft Learn)",
+      "url": "https://learn.microsoft.com/en-us/aspnet/core/fundamentals/servers/kestrel",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    }
+  ],
+  "uncertain": [
+    "Which databases Entity Framework Core has providers for was not verified; PostgreSQL and SQLite are listed as examples only.",
+    "The exact release date of ASP.NET Core 1.0 was not read from a source here.",
+    "Blazor download-size remark is general knowledge and not sourced.",
+    "The original ASP.NET (pre-Core) first release date was not verified."
+  ],
+  "slug": "aspnet"
+}

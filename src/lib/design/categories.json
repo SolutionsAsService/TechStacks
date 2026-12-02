@@ -1,0 +1,13 @@
+{
+ "languages": "#E6ABEE",
+ "frontend": "#0EA9F9",
+ "backend": "#22E517",
+ "databases": "#FEA633",
+ "infrastructure": "#7FF3FF",
+ "networking": "#0DFABD",
+ "security": "#E76F6D",
+ "devops": "#B6C013",
+ "ai": "#FF6BFC",
+ "os": "#80888A",
+ "distributed": "#6E78FD"
+}

@@ -1,0 +1,171 @@
+{
+  "name": "MEVN",
+  "kind": "classic",
+  "era": "2010s onward (a variation on MEAN; exact dates not verified)",
+  "summary": "MEVN is MongoDB, Express, Vue and Node.js: the MEAN stack with Vue in place of Angular as the front-end framework.",
+  "description": "MEVN is a variation of the MEAN stack. Wikipedia notes that a variation known as MERN replaces Angular with a React front end, and another named MEVN uses Vue. Here the front end is Vue; MongoDB, Express and Node.js play the same roles as in MEAN. As in MEAN, everything is JavaScript, data moves as JSON, and there is no operating system layer in the acronym. The names are informal and no single organization defines them.",
+  "architecture": "A Vue application runs in the browser (built with a bundler or build tool and served as static files) and calls a JSON API. The API is an Express application on Node.js that reads and writes MongoDB. The only structural difference from MEAN is the client library, which brings its own routing, state and build conventions.",
+  "layers": [
+    {
+      "layer": "Presentation",
+      "technologies": [
+        "vue"
+      ],
+      "others": [
+        "Client build tooling such as a bundler"
+      ]
+    },
+    {
+      "layer": "Application",
+      "technologies": [
+        "express",
+        "nodejs"
+      ],
+      "others": []
+    },
+    {
+      "layer": "Data",
+      "technologies": [
+        "mongodb"
+      ],
+      "others": []
+    },
+    {
+      "layer": "Reverse proxy (common addition)",
+      "technologies": [
+        "nginx"
+      ],
+      "others": []
+    }
+  ],
+  "components": [
+    {
+      "technology": "vue",
+      "role": "Front-end Vue application in the browser that renders views and calls the API."
+    },
+    {
+      "technology": "express",
+      "role": "HTTP routing and middleware for the JSON API."
+    },
+    {
+      "technology": "nodejs",
+      "role": "JavaScript runtime for the server."
+    },
+    {
+      "technology": "mongodb",
+      "role": "Document database storing JSON-like BSON documents."
+    }
+  ],
+  "request_lifecycle": [
+    "The browser downloads the built Vue application as static HTML, JavaScript and CSS.",
+    "The client code sends a JSON request to an Express route.",
+    "Express applies middleware (parsing, authentication, validation) and runs the route handler on Node.js.",
+    "The handler reads or writes MongoDB documents and returns a JSON response.",
+    "Vue updates its component state and re-renders the affected view."
+  ],
+  "data_flow": [
+    "Documents in MongoDB reach Node.js as JavaScript objects and leave as JSON.",
+    "The client holds the data in component or store state and renders it.",
+    "Edits go back as JSON requests, are validated in Express and persisted to MongoDB."
+  ],
+  "deployment": {
+    "summary": "Typically a Node.js server delivers the API and the built client files, with MongoDB hosted separately and an optional reverse proxy in front.",
+    "nodes": [
+      {
+        "id": "browser",
+        "label": "Browser running Vue",
+        "technologies": [
+          "vue"
+        ]
+      },
+      {
+        "id": "proxy",
+        "label": "Reverse proxy",
+        "technologies": [
+          "nginx"
+        ]
+      },
+      {
+        "id": "app",
+        "label": "Node.js application server",
+        "technologies": [
+          "nodejs",
+          "express"
+        ]
+      },
+      {
+        "id": "db",
+        "label": "MongoDB",
+        "technologies": [
+          "mongodb"
+        ]
+      }
+    ],
+    "links": [
+      {
+        "from": "browser",
+        "to": "proxy",
+        "label": "HTTPS"
+      },
+      {
+        "from": "proxy",
+        "to": "app",
+        "label": "HTTP proxying"
+      },
+      {
+        "from": "app",
+        "to": "db",
+        "label": "MongoDB wire protocol"
+      }
+    ]
+  },
+  "advantages": [
+    "One language and JSON-shaped data from browser to database.",
+    "Vue is chosen independently of the back end, so the client can change without touching the API.",
+    "Express and MongoDB are lightweight and need little ceremony to start.",
+    "Large community of tutorials, though quality varies (community convention, not documented here)."
+  ],
+  "limitations": [
+    "The name is informal; each project chooses its own libraries for routing, state, validation and authentication.",
+    "Client-side rendering needs additional work for first-load speed and search indexing.",
+    "MongoDB leaves relational integrity to application code.",
+    "Licenses of the parts should be checked individually."
+  ],
+  "alternatives": [
+    "mean",
+    "mern",
+    "lamp",
+    "django"
+  ],
+  "use_cases": [
+    "Single-page applications with a JSON API",
+    "Prototypes and teams that share JavaScript skills",
+    "Dashboards and admin tools",
+    "Apps whose records are document-shaped"
+  ],
+  "sources": [
+    {
+      "title": "MEAN (solution stack) - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/MEAN_(solution_stack)",
+      "kind": "wikipedia",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Express",
+      "url": "https://expressjs.com/",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Node.js",
+      "url": "https://nodejs.org/",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    }
+  ],
+  "uncertain": [
+    "The date each variation first appeared was not verified.",
+    "The popularity of the variation was not measured; no usage claim is made."
+  ],
+  "slug": "mevn"
+}

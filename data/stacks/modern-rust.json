@@ -1,0 +1,225 @@
+{
+  "slug": "modern-rust",
+  "name": "Modern Rust web stack",
+  "kind": "modern",
+  "era": "2020s (async Rust web services on Tokio, Hyper and Tower)",
+  "summary": "Rust services built on the Tokio async runtime, the Hyper HTTP implementation and the Axum framework, with Tower middleware, SQLx or another database crate, Serde, and tracing.",
+  "description": "Rust has no single official web stack. A widely documented combination centres on Tokio, which describes itself as a runtime for writing reliable asynchronous applications in Rust, and Axum, whose README calls it an HTTP routing and request-handling library focused on ergonomics and modularity. Axum is built on Hyper and does not define its own middleware system; it uses tower::Service, so timeouts, tracing, compression and authorization come from the Tower and tower-http crates and can be shared with other Hyper or tonic applications. SQLx is an async SQL toolkit written in Rust, Serde handles serialization and tracing handles structured diagnostics. This entry describes that combination as a convention; teams also use other frameworks and runtimes.",
+  "architecture": "A service is a Cargo workspace or crate whose main function starts a Tokio runtime, builds an Axum Router with routes, shared state and Tower layers, and serves it with Hyper over a TCP listener. Handlers are async functions whose arguments are extractors that parse the request (path, query, JSON) and whose return values implement a response trait. Shared resources such as a database pool are passed as state. Tower layers wrap the router for cross-cutting concerns. The result compiles to a native binary with no garbage collector, usually packaged in a container.",
+  "layers": [
+    {
+      "layer": "Language and toolchain",
+      "technologies": [
+        "rust"
+      ],
+      "others": [
+        "Cargo",
+        "Serde (serialization)"
+      ]
+    },
+    {
+      "layer": "Async runtime and HTTP",
+      "technologies": [
+        "axum",
+        "http",
+        "http2"
+      ],
+      "others": [
+        "Tokio",
+        "Hyper",
+        "Tower and tower-http (middleware)"
+      ]
+    },
+    {
+      "layer": "Data access",
+      "technologies": [
+        "postgresql",
+        "sqlite",
+        "redis"
+      ],
+      "others": [
+        "SQLx (async SQL toolkit)"
+      ]
+    },
+    {
+      "layer": "Observability",
+      "technologies": [
+        "opentelemetry",
+        "prometheus"
+      ],
+      "others": [
+        "tracing crate"
+      ]
+    },
+    {
+      "layer": "Packaging and edge",
+      "technologies": [
+        "docker",
+        "caddy",
+        "nginx",
+        "kubernetes"
+      ],
+      "others": []
+    }
+  ],
+  "components": [
+    {
+      "technology": "rust",
+      "role": "The systems language that gives the service memory safety without a garbage collector and compiles to a native binary."
+    },
+    {
+      "technology": "axum",
+      "role": "The routing and request-handling library: extractors, handlers and routers, built to compose with Tower middleware."
+    },
+    {
+      "technology": "postgresql",
+      "role": "A typical relational database for the service, reached through an async driver such as SQLx (a convention)."
+    },
+    {
+      "technology": "opentelemetry",
+      "role": "An optional standard for exporting traces and metrics from the service."
+    },
+    {
+      "technology": "docker",
+      "role": "Packages the compiled binary into a container image."
+    }
+  ],
+  "request_lifecycle": [
+    "A client sends an HTTPS request to a reverse proxy or load balancer, which forwards plain HTTP to the Rust service.",
+    "Hyper, driven by the Tokio runtime, accepts the connection and parses the HTTP request; the Axum router selects the handler for the method and path.",
+    "Tower layers on the router run first, for example timeouts, tracing and compression, because Axum uses tower::Service for middleware.",
+    "The handler's extractors parse path, query and JSON body into typed values; the handler awaits a query on the connection pool and returns a value converted into a response.",
+    "Spans and events from the tracing crate are emitted for the request and can be exported to a collector."
+  ],
+  "data_flow": [
+    "Request bytes flow through Hyper into extractors, where Serde deserializes JSON into Rust structs and failures become error responses.",
+    "Application state, such as the database pool, is shared across handlers and cloned cheaply into each request.",
+    "Query results flow from the database driver into structs that Serde serializes back to JSON.",
+    "Diagnostic data flows out as structured tracing events and, if configured, as OpenTelemetry exports."
+  ],
+  "deployment": {
+    "summary": "A Rust service compiles to a native binary that is commonly placed in a minimal container image and run behind a reverse proxy, with the database and observability systems as separate services.",
+    "nodes": [
+      {
+        "id": "client",
+        "label": "Client",
+        "technologies": []
+      },
+      {
+        "id": "edge-proxy",
+        "label": "Reverse proxy or load balancer",
+        "technologies": [
+          "caddy",
+          "nginx"
+        ]
+      },
+      {
+        "id": "rust-service",
+        "label": "Rust service container",
+        "technologies": [
+          "rust",
+          "axum",
+          "docker"
+        ]
+      },
+      {
+        "id": "database",
+        "label": "PostgreSQL",
+        "technologies": [
+          "postgresql"
+        ]
+      },
+      {
+        "id": "telemetry",
+        "label": "Telemetry backend",
+        "technologies": [
+          "opentelemetry",
+          "prometheus"
+        ]
+      }
+    ],
+    "links": [
+      {
+        "from": "client",
+        "to": "edge-proxy",
+        "label": "HTTPS"
+      },
+      {
+        "from": "edge-proxy",
+        "to": "rust-service",
+        "label": "HTTP"
+      },
+      {
+        "from": "rust-service",
+        "to": "database",
+        "label": "SQL"
+      },
+      {
+        "from": "rust-service",
+        "to": "telemetry",
+        "label": "traces and metrics"
+      }
+    ]
+  },
+  "advantages": [
+    "Memory safety is enforced at compile time without a garbage collector, and the service compiles to one native binary.",
+    "Extractors and typed handlers move input parsing into signatures, so malformed requests are rejected before handler logic runs.",
+    "Axum reuses Tower's middleware, so timeouts, tracing and compression are shared with Hyper and tonic code.",
+    "The compiler checks a large class of concurrency and lifetime mistakes before the service runs."
+  ],
+  "limitations": [
+    "Compile times and the learning curve for ownership, lifetimes and async are higher than for most languages used for web back ends.",
+    "The web ecosystem is younger and more fragmented; frameworks, runtimes and middleware crates change between releases, and Axum's README notes that the main branch carries breaking changes ahead of the next release.",
+    "Async Rust adds its own complexity, such as functions that are not cancel-safe or futures that must be Send.",
+    "Fewer batteries are included than in full-stack frameworks, so authentication, migrations and admin tooling are assembled by hand."
+  ],
+  "alternatives": [
+    "modern-go",
+    "fastapi-stack",
+    "cloud-native-java",
+    "aspnet"
+  ],
+  "use_cases": [
+    "High-throughput or latency-sensitive HTTP and gRPC services",
+    "Services where memory safety and a small runtime footprint matter",
+    "Components shared with other Rust code such as libraries or command-line tools",
+    "WebAssembly-adjacent and systems-level back ends"
+  ],
+  "sources": [
+    {
+      "title": "axum README",
+      "url": "https://raw.githubusercontent.com/tokio-rs/axum/main/axum/README.md",
+      "kind": "repository",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Tokio README",
+      "url": "https://raw.githubusercontent.com/tokio-rs/tokio/master/README.md",
+      "kind": "repository",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "SQLx README",
+      "url": "https://raw.githubusercontent.com/launchbadge/sqlx/main/README.md",
+      "kind": "repository",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "crates.io: axum",
+      "url": "https://crates.io/api/v1/crates/axum",
+      "kind": "other",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "crates.io: tokio",
+      "url": "https://crates.io/api/v1/crates/tokio",
+      "kind": "other",
+      "accessed": "2026-12-02"
+    }
+  ],
+  "uncertain": [
+    "Axum being built on Hyper and Tokio is stated from its README and general knowledge; the README text fetched names Hyper and tower explicitly.",
+    "Serde and the tracing crate are named from general knowledge as the usual serialization and diagnostics crates; the registry shows both are current but their role was not read from their docs here.",
+    "No adoption or benchmark claims are made; current crate versions were read from crates.io but are not stated here."
+  ]
+}

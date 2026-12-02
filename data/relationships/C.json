@@ -1,0 +1,650 @@
+[
+  {
+    "source": "nodejs",
+    "target": "javascript",
+    "type": "IMPLEMENTS",
+    "description": "Node.js is a runtime that executes JavaScript programs outside a browser, using the V8 engine.",
+    "requirement": "conceptual",
+    "evidence": "https://nodejs.org/en/about",
+    "confidence": "documented"
+  },
+  {
+    "source": "nodejs",
+    "target": "npm",
+    "type": "INTEGRATES_WITH",
+    "description": "npm is the default package manager for Node.js and is included in its installers, though Node.js itself runs without it.",
+    "requirement": "common-combination",
+    "evidence": "https://en.wikipedia.org/wiki/Npm",
+    "confidence": "documented"
+  },
+  {
+    "source": "nodejs",
+    "target": "c",
+    "type": "BUILT_WITH",
+    "description": "Node.js is implemented in C++ and C with JavaScript parts, on top of the V8 engine; its list of languages includes C and C++.",
+    "requirement": "conceptual",
+    "evidence": "https://en.wikipedia.org/wiki/Node.js",
+    "confidence": "documented"
+  },
+  {
+    "source": "nodejs",
+    "target": "cpp",
+    "type": "BUILT_WITH",
+    "description": "The runtime core is written mostly in C++ around V8, with JavaScript for parts of the standard library.",
+    "requirement": "conceptual",
+    "evidence": "https://en.wikipedia.org/wiki/Node.js",
+    "confidence": "documented"
+  },
+  {
+    "source": "nodejs",
+    "target": "deno",
+    "type": "ALTERNATIVE_TO",
+    "description": "Both run server-side JavaScript; Deno differs by granting no access to files, network or environment unless permitted.",
+    "requirement": "conceptual",
+    "evidence": "https://docs.deno.com/runtime/fundamentals/security/",
+    "confidence": "conceptual"
+  },
+  {
+    "source": "nodejs",
+    "target": "bun",
+    "type": "ALTERNATIVE_TO",
+    "description": "Bun describes itself as a drop-in replacement for Node.js, built on JavaScriptCore instead of V8.",
+    "requirement": "conceptual",
+    "evidence": "https://bun.sh/docs",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "deno",
+    "target": "rust",
+    "type": "BUILT_WITH",
+    "description": "Deno is built on V8 and the Rust programming language, with Rust forming its native core.",
+    "requirement": "conceptual",
+    "evidence": "https://en.wikipedia.org/wiki/Deno_(software)",
+    "confidence": "documented"
+  },
+  {
+    "source": "deno",
+    "target": "typescript",
+    "type": "INTEGRATES_WITH",
+    "description": "Deno runs .ts files directly with no separate compile step, though it removes types without checking them.",
+    "requirement": "common-combination",
+    "evidence": "https://docs.deno.com/runtime/",
+    "confidence": "verified"
+  },
+  {
+    "source": "deno",
+    "target": "nodejs",
+    "type": "COMPATIBLE_WITH",
+    "description": "Deno can run projects with package.json and node_modules and import npm packages, as a documented compatibility feature.",
+    "requirement": "optional",
+    "evidence": "https://docs.deno.com/runtime/",
+    "confidence": "verified"
+  },
+  {
+    "source": "deno",
+    "target": "npm",
+    "type": "INTEGRATES_WITH",
+    "description": "Deno can import packages from the npm registry using npm: specifiers; it has its own install commands and does not require npm.",
+    "requirement": "optional",
+    "evidence": "https://docs.deno.com/runtime/",
+    "confidence": "verified"
+  },
+  {
+    "source": "bun",
+    "target": "nodejs",
+    "type": "COMPATIBLE_WITH",
+    "description": "Bun aims for compatibility with Node.js globals and built-in modules so that many Node.js projects run with few changes.",
+    "requirement": "optional",
+    "evidence": "https://bun.sh/docs",
+    "confidence": "verified"
+  },
+  {
+    "source": "bun",
+    "target": "typescript",
+    "type": "INTEGRATES_WITH",
+    "description": "Bun runs .ts and .tsx files directly through a built-in transpiler, without checking types.",
+    "requirement": "common-combination",
+    "evidence": "https://bun.sh/docs",
+    "confidence": "verified"
+  },
+  {
+    "source": "bun",
+    "target": "npm",
+    "type": "COMPATIBLE_WITH",
+    "description": "bun install is a Node.js-compatible package manager that reads package.json and installs from npm-compatible registries.",
+    "requirement": "optional",
+    "evidence": "https://bun.sh/docs",
+    "confidence": "verified"
+  },
+  {
+    "source": "bun",
+    "target": "esbuild",
+    "type": "ALTERNATIVE_TO",
+    "description": "bun build is a native bundler benchmarked by its docs against esbuild; either can bundle JavaScript and TypeScript.",
+    "requirement": "conceptual",
+    "evidence": "https://bun.sh/docs/bundler",
+    "confidence": "documented"
+  },
+  {
+    "source": "npm",
+    "target": "nodejs",
+    "type": "RUNS_ON",
+    "description": "The npm client is a Node.js program, and it ships alongside Node.js installers.",
+    "requirement": "required",
+    "evidence": "https://docs.npmjs.com/about-npm",
+    "confidence": "verified"
+  },
+  {
+    "source": "npm",
+    "target": "pnpm",
+    "type": "ALTERNATIVE_TO",
+    "description": "Both install packages from the same registry, with pnpm using a shared store and non-flat node_modules instead of per-project copies.",
+    "requirement": "conceptual",
+    "evidence": "https://pnpm.io/motivation",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "npm",
+    "target": "yarn",
+    "type": "ALTERNATIVE_TO",
+    "description": "Both install packages from the npm registry using package.json; Yarn adds Plug'n'Play and plugin features.",
+    "requirement": "conceptual",
+    "evidence": "https://yarnpkg.com/",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "pnpm",
+    "target": "nodejs",
+    "type": "RUNS_ON",
+    "description": "pnpm is a Node.js-based command-line tool and arranges node_modules in a way meant to work with Node.js resolution.",
+    "requirement": "required",
+    "evidence": "https://pnpm.io/motivation",
+    "confidence": "documented"
+  },
+  {
+    "source": "pnpm",
+    "target": "npm",
+    "type": "COMPATIBLE_WITH",
+    "description": "pnpm installs packages published to the npm registry and reads package.json, but uses a different layout and lockfile.",
+    "requirement": "optional",
+    "evidence": "https://pnpm.io/motivation",
+    "confidence": "verified"
+  },
+  {
+    "source": "pnpm",
+    "target": "turborepo",
+    "type": "INTEGRATES_WITH",
+    "description": "pnpm workspaces are one of the package-manager setups Turborepo runs tasks across.",
+    "requirement": "common-combination",
+    "evidence": "https://turborepo.dev/docs",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "yarn",
+    "target": "nodejs",
+    "type": "RUNS_ON",
+    "description": "Yarn is a Node.js-based tool; its Plug'n'Play loader is a CommonJS file that Node.js uses to resolve packages.",
+    "requirement": "required",
+    "evidence": "https://yarnpkg.com/features/pnp",
+    "confidence": "documented"
+  },
+  {
+    "source": "yarn",
+    "target": "pnpm",
+    "type": "ALTERNATIVE_TO",
+    "description": "The Yarn docs compare Plug'n'Play with pnpm-style symlink installs, which Yarn can also produce; both install from the npm registry.",
+    "requirement": "conceptual",
+    "evidence": "https://yarnpkg.com/features/pnp",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "yarn",
+    "target": "turborepo",
+    "type": "INTEGRATES_WITH",
+    "description": "Turborepo's installation guide supports Yarn workspaces, using yarn dlx create-turbo to scaffold a project.",
+    "requirement": "common-combination",
+    "evidence": "https://turborepo.dev/docs/getting-started/installation",
+    "confidence": "verified"
+  },
+  {
+    "source": "yarn",
+    "target": "npm",
+    "type": "COMPATIBLE_WITH",
+    "description": "Yarn installs packages from the npm registry and uses package.json manifests.",
+    "requirement": "optional",
+    "evidence": "https://yarnpkg.com/",
+    "confidence": "verified"
+  },
+  {
+    "source": "vite",
+    "target": "rollup",
+    "type": "BUNDLES_WITH",
+    "description": "Before Vite 8, production builds used Rollup, and the Vite plugin API is based on Rollup conventions.",
+    "requirement": "historical",
+    "evidence": "https://vite.dev/guide/why",
+    "confidence": "verified"
+  },
+  {
+    "source": "vite",
+    "target": "esbuild",
+    "type": "BUNDLES_WITH",
+    "description": "Vite originally used esbuild for fast compilation during development, which the docs say is now replaced by one Rust-based pipeline.",
+    "requirement": "historical",
+    "evidence": "https://vite.dev/guide/why",
+    "confidence": "verified"
+  },
+  {
+    "source": "vite",
+    "target": "nodejs",
+    "type": "RUNS_ON",
+    "description": "Vite requires Node.js 20.19+ or 22.12+ according to the getting-started guide.",
+    "requirement": "required",
+    "evidence": "https://vite.dev/guide/",
+    "confidence": "verified"
+  },
+  {
+    "source": "vite",
+    "target": "sveltekit",
+    "type": "INTEGRATES_WITH",
+    "description": "The Vite documentation lists SvelteKit among the frameworks that chose Vite as their foundation.",
+    "requirement": "common-combination",
+    "evidence": "https://vite.dev/guide/why",
+    "confidence": "verified"
+  },
+  {
+    "source": "vite",
+    "target": "nuxt",
+    "type": "INTEGRATES_WITH",
+    "description": "The Vite documentation lists Nuxt among the frameworks that adopted Vite as their build layer.",
+    "requirement": "common-combination",
+    "evidence": "https://vite.dev/guide/why",
+    "confidence": "verified"
+  },
+  {
+    "source": "vite",
+    "target": "astro",
+    "type": "INTEGRATES_WITH",
+    "description": "The Vite documentation lists Astro among the frameworks that chose Vite as their foundation.",
+    "requirement": "common-combination",
+    "evidence": "https://vite.dev/guide/why",
+    "confidence": "verified"
+  },
+  {
+    "source": "vite",
+    "target": "webpack",
+    "type": "ALTERNATIVE_TO",
+    "description": "Both are front-end build tools; Vite serves modules on demand in development, while webpack bundles the graph first.",
+    "requirement": "conceptual",
+    "evidence": "https://vite.dev/guide/why",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "webpack",
+    "target": "nodejs",
+    "type": "RUNS_ON",
+    "description": "The webpack docs state that webpack runs on Node.js.",
+    "requirement": "required",
+    "evidence": "https://webpack.js.org/concepts/why-webpack/",
+    "confidence": "verified"
+  },
+  {
+    "source": "webpack",
+    "target": "babel",
+    "type": "INTEGRATES_WITH",
+    "description": "Babel is used with webpack as a loader (babel-loader) to transform syntax; webpack does not require it.",
+    "requirement": "optional",
+    "evidence": "https://webpack.js.org/configuration/",
+    "confidence": "documented"
+  },
+  {
+    "source": "webpack",
+    "target": "swc",
+    "type": "INTEGRATES_WITH",
+    "description": "The SWC site documents usage inside webpack and Rspack through swc-loader.",
+    "requirement": "optional",
+    "evidence": "https://swc.rs/",
+    "confidence": "verified"
+  },
+  {
+    "source": "webpack",
+    "target": "turbopack",
+    "type": "ALTERNATIVE_TO",
+    "description": "Next.js can use Turbopack or webpack as its bundler; the docs say Turbopack is the default and webpack is chosen by flag.",
+    "requirement": "conceptual",
+    "evidence": "https://nextjs.org/docs/app/api-reference/turbopack",
+    "confidence": "verified"
+  },
+  {
+    "source": "webpack",
+    "target": "rollup",
+    "type": "ALTERNATIVE_TO",
+    "description": "Both bundle JavaScript module graphs; Rollup is oriented to ES modules and library output, webpack to applications and loaders.",
+    "requirement": "conceptual",
+    "evidence": "https://rollupjs.org/introduction/",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "rollup",
+    "target": "javascript",
+    "type": "COMPILES_TO",
+    "description": "Rollup takes code written with ES module syntax and compiles it into bundles in formats such as CommonJS, AMD, UMD or IIFE.",
+    "requirement": "conceptual",
+    "evidence": "https://rollupjs.org/introduction/",
+    "confidence": "verified"
+  },
+  {
+    "source": "rollup",
+    "target": "esbuild",
+    "type": "ALTERNATIVE_TO",
+    "description": "Both bundle JavaScript; esbuild is native code and faster, Rollup has a richer plugin ecosystem.",
+    "requirement": "conceptual",
+    "evidence": "https://esbuild.github.io/",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "rollup",
+    "target": "nodejs",
+    "type": "RUNS_ON",
+    "description": "Rollup is installed from npm and run as a Node.js command-line tool or API; its docs show an npm install.",
+    "requirement": "required",
+    "evidence": "https://rollupjs.org/introduction/",
+    "confidence": "documented"
+  },
+  {
+    "source": "esbuild",
+    "target": "go",
+    "type": "BUILT_WITH",
+    "description": "The esbuild FAQ says it is written in Go and compiled to native code.",
+    "requirement": "required",
+    "evidence": "https://esbuild.github.io/faq/",
+    "confidence": "verified"
+  },
+  {
+    "source": "esbuild",
+    "target": "javascript",
+    "type": "TRANSPILES_TO",
+    "description": "esbuild parses TypeScript and JSX and emits JavaScript by discarding type annotations and converting syntax, with no type checking.",
+    "requirement": "conceptual",
+    "evidence": "https://esbuild.github.io/content-types/",
+    "confidence": "verified"
+  },
+  {
+    "source": "esbuild",
+    "target": "typescript",
+    "type": "INTEGRATES_WITH",
+    "description": "esbuild understands TypeScript syntax, but its docs say to run tsc --noEmit separately to check types.",
+    "requirement": "common-combination",
+    "evidence": "https://esbuild.github.io/content-types/",
+    "confidence": "verified"
+  },
+  {
+    "source": "turbopack",
+    "target": "rust",
+    "type": "BUILT_WITH",
+    "description": "The Next.js documentation says Turbopack is written in Rust.",
+    "requirement": "required",
+    "evidence": "https://nextjs.org/docs/app/api-reference/turbopack",
+    "confidence": "verified"
+  },
+  {
+    "source": "turbopack",
+    "target": "nextjs",
+    "type": "INTEGRATES_WITH",
+    "description": "Turbopack is built into Next.js and is its default bundler, selected with no configuration.",
+    "requirement": "common-combination",
+    "evidence": "https://nextjs.org/docs/app/api-reference/turbopack",
+    "confidence": "verified"
+  },
+  {
+    "source": "turbopack",
+    "target": "swc",
+    "type": "INTEGRATES_WITH",
+    "description": "The Next.js docs mention SWC bindings in the platform notes: WASM bindings support SWC compilation and minification but not Turbopack.",
+    "requirement": "common-combination",
+    "evidence": "https://nextjs.org/docs/app/api-reference/turbopack",
+    "confidence": "documented"
+  },
+  {
+    "source": "swc",
+    "target": "rust",
+    "type": "BUILT_WITH",
+    "description": "The SWC README says it is a TypeScript and JavaScript compiler written in Rust.",
+    "requirement": "required",
+    "evidence": "https://raw.githubusercontent.com/swc-project/swc/main/README.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "swc",
+    "target": "babel",
+    "type": "ALTERNATIVE_TO",
+    "description": "SWC is presented as a faster tool for the same compile job as Babel, converting modern syntax for older targets.",
+    "requirement": "conceptual",
+    "evidence": "https://swc.rs/",
+    "confidence": "documented"
+  },
+  {
+    "source": "swc",
+    "target": "javascript",
+    "type": "TRANSPILES_TO",
+    "description": "SWC compiles modern JavaScript and TypeScript files to JavaScript that all major browsers support.",
+    "requirement": "conceptual",
+    "evidence": "https://swc.rs/",
+    "confidence": "verified"
+  },
+  {
+    "source": "swc",
+    "target": "typescript",
+    "type": "INTEGRATES_WITH",
+    "description": "SWC parses TypeScript when .swcrc sets jsc.parser.syntax to typescript, and does not itself check types.",
+    "requirement": "common-combination",
+    "evidence": "https://swc.rs/docs/configuration/swcrc",
+    "confidence": "documented"
+  },
+  {
+    "source": "babel",
+    "target": "javascript",
+    "type": "TRANSPILES_TO",
+    "description": "Babel converts ECMAScript 2015+ code into backwards-compatible JavaScript for current and older environments.",
+    "requirement": "conceptual",
+    "evidence": "https://babeljs.io/docs/",
+    "confidence": "verified"
+  },
+  {
+    "source": "babel",
+    "target": "typescript",
+    "type": "INTEGRATES_WITH",
+    "description": "Babel can strip TypeScript type annotations with a preset but does not type check; TypeScript must still do that.",
+    "requirement": "optional",
+    "evidence": "https://babeljs.io/docs/",
+    "confidence": "verified"
+  },
+  {
+    "source": "babel",
+    "target": "react",
+    "type": "INTEGRATES_WITH",
+    "description": "Babel can convert JSX through its React preset; React itself does not require Babel.",
+    "requirement": "optional",
+    "evidence": "https://babeljs.io/docs/",
+    "confidence": "verified"
+  },
+  {
+    "source": "turborepo",
+    "target": "npm",
+    "type": "INTEGRATES_WITH",
+    "description": "Turborepo can be set up with npm, and also with pnpm, Yarn or Bun; it uses the workspaces the package manager provides.",
+    "requirement": "optional",
+    "evidence": "https://turborepo.dev/docs/getting-started/installation",
+    "confidence": "verified"
+  },
+  {
+    "source": "turborepo",
+    "target": "pnpm",
+    "type": "INTEGRATES_WITH",
+    "description": "The Turborepo installation guide lists pnpm first among the package managers it works with.",
+    "requirement": "common-combination",
+    "evidence": "https://turborepo.dev/docs/getting-started/installation",
+    "confidence": "verified"
+  },
+  {
+    "source": "turborepo",
+    "target": "yarn",
+    "type": "INTEGRATES_WITH",
+    "description": "The Turborepo installation guide shows yarn dlx create-turbo as a supported way to start a project.",
+    "requirement": "optional",
+    "evidence": "https://turborepo.dev/docs/getting-started/installation",
+    "confidence": "verified"
+  },
+  {
+    "source": "turborepo",
+    "target": "nx",
+    "type": "ALTERNATIVE_TO",
+    "description": "Both are build systems for monorepos that order tasks, cache their results and share the cache; Nx adds plugins and a project graph.",
+    "requirement": "conceptual",
+    "evidence": "https://nx.dev/getting-started/intro",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "turborepo",
+    "target": "nextjs",
+    "type": "INTEGRATES_WITH",
+    "description": "Turborepo's configuration reference uses Next.js build outputs (.next) in its examples; it does not require the framework.",
+    "requirement": "optional",
+    "evidence": "https://turborepo.dev/docs/reference/configuration",
+    "confidence": "documented"
+  },
+  {
+    "source": "nx",
+    "target": "rust",
+    "type": "BUILT_WITH",
+    "description": "The Nx README says it is built with Rust for performance and extensible via TypeScript.",
+    "requirement": "required",
+    "evidence": "https://raw.githubusercontent.com/nrwl/nx/master/README.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "nx",
+    "target": "vite",
+    "type": "INTEGRATES_WITH",
+    "description": "The Nx docs navigation lists a Vite plugin among its build-tool integrations.",
+    "requirement": "optional",
+    "evidence": "https://nx.dev/getting-started/intro",
+    "confidence": "documented"
+  },
+  {
+    "source": "nx",
+    "target": "webpack",
+    "type": "INTEGRATES_WITH",
+    "description": "The Nx docs navigation lists a webpack plugin among its build-tool integrations.",
+    "requirement": "optional",
+    "evidence": "https://nx.dev/getting-started/intro",
+    "confidence": "documented"
+  },
+  {
+    "source": "nx",
+    "target": "eslint",
+    "type": "INTEGRATES_WITH",
+    "description": "The Nx docs navigation lists an ESLint plugin so lint tasks can be inferred and cached.",
+    "requirement": "optional",
+    "evidence": "https://nx.dev/getting-started/intro",
+    "confidence": "documented"
+  },
+  {
+    "source": "nx",
+    "target": "nodejs",
+    "type": "RUNS_ON",
+    "description": "Nx is installed from npm and run through Node.js; its install guide shows npm add --global nx.",
+    "requirement": "required",
+    "evidence": "https://nx.dev/getting-started/installation",
+    "confidence": "documented"
+  },
+  {
+    "source": "eslint",
+    "target": "nodejs",
+    "type": "RUNS_ON",
+    "description": "The ESLint getting-started page requires a recent Node.js release (^20.19.0, ^22.13.0 or >=24).",
+    "requirement": "required",
+    "evidence": "https://eslint.org/docs/latest/use/getting-started",
+    "confidence": "verified"
+  },
+  {
+    "source": "eslint",
+    "target": "javascript",
+    "type": "INTEGRATES_WITH",
+    "description": "ESLint statically analyses ECMAScript and JavaScript code to find problems and enforce consistency.",
+    "requirement": "conceptual",
+    "evidence": "https://eslint.org/docs/latest/use/getting-started",
+    "confidence": "verified"
+  },
+  {
+    "source": "eslint",
+    "target": "prettier",
+    "type": "INTEGRATES_WITH",
+    "description": "Prettier's docs describe turning off conflicting ESLint rules with eslint-config-prettier so that both tools can run together.",
+    "requirement": "common-combination",
+    "evidence": "https://prettier.io/docs/integrating-with-linters",
+    "confidence": "verified"
+  },
+  {
+    "source": "eslint",
+    "target": "biome",
+    "type": "ALTERNATIVE_TO",
+    "description": "Biome ships a linter that includes rules from ESLint and TypeScript ESLint, so it can replace ESLint for many projects.",
+    "requirement": "conceptual",
+    "evidence": "https://biomejs.dev/",
+    "confidence": "verified"
+  },
+  {
+    "source": "biome",
+    "target": "prettier",
+    "type": "ALTERNATIVE_TO",
+    "description": "Biome's formatter is stated to be 97 percent compatible with Prettier and can replace it.",
+    "requirement": "conceptual",
+    "evidence": "https://biomejs.dev/",
+    "confidence": "verified"
+  },
+  {
+    "source": "biome",
+    "target": "rust",
+    "type": "BUILT_WITH",
+    "description": "The Biome site says it is built with Rust and an architecture inspired by rust-analyzer.",
+    "requirement": "required",
+    "evidence": "https://biomejs.dev/",
+    "confidence": "verified"
+  },
+  {
+    "source": "biome",
+    "target": "typescript",
+    "type": "INTEGRATES_WITH",
+    "description": "Biome formats and lints TypeScript and TSX with first-class support, and its rules include ones from TypeScript ESLint.",
+    "requirement": "common-combination",
+    "evidence": "https://biomejs.dev/",
+    "confidence": "verified"
+  },
+  {
+    "source": "prettier",
+    "target": "biome",
+    "type": "ALTERNATIVE_TO",
+    "description": "Biome's formatter targets Prettier compatibility and can be used in place of it, so the two overlap for formatting.",
+    "requirement": "conceptual",
+    "evidence": "https://biomejs.dev/",
+    "confidence": "documented"
+  },
+  {
+    "source": "prettier",
+    "target": "nodejs",
+    "type": "RUNS_ON",
+    "description": "Prettier is installed from npm and run through Node.js; the install page uses a node command for creating the config file.",
+    "requirement": "required",
+    "evidence": "https://prettier.io/docs/install",
+    "confidence": "documented"
+  },
+  {
+    "source": "prettier",
+    "target": "javascript",
+    "type": "INTEGRATES_WITH",
+    "description": "Prettier reprints JavaScript source in one consistent style, along with other languages, without changing behaviour.",
+    "requirement": "conceptual",
+    "evidence": "https://prettier.io/docs/why-prettier",
+    "confidence": "documented"
+  }
+]

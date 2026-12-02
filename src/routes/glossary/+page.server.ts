@@ -1,0 +1,2 @@
+import { allGlossary, nameOf, allLessons } from '$lib/server/data';
+export const load = () => ({ terms: [...allGlossary].sort((a, b) => a.term.localeCompare(b.term)).map((g) => ({ ...g, techNames: g.technologies.map((t) => ({ slug: t, name: nameOf(t) })), seeAlso: g.see_also.map((s) => ({ slug: s, term: allGlossary.find((x) => x.slug === s)?.term ?? s })), lessonLinks: g.lessons.map((l) => ({ slug: l, title: allLessons.find((x) => x.slug === l)?.title ?? l })) })) });

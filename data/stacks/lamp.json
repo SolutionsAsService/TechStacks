@@ -1,0 +1,171 @@
+{
+  "name": "LAMP",
+  "kind": "classic",
+  "era": "late 1990s onward (the acronym dates from 1998; later years hedged)",
+  "summary": "LAMP is a bundle of free and open-source software for serving dynamic web sites: Linux, the Apache HTTP Server, MySQL and PHP (or Perl or Python).",
+  "description": "LAMP names four building blocks: Linux as the operating system, Apache as the web server, MySQL as the relational database and PHP, Perl or Python as the application language. The acronym was coined by Michael Kunze in a December 1998 issue of the German magazine Computertechnik to argue that a bundle of free software could replace expensive commercial packages. It is a pattern more than a product: the parts are separate projects that are interchangeable, and most Linux distributions package all of them. LAMP is the setting for many PHP applications such as WordPress and Drupal.",
+  "architecture": "A classic three-tier shape on one or a few machines. Apache accepts HTTP connections and either serves static files itself or hands PHP requests to a PHP interpreter (traditionally an Apache module, today often a separate process). The PHP code queries MySQL over a local socket or TCP, builds an HTML response and returns it through Apache to the browser. Each request normally starts from a clean PHP state; persistent state lives in the database and the file system.",
+  "layers": [
+    {
+      "layer": "Operating system",
+      "technologies": [
+        "linux-kernel"
+      ],
+      "others": [
+        "A Linux distribution that packages Apache, MySQL and PHP"
+      ]
+    },
+    {
+      "layer": "Web server",
+      "technologies": [
+        "apache-http-server"
+      ],
+      "others": [
+        "mod_php or a separate PHP process manager"
+      ]
+    },
+    {
+      "layer": "Application",
+      "technologies": [
+        "php"
+      ],
+      "others": [
+        "Perl or Python in place of PHP",
+        "WordPress and Drupal as applications"
+      ]
+    },
+    {
+      "layer": "Data",
+      "technologies": [
+        "mysql"
+      ],
+      "others": [
+        "MariaDB or PostgreSQL as substitutes"
+      ]
+    }
+  ],
+  "components": [
+    {
+      "technology": "linux-kernel",
+      "role": "Operating system layer: process, memory, file and network management on which the other three components run."
+    },
+    {
+      "technology": "apache-http-server",
+      "role": "Accepts HTTP requests, serves static files and passes dynamic requests to the PHP interpreter."
+    },
+    {
+      "technology": "php",
+      "role": "Runs the application code that builds each page, reads form input and talks to the database."
+    },
+    {
+      "technology": "mysql",
+      "role": "Stores the relational data (users, content, orders) that the PHP code queries with SQL."
+    },
+    {
+      "technology": "mariadb",
+      "role": "A community-developed fork of MySQL that is commonly installed in place of it under the same LAMP pattern."
+    }
+  ],
+  "request_lifecycle": [
+    "The browser resolves the host name and opens a TCP connection (with TLS for HTTPS) to the machine running Apache.",
+    "Apache parses the HTTP request, matches it to a virtual host and a file path, and serves it directly if it is a static file.",
+    "For a .php path Apache gives the request to the PHP interpreter, either in-process through a module or over FastCGI to a separate process.",
+    "The PHP script runs, opens a connection to MySQL, executes SQL statements and builds an HTML (or JSON) response from the results.",
+    "Apache sends the response back to the browser; the PHP request state is discarded, while database rows and uploaded files persist."
+  ],
+  "data_flow": [
+    "Form fields and query strings travel from the browser to PHP as request parameters.",
+    "PHP turns them into SQL statements and reads or writes rows in MySQL.",
+    "Rows come back to PHP as arrays or objects and are rendered into HTML templates.",
+    "Uploaded files and sessions are typically kept on the local disk or in the database, so they stay on the machine unless moved."
+  ],
+  "deployment": {
+    "summary": "The simplest deployment runs all four layers on one Linux server; larger sites move the database to its own host and put several web servers behind a load balancer.",
+    "nodes": [
+      {
+        "id": "browser",
+        "label": "Browser",
+        "technologies": []
+      },
+      {
+        "id": "web-host",
+        "label": "Linux web server host",
+        "technologies": [
+          "linux-kernel",
+          "apache-http-server",
+          "php"
+        ]
+      },
+      {
+        "id": "db-host",
+        "label": "Database host",
+        "technologies": [
+          "linux-kernel",
+          "mysql"
+        ]
+      }
+    ],
+    "links": [
+      {
+        "from": "browser",
+        "to": "web-host",
+        "label": "HTTP/HTTPS requests"
+      },
+      {
+        "from": "web-host",
+        "to": "db-host",
+        "label": "SQL over a local socket or TCP"
+      }
+    ]
+  },
+  "advantages": [
+    "All four components are free and open-source software and are packaged by most Linux distributions, so installation is routine.",
+    "Components are interchangeable: nginx, MariaDB, PostgreSQL, Perl or Python can replace a part without changing the pattern.",
+    "PHP request handling starts from a clean state, which keeps the programming model simple.",
+    "It hosts large existing applications such as WordPress and Drupal."
+  ],
+  "limitations": [
+    "The stack is a pattern, not a product; versions and configuration of each part are the operator's responsibility.",
+    "The classic one-process-per-request model ties scaling to adding web servers and database capacity, and shared state (sessions, uploads) must be moved off the local disk first.",
+    "Apache with a loaded PHP module uses more memory per connection than an event-driven server, which is one reason LEMP is used.",
+    "The database is a single point of failure unless replication is set up separately."
+  ],
+  "alternatives": [
+    "lemp",
+    "mean",
+    "django",
+    "ruby-on-rails",
+    "WAMP and WIMP (Windows variants)"
+  ],
+  "use_cases": [
+    "Content management systems and blogs such as WordPress and Drupal",
+    "Small and medium database-backed business sites",
+    "Shared hosting for PHP applications",
+    "Learning server-side web development"
+  ],
+  "sources": [
+    {
+      "title": "LAMP (software bundle) - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/LAMP_(software_bundle)",
+      "kind": "wikipedia",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Apache HTTP Server Project",
+      "url": "https://httpd.apache.org/",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "MySQL - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/MySQL",
+      "kind": "wikipedia",
+      "accessed": "2026-12-02"
+    }
+  ],
+  "uncertain": [
+    "Per-request memory and performance differences between Apache and nginx were not measured or sourced here.",
+    "The current default PHP integration (module versus PHP-FPM) varies by distribution and was not verified."
+  ],
+  "slug": "lamp"
+}

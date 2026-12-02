@@ -1,0 +1,225 @@
+{
+  "slug": "sveltekit-stack",
+  "name": "SvelteKit stack",
+  "kind": "modern",
+  "era": "2020s (the @sveltejs/kit package was first published to npm in October 2020)",
+  "summary": "A web stack built around SvelteKit, the application framework for Svelte, with Vite for tooling, a deployment adapter for the target platform, and a database and styling layer chosen per project.",
+  "description": "SvelteKit is described in its own documentation as a framework for building web applications using Svelte, comparable to Next.js for React or Nuxt for Vue. Svelte is a way of writing UI components that a compiler turns into JavaScript and CSS. SvelteKit adds a filesystem router, server-side rendering, client-side rendering or build-time prerendering per page, load functions for data, form actions and server endpoints. It builds with Vite and then runs an adapter that tunes the output for a deployment target. There is no single prescribed database or CSS layer; this entry describes a common combination, with TypeScript, a SQL database and Tailwind CSS, and marks those choices as conventions rather than SvelteKit requirements.",
+  "architecture": "A SvelteKit app has route directories under src/routes, each with page components (+page.svelte), load functions (+page.js or +page.server.js), optional layouts and +server.js endpoints. Pages can render on the server, in the browser or at build time, configurable per route. Hooks run on every request. Vite builds server and client bundles, and an adapter converts that output into something a target runs: a Node server, a static site, or a serverless or edge function format. Server-only code (database access, secrets) lives in .server files or src/lib/server and is never shipped to the browser.",
+  "layers": [
+    {
+      "layer": "Presentation",
+      "technologies": [
+        "svelte",
+        "tailwindcss",
+        "bits-ui"
+      ],
+      "others": [
+        "CSS (component-scoped styles in Svelte)"
+      ]
+    },
+    {
+      "layer": "Application framework",
+      "technologies": [
+        "sveltekit",
+        "typescript"
+      ],
+      "others": [
+        "Form actions",
+        "Remote functions (documented as experimental)"
+      ]
+    },
+    {
+      "layer": "Build and tooling",
+      "technologies": [
+        "vite",
+        "pnpm"
+      ],
+      "others": [
+        "Vitest (test runner)"
+      ]
+    },
+    {
+      "layer": "Data",
+      "technologies": [
+        "postgresql",
+        "sqlite",
+        "drizzle-orm"
+      ],
+      "others": [
+        "Other database clients (any Node-compatible driver)"
+      ]
+    },
+    {
+      "layer": "Runtime and hosting",
+      "technologies": [
+        "nodejs",
+        "docker",
+        "cloudflare",
+        "vercel"
+      ],
+      "others": [
+        "Netlify",
+        "Static hosting"
+      ]
+    }
+  ],
+  "components": [
+    {
+      "technology": "svelte",
+      "role": "The component framework: a compiler turns .svelte files into JavaScript that renders the UI and CSS that styles it."
+    },
+    {
+      "technology": "sveltekit",
+      "role": "The application framework providing routing, server rendering, load functions, form actions, hooks and the adapter system."
+    },
+    {
+      "technology": "vite",
+      "role": "The development server and production bundler that SvelteKit is built on."
+    },
+    {
+      "technology": "typescript",
+      "role": "Optional but common typing layer; SvelteKit generates $types modules so load results and page props are typed."
+    },
+    {
+      "technology": "postgresql",
+      "role": "A common relational database for the server side, reached from server-only code (a convention, not a SvelteKit requirement)."
+    },
+    {
+      "technology": "tailwindcss",
+      "role": "A common styling choice that the project's create tooling can add, used here as a convention."
+    }
+  ],
+  "request_lifecycle": [
+    "A request arrives at the deployed server or edge function created by the chosen adapter and passes through SvelteKit's handle hook.",
+    "The router matches the URL against the route directories and runs the matching load functions, server ones first where they exist, which may query the database.",
+    "The Svelte components for the route and its layouts render to HTML on the server (unless the route disables SSR or is prerendered) and the response includes the serialized load data.",
+    "In the browser, the client code hydrates the page; later link clicks are handled by the client-side router, which fetches only the data for the next route.",
+    "A form submission posts to a form action in a +page.server file, which validates input, writes to the database and returns data or a redirect."
+  ],
+  "data_flow": [
+    "Data enters pages through load functions: server load functions access the database and secrets, universal load functions run on server and in the browser.",
+    "Form data goes from a <form> element to a form action on the server and, where JavaScript is present, can be progressively enhanced into a fetch request.",
+    "The SvelteKit-generated $types modules carry the return type of load functions to the page's data prop.",
+    "Static assets and prerendered pages flow from the build output to a CDN or static host when adapter-static or a platform adapter does so."
+  ],
+  "deployment": {
+    "summary": "SvelteKit deploys through adapters. Official adapters exist for Node servers, static hosting, Bun, Vercel, Netlify and Cloudflare Workers; the database is a separate service for Node-style deployments.",
+    "nodes": [
+      {
+        "id": "browser",
+        "label": "Browser",
+        "technologies": [
+          "svelte"
+        ]
+      },
+      {
+        "id": "cdn-edge",
+        "label": "CDN or edge platform",
+        "technologies": [
+          "cloudflare",
+          "vercel"
+        ]
+      },
+      {
+        "id": "app-server",
+        "label": "SvelteKit server (adapter output)",
+        "technologies": [
+          "sveltekit",
+          "nodejs"
+        ]
+      },
+      {
+        "id": "database",
+        "label": "SQL database",
+        "technologies": [
+          "postgresql"
+        ]
+      }
+    ],
+    "links": [
+      {
+        "from": "browser",
+        "to": "cdn-edge",
+        "label": "HTTPS requests and static assets"
+      },
+      {
+        "from": "cdn-edge",
+        "to": "app-server",
+        "label": "dynamic requests"
+      },
+      {
+        "from": "app-server",
+        "to": "database",
+        "label": "SQL from server-only code"
+      }
+    ]
+  },
+  "advantages": [
+    "Filesystem routing, load functions and form actions give a documented, consistent structure for both pages and server logic.",
+    "Rendering mode (server, browser, prerender) can be chosen per route.",
+    "Adapters let the same app target a Node server, static hosting or several serverless platforms.",
+    "Forms can work without client JavaScript and be progressively enhanced."
+  ],
+  "limitations": [
+    "The ecosystem of ready-made components and integrations is smaller than that of React, which can mean writing or porting more code.",
+    "SvelteKit does not prescribe a database, authentication or ORM layer; those choices and their integration are left to the team.",
+    "Adapter-specific features (for example the platform object on Cloudflare) do not behave identically across targets, and the local preview runs on Node only.",
+    "Some newer APIs, such as remote functions, are documented as experimental and may change."
+  ],
+  "alternatives": [
+    "t3",
+    "modern-vue",
+    "jamstack",
+    "mern"
+  ],
+  "use_cases": [
+    "Content-rich and interactive websites with per-route rendering choices",
+    "Full-stack applications with server-side form handling",
+    "Sites deployed statically or to edge platforms",
+    "Small teams that prefer compiled components with little boilerplate"
+  ],
+  "sources": [
+    {
+      "title": "SvelteKit documentation: Introduction",
+      "url": "https://raw.githubusercontent.com/sveltejs/kit/main/documentation/docs/10-getting-started/10-introduction.md",
+      "kind": "repository",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "SvelteKit documentation: Routing",
+      "url": "https://raw.githubusercontent.com/sveltejs/kit/main/documentation/docs/20-core-concepts/10-routing.md",
+      "kind": "repository",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "SvelteKit documentation: Loading data",
+      "url": "https://raw.githubusercontent.com/sveltejs/kit/main/documentation/docs/20-core-concepts/20-load.md",
+      "kind": "repository",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "SvelteKit documentation: Adapters",
+      "url": "https://raw.githubusercontent.com/sveltejs/kit/main/documentation/docs/25-build-and-deploy/20-adapters.md",
+      "kind": "repository",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "SvelteKit documentation: Building your app",
+      "url": "https://raw.githubusercontent.com/sveltejs/kit/main/documentation/docs/25-build-and-deploy/10-building-your-app.md",
+      "kind": "repository",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "@sveltejs/kit on the npm registry",
+      "url": "https://registry.npmjs.org/@sveltejs/kit",
+      "kind": "other",
+      "accessed": "2026-12-02"
+    }
+  ],
+  "uncertain": [
+    "The database, ORM, CSS and test tooling listed are common conventions, not parts of SvelteKit; no adoption claim is made.",
+    "Whether pnpm, Vitest or Bits UI are used in a given project was not verified; they are listed as examples of common tooling.",
+    "Current SvelteKit and Svelte major versions were not verified."
+  ]
+}

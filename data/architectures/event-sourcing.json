@@ -1,0 +1,231 @@
+{
+  "name": "Event sourcing",
+  "summary": "Store every state change as an immutable event in an append-only log and derive current state by replaying events, which gives a complete audit history and the ability to rebuild views.",
+  "description": "In event sourcing the system of record is the sequence of events that happened to an entity, not its latest state. Each change is captured as an event object and appended to an event store; current state is obtained by replaying the events, usually accelerated by periodic snapshots. Martin Fowler describes the benefits as the ability to reconstruct past states and to adjust state retroactively; the Azure Architecture Center adds auditability and write performance, and cautions that it is a complex pattern that is costly to adopt or leave. Typical consequences: events are named in the past tense and are never edited, so corrections are new events; the event schema must be evolved carefully because old events live forever; reads need projections because querying the log directly is awkward; and side effects must not be re-triggered during replay. It pairs naturally with CQRS but each can be used alone.",
+  "when_to_use": [
+    "Full audit history or the ability to reconstruct past state is a requirement of the domain.",
+    "The domain is naturally a sequence of facts (ledgers, orders, shipments) and temporal queries matter.",
+    "Multiple read models must be derived and rebuilt from one source of truth."
+  ],
+  "when_to_avoid": [
+    "Simple CRUD data where history has no value and the added schema-evolution and projection work is pure cost.",
+    "Data that must be deleted for legal reasons (such as personal data erasure) without a design for crypto-shredding or similar.",
+    "The team has no experience operating projections and replays."
+  ],
+  "diagram": {
+    "nodes": [
+      {
+        "id": "command-side",
+        "label": "Command handler",
+        "kind": "write-side",
+        "purpose": "Loads an aggregate by replaying its events, decides whether a command is valid, and emits new events.",
+        "responsibilities": [
+          "Rebuild aggregate state from events",
+          "Validate commands against current state",
+          "Emit events describing the outcome"
+        ],
+        "communication": "Receives commands over HTTP or a queue; reads and appends to the event store.",
+        "data_flow": "Command in; zero or more events appended; acknowledgement out.",
+        "depends_on": [
+          "event-store",
+          "snapshot-store"
+        ],
+        "failure_modes": [
+          "Optimistic concurrency conflicts when two commands hit one aggregate",
+          "Long event streams make loading slow without snapshots"
+        ],
+        "technologies": [
+          "nestjs",
+          "spring-boot"
+        ]
+      },
+      {
+        "id": "event-store",
+        "label": "Event store",
+        "kind": "datastore",
+        "purpose": "Append-only log of immutable events, ordered per aggregate, which is the system of record.",
+        "responsibilities": [
+          "Append events atomically per stream",
+          "Detect version conflicts",
+          "Serve streams in order for replay"
+        ],
+        "communication": "Append and read-stream operations over its own client protocol; can be built on a relational database or a log.",
+        "data_flow": "Receives appended events; streams them to command handlers, projectors and publishers.",
+        "depends_on": [],
+        "failure_modes": [
+          "Unbounded growth requires an archival or snapshot strategy",
+          "Wrong or badly designed events cannot be edited, only compensated"
+        ],
+        "technologies": [
+          "postgresql",
+          "kafka"
+        ]
+      },
+      {
+        "id": "snapshot-store",
+        "label": "Snapshot store",
+        "kind": "datastore",
+        "purpose": "Optional store of aggregate state at a known event version to avoid replaying the whole history.",
+        "responsibilities": [
+          "Hold periodic state snapshots",
+          "Record the event version each covers"
+        ],
+        "communication": "Read and write by the command handler using the store's protocol.",
+        "data_flow": "Snapshots written periodically; the loader replays only events after the snapshot version.",
+        "depends_on": [
+          "event-store"
+        ],
+        "failure_modes": [
+          "A stale or corrupt snapshot yields wrong state if not verified against the log",
+          "Snapshot format changes must be migrated or discarded"
+        ],
+        "technologies": [
+          "postgresql",
+          "redis"
+        ]
+      },
+      {
+        "id": "event-publisher",
+        "label": "Event publisher",
+        "kind": "messaging",
+        "purpose": "Delivers new events from the store to subscribers so projections and other services can react.",
+        "responsibilities": [
+          "Forward committed events in order",
+          "Guarantee delivery to subscribers at least once",
+          "Avoid dual-write inconsistency"
+        ],
+        "communication": "Reads the event store (tailing or outbox) and publishes to a broker or subscription.",
+        "data_flow": "Committed events flow out to projectors and other consumers.",
+        "depends_on": [
+          "event-store"
+        ],
+        "failure_modes": [
+          "Publishing outside the store transaction can lose or duplicate events",
+          "Consumers must be idempotent under redelivery"
+        ],
+        "technologies": [
+          "kafka",
+          "nats",
+          "rabbitmq"
+        ]
+      },
+      {
+        "id": "projection",
+        "label": "Projection",
+        "kind": "read-side",
+        "purpose": "Builds read models by folding events into query-friendly tables or documents; can be dropped and rebuilt from the log.",
+        "responsibilities": [
+          "Apply events to read models",
+          "Track its own position in the stream",
+          "Rebuild from event zero when logic changes"
+        ],
+        "communication": "Subscribes to the publisher; writes to the read store.",
+        "data_flow": "Event in; updated view out; checkpoint stored.",
+        "depends_on": [
+          "event-publisher",
+          "read-model"
+        ],
+        "failure_modes": [
+          "Rebuild time grows with history",
+          "Side effects (emails) must be separated from projections so replay does not repeat them"
+        ],
+        "technologies": []
+      },
+      {
+        "id": "read-model",
+        "label": "Read model",
+        "kind": "datastore",
+        "purpose": "Denormalised store holding current views derived from events, serving queries.",
+        "responsibilities": [
+          "Serve queries",
+          "Store derived, disposable state"
+        ],
+        "communication": "Queried over SQL, Redis protocol or a search API.",
+        "data_flow": "Receives updates from projections; returns view data to query clients.",
+        "depends_on": [],
+        "failure_modes": [
+          "Eventually consistent with the log; may lag",
+          "Divergent projection versions give inconsistent answers"
+        ],
+        "technologies": [
+          "postgresql",
+          "mongodb",
+          "redis"
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "from": "command-side",
+        "to": "event-store",
+        "label": "append events",
+        "protocol": "store client protocol"
+      },
+      {
+        "from": "command-side",
+        "to": "snapshot-store",
+        "label": "load or save snapshot",
+        "protocol": "store protocol"
+      },
+      {
+        "from": "event-store",
+        "to": "event-publisher",
+        "label": "committed events",
+        "protocol": "log tail / outbox"
+      },
+      {
+        "from": "event-publisher",
+        "to": "projection",
+        "label": "event delivery",
+        "protocol": "broker protocol"
+      },
+      {
+        "from": "projection",
+        "to": "read-model",
+        "label": "update view",
+        "protocol": "store protocol"
+      }
+    ]
+  },
+  "examples": [
+    {
+      "title": "Relational event store with Kafka fan-out",
+      "technologies": [
+        "postgresql",
+        "kafka"
+      ],
+      "notes": "Events appended to a PostgreSQL table in the same transaction as an outbox row; a relay publishes to Kafka. One common combination; dedicated event-store products also exist (named here in text only: EventStoreDB, Axon Server)."
+    },
+    {
+      "title": "Read models in a document store",
+      "technologies": [
+        "mongodb",
+        "nats"
+      ],
+      "notes": "Projections consume events from a NATS subscription and maintain MongoDB documents for queries."
+    }
+  ],
+  "related": [
+    "cqrs",
+    "event-driven",
+    "distributed-systems"
+  ],
+  "sources": [
+    {
+      "title": "Event Sourcing, Martin Fowler",
+      "url": "https://martinfowler.com/eaaDev/EventSourcing.html",
+      "kind": "other",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Event Sourcing pattern, Azure Architecture Center",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/event-sourcing",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    }
+  ],
+  "uncertain": [
+    "Product names EventStoreDB and Axon Server are mentioned as examples from general knowledge and were not verified in this session."
+  ],
+  "slug": "event-sourcing"
+}

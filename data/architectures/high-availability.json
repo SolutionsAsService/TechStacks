@@ -1,0 +1,284 @@
+{
+  "name": "High availability",
+  "summary": "Design a system with redundancy, health checking and automatic failover so a single component failure does not cause an outage; availability is measured as the fraction of time the service works.",
+  "description": "High availability (HA) is the design goal of keeping a service operating above an agreed availability level by removing single points of failure. The standard means are redundancy at every tier (multiple load balancers, application instances and database replicas), failure detection through health checks, and automatic failover or traffic removal, as summarised on Wikipedia's high-availability article. Availability is usually expressed as a percentage (\"nines\") over a period; Google's SRE book notes that 100% is the wrong target because extreme reliability trades against cost and speed of change. Redundancy only helps if failure domains are independent (separate hosts, racks and zones), if failover is tested, and if shared dependencies such as the database or a coordination service are also made redundant. Stateful tiers are the hard part: replication needs a consensus or leader-election mechanism to avoid split brain.",
+  "when_to_use": [
+    "An outage has a clear cost and the service has an availability target to meet.",
+    "Maintenance such as upgrades and restarts must happen without downtime.",
+    "Components are known to fail (hardware, zones) and the system must tolerate it."
+  ],
+  "when_to_avoid": [
+    "Internal or batch tools where hours of downtime are acceptable and redundancy costs more than the outage.",
+    "Systems whose complexity the team cannot test: untested failover often causes more outages than it prevents."
+  ],
+  "diagram": {
+    "nodes": [
+      {
+        "id": "traffic-entry",
+        "label": "Redundant entry (DNS and load balancers)",
+        "kind": "entry",
+        "purpose": "Distributes requests across several load balancer instances and removes unhealthy ones, so entry is not a single point of failure.",
+        "responsibilities": [
+          "Spread traffic across healthy instances",
+          "Fail over between load balancers",
+          "Terminate TLS"
+        ],
+        "communication": "DNS with several addresses or a floating IP/virtual router, then HTTP or TCP load balancing.",
+        "data_flow": "Client traffic enters via any live load balancer and is routed to healthy application instances.",
+        "depends_on": [
+          "app-tier"
+        ],
+        "failure_modes": [
+          "Both load balancers share a failure domain (same rack or zone)",
+          "DNS caching keeps clients on a dead address"
+        ],
+        "technologies": [
+          "haproxy",
+          "nginx",
+          "dns"
+        ]
+      },
+      {
+        "id": "health-checks",
+        "label": "Health checking",
+        "kind": "detection",
+        "purpose": "Probes instances and dependencies and informs routing so failed instances stop receiving traffic.",
+        "responsibilities": [
+          "Probe liveness and readiness",
+          "Remove failed instances from rotation",
+          "Re-admit recovered instances gradually"
+        ],
+        "communication": "Active HTTP or TCP probes and passive failure observation by the load balancer.",
+        "data_flow": "Probe results update the load balancer or orchestrator pool.",
+        "depends_on": [
+          "app-tier"
+        ],
+        "failure_modes": [
+          "Shallow checks miss a failing dependency, deep checks cause cascading removal",
+          "Aggressive thresholds cause flapping"
+        ],
+        "technologies": [
+          "haproxy",
+          "kubernetes"
+        ]
+      },
+      {
+        "id": "app-tier",
+        "label": "Stateless application tier",
+        "kind": "compute",
+        "purpose": "Several identical instances across failure domains that can serve any request, so losing one only reduces capacity.",
+        "responsibilities": [
+          "Serve requests without local state",
+          "Scale horizontally",
+          "Drain gracefully on shutdown"
+        ],
+        "communication": "HTTP from the load balancer; database and cache protocols to the data tier.",
+        "data_flow": "Request in; reads and writes against the data tier; response out.",
+        "depends_on": [
+          "data-tier",
+          "session-cache"
+        ],
+        "failure_modes": [
+          "Insufficient spare capacity: losing one instance overloads the rest",
+          "Local state or sticky sessions defeat redundancy"
+        ],
+        "technologies": [
+          "kubernetes",
+          "nginx"
+        ]
+      },
+      {
+        "id": "session-cache",
+        "label": "Shared cache or session store",
+        "kind": "datastore",
+        "purpose": "Replicated store for sessions and hot data so any application instance can serve a user.",
+        "responsibilities": [
+          "Hold sessions outside the application",
+          "Replicate to a standby"
+        ],
+        "communication": "Redis-protocol or similar over TCP; replication from primary to replicas.",
+        "data_flow": "Application reads and writes; replicas receive the replication stream.",
+        "depends_on": [],
+        "failure_modes": [
+          "Failover loses writes not yet replicated",
+          "Cache stampede after restart overloads the database"
+        ],
+        "technologies": [
+          "redis",
+          "valkey"
+        ]
+      },
+      {
+        "id": "data-tier",
+        "label": "Replicated database",
+        "kind": "datastore",
+        "purpose": "A primary with synchronous or asynchronous replicas, or a consensus-based cluster, with automated or managed promotion.",
+        "responsibilities": [
+          "Replicate data to standby nodes",
+          "Elect a new primary on failure",
+          "Provide backups and point-in-time recovery"
+        ],
+        "communication": "Database wire protocol from applications; replication stream between nodes.",
+        "data_flow": "Writes go to the primary and are replicated; reads may be served by replicas.",
+        "depends_on": [
+          "coordination"
+        ],
+        "failure_modes": [
+          "Asynchronous replication can lose recent commits on failover",
+          "Split brain if two nodes both believe they are primary",
+          "Replicas also fail if the failure is caused by bad data or a bad migration, not hardware"
+        ],
+        "technologies": [
+          "postgresql",
+          "mysql",
+          "cockroachdb"
+        ]
+      },
+      {
+        "id": "coordination",
+        "label": "Coordination and leader election",
+        "kind": "consensus",
+        "purpose": "A small consensus cluster or the orchestrator's own store used to elect leaders and hold cluster membership consistently.",
+        "responsibilities": [
+          "Elect a single leader",
+          "Store membership and configuration",
+          "Require a majority (quorum) to proceed"
+        ],
+        "communication": "Consensus protocol such as Raft between an odd number of nodes; clients use gRPC or HTTP.",
+        "data_flow": "Membership and leader information flow to the data tier and orchestrator.",
+        "depends_on": [],
+        "failure_modes": [
+          "Losing quorum halts elections and writes",
+          "Even-sized or poorly placed clusters tolerate fewer failures than assumed"
+        ],
+        "technologies": [
+          "etcd",
+          "zookeeper",
+          "consul"
+        ]
+      },
+      {
+        "id": "monitoring",
+        "label": "Monitoring and alerting",
+        "kind": "observability",
+        "purpose": "Measures availability against the target and pages operators when redundancy is degraded, before it is exhausted.",
+        "responsibilities": [
+          "Track availability and error budgets",
+          "Alert on degraded redundancy",
+          "Record failover events"
+        ],
+        "communication": "Metrics scraping and alert delivery to a paging channel.",
+        "data_flow": "Metrics from every tier flow in; alerts flow out.",
+        "depends_on": [
+          "app-tier",
+          "data-tier"
+        ],
+        "failure_modes": [
+          "A silent failed standby is only discovered during the outage",
+          "Monitoring sharing the failure domain of the monitored system"
+        ],
+        "technologies": [
+          "prometheus",
+          "grafana"
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "from": "traffic-entry",
+        "to": "app-tier",
+        "label": "balance requests",
+        "protocol": "HTTP / TCP"
+      },
+      {
+        "from": "health-checks",
+        "to": "traffic-entry",
+        "label": "update healthy pool",
+        "protocol": "probe results"
+      },
+      {
+        "from": "app-tier",
+        "to": "session-cache",
+        "label": "read and write sessions",
+        "protocol": "Redis protocol"
+      },
+      {
+        "from": "app-tier",
+        "to": "data-tier",
+        "label": "read and write data",
+        "protocol": "database protocol"
+      },
+      {
+        "from": "data-tier",
+        "to": "coordination",
+        "label": "leader election and membership",
+        "protocol": "Raft / gRPC"
+      },
+      {
+        "from": "monitoring",
+        "to": "data-tier",
+        "label": "metrics",
+        "protocol": "Prometheus scrape"
+      },
+      {
+        "from": "monitoring",
+        "to": "app-tier",
+        "label": "metrics",
+        "protocol": "Prometheus scrape"
+      }
+    ]
+  },
+  "examples": [
+    {
+      "title": "Load-balanced app with replicated PostgreSQL",
+      "technologies": [
+        "haproxy",
+        "postgresql"
+      ],
+      "notes": "HAProxy balances across application instances and health-checks them; PostgreSQL streams to a standby with an external tool performing promotion (tooling not named here as it is not in the registry)."
+    },
+    {
+      "title": "Kubernetes with replicated control plane",
+      "technologies": [
+        "kubernetes",
+        "etcd"
+      ],
+      "notes": "Production Kubernetes runs several control-plane nodes with an etcd quorum and several worker nodes, so a single node loss does not stop the cluster."
+    }
+  ],
+  "related": [
+    "multi-region",
+    "distributed-systems",
+    "service-mesh"
+  ],
+  "sources": [
+    {
+      "title": "High availability, Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/High_availability",
+      "kind": "wikipedia",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Embracing risk, Google SRE Book",
+      "url": "https://sre.google/sre-book/embracing-risk/",
+      "kind": "other",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Production environment, Kubernetes documentation",
+      "url": "https://kubernetes.io/docs/setup/production-environment/",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Raft (algorithm), Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Raft_(algorithm)",
+      "kind": "wikipedia",
+      "accessed": "2026-12-02"
+    }
+  ],
+  "uncertain": [
+    "Specific availability percentages are not given; they depend on the service-level objective."
+  ],
+  "slug": "high-availability"
+}

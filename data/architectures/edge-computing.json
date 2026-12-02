@@ -1,0 +1,249 @@
+{
+  "name": "Edge computing",
+  "summary": "Run computation and data storage close to users or data sources, at CDN points of presence or on-site gateways, to cut latency and backhaul while a central cloud keeps coordination and heavy processing.",
+  "description": "Edge computing pushes computation and storage closer to where data is produced or consumed. Wikipedia defines it as a distributed computing model that brings computation and data storage closer to the sources of data, reducing latency compared with a centralised data centre, and traces the idea to content delivery networks of the 1990s that later hosted application logic. Two broad shapes exist: provider edge platforms running short-lived functions at many points of presence near end users, and on-premises or device-adjacent gateways that process sensor data locally and send only summaries upstream. Placement is a trade: the edge reduces round-trip time and upstream bandwidth and can keep working when the uplink is down, but each site has constrained resources, data is spread across many locations, consistency is harder, and operating and securing a large fleet of small sites is difficult.",
+  "when_to_use": [
+    "Latency to end users dominates and responses can be produced or cached near them.",
+    "Large volumes of local data (sensors, video) should be filtered before upload.",
+    "Sites must keep operating during loss of connectivity to the central cloud."
+  ],
+  "when_to_avoid": [
+    "Workloads that need strong consistency over a single shared dataset on every request.",
+    "Heavy, long-running or memory-hungry computation that edge nodes cannot host.",
+    "Small teams that cannot operate and secure many distributed sites."
+  ],
+  "diagram": {
+    "nodes": [
+      {
+        "id": "devices",
+        "label": "Devices and clients",
+        "kind": "source",
+        "purpose": "Browsers, mobile apps, sensors and machines that generate requests and data at the periphery.",
+        "responsibilities": [
+          "Generate requests and telemetry",
+          "Send to the nearest edge location"
+        ],
+        "communication": "HTTP(S), MQTT or similar to the nearest edge, selected by DNS or anycast routing.",
+        "data_flow": "Requests and readings flow toward the edge; responses and commands flow back.",
+        "depends_on": [
+          "edge-gateway"
+        ],
+        "failure_modes": [
+          "Intermittent connectivity drops readings unless buffered",
+          "Unauthenticated devices spoof data"
+        ],
+        "technologies": [
+          "mqtt",
+          "http3"
+        ]
+      },
+      {
+        "id": "edge-gateway",
+        "label": "Edge gateway or point of presence",
+        "kind": "edge",
+        "purpose": "Entry point at the edge that terminates connections, routes traffic and decides what is handled locally and what goes to the cloud.",
+        "responsibilities": [
+          "Terminate TLS close to the user",
+          "Route to local compute, cache or origin",
+          "Apply rate limits and filtering"
+        ],
+        "communication": "Accepts HTTP/2, HTTP/3 or MQTT from devices; forwards upstream over persistent connections.",
+        "data_flow": "Inbound traffic is served locally or proxied to the regional or central origin.",
+        "depends_on": [
+          "edge-compute",
+          "edge-cache",
+          "regional-origin"
+        ],
+        "failure_modes": [
+          "A failing site black-holes nearby users unless routing fails over",
+          "Misrouting sends users to a distant site, removing the latency benefit"
+        ],
+        "technologies": [
+          "cloudflare",
+          "nginx",
+          "envoy"
+        ]
+      },
+      {
+        "id": "edge-compute",
+        "label": "Edge compute runtime",
+        "kind": "compute",
+        "purpose": "Runs short-lived functions or local processing next to the user or device, within tight CPU, memory and time limits.",
+        "responsibilities": [
+          "Execute request-time logic",
+          "Pre-process or filter local data",
+          "Isolate tenants safely"
+        ],
+        "communication": "Invoked in-process by the gateway; calls cache and origin over HTTP; some platforms offer sandboxed isolates or WebAssembly.",
+        "data_flow": "Request in; response or filtered data out.",
+        "depends_on": [
+          "edge-cache"
+        ],
+        "failure_modes": [
+          "Cold starts and resource limits kill heavy handlers",
+          "Code deployed to many sites at once spreads a bug everywhere"
+        ],
+        "technologies": [
+          "cloudflare",
+          "wasmtime"
+        ]
+      },
+      {
+        "id": "edge-cache",
+        "label": "Edge cache and local store",
+        "kind": "datastore",
+        "purpose": "Local cache or small store holding copies of content and state to answer without a trip to the origin.",
+        "responsibilities": [
+          "Cache responses",
+          "Hold local state with bounded size",
+          "Expire and revalidate content"
+        ],
+        "communication": "Accessed in-process or on local network; revalidates with origin over HTTP.",
+        "data_flow": "Cached content served directly; misses fetched from origin and stored.",
+        "depends_on": [
+          "regional-origin"
+        ],
+        "failure_modes": [
+          "Stale content served after the origin changes if invalidation fails",
+          "Data replicated at many sites can diverge"
+        ],
+        "technologies": [
+          "redis",
+          "sqlite"
+        ]
+      },
+      {
+        "id": "regional-origin",
+        "label": "Regional or central cloud",
+        "kind": "origin",
+        "purpose": "The authoritative backends and databases that hold the full dataset and perform heavy processing and coordination.",
+        "responsibilities": [
+          "Hold system of record",
+          "Run heavy analytics and training",
+          "Distribute code and configuration to the edge"
+        ],
+        "communication": "HTTP/gRPC from edge sites; replication or batch upload for data.",
+        "data_flow": "Receives cache misses, writes and summarised data; pushes updates down.",
+        "depends_on": [],
+        "failure_modes": [
+          "Origin outage leaves only cached or locally computed responses available",
+          "Surge from many edge misses at once overloads it (thundering herd)"
+        ],
+        "technologies": [
+          "kubernetes",
+          "postgresql",
+          "aws"
+        ]
+      },
+      {
+        "id": "edge-management",
+        "label": "Fleet management",
+        "kind": "control",
+        "purpose": "Pushes deployments, configuration and certificates to many edge sites and gathers their health.",
+        "responsibilities": [
+          "Roll out code and config in stages",
+          "Collect health and metrics from sites"
+        ],
+        "communication": "Pull or push over authenticated HTTPS; a GitOps controller can reconcile site state.",
+        "data_flow": "Desired state flows to sites; status reports flow back.",
+        "depends_on": [
+          "regional-origin"
+        ],
+        "failure_modes": [
+          "Partial rollouts leave sites on mixed versions",
+          "Lost management connectivity leaves sites unpatched"
+        ],
+        "technologies": [
+          "k3s",
+          "argo-cd",
+          "flux-cd"
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "from": "devices",
+        "to": "edge-gateway",
+        "label": "requests and telemetry",
+        "protocol": "HTTPS / MQTT"
+      },
+      {
+        "from": "edge-gateway",
+        "to": "edge-compute",
+        "label": "invoke handler",
+        "protocol": "in-process"
+      },
+      {
+        "from": "edge-compute",
+        "to": "edge-cache",
+        "label": "read and write local state",
+        "protocol": "local API"
+      },
+      {
+        "from": "edge-gateway",
+        "to": "edge-cache",
+        "label": "cache lookup",
+        "protocol": "in-process"
+      },
+      {
+        "from": "edge-cache",
+        "to": "regional-origin",
+        "label": "miss or revalidation",
+        "protocol": "HTTPS"
+      },
+      {
+        "from": "edge-gateway",
+        "to": "regional-origin",
+        "label": "proxy uncached request",
+        "protocol": "HTTP/2 or HTTP/3"
+      },
+      {
+        "from": "edge-management",
+        "to": "edge-gateway",
+        "label": "deploy config and code",
+        "protocol": "HTTPS"
+      }
+    ]
+  },
+  "examples": [
+    {
+      "title": "Provider edge functions with a central database",
+      "technologies": [
+        "cloudflare",
+        "postgresql"
+      ],
+      "notes": "Functions and caching run at provider points of presence; a PostgreSQL database in one region holds the system of record, so writes still cross the distance."
+    },
+    {
+      "title": "On-site cluster for local processing",
+      "technologies": [
+        "k3s",
+        "mqtt"
+      ],
+      "notes": "A small Kubernetes distribution runs at a site, ingesting MQTT sensor data locally and forwarding summaries; a GitOps controller manages it."
+    }
+  ],
+  "related": [
+    "multi-region",
+    "serverless",
+    "distributed-systems"
+  ],
+  "sources": [
+    {
+      "title": "Edge computing, Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Edge_computing",
+      "kind": "wikipedia",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "How Workers works, Cloudflare Docs",
+      "url": "https://developers.cloudflare.com/workers/reference/how-workers-works/",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    }
+  ],
+  "uncertain": [
+    "The diagram is a generic composite of provider-edge and on-site shapes; individual platforms differ in what each node offers."
+  ],
+  "slug": "edge-computing"
+}

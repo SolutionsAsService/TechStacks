@@ -1,0 +1,223 @@
+{
+  "slug": "fastapi-stack",
+  "name": "FastAPI stack",
+  "kind": "modern",
+  "era": "2020s (Python API services on ASGI)",
+  "summary": "A Python API service built on FastAPI, which relies on Starlette for web parts and Pydantic for data validation, served by Uvicorn, with SQLAlchemy or SQLModel and a SQL database.",
+  "description": "FastAPI's README describes it as a modern, high-performance web framework for building APIs with Python based on standard type hints, and states that it is based on and compatible with OpenAPI and JSON Schema. It depends on Starlette for the web parts and on Pydantic for the data parts. The fastapi command runs the app through Uvicorn, an ASGI server. FastAPI does not require any database; the tutorial shows SQLModel, a project by the same author built on SQLAlchemy and Pydantic, and says any SQL or NoSQL library can be used. This entry describes that combination, plus PostgreSQL, containers and a reverse proxy, as the common shape of a production service, and marks those extras as conventions.",
+  "architecture": "The application is an ASGI app: Uvicorn accepts HTTP connections and calls the FastAPI app, which routes the request using Starlette, parses and validates parameters and bodies against Pydantic models derived from Python type annotations, and calls an async or sync path operation function. Dependencies are declared as function parameters and resolved per request, for example to provide a database session. Responses are serialized through the declared response model. Interactive documentation and the OpenAPI schema are generated from the same declarations. In production a process manager or several Uvicorn workers run the app, usually behind a reverse proxy or in containers.",
+  "layers": [
+    {
+      "layer": "Language",
+      "technologies": [
+        "python"
+      ],
+      "others": [
+        "Python type hints"
+      ]
+    },
+    {
+      "layer": "API framework",
+      "technologies": [
+        "fastapi"
+      ],
+      "others": [
+        "Starlette (web parts)",
+        "Pydantic (data validation)"
+      ]
+    },
+    {
+      "layer": "Application server",
+      "technologies": [
+        "uvicorn",
+        "gunicorn"
+      ],
+      "others": [
+        "ASGI"
+      ]
+    },
+    {
+      "layer": "Data access",
+      "technologies": [
+        "postgresql",
+        "redis"
+      ],
+      "others": [
+        "SQLAlchemy",
+        "SQLModel",
+        "Alembic (migrations, a common companion to SQLAlchemy)"
+      ]
+    },
+    {
+      "layer": "Delivery",
+      "technologies": [
+        "docker",
+        "nginx",
+        "kubernetes"
+      ],
+      "others": []
+    }
+  ],
+  "components": [
+    {
+      "technology": "python",
+      "role": "The language; FastAPI uses standard type annotations to drive validation, serialization and documentation."
+    },
+    {
+      "technology": "fastapi",
+      "role": "The framework that declares routes, dependencies and models, and generates OpenAPI and interactive documentation."
+    },
+    {
+      "technology": "uvicorn",
+      "role": "The ASGI server that runs the app and, via the fastapi command, serves it in development and production."
+    },
+    {
+      "technology": "gunicorn",
+      "role": "An optional process manager used in some deployments to supervise several worker processes; the FastAPI docs also cover running workers with Uvicorn alone."
+    },
+    {
+      "technology": "postgresql",
+      "role": "A common production database for the API; the FastAPI tutorial itself uses SQLite for its example."
+    },
+    {
+      "technology": "docker",
+      "role": "Packages the app and its dependencies; FastAPI has a deployment guide for containers."
+    }
+  ],
+  "request_lifecycle": [
+    "A client sends an HTTPS request to a reverse proxy or the cluster ingress, which forwards it to a container running Uvicorn.",
+    "Uvicorn, an ASGI server, passes the request to the FastAPI application, whose Starlette layer routes it to a path operation function.",
+    "FastAPI parses path, query, header and body parameters and validates them against type annotations and Pydantic models, returning a 422 error response if validation fails.",
+    "Declared dependencies run, for example opening a database session, and the path operation function executes and may query the database.",
+    "The return value is validated and serialized through the response model and sent back; the same declarations feed the OpenAPI schema."
+  ],
+  "data_flow": [
+    "Request data flows through Pydantic models, which convert and validate raw JSON into typed Python objects.",
+    "A database session is provided by a dependency and passed into the function that reads or writes rows.",
+    "ORM objects are converted into response models before being serialized to JSON.",
+    "The OpenAPI document generated from the declarations flows to the interactive docs and to client generators."
+  ],
+  "deployment": {
+    "summary": "A FastAPI service runs as one or more Uvicorn processes in a container or on a host, behind a reverse proxy. The FastAPI documentation notes that on Kubernetes you would normally run a single Uvicorn process per container and let the orchestrator replicate containers.",
+    "nodes": [
+      {
+        "id": "client",
+        "label": "Client",
+        "technologies": []
+      },
+      {
+        "id": "edge-proxy",
+        "label": "Reverse proxy or ingress",
+        "technologies": [
+          "nginx"
+        ]
+      },
+      {
+        "id": "api-container",
+        "label": "FastAPI container with Uvicorn",
+        "technologies": [
+          "fastapi",
+          "uvicorn",
+          "docker"
+        ]
+      },
+      {
+        "id": "database",
+        "label": "PostgreSQL",
+        "technologies": [
+          "postgresql"
+        ]
+      },
+      {
+        "id": "cache",
+        "label": "Redis (optional)",
+        "technologies": [
+          "redis"
+        ]
+      }
+    ],
+    "links": [
+      {
+        "from": "client",
+        "to": "edge-proxy",
+        "label": "HTTPS"
+      },
+      {
+        "from": "edge-proxy",
+        "to": "api-container",
+        "label": "HTTP (ASGI)"
+      },
+      {
+        "from": "api-container",
+        "to": "database",
+        "label": "SQL"
+      },
+      {
+        "from": "api-container",
+        "to": "cache",
+        "label": "Redis protocol"
+      }
+    ]
+  },
+  "advantages": [
+    "Type hints drive validation, serialization and OpenAPI generation from one declaration.",
+    "Interactive API documentation is generated automatically from the code.",
+    "Async path operations are supported on an ASGI stack, and ordinary sync functions also work.",
+    "It integrates directly with the Python data and machine-learning ecosystem, which suits model-serving APIs."
+  ],
+  "limitations": [
+    "FastAPI is an API framework: it has no built-in admin site, ORM or authentication system like Django, so those are assembled from other libraries.",
+    "Python's runtime is slower per request than compiled languages; the README's performance claim compares FastAPI with other Python frameworks and cites independent benchmarks, and results depend on workload.",
+    "Mixing sync and async code incorrectly (blocking calls inside async functions) can stall the event loop.",
+    "FastAPI's guarantees rest on Starlette and Pydantic, so major changes in those libraries affect applications."
+  ],
+  "alternatives": [
+    "django",
+    "modern-go",
+    "modern-rust",
+    "ruby-on-rails"
+  ],
+  "use_cases": [
+    "JSON APIs for web and mobile front ends",
+    "Model-serving and data-science APIs that sit next to Python code",
+    "Internal microservices with generated OpenAPI documentation",
+    "Backends generated from the official full-stack FastAPI template with PostgreSQL"
+  ],
+  "sources": [
+    {
+      "title": "FastAPI README",
+      "url": "https://raw.githubusercontent.com/fastapi/fastapi/master/README.md",
+      "kind": "repository",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "FastAPI documentation: SQL (Relational) Databases",
+      "url": "https://raw.githubusercontent.com/fastapi/fastapi/master/docs/en/docs/tutorial/sql-databases.md",
+      "kind": "repository",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "FastAPI documentation: Server Workers",
+      "url": "https://raw.githubusercontent.com/fastapi/fastapi/master/docs/en/docs/deployment/server-workers.md",
+      "kind": "repository",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "fastapi on PyPI",
+      "url": "https://pypi.org/pypi/fastapi/json",
+      "kind": "other",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "uvicorn on PyPI",
+      "url": "https://pypi.org/pypi/uvicorn/json",
+      "kind": "other",
+      "accessed": "2026-12-02"
+    }
+  ],
+  "uncertain": [
+    "The FastAPI README's productivity percentages are estimates by the project's own team and are not repeated here.",
+    "Pydantic's and Starlette's roles are taken from the FastAPI README; their own docs were not read.",
+    "Use of Gunicorn, Alembic, Redis and nginx with FastAPI is conventional; the FastAPI docs reviewed describe Uvicorn workers and containers, not nginx specifically."
+  ]
+}

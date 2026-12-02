@@ -1,0 +1,17 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run validate
+      - run: npm run data
+      - run: npm test
+      - run: npm run check:sql
+      - run: npm run build
+      - name: the committed site/ must match a fresh build
+        run: git diff --stat --exit-code -- site || (echo "site/ is stale: run npm run build and commit" && exit 1)

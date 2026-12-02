@@ -1,0 +1,551 @@
+[
+  {
+    "source": "postgresql",
+    "target": "c",
+    "type": "BUILT_WITH",
+    "description": "The PostgreSQL server is written in C, with C++ used only for the optional LLVM-based JIT dependency.",
+    "requirement": "required",
+    "evidence": "https://en.wikipedia.org/wiki/PostgreSQL",
+    "confidence": "documented"
+  },
+  {
+    "source": "postgresql",
+    "target": "mysql",
+    "type": "ALTERNATIVE_TO",
+    "description": "Both are general-purpose relational servers used as the primary data store of web applications; they differ in licence, extension model and SQL behaviour.",
+    "requirement": "conceptual",
+    "evidence": "https://www.postgresql.org/about/",
+    "confidence": "conceptual"
+  },
+  {
+    "source": "postgresql",
+    "target": "mongodb",
+    "type": "ALTERNATIVE_TO",
+    "description": "PostgreSQL with JSONB can serve many document-style workloads that are otherwise given to a document database such as MongoDB.",
+    "requirement": "conceptual",
+    "evidence": "https://www.postgresql.org/docs/current/",
+    "confidence": "conceptual"
+  },
+  {
+    "source": "postgresql",
+    "target": "cockroachdb",
+    "type": "ALTERNATIVE_TO",
+    "description": "CockroachDB offers a PostgreSQL-compatible SQL interface on a distributed engine, so it is considered when one PostgreSQL primary is no longer enough.",
+    "requirement": "conceptual",
+    "evidence": "https://raw.githubusercontent.com/cockroachdb/cockroach/master/README.md",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "mysql",
+    "target": "cpp",
+    "type": "BUILT_WITH",
+    "description": "The MySQL server is implemented in C and C++, according to its Wikipedia article.",
+    "requirement": "required",
+    "evidence": "https://en.wikipedia.org/wiki/MySQL",
+    "confidence": "documented"
+  },
+  {
+    "source": "mysql",
+    "target": "mariadb",
+    "type": "ALTERNATIVE_TO",
+    "description": "MariaDB, forked from MySQL in 2009, is a competing server that keeps protocol compatibility with MySQL.",
+    "requirement": "conceptual",
+    "evidence": "https://raw.githubusercontent.com/MariaDB/server/main/README.md",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "mysql",
+    "target": "postgresql",
+    "type": "ALTERNATIVE_TO",
+    "description": "MySQL and PostgreSQL are the two most common open source relational servers for application back ends.",
+    "requirement": "conceptual",
+    "evidence": "https://www.postgresql.org/about/",
+    "confidence": "conceptual"
+  },
+  {
+    "source": "mysql",
+    "target": "php",
+    "type": "INTEGRATES_WITH",
+    "description": "MySQL is the M in the LAMP bundle and has long been paired with PHP in web applications.",
+    "requirement": "common-combination",
+    "evidence": "https://en.wikipedia.org/wiki/MySQL",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "mariadb",
+    "target": "mysql",
+    "type": "INSPIRED_BY",
+    "description": "MariaDB began as a fork of MySQL led by the original MySQL developers.",
+    "requirement": "historical",
+    "evidence": "https://raw.githubusercontent.com/MariaDB/server/main/README.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "mariadb",
+    "target": "mysql",
+    "type": "COMPATIBLE_WITH",
+    "description": "The README states that MariaDB keeps wire-protocol and syntax compatibility with MySQL and is a straightforward migration target for MySQL deployments.",
+    "requirement": "conceptual",
+    "evidence": "https://raw.githubusercontent.com/MariaDB/server/main/README.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "mariadb",
+    "target": "postgresql",
+    "type": "ALTERNATIVE_TO",
+    "description": "Both are open source relational servers for transactional applications, with different licences and ecosystems.",
+    "requirement": "conceptual",
+    "evidence": "https://mariadb.com/docs/",
+    "confidence": "conceptual"
+  },
+  {
+    "source": "sqlite",
+    "target": "c",
+    "type": "BUILT_WITH",
+    "description": "SQLite is implemented as a library in C.",
+    "requirement": "required",
+    "evidence": "https://en.wikipedia.org/wiki/SQLite",
+    "confidence": "documented"
+  },
+  {
+    "source": "sqlite",
+    "target": "postgresql",
+    "type": "ALTERNATIVE_TO",
+    "description": "SQLite is an embedded single-file engine used instead of a client/server database such as PostgreSQL for local or low-concurrency storage.",
+    "requirement": "conceptual",
+    "evidence": "https://www.sqlite.org/about.html",
+    "confidence": "conceptual"
+  },
+  {
+    "source": "sqlite",
+    "target": "mysql",
+    "type": "ALTERNATIVE_TO",
+    "description": "Applications that do not need a network server can use SQLite instead of running MySQL.",
+    "requirement": "conceptual",
+    "evidence": "https://www.sqlite.org/about.html",
+    "confidence": "conceptual"
+  },
+  {
+    "source": "cockroachdb",
+    "target": "postgresql",
+    "type": "COMPATIBLE_WITH",
+    "description": "CockroachDB can be used from PostgreSQL-compatible drivers and ORMs, but it is a separate implementation with partial compatibility.",
+    "requirement": "conceptual",
+    "evidence": "https://raw.githubusercontent.com/cockroachdb/cockroach/master/README.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "cockroachdb",
+    "target": "postgresql",
+    "type": "ALTERNATIVE_TO",
+    "description": "CockroachDB is a distributed SQL alternative to a single-primary PostgreSQL deployment.",
+    "requirement": "conceptual",
+    "evidence": "https://www.cockroachlabs.com/docs/",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "cockroachdb",
+    "target": "mongodb",
+    "type": "ALTERNATIVE_TO",
+    "description": "Both can be chosen for horizontally scaled application data, one relational with SQL and one document-oriented.",
+    "requirement": "conceptual",
+    "evidence": "https://www.cockroachlabs.com/docs/",
+    "confidence": "conceptual"
+  },
+  {
+    "source": "mongodb",
+    "target": "cpp",
+    "type": "BUILT_WITH",
+    "description": "The MongoDB server is written mainly in C++.",
+    "requirement": "required",
+    "evidence": "https://en.wikipedia.org/wiki/MongoDB",
+    "confidence": "documented"
+  },
+  {
+    "source": "mongodb",
+    "target": "postgresql",
+    "type": "ALTERNATIVE_TO",
+    "description": "MongoDB's document model is the usual alternative to PostgreSQL with JSONB for applications that store nested records.",
+    "requirement": "conceptual",
+    "evidence": "https://raw.githubusercontent.com/mongodb/mongo/master/README.md",
+    "confidence": "conceptual"
+  },
+  {
+    "source": "mongodb",
+    "target": "cassandra",
+    "type": "ALTERNATIVE_TO",
+    "description": "Both scale horizontally and are used for large operational data sets, with a document model versus a partitioned wide-column model.",
+    "requirement": "conceptual",
+    "evidence": "https://cassandra.apache.org/doc/latest/",
+    "confidence": "conceptual"
+  },
+  {
+    "source": "redis",
+    "target": "c",
+    "type": "BUILT_WITH",
+    "description": "Redis is written in ANSI C, according to its own introduction page quoted by Wikipedia.",
+    "requirement": "required",
+    "evidence": "https://en.wikipedia.org/wiki/Redis",
+    "confidence": "documented"
+  },
+  {
+    "source": "redis",
+    "target": "valkey",
+    "type": "ALTERNATIVE_TO",
+    "description": "Valkey is a BSD-licensed fork of Redis 7.2.4 that can usually replace Redis OSS 7.2 deployments.",
+    "requirement": "conceptual",
+    "evidence": "https://raw.githubusercontent.com/valkey-io/valkey/unstable/README.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "valkey",
+    "target": "redis",
+    "type": "INSPIRED_BY",
+    "description": "Valkey was forked from Redis right before Redis moved to source-available licences.",
+    "requirement": "historical",
+    "evidence": "https://raw.githubusercontent.com/valkey-io/valkey/unstable/README.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "valkey",
+    "target": "redis",
+    "type": "COMPATIBLE_WITH",
+    "description": "Valkey keeps a Redis OSS compatibility version of 7.2.4 and installs redis-named symlinks, so Redis clients and tools generally work.",
+    "requirement": "conceptual",
+    "evidence": "https://raw.githubusercontent.com/valkey-io/valkey/unstable/src/version.h",
+    "confidence": "verified"
+  },
+  {
+    "source": "valkey",
+    "target": "redis",
+    "type": "ALTERNATIVE_TO",
+    "description": "Valkey is the permissively licensed alternative to Redis for caching and data-structure serving.",
+    "requirement": "conceptual",
+    "evidence": "https://en.wikipedia.org/wiki/Valkey",
+    "confidence": "documented"
+  },
+  {
+    "source": "cassandra",
+    "target": "java",
+    "type": "DEPENDS_ON",
+    "description": "Cassandra runs on the JVM; the README lists a supported Java version as a requirement.",
+    "requirement": "required",
+    "evidence": "https://raw.githubusercontent.com/apache/cassandra/trunk/README.asc",
+    "confidence": "verified"
+  },
+  {
+    "source": "cassandra",
+    "target": "scylladb",
+    "type": "ALTERNATIVE_TO",
+    "description": "ScyllaDB is a C++ re-implementation with the same CQL API that targets the same wide-column workloads.",
+    "requirement": "conceptual",
+    "evidence": "https://raw.githubusercontent.com/scylladb/scylladb/master/README.md",
+    "confidence": "documented"
+  },
+  {
+    "source": "cassandra",
+    "target": "mongodb",
+    "type": "ALTERNATIVE_TO",
+    "description": "Both are distributed NoSQL stores for large operational workloads with different data models.",
+    "requirement": "conceptual",
+    "evidence": "https://cassandra.apache.org/doc/latest/",
+    "confidence": "conceptual"
+  },
+  {
+    "source": "scylladb",
+    "target": "cassandra",
+    "type": "COMPATIBLE_WITH",
+    "description": "ScyllaDB states it is API-compatible with Apache Cassandra (CQL), so Cassandra drivers and data models carry over.",
+    "requirement": "conceptual",
+    "evidence": "https://raw.githubusercontent.com/scylladb/scylladb/master/README.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "scylladb",
+    "target": "cpp",
+    "type": "BUILT_WITH",
+    "description": "ScyllaDB is written in C++ (the README notes it needs a recent C++23 compiler) and uses the Seastar framework.",
+    "requirement": "required",
+    "evidence": "https://raw.githubusercontent.com/scylladb/scylladb/master/README.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "scylladb",
+    "target": "cassandra",
+    "type": "ALTERNATIVE_TO",
+    "description": "ScyllaDB is a drop-in-style alternative to Cassandra with a different, source-available licence.",
+    "requirement": "conceptual",
+    "evidence": "https://en.wikipedia.org/wiki/ScyllaDB",
+    "confidence": "documented"
+  },
+  {
+    "source": "neo4j",
+    "target": "java",
+    "type": "BUILT_WITH",
+    "description": "Neo4j is implemented in Java.",
+    "requirement": "required",
+    "evidence": "https://en.wikipedia.org/wiki/Neo4j",
+    "confidence": "documented"
+  },
+  {
+    "source": "neo4j",
+    "target": "postgresql",
+    "type": "ALTERNATIVE_TO",
+    "description": "Connected-data problems that are modelled with many joins in PostgreSQL are the main reason to consider a graph database such as Neo4j.",
+    "requirement": "conceptual",
+    "evidence": "https://neo4j.com/docs/",
+    "confidence": "conceptual"
+  },
+  {
+    "source": "influxdb",
+    "target": "rust",
+    "type": "BUILT_WITH",
+    "description": "InfluxDB 3 Core is built in Rust, on Apache Arrow, DataFusion and Parquet.",
+    "requirement": "required",
+    "evidence": "https://raw.githubusercontent.com/influxdata/influxdb/main/README.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "influxdb",
+    "target": "timescaledb",
+    "type": "ALTERNATIVE_TO",
+    "description": "Both store time series data; InfluxDB is a standalone engine while TimescaleDB extends PostgreSQL.",
+    "requirement": "conceptual",
+    "evidence": "https://en.wikipedia.org/wiki/TimescaleDB",
+    "confidence": "documented"
+  },
+  {
+    "source": "influxdb",
+    "target": "grafana",
+    "type": "INTEGRATES_WITH",
+    "description": "InfluxData documents how to visualise InfluxDB 3 Core data in Grafana.",
+    "requirement": "optional",
+    "evidence": "https://docs.influxdata.com/influxdb3/core/visualize-data/grafana/",
+    "confidence": "documented"
+  },
+  {
+    "source": "timescaledb",
+    "target": "postgresql",
+    "type": "DEPENDS_ON",
+    "description": "TimescaleDB is a PostgreSQL extension and runs only inside a PostgreSQL server.",
+    "requirement": "required",
+    "evidence": "https://raw.githubusercontent.com/timescale/timescaledb/main/README.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "timescaledb",
+    "target": "postgresql",
+    "type": "EXTENDS",
+    "description": "It adds hypertables, compression and continuous aggregates to PostgreSQL without changing the SQL interface.",
+    "requirement": "required",
+    "evidence": "https://raw.githubusercontent.com/timescale/timescaledb/main/README.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "timescaledb",
+    "target": "influxdb",
+    "type": "ALTERNATIVE_TO",
+    "description": "TimescaleDB offers time series storage with full SQL as an alternative to a dedicated engine such as InfluxDB.",
+    "requirement": "conceptual",
+    "evidence": "https://en.wikipedia.org/wiki/TimescaleDB",
+    "confidence": "documented"
+  },
+  {
+    "source": "elasticsearch",
+    "target": "java",
+    "type": "BUILT_WITH",
+    "description": "Elasticsearch is implemented in Java, as the Java sources in its repository show.",
+    "requirement": "required",
+    "evidence": "https://raw.githubusercontent.com/elastic/elasticsearch/main/libs/core/src/main/java/org/elasticsearch/core/Booleans.java",
+    "confidence": "documented"
+  },
+  {
+    "source": "elasticsearch",
+    "target": "opensearch",
+    "type": "ALTERNATIVE_TO",
+    "description": "OpenSearch, forked from Elasticsearch 7.10, covers the same search and log analytics use cases under Apache 2.0.",
+    "requirement": "conceptual",
+    "evidence": "https://opensearch.org/faq/",
+    "confidence": "verified"
+  },
+  {
+    "source": "elasticsearch",
+    "target": "meilisearch",
+    "type": "ALTERNATIVE_TO",
+    "description": "Meilisearch is a simpler search engine often chosen over Elasticsearch for site and application search.",
+    "requirement": "conceptual",
+    "evidence": "https://raw.githubusercontent.com/meilisearch/meilisearch/main/README.md",
+    "confidence": "conceptual"
+  },
+  {
+    "source": "opensearch",
+    "target": "elasticsearch",
+    "type": "INSPIRED_BY",
+    "description": "OpenSearch was forked from the last Apache 2.0 version of Elasticsearch (7.10) after Elastic changed its licence.",
+    "requirement": "historical",
+    "evidence": "https://opensearch.org/faq/",
+    "confidence": "verified"
+  },
+  {
+    "source": "opensearch",
+    "target": "elasticsearch",
+    "type": "COMPATIBLE_WITH",
+    "description": "The OpenSearch FAQ says it provides backward-compatible REST APIs and can use indices from Elasticsearch 6.0 to 7.10.",
+    "requirement": "conceptual",
+    "evidence": "https://opensearch.org/faq/",
+    "confidence": "verified"
+  },
+  {
+    "source": "opensearch",
+    "target": "java",
+    "type": "BUILT_WITH",
+    "description": "OpenSearch is written primarily in Java.",
+    "requirement": "required",
+    "evidence": "https://en.wikipedia.org/wiki/OpenSearch_(software)",
+    "confidence": "documented"
+  },
+  {
+    "source": "meilisearch",
+    "target": "rust",
+    "type": "BUILT_WITH",
+    "description": "Meilisearch is a Rust project; its repository is a Cargo workspace.",
+    "requirement": "required",
+    "evidence": "https://raw.githubusercontent.com/meilisearch/meilisearch/main/Cargo.toml",
+    "confidence": "verified"
+  },
+  {
+    "source": "meilisearch",
+    "target": "react",
+    "type": "INTEGRATES_WITH",
+    "description": "The README points to an instant-meilisearch adapter for building search interfaces in React.",
+    "requirement": "optional",
+    "evidence": "https://raw.githubusercontent.com/meilisearch/meilisearch/main/README.md",
+    "confidence": "documented"
+  },
+  {
+    "source": "qdrant",
+    "target": "rust",
+    "type": "BUILT_WITH",
+    "description": "The README states Qdrant is written in Rust.",
+    "requirement": "required",
+    "evidence": "https://raw.githubusercontent.com/qdrant/qdrant/master/README.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "qdrant",
+    "target": "pgvector",
+    "type": "ALTERNATIVE_TO",
+    "description": "pgvector offers vector search inside PostgreSQL, while Qdrant is a dedicated vector database; teams choose between them.",
+    "requirement": "conceptual",
+    "evidence": "https://raw.githubusercontent.com/pgvector/pgvector/master/README.md",
+    "confidence": "conceptual"
+  },
+  {
+    "source": "qdrant",
+    "target": "python",
+    "type": "INTEGRATES_WITH",
+    "description": "The README shows the Python qdrant-client as a way to connect to a Qdrant server.",
+    "requirement": "optional",
+    "evidence": "https://raw.githubusercontent.com/qdrant/qdrant/master/README.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "pgvector",
+    "target": "postgresql",
+    "type": "DEPENDS_ON",
+    "description": "pgvector is a PostgreSQL extension; the README says it supports Postgres 13 and later.",
+    "requirement": "required",
+    "evidence": "https://raw.githubusercontent.com/pgvector/pgvector/master/README.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "pgvector",
+    "target": "postgresql",
+    "type": "EXTENDS",
+    "description": "It adds vector types, distance operators and HNSW and IVFFlat indexes to PostgreSQL.",
+    "requirement": "required",
+    "evidence": "https://raw.githubusercontent.com/pgvector/pgvector/master/README.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "pgvector",
+    "target": "qdrant",
+    "type": "ALTERNATIVE_TO",
+    "description": "A dedicated vector database such as Qdrant is the usual alternative to keeping embeddings in PostgreSQL with pgvector.",
+    "requirement": "conceptual",
+    "evidence": "https://raw.githubusercontent.com/qdrant/qdrant/master/README.md",
+    "confidence": "conceptual"
+  },
+  {
+    "source": "minio",
+    "target": "aws",
+    "type": "COMPATIBLE_WITH",
+    "description": "MinIO implements the Amazon S3 API, so S3 tools and SDKs work against it by changing the endpoint.",
+    "requirement": "conceptual",
+    "evidence": "https://raw.githubusercontent.com/minio/minio/master/README.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "minio",
+    "target": "go",
+    "type": "BUILT_WITH",
+    "description": "MinIO is a Go module (go.mod requires Go 1.24).",
+    "requirement": "required",
+    "evidence": "https://raw.githubusercontent.com/minio/minio/master/go.mod",
+    "confidence": "verified"
+  },
+  {
+    "source": "drizzle-orm",
+    "target": "typescript",
+    "type": "BUILT_WITH",
+    "description": "Drizzle is a TypeScript ORM whose schema and query types are inferred by the TypeScript compiler.",
+    "requirement": "required",
+    "evidence": "https://raw.githubusercontent.com/drizzle-team/drizzle-orm/main/README.md",
+    "confidence": "documented"
+  },
+  {
+    "source": "drizzle-orm",
+    "target": "postgresql",
+    "type": "INTEGRATES_WITH",
+    "description": "Drizzle supports PostgreSQL through its pg-core dialect and drivers.",
+    "requirement": "optional",
+    "evidence": "https://raw.githubusercontent.com/drizzle-team/drizzle-orm/main/README.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "drizzle-orm",
+    "target": "mysql",
+    "type": "INTEGRATES_WITH",
+    "description": "Drizzle supports MySQL through its mysql-core dialect and drivers.",
+    "requirement": "optional",
+    "evidence": "https://raw.githubusercontent.com/drizzle-team/drizzle-orm/main/README.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "drizzle-orm",
+    "target": "sqlite",
+    "type": "INTEGRATES_WITH",
+    "description": "Drizzle supports SQLite, including serverless variants such as Turso.",
+    "requirement": "optional",
+    "evidence": "https://raw.githubusercontent.com/drizzle-team/drizzle-orm/main/README.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "drizzle-orm",
+    "target": "nodejs",
+    "type": "RUNS_ON",
+    "description": "The README states Drizzle works in Node.js and other JavaScript runtimes.",
+    "requirement": "optional",
+    "evidence": "https://raw.githubusercontent.com/drizzle-team/drizzle-orm/main/README.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "drizzle-orm",
+    "target": "bun",
+    "type": "RUNS_ON",
+    "description": "The README lists Bun among the runtimes in which Drizzle works.",
+    "requirement": "optional",
+    "evidence": "https://raw.githubusercontent.com/drizzle-team/drizzle-orm/main/README.md",
+    "confidence": "verified"
+  }
+]

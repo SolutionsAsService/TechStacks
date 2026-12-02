@@ -1,0 +1,803 @@
+[
+  {
+    "source": "nginx",
+    "target": "http",
+    "type": "IMPLEMENTS",
+    "description": "Nginx is an HTTP web server and reverse proxy; its home page lists the HTTP features it implements.",
+    "requirement": "conceptual",
+    "evidence": "https://nginx.org/en/",
+    "confidence": "verified"
+  },
+  {
+    "source": "nginx",
+    "target": "http2",
+    "type": "IMPLEMENTS",
+    "description": "Nginx serves HTTP/2 to clients on TLS listeners; the HTTP server feature list on nginx.org covers it.",
+    "requirement": "conceptual",
+    "evidence": "https://nginx.org/en/",
+    "confidence": "documented"
+  },
+  {
+    "source": "nginx",
+    "target": "http3",
+    "type": "IMPLEMENTS",
+    "description": "nginx.org lists support for HTTP/3 among its HTTP server features; it needs a build with QUIC support.",
+    "requirement": "conceptual",
+    "evidence": "https://nginx.org/en/",
+    "confidence": "verified"
+  },
+  {
+    "source": "nginx",
+    "target": "tls",
+    "type": "IMPLEMENTS",
+    "description": "Nginx terminates TLS for HTTP and for generic TCP streams; nginx.org lists SSL and TLS SNI support.",
+    "requirement": "conceptual",
+    "evidence": "https://nginx.org/en/",
+    "confidence": "verified"
+  },
+  {
+    "source": "nginx",
+    "target": "apache-http-server",
+    "type": "ALTERNATIVE_TO",
+    "description": "Both are general-purpose web servers and reverse proxies; sites often choose one or the other as their front-end server.",
+    "requirement": "conceptual",
+    "evidence": "https://en.wikipedia.org/wiki/Nginx",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "nginx",
+    "target": "gunicorn",
+    "type": "INTEGRATES_WITH",
+    "description": "Gunicorn's documentation covers deploying it behind Nginx, which buffers slow clients and serves static files.",
+    "requirement": "common-combination",
+    "evidence": "https://gunicorn.org/",
+    "confidence": "documented"
+  },
+  {
+    "source": "nginx",
+    "target": "kubernetes",
+    "type": "INTEGRATES_WITH",
+    "description": "nginx.org says Nginx powers several Kubernetes Ingress Controllers, including its own.",
+    "requirement": "optional",
+    "evidence": "https://nginx.org/en/",
+    "confidence": "documented"
+  },
+  {
+    "source": "apache-http-server",
+    "target": "http",
+    "type": "IMPLEMENTS",
+    "description": "The project describes itself as a source-code implementation of an HTTP (web) server.",
+    "requirement": "conceptual",
+    "evidence": "https://httpd.apache.org/ABOUT_APACHE.html",
+    "confidence": "verified"
+  },
+  {
+    "source": "apache-http-server",
+    "target": "nginx",
+    "type": "ALTERNATIVE_TO",
+    "description": "Alternative general-purpose web server and reverse proxy with a different concurrency and configuration model.",
+    "requirement": "conceptual",
+    "evidence": "https://en.wikipedia.org/wiki/Apache_HTTP_Server",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "apache-http-server",
+    "target": "caddy",
+    "type": "ALTERNATIVE_TO",
+    "description": "Another web server and reverse proxy; Caddy adds automatic HTTPS while Apache offers a broad module and .htaccess model.",
+    "requirement": "conceptual",
+    "evidence": "https://en.wikipedia.org/wiki/Apache_HTTP_Server",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "apache-http-server",
+    "target": "php",
+    "type": "INTEGRATES_WITH",
+    "description": "Apache is the web server of the classic LAMP stack, running PHP through a module or FastCGI.",
+    "requirement": "common-combination",
+    "evidence": "https://en.wikipedia.org/wiki/Apache_HTTP_Server",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "caddy",
+    "target": "go",
+    "type": "BUILT_WITH",
+    "description": "Caddy is written in Go; its README gives the Go toolchain version needed to build it from source.",
+    "requirement": "required",
+    "evidence": "https://raw.githubusercontent.com/caddyserver/caddy/master/README.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "caddy",
+    "target": "http2",
+    "type": "IMPLEMENTS",
+    "description": "The README states that HTTP/1.1, HTTP/2 and HTTP/3 are supported by default.",
+    "requirement": "conceptual",
+    "evidence": "https://raw.githubusercontent.com/caddyserver/caddy/master/README.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "caddy",
+    "target": "http3",
+    "type": "IMPLEMENTS",
+    "description": "Caddy serves HTTP/3 over QUIC by default, per its README.",
+    "requirement": "conceptual",
+    "evidence": "https://raw.githubusercontent.com/caddyserver/caddy/master/README.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "caddy",
+    "target": "tls",
+    "type": "IMPLEMENTS",
+    "description": "Caddy uses TLS by default and obtains and renews certificates automatically from ACME certificate authorities.",
+    "requirement": "conceptual",
+    "evidence": "https://caddyserver.com/docs/automatic-https",
+    "confidence": "verified"
+  },
+  {
+    "source": "caddy",
+    "target": "nginx",
+    "type": "ALTERNATIVE_TO",
+    "description": "Both serve static content and reverse proxy; Caddy provisions certificates itself while Nginx expects them to be supplied.",
+    "requirement": "conceptual",
+    "evidence": "https://caddyserver.com/docs/automatic-https",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "envoy",
+    "target": "http2",
+    "type": "IMPLEMENTS",
+    "description": "Envoy documents first-class HTTP/2 support, including translation between HTTP/1.1 and HTTP/2.",
+    "requirement": "conceptual",
+    "evidence": "https://www.envoyproxy.io/docs/envoy/latest/intro/what_is_envoy",
+    "confidence": "verified"
+  },
+  {
+    "source": "envoy",
+    "target": "http3",
+    "type": "IMPLEMENTS",
+    "description": "The documentation says Envoy supports HTTP/3 upstream and downstream, including translating between versions.",
+    "requirement": "conceptual",
+    "evidence": "https://www.envoyproxy.io/docs/envoy/latest/intro/what_is_envoy",
+    "confidence": "verified"
+  },
+  {
+    "source": "envoy",
+    "target": "grpc",
+    "type": "COMPATIBLE_WITH",
+    "description": "Envoy supports the HTTP/2 features gRPC needs for routing and load balancing, and its docs have a gRPC support section.",
+    "requirement": "conceptual",
+    "evidence": "https://www.envoyproxy.io/docs/envoy/latest/intro/what_is_envoy",
+    "confidence": "verified"
+  },
+  {
+    "source": "envoy",
+    "target": "kubernetes",
+    "type": "INTEGRATES_WITH",
+    "description": "The CNCF announcement says Envoy integrates well with Kubernetes, Prometheus and OpenTracing.",
+    "requirement": "optional",
+    "evidence": "https://www.cncf.io/blog/2017/09/13/cncf-hosts-envoy/",
+    "confidence": "documented"
+  },
+  {
+    "source": "envoy",
+    "target": "prometheus",
+    "type": "INTEGRATES_WITH",
+    "description": "The CNCF announcement names Prometheus among the systems Envoy integrates with.",
+    "requirement": "optional",
+    "evidence": "https://www.cncf.io/blog/2017/09/13/cncf-hosts-envoy/",
+    "confidence": "documented"
+  },
+  {
+    "source": "envoy",
+    "target": "haproxy",
+    "type": "ALTERNATIVE_TO",
+    "description": "Both are programmable L4 and L7 proxies used for load balancing; Envoy emphasises dynamic xDS configuration.",
+    "requirement": "conceptual",
+    "evidence": "https://www.envoyproxy.io/docs/envoy/latest/intro/what_is_envoy",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "envoy",
+    "target": "nginx",
+    "type": "ALTERNATIVE_TO",
+    "description": "Both can act as reverse proxy and load balancer; Envoy is configured dynamically and aimed at service meshes.",
+    "requirement": "conceptual",
+    "evidence": "https://www.envoyproxy.io/docs/envoy/latest/intro/what_is_envoy",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "traefik",
+    "target": "go",
+    "type": "BUILT_WITH",
+    "description": "Traefik is written in Go and ships as a single Go binary.",
+    "requirement": "required",
+    "evidence": "https://en.wikipedia.org/wiki/Traefik",
+    "confidence": "documented"
+  },
+  {
+    "source": "traefik",
+    "target": "docker",
+    "type": "INTEGRATES_WITH",
+    "description": "Docker is one of Traefik's documented providers; routes are read from container labels.",
+    "requirement": "optional",
+    "evidence": "https://doc.traefik.io/traefik/",
+    "confidence": "verified"
+  },
+  {
+    "source": "traefik",
+    "target": "kubernetes",
+    "type": "INTEGRATES_WITH",
+    "description": "Traefik documents Kubernetes providers for Ingress, its CRDs and the Gateway API.",
+    "requirement": "optional",
+    "evidence": "https://doc.traefik.io/traefik/",
+    "confidence": "verified"
+  },
+  {
+    "source": "traefik",
+    "target": "consul",
+    "type": "INTEGRATES_WITH",
+    "description": "Consul Catalog is among the providers in Traefik's documentation.",
+    "requirement": "optional",
+    "evidence": "https://doc.traefik.io/traefik/",
+    "confidence": "verified"
+  },
+  {
+    "source": "traefik",
+    "target": "etcd",
+    "type": "INTEGRATES_WITH",
+    "description": "etcd is listed among the key-value store providers in Traefik's documentation.",
+    "requirement": "optional",
+    "evidence": "https://doc.traefik.io/traefik/",
+    "confidence": "verified"
+  },
+  {
+    "source": "traefik",
+    "target": "nginx",
+    "type": "ALTERNATIVE_TO",
+    "description": "Both are reverse proxies and ingress options; Traefik configures itself from orchestrator providers.",
+    "requirement": "conceptual",
+    "evidence": "https://doc.traefik.io/traefik/",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "traefik",
+    "target": "caddy",
+    "type": "ALTERNATIVE_TO",
+    "description": "Both can obtain certificates automatically through ACME and act as reverse proxies for small deployments.",
+    "requirement": "conceptual",
+    "evidence": "https://doc.traefik.io/traefik/",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "haproxy",
+    "target": "tcp",
+    "type": "COMMUNICATES_WITH",
+    "description": "HAProxy describes itself as a TCP/HTTP load balancer, proxying raw TCP streams as well as HTTP.",
+    "requirement": "conceptual",
+    "evidence": "https://www.haproxy.org/",
+    "confidence": "verified"
+  },
+  {
+    "source": "haproxy",
+    "target": "http2",
+    "type": "IMPLEMENTS",
+    "description": "HAProxy's project news describes HTTP/2 support and limits on frames and streams.",
+    "requirement": "conceptual",
+    "evidence": "https://www.haproxy.org/",
+    "confidence": "documented"
+  },
+  {
+    "source": "haproxy",
+    "target": "http3",
+    "type": "IMPLEMENTS",
+    "description": "HAProxy's project news describes QUIC and HTTP/3 support.",
+    "requirement": "conceptual",
+    "evidence": "https://www.haproxy.org/",
+    "confidence": "documented"
+  },
+  {
+    "source": "haproxy",
+    "target": "nginx",
+    "type": "ALTERNATIVE_TO",
+    "description": "Both are used as load balancers and reverse proxies in front of application servers.",
+    "requirement": "conceptual",
+    "evidence": "https://www.haproxy.org/",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "haproxy",
+    "target": "envoy",
+    "type": "ALTERNATIVE_TO",
+    "description": "Both are high-performance L4 and L7 proxies; HAProxy is configured from a file, Envoy often through xDS.",
+    "requirement": "conceptual",
+    "evidence": "https://www.haproxy.org/",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "haproxy",
+    "target": "linux-kernel",
+    "type": "RUNS_ON",
+    "description": "HAProxy is listed as running on Linux, among other operating systems.",
+    "requirement": "common-combination",
+    "evidence": "https://en.wikipedia.org/wiki/HAProxy",
+    "confidence": "documented"
+  },
+  {
+    "source": "gunicorn",
+    "target": "python",
+    "type": "BUILT_WITH",
+    "description": "Gunicorn is a Python package that serves Python WSGI and ASGI applications.",
+    "requirement": "required",
+    "evidence": "https://gunicorn.org/",
+    "confidence": "verified"
+  },
+  {
+    "source": "gunicorn",
+    "target": "django",
+    "type": "INTEGRATES_WITH",
+    "description": "The project site lists Django among the frameworks that run on Gunicorn without changes.",
+    "requirement": "optional",
+    "evidence": "https://gunicorn.org/",
+    "confidence": "verified"
+  },
+  {
+    "source": "gunicorn",
+    "target": "flask",
+    "type": "INTEGRATES_WITH",
+    "description": "The project site lists Flask among the compatible WSGI frameworks.",
+    "requirement": "optional",
+    "evidence": "https://gunicorn.org/",
+    "confidence": "verified"
+  },
+  {
+    "source": "gunicorn",
+    "target": "fastapi",
+    "type": "INTEGRATES_WITH",
+    "description": "The project site lists FastAPI as an ASGI framework Gunicorn can run.",
+    "requirement": "optional",
+    "evidence": "https://gunicorn.org/",
+    "confidence": "verified"
+  },
+  {
+    "source": "gunicorn",
+    "target": "nginx",
+    "type": "INTEGRATES_WITH",
+    "description": "Gunicorn's deployment documentation covers running it behind Nginx.",
+    "requirement": "common-combination",
+    "evidence": "https://gunicorn.org/",
+    "confidence": "documented"
+  },
+  {
+    "source": "gunicorn",
+    "target": "uvicorn",
+    "type": "ALTERNATIVE_TO",
+    "description": "Both can serve ASGI applications; Uvicorn is async-first while Gunicorn adds pre-fork process management.",
+    "requirement": "conceptual",
+    "evidence": "https://uvicorn.dev/deployment/",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "uvicorn",
+    "target": "python",
+    "type": "BUILT_WITH",
+    "description": "Uvicorn is an ASGI web server implementation for Python.",
+    "requirement": "required",
+    "evidence": "https://uvicorn.dev/",
+    "confidence": "verified"
+  },
+  {
+    "source": "uvicorn",
+    "target": "websocket",
+    "type": "IMPLEMENTS",
+    "description": "Uvicorn's documentation says it supports WebSockets alongside HTTP.",
+    "requirement": "conceptual",
+    "evidence": "https://uvicorn.dev/",
+    "confidence": "verified"
+  },
+  {
+    "source": "uvicorn",
+    "target": "fastapi",
+    "type": "COMPATIBLE_WITH",
+    "description": "FastAPI's documentation shows Uvicorn as the server that runs a FastAPI application.",
+    "requirement": "common-combination",
+    "evidence": "https://fastapi.tiangolo.com/deployment/manually/",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "uvicorn",
+    "target": "gunicorn",
+    "type": "INTEGRATES_WITH",
+    "description": "Uvicorn's deployment guide recommends running Gunicorn with the Uvicorn worker class in production.",
+    "requirement": "optional",
+    "evidence": "https://uvicorn.dev/deployment/",
+    "confidence": "verified"
+  },
+  {
+    "source": "uvicorn",
+    "target": "nginx",
+    "type": "INTEGRATES_WITH",
+    "description": "Uvicorn's deployment guide has a section on running behind Nginx for self-hosted deployments.",
+    "requirement": "common-combination",
+    "evidence": "https://uvicorn.dev/deployment/",
+    "confidence": "documented"
+  },
+  {
+    "source": "kong",
+    "target": "nginx",
+    "type": "BUILT_WITH",
+    "description": "Kong runs on the OpenResty runtime, which is built on nginx, and its changelog records nginx patches.",
+    "requirement": "required",
+    "evidence": "https://raw.githubusercontent.com/Kong/kong/master/.requirements",
+    "confidence": "documented"
+  },
+  {
+    "source": "kong",
+    "target": "postgresql",
+    "type": "INTEGRATES_WITH",
+    "description": "The README's quick start runs Kong with a PostgreSQL database; DB-less mode removes the database.",
+    "requirement": "optional",
+    "evidence": "https://raw.githubusercontent.com/Kong/kong/master/README.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "kong",
+    "target": "kubernetes",
+    "type": "INTEGRATES_WITH",
+    "description": "The README says Kong runs natively on Kubernetes with its official Ingress Controller.",
+    "requirement": "optional",
+    "evidence": "https://raw.githubusercontent.com/Kong/kong/master/README.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "kong",
+    "target": "envoy",
+    "type": "ALTERNATIVE_TO",
+    "description": "Both are used as API gateway or edge proxy layers, with different extension models.",
+    "requirement": "conceptual",
+    "evidence": "https://raw.githubusercontent.com/Kong/kong/master/README.md",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "kong",
+    "target": "traefik",
+    "type": "ALTERNATIVE_TO",
+    "description": "Both can serve as gateways and ingress for Kubernetes and container platforms.",
+    "requirement": "conceptual",
+    "evidence": "https://raw.githubusercontent.com/Kong/kong/master/README.md",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "tcp",
+    "target": "udp",
+    "type": "ALTERNATIVE_TO",
+    "description": "RFC 768 says UDP gives no ordered reliable delivery and points applications needing it to TCP.",
+    "requirement": "conceptual",
+    "evidence": "https://www.rfc-editor.org/rfc/rfc768.txt",
+    "confidence": "verified"
+  },
+  {
+    "source": "tcp",
+    "target": "quic",
+    "type": "ALTERNATIVE_TO",
+    "description": "QUIC offers reliable streams like TCP but over UDP with multiplexing and built-in encryption.",
+    "requirement": "conceptual",
+    "evidence": "https://www.rfc-editor.org/rfc/rfc9000.txt",
+    "confidence": "documented"
+  },
+  {
+    "source": "udp",
+    "target": "tcp",
+    "type": "ALTERNATIVE_TO",
+    "description": "RFC 768 contrasts UDP's best-effort datagrams with TCP's reliable ordered streams.",
+    "requirement": "conceptual",
+    "evidence": "https://www.rfc-editor.org/rfc/rfc768.txt",
+    "confidence": "verified"
+  },
+  {
+    "source": "quic",
+    "target": "udp",
+    "type": "RUNS_ON",
+    "description": "QUIC packets are carried in UDP datagrams; the RFC 9000 title describes it as a UDP-based transport.",
+    "requirement": "required",
+    "evidence": "https://www.rfc-editor.org/rfc/rfc9000.txt",
+    "confidence": "verified"
+  },
+  {
+    "source": "quic",
+    "target": "tls",
+    "type": "DEPENDS_ON",
+    "description": "QUIC integrates TLS 1.3 for key negotiation and packet protection, as specified in RFC 9001.",
+    "requirement": "required",
+    "evidence": "https://www.rfc-editor.org/rfc/rfc9001.txt",
+    "confidence": "verified"
+  },
+  {
+    "source": "quic",
+    "target": "tcp",
+    "type": "ALTERNATIVE_TO",
+    "description": "QUIC replaces TCP plus TLS for HTTP/3 with a single multiplexed encrypted transport.",
+    "requirement": "conceptual",
+    "evidence": "https://www.rfc-editor.org/rfc/rfc9000.txt",
+    "confidence": "documented"
+  },
+  {
+    "source": "http",
+    "target": "tcp",
+    "type": "RUNS_ON",
+    "description": "HTTP/1.1 uses TCP by default, with port 80 for http and a TCP connection per origin.",
+    "requirement": "common-combination",
+    "evidence": "https://www.rfc-editor.org/rfc/rfc9112.txt",
+    "confidence": "documented"
+  },
+  {
+    "source": "http",
+    "target": "tls",
+    "type": "INTEGRATES_WITH",
+    "description": "RFC 9110 defines the https URI scheme, which is HTTP over TLS.",
+    "requirement": "optional",
+    "evidence": "https://www.rfc-editor.org/rfc/rfc9110.txt",
+    "confidence": "verified"
+  },
+  {
+    "source": "http2",
+    "target": "http",
+    "type": "IMPLEMENTS",
+    "description": "HTTP/2 is an expression of the HTTP semantics in RFC 9110 using binary frames and multiplexed streams.",
+    "requirement": "conceptual",
+    "evidence": "https://www.rfc-editor.org/rfc/rfc9113.txt",
+    "confidence": "verified"
+  },
+  {
+    "source": "http2",
+    "target": "tcp",
+    "type": "RUNS_ON",
+    "description": "HTTP/2 uses a TCP connection and begins with a connection preface sent on it.",
+    "requirement": "required",
+    "evidence": "https://www.rfc-editor.org/rfc/rfc9113.txt",
+    "confidence": "documented"
+  },
+  {
+    "source": "http2",
+    "target": "tls",
+    "type": "INTEGRATES_WITH",
+    "description": "HTTP/2 over TLS is identified by the ALPN token h2, defined in RFC 9113.",
+    "requirement": "optional",
+    "evidence": "https://www.rfc-editor.org/rfc/rfc9113.txt",
+    "confidence": "verified"
+  },
+  {
+    "source": "http3",
+    "target": "http",
+    "type": "IMPLEMENTS",
+    "description": "HTTP/3 is a mapping of HTTP semantics over QUIC.",
+    "requirement": "conceptual",
+    "evidence": "https://www.rfc-editor.org/rfc/rfc9114.txt",
+    "confidence": "verified"
+  },
+  {
+    "source": "http3",
+    "target": "quic",
+    "type": "RUNS_ON",
+    "description": "HTTP/3 uses a QUIC connection and one QUIC stream per request and response.",
+    "requirement": "required",
+    "evidence": "https://www.rfc-editor.org/rfc/rfc9114.txt",
+    "confidence": "verified"
+  },
+  {
+    "source": "http3",
+    "target": "http2",
+    "type": "ALTERNATIVE_TO",
+    "description": "RFC 9114 describes which HTTP/2 features QUIC subsumes; clients choose HTTP/3 or fall back to HTTP/2.",
+    "requirement": "conceptual",
+    "evidence": "https://www.rfc-editor.org/rfc/rfc9114.txt",
+    "confidence": "documented"
+  },
+  {
+    "source": "dns",
+    "target": "udp",
+    "type": "RUNS_ON",
+    "description": "RFC 1035 specifies that DNS messages are normally carried in UDP datagrams to port 53.",
+    "requirement": "common-combination",
+    "evidence": "https://www.rfc-editor.org/rfc/rfc1035.txt",
+    "confidence": "documented"
+  },
+  {
+    "source": "dns",
+    "target": "tcp",
+    "type": "RUNS_ON",
+    "description": "RFC 1035 also defines TCP transport, used for large responses and zone transfers.",
+    "requirement": "optional",
+    "evidence": "https://www.rfc-editor.org/rfc/rfc1035.txt",
+    "confidence": "documented"
+  },
+  {
+    "source": "tls",
+    "target": "tcp",
+    "type": "RUNS_ON",
+    "description": "TLS is layered on a reliable transport, in practice TCP, to secure application protocols such as HTTP.",
+    "requirement": "common-combination",
+    "evidence": "https://www.rfc-editor.org/rfc/rfc8446.txt",
+    "confidence": "documented"
+  },
+  {
+    "source": "tls",
+    "target": "http2",
+    "type": "INTEGRATES_WITH",
+    "description": "TLS carries the ALPN negotiation that selects HTTP/2 (h2) on a connection.",
+    "requirement": "optional",
+    "evidence": "https://www.rfc-editor.org/rfc/rfc8446.txt",
+    "confidence": "documented"
+  },
+  {
+    "source": "ssh",
+    "target": "tcp",
+    "type": "RUNS_ON",
+    "description": "RFC 4253 says SSH typically runs on top of TCP/IP and defines its use over TCP/IP.",
+    "requirement": "common-combination",
+    "evidence": "https://www.rfc-editor.org/rfc/rfc4253.txt",
+    "confidence": "verified"
+  },
+  {
+    "source": "ssh",
+    "target": "git",
+    "type": "INTEGRATES_WITH",
+    "description": "Git is commonly used over SSH to authenticate and transport repository access.",
+    "requirement": "common-combination",
+    "evidence": "https://en.wikipedia.org/wiki/Secure_Shell",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "ssh",
+    "target": "tcp",
+    "type": "COMMUNICATES_WITH",
+    "description": "The connection protocol can forward TCP/IP ports through an SSH connection (RFC 4254, section 7).",
+    "requirement": "optional",
+    "evidence": "https://www.rfc-editor.org/rfc/rfc4254.txt",
+    "confidence": "verified"
+  },
+  {
+    "source": "websocket",
+    "target": "http",
+    "type": "DEPENDS_ON",
+    "description": "A WebSocket connection starts with an HTTP/1.1 Upgrade handshake defined in RFC 6455.",
+    "requirement": "required",
+    "evidence": "https://www.rfc-editor.org/rfc/rfc6455.txt",
+    "confidence": "verified"
+  },
+  {
+    "source": "websocket",
+    "target": "tcp",
+    "type": "RUNS_ON",
+    "description": "RFC 6455 defines WebSocket as an opening handshake followed by framing layered over TCP.",
+    "requirement": "required",
+    "evidence": "https://www.rfc-editor.org/rfc/rfc6455.txt",
+    "confidence": "verified"
+  },
+  {
+    "source": "websocket",
+    "target": "tls",
+    "type": "INTEGRATES_WITH",
+    "description": "The wss scheme runs WebSocket over TLS, as defined in RFC 6455.",
+    "requirement": "optional",
+    "evidence": "https://www.rfc-editor.org/rfc/rfc6455.txt",
+    "confidence": "verified"
+  },
+  {
+    "source": "grpc",
+    "target": "http2",
+    "type": "DEPENDS_ON",
+    "description": "gRPC is carried over HTTP/2 framing, as its protocol document specifies.",
+    "requirement": "required",
+    "evidence": "https://raw.githubusercontent.com/grpc/grpc/master/doc/PROTOCOL-HTTP2.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "grpc",
+    "target": "protobuf",
+    "type": "DEPENDS_ON",
+    "description": "gRPC uses Protocol Buffers by default for service definitions and messages, though other formats can be used.",
+    "requirement": "optional",
+    "evidence": "https://grpc.io/docs/what-is-grpc/introduction/",
+    "confidence": "verified"
+  },
+  {
+    "source": "grpc",
+    "target": "envoy",
+    "type": "INTEGRATES_WITH",
+    "description": "Envoy supports the HTTP/2 features gRPC needs and documents routing and load balancing for gRPC.",
+    "requirement": "optional",
+    "evidence": "https://www.envoyproxy.io/docs/envoy/latest/intro/what_is_envoy",
+    "confidence": "verified"
+  },
+  {
+    "source": "mqtt",
+    "target": "tcp",
+    "type": "RUNS_ON",
+    "description": "The MQTT 5.0 specification says TCP ports 1883 and 8883 are registered for MQTT without and with TLS.",
+    "requirement": "common-combination",
+    "evidence": "https://docs.oasis-open.org/mqtt/mqtt/v5.0/os/mqtt-v5.0-os.html",
+    "confidence": "verified"
+  },
+  {
+    "source": "mqtt",
+    "target": "websocket",
+    "type": "RUNS_ON",
+    "description": "The MQTT 5.0 specification lists WebSocket as a supported transport for MQTT.",
+    "requirement": "optional",
+    "evidence": "https://docs.oasis-open.org/mqtt/mqtt/v5.0/os/mqtt-v5.0-os.html",
+    "confidence": "verified"
+  },
+  {
+    "source": "mqtt",
+    "target": "tls",
+    "type": "INTEGRATES_WITH",
+    "description": "MQTT can run over TLS, which has its own registered port, 8883.",
+    "requirement": "optional",
+    "evidence": "https://docs.oasis-open.org/mqtt/mqtt/v5.0/os/mqtt-v5.0-os.html",
+    "confidence": "verified"
+  },
+  {
+    "source": "ipv6",
+    "target": "tcp",
+    "type": "COMMUNICATES_WITH",
+    "description": "IPv6 carries TCP segments; RFC 8200 defines the pseudo-header checksum rules for upper-layer protocols including TCP.",
+    "requirement": "optional",
+    "evidence": "https://www.rfc-editor.org/rfc/rfc8200.txt",
+    "confidence": "documented"
+  },
+  {
+    "source": "ipv6",
+    "target": "udp",
+    "type": "COMMUNICATES_WITH",
+    "description": "IPv6 carries UDP datagrams; RFC 8200 defines the checksum rules, including the mandatory UDP checksum.",
+    "requirement": "optional",
+    "evidence": "https://www.rfc-editor.org/rfc/rfc8200.txt",
+    "confidence": "documented"
+  },
+  {
+    "source": "ipv6",
+    "target": "dns",
+    "type": "INTEGRATES_WITH",
+    "description": "IPv6 addresses are published and resolved through DNS, with its own record type.",
+    "requirement": "optional",
+    "evidence": "https://en.wikipedia.org/wiki/Domain_Name_System",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "bgp",
+    "target": "tcp",
+    "type": "RUNS_ON",
+    "description": "RFC 4271 says BGP listens on TCP port 179 and uses a TCP connection per session.",
+    "requirement": "required",
+    "evidence": "https://www.rfc-editor.org/rfc/rfc4271.txt",
+    "confidence": "verified"
+  },
+  {
+    "source": "bgp",
+    "target": "ipv6",
+    "type": "COMPATIBLE_WITH",
+    "description": "Multiprotocol extensions let BGP carry IPv6 reachability alongside IPv4 routes.",
+    "requirement": "optional",
+    "evidence": "https://en.wikipedia.org/wiki/Border_Gateway_Protocol",
+    "confidence": "documented"
+  },
+  {
+    "source": "wireguard",
+    "target": "udp",
+    "type": "RUNS_ON",
+    "description": "WireGuard's protocol page states that all of its packets are sent over UDP.",
+    "requirement": "required",
+    "evidence": "https://www.wireguard.com/protocol/",
+    "confidence": "verified"
+  },
+  {
+    "source": "wireguard",
+    "target": "linux-kernel",
+    "type": "RUNS_ON",
+    "description": "WireGuard was initially released for the Linux kernel and its kernel components are GPLv2.",
+    "requirement": "common-combination",
+    "evidence": "https://www.wireguard.com/",
+    "confidence": "verified"
+  }
+]

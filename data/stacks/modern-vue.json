@@ -1,0 +1,221 @@
+{
+  "slug": "modern-vue",
+  "name": "Modern Vue stack",
+  "kind": "modern",
+  "era": "2020s (Vue 3 era; Vue 2 support ended on 31 December 2023 per the Vue documentation)",
+  "summary": "A Vue 3 application built with Vite or the Nuxt framework, using the Composition API, Vue Router and Pinia, TypeScript, and a separate backend or Nuxt's own server engine.",
+  "description": "Vue is, in its own documentation, a JavaScript framework for building user interfaces that builds on standard HTML, CSS and JavaScript and offers a declarative, component-based model. This entry describes the stack the Vue documentation points to for scaling up: Vite as the build tool through the create-vue scaffolder, Vue Router for routing, Pinia for state management, and Vitest for unit testing. Where server rendering or a full-stack framework is wanted, Nuxt, described in its README as a framework for type-safe, full-stack applications with Vue, adds file-based routing, rendering modes and a server layer. Choosing between a plain single-page application and Nuxt is a design decision; both are listed here.",
+  "architecture": "In the single-page form, Vite bundles single-file components (.vue files containing template, script and style) into static assets served from any web server, and Vue Router handles navigation in the browser through the History API. State shared between components lives in Pinia stores. The app talks to a separate HTTP API. In the Nuxt form, the framework generates routes from the pages directory, can render on the server, in the browser or at build time, and includes a server engine for API routes, so the front end and back end can be one project. Vue's own SSR guide describes server rendering followed by hydration in the browser.",
+  "layers": [
+    {
+      "layer": "Presentation",
+      "technologies": [
+        "vue",
+        "tailwindcss"
+      ],
+      "others": [
+        "Single-file components",
+        "Component libraries (project choice)"
+      ]
+    },
+    {
+      "layer": "Application framework",
+      "technologies": [
+        "nuxt",
+        "vite",
+        "typescript"
+      ],
+      "others": [
+        "Vue Router",
+        "Pinia"
+      ]
+    },
+    {
+      "layer": "Tooling",
+      "technologies": [
+        "vite",
+        "pnpm",
+        "eslint",
+        "prettier"
+      ],
+      "others": [
+        "Vitest",
+        "create-vue scaffolder"
+      ]
+    },
+    {
+      "layer": "Backend and data",
+      "technologies": [
+        "nodejs",
+        "postgresql"
+      ],
+      "others": [
+        "Any HTTP API; Nuxt server routes (Nitro) when using Nuxt"
+      ]
+    },
+    {
+      "layer": "Delivery",
+      "technologies": [
+        "nginx",
+        "docker",
+        "vercel"
+      ],
+      "others": [
+        "Static hosting or CDN"
+      ]
+    }
+  ],
+  "components": [
+    {
+      "technology": "vue",
+      "role": "The UI framework providing declarative rendering and reactivity through components."
+    },
+    {
+      "technology": "vite",
+      "role": "The recommended build tool for Vue projects, with a fast dev server and production bundling; scaffolded by create-vue."
+    },
+    {
+      "technology": "nuxt",
+      "role": "Optional full-stack framework on top of Vue that adds file-based routing, rendering modes and a server layer."
+    },
+    {
+      "technology": "typescript",
+      "role": "Typed language support, available in single-file components and in Vue's own type definitions."
+    },
+    {
+      "technology": "postgresql",
+      "role": "A typical relational database behind the API; Vue itself does not prescribe a back end (a convention)."
+    }
+  ],
+  "request_lifecycle": [
+    "In the SPA form, the browser downloads the HTML shell and the bundled JavaScript from a static host or CDN, and Vue mounts the root component.",
+    "Vue Router matches the current URL to a route and renders the corresponding component; later navigation happens in the browser through the History API without full page reloads.",
+    "A component fetches data from an HTTP API, stores shared results in a Pinia store, and Vue's reactivity updates the DOM when the state changes.",
+    "In the Nuxt form, the server first renders the page to HTML, runs server-side data fetching, and sends it to the browser, where the app hydrates into an interactive page.",
+    "Mutations are sent to the backend API (or a Nuxt server route), which writes to the database and returns JSON that updates the component state."
+  ],
+  "data_flow": [
+    "Local state lives in components as refs and reactive objects; Vue tracks which parts of the template depend on it.",
+    "Shared state moves through Pinia stores, which the Vue documentation recommends over Vuex for new applications.",
+    "Remote data flows from the API to components through fetch calls or Nuxt's data-fetching helpers.",
+    "In SSR, state is serialized on the server and hydrated on the client so that the first render matches."
+  ],
+  "deployment": {
+    "summary": "A Vue SPA deploys as static files behind any web server or CDN, with a separate API service. A Nuxt app deploys as a Node server or, depending on its configuration, as static output or to serverless platforms.",
+    "nodes": [
+      {
+        "id": "browser",
+        "label": "Browser",
+        "technologies": [
+          "vue"
+        ]
+      },
+      {
+        "id": "web-server",
+        "label": "Static web server or CDN",
+        "technologies": [
+          "nginx"
+        ]
+      },
+      {
+        "id": "api-server",
+        "label": "API or Nuxt server",
+        "technologies": [
+          "nodejs",
+          "nuxt"
+        ]
+      },
+      {
+        "id": "database",
+        "label": "SQL database",
+        "technologies": [
+          "postgresql"
+        ]
+      }
+    ],
+    "links": [
+      {
+        "from": "browser",
+        "to": "web-server",
+        "label": "HTTPS for HTML, JS and CSS"
+      },
+      {
+        "from": "browser",
+        "to": "api-server",
+        "label": "JSON over HTTP"
+      },
+      {
+        "from": "api-server",
+        "to": "database",
+        "label": "SQL queries"
+      }
+    ]
+  },
+  "advantages": [
+    "Single-file components keep a component's template, logic and styles together in one file.",
+    "Reactivity is automatic: Vue tracks dependencies and updates the DOM when state changes.",
+    "The official tooling (create-vue, Vite, Vue Router, Pinia, Vitest) is documented together in the Vue guide.",
+    "Nuxt offers a path to server rendering and full-stack code without leaving Vue."
+  ],
+  "limitations": [
+    "Vue is a UI framework; the back end, database and authentication are separate choices that this stack does not prescribe.",
+    "A client-rendered SPA has no server-rendered HTML by default, so time to first content depends on JavaScript download; the Vue guide lists SSR as the remedy, at the cost of more moving parts.",
+    "The Options API and Composition API coexist, which can produce mixed styles inside one codebase.",
+    "The older Vue CLI is in maintenance mode, so tutorials that use it are out of date for new projects."
+  ],
+  "alternatives": [
+    "t3",
+    "sveltekit-stack",
+    "mevn",
+    "jamstack"
+  ],
+  "use_cases": [
+    "Interactive single-page applications and admin interfaces",
+    "Server-rendered or statically generated content sites with Nuxt",
+    "Gradual adoption inside an existing server-rendered page",
+    "Teams that value a documented official toolchain"
+  ],
+  "sources": [
+    {
+      "title": "Vue documentation: Introduction",
+      "url": "https://raw.githubusercontent.com/vuejs/docs/main/src/guide/introduction.md",
+      "kind": "repository",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Vue documentation: Tooling",
+      "url": "https://raw.githubusercontent.com/vuejs/docs/main/src/guide/scaling-up/tooling.md",
+      "kind": "repository",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Vue documentation: Routing",
+      "url": "https://raw.githubusercontent.com/vuejs/docs/main/src/guide/scaling-up/routing.md",
+      "kind": "repository",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Vue documentation: State management",
+      "url": "https://raw.githubusercontent.com/vuejs/docs/main/src/guide/scaling-up/state-management.md",
+      "kind": "repository",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Vue documentation: Server-side rendering",
+      "url": "https://raw.githubusercontent.com/vuejs/docs/main/src/guide/scaling-up/ssr.md",
+      "kind": "repository",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Nuxt README",
+      "url": "https://raw.githubusercontent.com/nuxt/nuxt/main/README.md",
+      "kind": "repository",
+      "accessed": "2026-12-02"
+    }
+  ],
+  "uncertain": [
+    "The choice of Tailwind CSS, ESLint, Prettier, pnpm and nginx here is conventional, not documented by Vue.",
+    "Nuxt's server engine is named Nitro from general knowledge; this was not verified in a fetched source.",
+    "Current versions of Vue, Nuxt, Vue Router and Pinia were not verified in this entry."
+  ]
+}

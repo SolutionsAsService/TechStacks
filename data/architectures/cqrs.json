@@ -1,0 +1,265 @@
+{
+  "name": "CQRS (Command Query Responsibility Segregation)",
+  "summary": "Use one model to handle writes (commands) and a separate model to serve reads (queries), so each side can be shaped, stored and scaled independently.",
+  "description": "CQRS separates the operations that change state (commands) from those that read it (queries) and gives each its own model. Martin Fowler credits Greg Young with describing it and warns that for most systems it adds risky complexity. In its simplest form both models share one database; in fuller forms the write side persists to a store tuned for validation and consistency, publishes changes, and one or more read models (denormalised tables, search indexes, caches) are built from those changes and tuned for specific queries. Because read models are updated after the write, the read side is usually eventually consistent, which must be visible in the user experience. CQRS is often combined with event sourcing but does not require it. It pays off where read and write workloads differ sharply in shape or scale; for an ordinary CRUD application it just adds moving parts.",
+  "when_to_use": [
+    "Read and write loads differ greatly in volume or shape (many query views over one write model).",
+    "Write-side validation is complex while reads need fast, denormalised views.",
+    "Different teams or scaling profiles own the command and query sides."
+  ],
+  "when_to_avoid": [
+    "A simple CRUD domain where one model serves both sides adequately.",
+    "Users cannot tolerate reading slightly stale data after a write and the team cannot design around it.",
+    "The team lacks the operational capacity to run synchronisation between models."
+  ],
+  "diagram": {
+    "nodes": [
+      {
+        "id": "client",
+        "label": "Client",
+        "kind": "consumer",
+        "purpose": "The UI or calling service that issues commands to change state and queries to read it.",
+        "responsibilities": [
+          "Send commands with intent (PlaceOrder, not UpdateRow)",
+          "Issue queries against read views",
+          "Cope with eventual consistency in the UI"
+        ],
+        "communication": "Calls the command API and the query API separately, typically over HTTP or gRPC.",
+        "data_flow": "Sends commands to the write side and receives acknowledgements; sends queries to the read side and receives view data.",
+        "depends_on": [
+          "command-handler",
+          "query-handler"
+        ],
+        "failure_modes": [
+          "Reading immediately after a write may return stale data",
+          "Retrying a command without idempotency can apply it twice"
+        ],
+        "technologies": []
+      },
+      {
+        "id": "command-handler",
+        "label": "Command handler",
+        "kind": "write-side",
+        "purpose": "Validates a command against the domain model and applies the state change; owns write-side business rules.",
+        "responsibilities": [
+          "Validate commands and enforce invariants",
+          "Apply changes transactionally",
+          "Publish a record of what changed"
+        ],
+        "communication": "Receives commands over HTTP/gRPC or a queue; writes to the write store and publishes change notifications.",
+        "data_flow": "Command in; state change committed to the write store; change events or notifications out.",
+        "depends_on": [
+          "write-store"
+        ],
+        "failure_modes": [
+          "Validation against stale data when concurrent commands race",
+          "Commit succeeds but publication fails, leaving read models behind"
+        ],
+        "technologies": [
+          "nestjs",
+          "spring-boot"
+        ]
+      },
+      {
+        "id": "write-store",
+        "label": "Write store",
+        "kind": "datastore",
+        "purpose": "The authoritative store the command side writes to, shaped for consistency and invariants rather than query convenience.",
+        "responsibilities": [
+          "Persist the authoritative state",
+          "Provide transactions and concurrency control"
+        ],
+        "communication": "SQL or the store's native protocol from the command handler.",
+        "data_flow": "Receives committed writes; the source from which change notifications derive.",
+        "depends_on": [],
+        "failure_modes": [
+          "Single-writer bottleneck under heavy write load",
+          "Backup and restore must be consistent with published changes"
+        ],
+        "technologies": [
+          "postgresql",
+          "mongodb"
+        ]
+      },
+      {
+        "id": "change-feed",
+        "label": "Change feed",
+        "kind": "messaging",
+        "purpose": "Carries state changes from the write side to the projector so read models can be updated asynchronously.",
+        "responsibilities": [
+          "Deliver changes in order per entity",
+          "Buffer between write and read sides",
+          "Allow replay to rebuild views"
+        ],
+        "communication": "Publish-subscribe or log-based messaging, for example a broker topic; delivery is typically at-least-once.",
+        "data_flow": "Change events flow from command handler to projector.",
+        "depends_on": [
+          "command-handler"
+        ],
+        "failure_modes": [
+          "Lost or duplicated messages corrupt read models unless projections are idempotent",
+          "Backlog growth increases read staleness"
+        ],
+        "technologies": [
+          "kafka",
+          "rabbitmq",
+          "nats"
+        ]
+      },
+      {
+        "id": "projector",
+        "label": "Projector",
+        "kind": "read-side",
+        "purpose": "Consumes changes and updates one or more read models in the shape queries need.",
+        "responsibilities": [
+          "Apply changes to denormalised views",
+          "Be idempotent under redelivery",
+          "Rebuild views from history or snapshot on demand"
+        ],
+        "communication": "Consumes from the change feed; writes to the read store with its native protocol.",
+        "data_flow": "Change in; updated row, document or index entry out.",
+        "depends_on": [
+          "change-feed",
+          "read-store"
+        ],
+        "failure_modes": [
+          "Projection bug produces wrong views until rebuilt",
+          "Out-of-order delivery applies changes in the wrong sequence"
+        ],
+        "technologies": []
+      },
+      {
+        "id": "read-store",
+        "label": "Read store",
+        "kind": "datastore",
+        "purpose": "One or more query-optimised stores (denormalised tables, caches, search indexes) serving queries without joins over write-side tables.",
+        "responsibilities": [
+          "Serve queries quickly",
+          "Hold denormalised views",
+          "Scale independently of the write store"
+        ],
+        "communication": "Queried by the query handler using the store's protocol (SQL, Redis protocol, search HTTP API).",
+        "data_flow": "Receives updates from the projector; returns view data to the query handler.",
+        "depends_on": [],
+        "failure_modes": [
+          "Stale or missing data after projector lag or failure",
+          "Multiple read stores diverge from each other"
+        ],
+        "technologies": [
+          "redis",
+          "elasticsearch",
+          "postgresql"
+        ]
+      },
+      {
+        "id": "query-handler",
+        "label": "Query handler",
+        "kind": "read-side",
+        "purpose": "Answers queries from the read store; contains no business rules and never changes state.",
+        "responsibilities": [
+          "Translate queries to read-store lookups",
+          "Return view models directly"
+        ],
+        "communication": "Receives queries over HTTP/gRPC; reads from the read store.",
+        "data_flow": "Query in; view model out.",
+        "depends_on": [
+          "read-store"
+        ],
+        "failure_modes": [
+          "Serving stale data without signalling it",
+          "Unbounded queries load the read store"
+        ],
+        "technologies": [
+          "fastapi",
+          "express"
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "from": "client",
+        "to": "command-handler",
+        "label": "command",
+        "protocol": "HTTP / gRPC"
+      },
+      {
+        "from": "command-handler",
+        "to": "write-store",
+        "label": "persist change",
+        "protocol": "SQL"
+      },
+      {
+        "from": "command-handler",
+        "to": "change-feed",
+        "label": "publish change",
+        "protocol": "broker protocol"
+      },
+      {
+        "from": "change-feed",
+        "to": "projector",
+        "label": "deliver change",
+        "protocol": "broker protocol"
+      },
+      {
+        "from": "projector",
+        "to": "read-store",
+        "label": "update view",
+        "protocol": "store protocol"
+      },
+      {
+        "from": "client",
+        "to": "query-handler",
+        "label": "query",
+        "protocol": "HTTP / gRPC"
+      },
+      {
+        "from": "query-handler",
+        "to": "read-store",
+        "label": "read view",
+        "protocol": "store protocol"
+      }
+    ]
+  },
+  "examples": [
+    {
+      "title": "SQL write model with search read model",
+      "technologies": [
+        "postgresql",
+        "kafka",
+        "elasticsearch"
+      ],
+      "notes": "Writes go to PostgreSQL, changes are published to Kafka, a projector keeps an Elasticsearch index for queries. One common combination, not a prescribed one."
+    },
+    {
+      "title": "Cached read views",
+      "technologies": [
+        "postgresql",
+        "redis"
+      ],
+      "notes": "A relational write store with Redis holding precomputed query results; staleness is bounded by the projector's lag."
+    }
+  ],
+  "related": [
+    "event-sourcing",
+    "event-driven",
+    "microservices"
+  ],
+  "sources": [
+    {
+      "title": "CQRS, Martin Fowler",
+      "url": "https://martinfowler.com/bliki/CQRS.html",
+      "kind": "other",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "CQRS pattern, Azure Architecture Center",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/cqrs",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    }
+  ],
+  "uncertain": [
+    "Delivery guarantees and ordering depend on the broker and configuration chosen; the diagram assumes at-least-once delivery."
+  ],
+  "slug": "cqrs"
+}

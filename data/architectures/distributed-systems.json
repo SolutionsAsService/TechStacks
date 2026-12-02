@@ -1,0 +1,294 @@
+{
+  "slug": "distributed-systems",
+  "name": "Distributed systems",
+  "summary": "A distributed system is a set of networked computers that coordinate to appear as one system, and must cope with partial failure, unreliable networks and the absence of shared time.",
+  "description": "In a distributed system, components on different machines cooperate by passing messages. Unlike a single process, parts can fail independently, messages can be delayed, lost, duplicated or reordered, and there is no shared clock or memory. These conditions are summarized in the eight fallacies of distributed computing (the network is reliable, latency is zero, bandwidth is infinite, the network is secure, topology does not change, there is one administrator, transport cost is zero, the network is homogeneous). Designs respond with replication for availability, partitioning (sharding) for scale, and consensus protocols such as Raft or Paxos to agree on a single order of operations in the presence of failures. The CAP theorem states that when a network partition occurs a system must choose between consistency and availability for that operation. Typical building blocks are a coordination store (etcd, ZooKeeper, Consul), a replicated data store, a messaging layer, a service-discovery mechanism and load balancing. The cost of all this is complexity: failure modes become probabilistic, bugs appear only under rare interleavings, and testing and observability are harder.",
+  "when_to_use": [
+    "A single machine cannot provide the required capacity, storage or availability.",
+    "The system must survive node, rack or data-center failure without losing data or service.",
+    "Users are geographically spread and need low latency from nearby replicas."
+  ],
+  "when_to_avoid": [
+    "One machine (with backups and a standby) meets the load and availability needs; distribution adds failure modes without benefit.",
+    "The application requires strong consistency and low latency across regions, which the speed of light and CAP limit.",
+    "The team lacks experience with consensus, retries and idempotency, which makes subtle data-loss bugs likely."
+  ],
+  "diagram": {
+    "nodes": [
+      {
+        "id": "client",
+        "label": "Client",
+        "kind": "client",
+        "purpose": "Issues requests to the cluster and must treat any call as possibly failed, slow or duplicated.",
+        "responsibilities": [
+          "Retry with backoff",
+          "Use timeouts and idempotency keys"
+        ],
+        "communication": "Connects to any node or a load balancer over RPC or HTTP; follows redirects to the current leader.",
+        "data_flow": "Request out; response, error or timeout in; a timeout does not say whether the request was applied.",
+        "depends_on": [
+          "load-balancer"
+        ],
+        "failure_modes": [
+          "A timed-out write may or may not have been applied; blind retries can apply it twice."
+        ],
+        "technologies": [
+          "grpc",
+          "http"
+        ]
+      },
+      {
+        "id": "load-balancer",
+        "label": "Load balancer and service discovery",
+        "kind": "proxy",
+        "purpose": "Spreads requests over healthy nodes and tracks which nodes exist.",
+        "responsibilities": [
+          "Route requests",
+          "Health-check nodes",
+          "Resolve service names to addresses"
+        ],
+        "communication": "Layer 4 or 7 proxying plus a registry lookup (DNS or a discovery API).",
+        "data_flow": "Requests are forwarded; membership changes are observed via the registry.",
+        "depends_on": [
+          "coordination-store",
+          "node-1",
+          "node-2",
+          "node-3"
+        ],
+        "failure_modes": [
+          "Stale membership information sends traffic to dead nodes."
+        ],
+        "technologies": [
+          "envoy",
+          "haproxy",
+          "consul",
+          "dns"
+        ]
+      },
+      {
+        "id": "node-1",
+        "label": "Node 1 (leader)",
+        "kind": "node",
+        "purpose": "Replica that currently coordinates writes for a replication group.",
+        "responsibilities": [
+          "Accept writes",
+          "Replicate the log to followers",
+          "Respond after a majority has stored the entry"
+        ],
+        "communication": "Leader sends log-replication messages to followers over RPC; clients are directed to it.",
+        "data_flow": "Writes are appended to the leader log, replicated, committed on majority acknowledgement, then applied.",
+        "depends_on": [
+          "node-2",
+          "node-3"
+        ],
+        "failure_modes": [
+          "If the leader fails, writes stop until a new leader is elected.",
+          "A network partition may leave a stale leader that must step down to avoid split-brain."
+        ],
+        "technologies": [
+          "etcd",
+          "cockroachdb"
+        ]
+      },
+      {
+        "id": "node-2",
+        "label": "Node 2 (follower)",
+        "kind": "node",
+        "purpose": "Replica that stores a copy of the log and can become leader if the leader fails.",
+        "responsibilities": [
+          "Store replicated entries",
+          "Vote in elections",
+          "Serve reads if the system allows stale reads"
+        ],
+        "communication": "Receives replication messages and heartbeats from the leader; sends vote requests during election.",
+        "data_flow": "Applies committed entries to its local state machine.",
+        "depends_on": [
+          "node-1"
+        ],
+        "failure_modes": [
+          "A slow follower increases commit latency if a majority depends on it.",
+          "Serving reads from a lagging follower returns stale data."
+        ],
+        "technologies": [
+          "etcd",
+          "cassandra"
+        ]
+      },
+      {
+        "id": "node-3",
+        "label": "Node 3 (follower)",
+        "kind": "node",
+        "purpose": "A third replica; with three nodes the group tolerates the loss of one.",
+        "responsibilities": [
+          "Store replicated entries",
+          "Vote in elections"
+        ],
+        "communication": "Same replication and election protocol as the other nodes.",
+        "data_flow": "Holds the same committed log as the others once caught up.",
+        "depends_on": [
+          "node-1"
+        ],
+        "failure_modes": [
+          "Losing two of three nodes makes a majority impossible, so the group stops accepting writes (it chooses consistency over availability)."
+        ],
+        "technologies": [
+          "etcd"
+        ]
+      },
+      {
+        "id": "coordination-store",
+        "label": "Coordination service",
+        "kind": "service",
+        "purpose": "Small strongly consistent store for configuration, leader election, locks and membership.",
+        "responsibilities": [
+          "Hold cluster metadata",
+          "Provide leases and watches",
+          "Elect leaders"
+        ],
+        "communication": "Client API (often gRPC) with watch streams; internally replicated by a consensus protocol such as Raft.",
+        "data_flow": "Services write small values and watch for changes made by others.",
+        "depends_on": [],
+        "failure_modes": [
+          "If it loses its majority every dependent system that needs coordination stalls.",
+          "Leases measured by local clocks can expire while a client still believes it holds one, so fencing tokens are needed for real mutual exclusion."
+        ],
+        "technologies": [
+          "etcd",
+          "zookeeper",
+          "consul"
+        ]
+      },
+      {
+        "id": "message-bus",
+        "label": "Message bus",
+        "kind": "messaging",
+        "purpose": "Asynchronous channel for events and work between nodes and services.",
+        "responsibilities": [
+          "Buffer messages",
+          "Decouple senders and receivers"
+        ],
+        "communication": "Publish and subscribe or queue protocols over TCP.",
+        "data_flow": "Producers append; consumers read at their own pace.",
+        "depends_on": [],
+        "failure_modes": [
+          "At-least-once delivery produces duplicates, and ordering is only partial."
+        ],
+        "technologies": [
+          "kafka",
+          "nats",
+          "rabbitmq"
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "from": "client",
+        "to": "load-balancer",
+        "label": "requests",
+        "protocol": "gRPC or HTTP"
+      },
+      {
+        "from": "load-balancer",
+        "to": "node-1",
+        "label": "route to leader",
+        "protocol": "gRPC or HTTP"
+      },
+      {
+        "from": "load-balancer",
+        "to": "node-2",
+        "label": "route reads",
+        "protocol": "gRPC or HTTP"
+      },
+      {
+        "from": "node-1",
+        "to": "node-2",
+        "label": "replicate log entries and heartbeats",
+        "protocol": "Raft RPC"
+      },
+      {
+        "from": "node-1",
+        "to": "node-3",
+        "label": "replicate log entries and heartbeats",
+        "protocol": "Raft RPC"
+      },
+      {
+        "from": "node-1",
+        "to": "coordination-store",
+        "label": "register and hold lease",
+        "protocol": "gRPC"
+      },
+      {
+        "from": "load-balancer",
+        "to": "coordination-store",
+        "label": "watch membership",
+        "protocol": "gRPC watch or DNS"
+      },
+      {
+        "from": "node-2",
+        "to": "message-bus",
+        "label": "publish and consume events",
+        "protocol": "broker protocol"
+      }
+    ]
+  },
+  "examples": [
+    {
+      "title": "Replicated coordination store",
+      "technologies": [
+        "etcd",
+        "kubernetes"
+      ],
+      "notes": "etcd replicates a key-value store with Raft; Kubernetes persists cluster state in it, so the control plane depends on a healthy etcd majority."
+    },
+    {
+      "title": "Distributed SQL database",
+      "technologies": [
+        "cockroachdb",
+        "postgresql"
+      ],
+      "notes": "CockroachDB shards data into ranges replicated by consensus and speaks the PostgreSQL wire protocol; PostgreSQL appears as the compatibility target, not a dependency."
+    }
+  ],
+  "related": [
+    "microservices",
+    "event-driven",
+    "multi-region",
+    "high-availability"
+  ],
+  "sources": [
+    {
+      "title": "Wikipedia: Fallacies of distributed computing",
+      "url": "https://en.wikipedia.org/wiki/Fallacies_of_distributed_computing",
+      "kind": "wikipedia",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "In Search of an Understandable Consensus Algorithm (Raft paper)",
+      "url": "https://raft.github.io/raft.pdf",
+      "kind": "paper",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Wikipedia: CAP theorem",
+      "url": "https://en.wikipedia.org/wiki/CAP_theorem",
+      "kind": "wikipedia",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "etcd documentation: Why etcd",
+      "url": "https://etcd.io/docs/latest/learning/why/",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Wikipedia: Distributed computing",
+      "url": "https://en.wikipedia.org/wiki/Distributed_computing",
+      "kind": "wikipedia",
+      "accessed": "2026-12-02"
+    }
+  ],
+  "uncertain": [
+    "The three-node example is the common minimal replication group; real clusters vary in size and topology.",
+    "The statement that Kubernetes persists state in etcd comes from the etcd documentation page."
+  ]
+}
