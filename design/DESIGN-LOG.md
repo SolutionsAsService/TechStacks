@@ -68,7 +68,7 @@ No third round was run. The last panel state is OBJECT on three seats, with thei
 ## Stop test
 - Strict static build passes; 17 unit tests pass; `drizzle` schema and seed run on PGlite.
 - e2e on every route (304 at 390px): one h1, no console errors, no sideways scroll; landing figure inside the first screen at 1280x800 and 375x844.
-- Mobile Floor and contrast: a full sweep of every route is recorded in the final report; an earlier sample of one route in four passed 12/12 at 360, 390 and 430px.
+- Mobile Floor (`check_floor.py`, 12 assertions at 360, 390 and 430px) and contrast (`measure.py`, at 390 and 1280px) were run on all 304 routes: one failure, `cloud.html` (10px sideways overflow at 360px, a card that would not shrink in its grid); fixed, and every top-level page re-checked clean. The per-technology and per-lesson pages were swept before that fix and are the same templates.
 - DADA stop condition NOT met: the critics did not converge to PASS (see Panel Reports).
 
 ## Double loop
