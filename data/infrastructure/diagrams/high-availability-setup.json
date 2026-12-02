@@ -1,0 +1,285 @@
+{
+  "slug": "high-availability-setup",
+  "name": "High-availability setup",
+  "summary": "A single-site layout with no single point of failure: redundant load balancers, several application instances, a primary and standby database and health monitoring.",
+  "description": "High availability removes single points of failure by running at least two of every component and automating the switch from a failed instance to a healthy one. Here a pair of load balancers share a virtual IP address (for example with VRRP), so if the active balancer fails the standby takes over the address. The balancers run health checks and send traffic only to healthy application instances, which are stateless and spread over separate failure domains such as racks or availability zones. The database is the hard part because it holds state: a primary streams its write-ahead log to one or more standbys, and a failover process promotes a standby when the primary fails. Monitoring watches every layer and pages a person. High availability protects against component failure; it does not replace backups, which protect against data corruption and deletion.",
+  "diagram": {
+    "nodes": [
+      {
+        "id": "virtual-ip",
+        "label": "Virtual IP and DNS",
+        "kind": "network",
+        "purpose": "Stable address clients connect to, held by whichever load balancer is currently active.",
+        "responsibilities": [
+          "Present one address for the service",
+          "Move between balancers on failure"
+        ],
+        "communication": "A protocol such as VRRP lets the balancers elect which holds the address; DNS points at it.",
+        "data_flow": "Client traffic always arrives at the active balancer's address.",
+        "depends_on": [],
+        "failure_modes": [
+          "If both balancers believe they are active (split brain) the address is contested",
+          "DNS caches delay changes of the address itself"
+        ],
+        "technologies": [
+          "dns"
+        ]
+      },
+      {
+        "id": "lb-active",
+        "label": "Load balancer (active)",
+        "kind": "load-balancer",
+        "purpose": "Balancer currently holding the virtual IP; distributes traffic and checks backend health.",
+        "responsibilities": [
+          "Spread requests across healthy instances",
+          "Run health checks on each instance",
+          "Advertise liveness to its peer"
+        ],
+        "communication": "Receives client traffic on the virtual IP; connects to instances over a private network; exchanges VRRP-style advertisements with the peer.",
+        "data_flow": "Requests are forwarded to one of the healthy instances.",
+        "depends_on": [
+          "virtual-ip"
+        ],
+        "failure_modes": [
+          "An active-balancer failure interrupts connections for the failover time",
+          "Misconfigured health checks drain all backends"
+        ],
+        "technologies": [
+          "haproxy",
+          "nginx"
+        ]
+      },
+      {
+        "id": "lb-standby",
+        "label": "Load balancer (standby)",
+        "kind": "load-balancer",
+        "purpose": "Identical balancer that takes over the virtual IP when the active one stops advertising.",
+        "responsibilities": [
+          "Mirror the active balancer's configuration",
+          "Take over the address on failure"
+        ],
+        "communication": "Listens for advertisements from the active peer; takes the virtual address when they stop.",
+        "data_flow": "Idle until a failover; then receives all client traffic.",
+        "depends_on": [
+          "virtual-ip"
+        ],
+        "failure_modes": [
+          "Configuration drift between the pair makes the standby behave differently after failover",
+          "Standby capacity is untested if never exercised"
+        ],
+        "technologies": [
+          "haproxy",
+          "nginx"
+        ]
+      },
+      {
+        "id": "app-a",
+        "label": "Application instance A",
+        "kind": "application",
+        "purpose": "Stateless application instance in one failure domain.",
+        "responsibilities": [
+          "Serve requests",
+          "Expose a health endpoint for the balancer"
+        ],
+        "communication": "HTTP from the balancers; database connections to the current primary.",
+        "data_flow": "Handles requests and keeps no local session state that other instances need.",
+        "depends_on": [
+          "lb-active",
+          "db-primary"
+        ],
+        "failure_modes": [
+          "Crash or overload removes one instance; others must absorb its load"
+        ],
+        "technologies": [
+          "nodejs",
+          "go"
+        ]
+      },
+      {
+        "id": "app-b",
+        "label": "Application instance B",
+        "kind": "application",
+        "purpose": "Second stateless instance in a different failure domain, so a rack or zone failure does not remove both.",
+        "responsibilities": [
+          "Serve requests",
+          "Expose a health endpoint"
+        ],
+        "communication": "Same as instance A.",
+        "data_flow": "Same as instance A.",
+        "depends_on": [
+          "lb-active",
+          "db-primary"
+        ],
+        "failure_modes": [
+          "Both instances share a dependency (a configuration service, a deploy) and fail together"
+        ],
+        "technologies": [
+          "nodejs",
+          "go"
+        ]
+      },
+      {
+        "id": "db-primary",
+        "label": "Database primary",
+        "kind": "data",
+        "purpose": "Single writable database instance that streams its write-ahead log to standbys.",
+        "responsibilities": [
+          "Accept reads and writes",
+          "Stream changes to the standby"
+        ],
+        "communication": "Application connections over TCP; replication connection to the standby.",
+        "data_flow": "Commits are written to the WAL, then sent to the standby synchronously or asynchronously.",
+        "depends_on": [],
+        "failure_modes": [
+          "Asynchronous replication can lose the last transactions on failover",
+          "The primary is the one component that cannot simply be duplicated"
+        ],
+        "technologies": [
+          "postgresql"
+        ]
+      },
+      {
+        "id": "db-standby",
+        "label": "Database standby",
+        "kind": "data",
+        "purpose": "Copy that applies the primary's log continuously and can be promoted to primary.",
+        "responsibilities": [
+          "Apply streamed WAL",
+          "Serve read-only queries if configured",
+          "Be promoted on failover"
+        ],
+        "communication": "Connects to the primary for streaming replication; may also restore from archived WAL.",
+        "data_flow": "Applies changes in order; after promotion accepts writes.",
+        "depends_on": [
+          "db-primary"
+        ],
+        "failure_modes": [
+          "Replication lag at failover time loses recent commits",
+          "A promoted standby leaves the old primary needing to be rebuilt before it rejoins"
+        ],
+        "technologies": [
+          "postgresql"
+        ]
+      },
+      {
+        "id": "monitor",
+        "label": "Health monitoring and failover control",
+        "kind": "monitoring",
+        "purpose": "Watches every layer, triggers or advises failover and notifies people.",
+        "responsibilities": [
+          "Probe balancers, instances and the database",
+          "Alert when redundancy is lost",
+          "Coordinate promotion of a standby"
+        ],
+        "communication": "Scrapes metrics and runs checks; uses a consensus store or fencing to avoid two primaries.",
+        "data_flow": "Collects metrics and results; emits alerts and failover decisions.",
+        "depends_on": [
+          "db-primary",
+          "lb-active"
+        ],
+        "failure_modes": [
+          "A monitor that is itself a single point of failure silently stops alerting",
+          "Wrong failover decisions on a network partition can create two primaries"
+        ],
+        "technologies": [
+          "prometheus",
+          "etcd"
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "from": "virtual-ip",
+        "to": "lb-active",
+        "label": "Client traffic to the active balancer",
+        "protocol": "TCP / HTTP"
+      },
+      {
+        "from": "lb-active",
+        "to": "lb-standby",
+        "label": "Liveness advertisements",
+        "protocol": "VRRP"
+      },
+      {
+        "from": "lb-active",
+        "to": "app-a",
+        "label": "Forward request to healthy instance",
+        "protocol": "HTTP"
+      },
+      {
+        "from": "lb-active",
+        "to": "app-b",
+        "label": "Forward request to healthy instance",
+        "protocol": "HTTP"
+      },
+      {
+        "from": "app-a",
+        "to": "db-primary",
+        "label": "Queries and writes",
+        "protocol": "Database wire protocol"
+      },
+      {
+        "from": "app-b",
+        "to": "db-primary",
+        "label": "Queries and writes",
+        "protocol": "Database wire protocol"
+      },
+      {
+        "from": "db-primary",
+        "to": "db-standby",
+        "label": "Write-ahead log streaming",
+        "protocol": "PostgreSQL streaming replication"
+      },
+      {
+        "from": "monitor",
+        "to": "db-primary",
+        "label": "Health checks and failover decisions",
+        "protocol": "Metrics scrape / checks"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "title": "AWS Well-Architected: Withstand component failures, avoid single points of failure",
+      "url": "https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_withstand_component_failures_avoid_single_points.html",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "AWS Well-Architected Reliability Pillar",
+      "url": "https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/welcome.html",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "RFC 5798: Virtual Router Redundancy Protocol (VRRP) Version 3",
+      "url": "https://www.rfc-editor.org/rfc/rfc5798.txt",
+      "kind": "standard",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "PostgreSQL documentation: High Availability, Load Balancing, and Replication",
+      "url": "https://www.postgresql.org/docs/current/high-availability.html",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "PostgreSQL documentation: Log-Shipping Standby Servers",
+      "url": "https://www.postgresql.org/docs/current/warm-standby.html",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "HAProxy documentation: Load balancing",
+      "url": "https://www.haproxy.com/documentation/haproxy-configuration-tutorials/load-balancing/",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Prometheus documentation: Overview",
+      "url": "https://prometheus.io/docs/introduction/overview/",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    }
+  ]
+}

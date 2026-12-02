@@ -1,0 +1,947 @@
+[
+  {
+    "source": "kafka",
+    "target": "java",
+    "type": "BUILT_WITH",
+    "description": "Kafka's brokers and main client are written for the JVM; the README says Java must be installed to build it and that Scala 2.13 is the supported Scala version.",
+    "requirement": "required",
+    "evidence": "https://raw.githubusercontent.com/apache/kafka/trunk/README.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "kafka",
+    "target": "zookeeper",
+    "type": "DEPENDS_ON",
+    "description": "Older Kafka deployments kept cluster metadata in ZooKeeper; newer releases use the built-in KRaft quorum instead, so this is no longer a requirement in current modes.",
+    "requirement": "optional",
+    "evidence": "https://kafka.apache.org/documentation/",
+    "confidence": "documented"
+  },
+  {
+    "source": "kafka",
+    "target": "redpanda",
+    "type": "ALTERNATIVE_TO",
+    "description": "Redpanda implements the Kafka protocol and is used as a Kafka-compatible replacement; the two address the same event-streaming use cases.",
+    "requirement": "conceptual",
+    "evidence": "https://www.redpanda.com/",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "kafka",
+    "target": "pulsar",
+    "type": "ALTERNATIVE_TO",
+    "description": "Pulsar and Kafka are both distributed log-style messaging platforms; Pulsar separates brokers from storage while Kafka brokers store partitions directly.",
+    "requirement": "conceptual",
+    "evidence": "https://pulsar.apache.org/docs/next/concepts-overview/",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "kafka",
+    "target": "rabbitmq",
+    "type": "ALTERNATIVE_TO",
+    "description": "Both move messages between services; Kafka is a retained, replayable log, RabbitMQ a routing broker with per-message acknowledgement, so the choice depends on the pattern.",
+    "requirement": "conceptual",
+    "evidence": "https://www.rabbitmq.com/docs",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "kafka",
+    "target": "protobuf",
+    "type": "INTEGRATES_WITH",
+    "description": "Kafka messages are opaque bytes, and protobuf is a common choice of record serialization, usually with a schema registry (an add-on, not part of Apache Kafka core).",
+    "requirement": "optional",
+    "evidence": "https://protobuf.dev/",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "redpanda",
+    "target": "kafka",
+    "type": "COMPATIBLE_WITH",
+    "description": "Redpanda implements the Kafka API so that Kafka clients and many tools connect to it; exact feature coverage should be tested per version.",
+    "requirement": "common-combination",
+    "evidence": "https://docs.redpanda.com/",
+    "confidence": "documented"
+  },
+  {
+    "source": "redpanda",
+    "target": "kafka",
+    "type": "ALTERNATIVE_TO",
+    "description": "Redpanda is positioned as an alternative to running Apache Kafka for the same streaming workloads, under a different (non-open-source) licence.",
+    "requirement": "conceptual",
+    "evidence": "https://www.redpanda.com/",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "redpanda",
+    "target": "kubernetes",
+    "type": "DEPLOYS_TO",
+    "description": "Redpanda clusters are commonly deployed on Kubernetes using the vendor's Helm charts and operator; Kubernetes is one deployment option, not a requirement.",
+    "requirement": "optional",
+    "evidence": "https://docs.redpanda.com/",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "redpanda",
+    "target": "cpp",
+    "type": "BUILT_WITH",
+    "description": "Redpanda describes its streaming product as a Kafka-compatible C++ engine in its site navigation; the source was not inspected here.",
+    "requirement": "required",
+    "evidence": "https://www.redpanda.com/legal/redpanda-community-edition-license",
+    "confidence": "documented"
+  },
+  {
+    "source": "rabbitmq",
+    "target": "erlang",
+    "type": "BUILT_WITH",
+    "description": "RabbitMQ is written in Erlang and runs on the Erlang/OTP runtime, which provides its clustering and failover foundation.",
+    "requirement": "required",
+    "evidence": "https://en.wikipedia.org/wiki/RabbitMQ",
+    "confidence": "documented"
+  },
+  {
+    "source": "rabbitmq",
+    "target": "mqtt",
+    "type": "INTEGRATES_WITH",
+    "description": "A RabbitMQ plug-in adds MQTT protocol support so MQTT clients can publish and subscribe through the broker.",
+    "requirement": "optional",
+    "evidence": "https://en.wikipedia.org/wiki/RabbitMQ",
+    "confidence": "documented"
+  },
+  {
+    "source": "rabbitmq",
+    "target": "kafka",
+    "type": "ALTERNATIVE_TO",
+    "description": "RabbitMQ and Kafka both transport messages between services but with different models: exchange-and-queue routing versus partitioned retained logs.",
+    "requirement": "conceptual",
+    "evidence": "https://www.rabbitmq.com/docs",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "rabbitmq",
+    "target": "kubernetes",
+    "type": "DEPLOYS_TO",
+    "description": "RabbitMQ is commonly run on Kubernetes using an operator, though it also runs on plain hosts.",
+    "requirement": "optional",
+    "evidence": "https://www.rabbitmq.com/docs",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "nats",
+    "target": "go",
+    "type": "BUILT_WITH",
+    "description": "The NATS server is written in Go.",
+    "requirement": "required",
+    "evidence": "https://raw.githubusercontent.com/nats-io/nats-server/main/README.md",
+    "confidence": "documented"
+  },
+  {
+    "source": "nats",
+    "target": "kafka",
+    "type": "ALTERNATIVE_TO",
+    "description": "NATS with JetStream and Kafka both offer persistent streams and publish-subscribe, with NATS stressing simplicity and low latency.",
+    "requirement": "conceptual",
+    "evidence": "https://docs.nats.io/",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "nats",
+    "target": "mqtt",
+    "type": "INTEGRATES_WITH",
+    "description": "The NATS server can accept MQTT clients, bridging them into NATS subjects and JetStream, per its documentation.",
+    "requirement": "optional",
+    "evidence": "https://docs.nats.io/",
+    "confidence": "documented"
+  },
+  {
+    "source": "nats",
+    "target": "kubernetes",
+    "type": "DEPLOYS_TO",
+    "description": "NATS is commonly deployed on Kubernetes (Helm charts and operators exist), though it runs as a single binary anywhere.",
+    "requirement": "optional",
+    "evidence": "https://docs.nats.io/",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "nats",
+    "target": "rabbitmq",
+    "type": "ALTERNATIVE_TO",
+    "description": "Both can serve request-reply and work-queue patterns between services, with different protocols and feature sets.",
+    "requirement": "conceptual",
+    "evidence": "https://docs.nats.io/",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "pulsar",
+    "target": "java",
+    "type": "BUILT_WITH",
+    "description": "Pulsar brokers and its primary client are Java code, built with Maven; this is general project knowledge, not stated on the overview page.",
+    "requirement": "required",
+    "evidence": "https://pulsar.apache.org/docs/next/concepts-overview/",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "pulsar",
+    "target": "zookeeper",
+    "type": "DEPENDS_ON",
+    "description": "Pulsar has traditionally used ZooKeeper for metadata storage; its documentation describes alternative metadata stores, so the dependency is optional in newer versions.",
+    "requirement": "optional",
+    "evidence": "https://pulsar.apache.org/docs/next/concepts-overview/",
+    "confidence": "documented"
+  },
+  {
+    "source": "pulsar",
+    "target": "kafka",
+    "type": "ALTERNATIVE_TO",
+    "description": "Pulsar and Kafka target the same large-scale event streaming use cases with different architectures (broker/storage separation versus broker-held partitions).",
+    "requirement": "conceptual",
+    "evidence": "https://pulsar.apache.org/docs/next/concepts-overview/",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "pulsar",
+    "target": "kubernetes",
+    "type": "DEPLOYS_TO",
+    "description": "Pulsar clusters are commonly deployed on Kubernetes through Helm charts, although bare-metal deployments also exist.",
+    "requirement": "optional",
+    "evidence": "https://pulsar.apache.org/docs/next/",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "etcd",
+    "target": "go",
+    "type": "BUILT_WITH",
+    "description": "The README states that etcd is written in Go.",
+    "requirement": "required",
+    "evidence": "https://raw.githubusercontent.com/etcd-io/etcd/main/README.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "etcd",
+    "target": "kubernetes",
+    "type": "INTEGRATES_WITH",
+    "description": "The etcd README names Kubernetes as a typical application teamed with etcd; Kubernetes stores its cluster state there by default.",
+    "requirement": "common-combination",
+    "evidence": "https://raw.githubusercontent.com/etcd-io/etcd/main/README.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "etcd",
+    "target": "grpc",
+    "type": "BUILT_WITH",
+    "description": "etcd's user-facing API is gRPC, as the README states.",
+    "requirement": "required",
+    "evidence": "https://raw.githubusercontent.com/etcd-io/etcd/main/README.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "etcd",
+    "target": "zookeeper",
+    "type": "ALTERNATIVE_TO",
+    "description": "etcd and ZooKeeper both provide consistent small-data storage with watches for coordination, one built on Raft and one on ZAB.",
+    "requirement": "conceptual",
+    "evidence": "https://etcd.io/docs/",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "etcd",
+    "target": "consul",
+    "type": "ALTERNATIVE_TO",
+    "description": "Consul's key-value store and catalog overlap with etcd for configuration and discovery, though Consul adds health checking and a mesh.",
+    "requirement": "conceptual",
+    "evidence": "https://etcd.io/docs/",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "consul",
+    "target": "go",
+    "type": "BUILT_WITH",
+    "description": "Consul is a Go project; its repository is a Go codebase.",
+    "requirement": "required",
+    "evidence": "https://raw.githubusercontent.com/hashicorp/consul/main/README.md",
+    "confidence": "documented"
+  },
+  {
+    "source": "consul",
+    "target": "etcd",
+    "type": "ALTERNATIVE_TO",
+    "description": "Consul overlaps with etcd as a replicated key-value store for configuration and service discovery.",
+    "requirement": "conceptual",
+    "evidence": "https://developer.hashicorp.com/consul/docs",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "consul",
+    "target": "nomad",
+    "type": "INTEGRATES_WITH",
+    "description": "Nomad can register its services in Consul for discovery and health checks; both come from HashiCorp and the pairing is a common combination.",
+    "requirement": "common-combination",
+    "evidence": "https://developer.hashicorp.com/consul/docs",
+    "confidence": "documented"
+  },
+  {
+    "source": "consul",
+    "target": "vault",
+    "type": "INTEGRATES_WITH",
+    "description": "Consul can be used as a storage backend or discovery partner for Vault in HashiCorp-based stacks; this is optional.",
+    "requirement": "optional",
+    "evidence": "https://developer.hashicorp.com/consul/docs",
+    "confidence": "documented"
+  },
+  {
+    "source": "consul",
+    "target": "kubernetes",
+    "type": "DEPLOYS_TO",
+    "description": "Consul can be deployed on Kubernetes, with servers and a mesh data plane integrated with the cluster, per the vendor docs.",
+    "requirement": "optional",
+    "evidence": "https://developer.hashicorp.com/consul/docs",
+    "confidence": "documented"
+  },
+  {
+    "source": "consul",
+    "target": "envoy",
+    "type": "INTEGRATES_WITH",
+    "description": "Consul's service mesh uses sidecar proxies, with Envoy as its commonly used proxy; the mesh feature is optional.",
+    "requirement": "optional",
+    "evidence": "https://raw.githubusercontent.com/hashicorp/consul/main/README.md",
+    "confidence": "documented"
+  },
+  {
+    "source": "zookeeper",
+    "target": "java",
+    "type": "BUILT_WITH",
+    "description": "ZooKeeper is a Java project built with Maven; its pom.xml defines the build.",
+    "requirement": "required",
+    "evidence": "https://raw.githubusercontent.com/apache/zookeeper/master/pom.xml",
+    "confidence": "documented"
+  },
+  {
+    "source": "zookeeper",
+    "target": "kafka",
+    "type": "INTEGRATES_WITH",
+    "description": "Kafka long used ZooKeeper to hold cluster metadata, a historical coupling that newer Kafka modes remove.",
+    "requirement": "optional",
+    "evidence": "https://kafka.apache.org/documentation/",
+    "confidence": "documented"
+  },
+  {
+    "source": "zookeeper",
+    "target": "etcd",
+    "type": "ALTERNATIVE_TO",
+    "description": "ZooKeeper and etcd are both consensus-backed stores used for coordination, locks and configuration.",
+    "requirement": "conceptual",
+    "evidence": "https://zookeeper.apache.org/",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "zookeeper",
+    "target": "consul",
+    "type": "ALTERNATIVE_TO",
+    "description": "Consul's key-value store and sessions can serve many coordination roles that ZooKeeper has served.",
+    "requirement": "conceptual",
+    "evidence": "https://zookeeper.apache.org/",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "temporal",
+    "target": "go",
+    "type": "BUILT_WITH",
+    "description": "The Temporal server is a Go project (SDKs are provided for several languages).",
+    "requirement": "required",
+    "evidence": "https://raw.githubusercontent.com/temporalio/temporal/main/README.md",
+    "confidence": "documented"
+  },
+  {
+    "source": "temporal",
+    "target": "postgresql",
+    "type": "STORES_DATA_IN",
+    "description": "Temporal persists workflow state in a database; PostgreSQL is among the supported options, alongside others, per its documentation.",
+    "requirement": "optional",
+    "evidence": "https://docs.temporal.io/",
+    "confidence": "documented"
+  },
+  {
+    "source": "temporal",
+    "target": "cassandra",
+    "type": "STORES_DATA_IN",
+    "description": "Cassandra is one of the persistence backends the Temporal server can use, per the project's documentation; it is optional.",
+    "requirement": "optional",
+    "evidence": "https://docs.temporal.io/",
+    "confidence": "documented"
+  },
+  {
+    "source": "temporal",
+    "target": "kubernetes",
+    "type": "DEPLOYS_TO",
+    "description": "The Temporal service and its workers are commonly deployed on Kubernetes (Helm charts exist), though not required.",
+    "requirement": "optional",
+    "evidence": "https://docs.temporal.io/",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "temporal",
+    "target": "grpc",
+    "type": "COMMUNICATES_WITH",
+    "description": "Temporal SDKs communicate with the Temporal frontend service over gRPC.",
+    "requirement": "required",
+    "evidence": "https://docs.temporal.io/",
+    "confidence": "documented"
+  },
+  {
+    "source": "temporal",
+    "target": "protobuf",
+    "type": "DEPENDS_ON",
+    "description": "Temporal's API and event history use Protocol Buffers messages for serialization.",
+    "requirement": "required",
+    "evidence": "https://docs.temporal.io/",
+    "confidence": "documented"
+  },
+  {
+    "source": "protobuf",
+    "target": "grpc",
+    "type": "INTEGRATES_WITH",
+    "description": "gRPC uses protobuf by default as both its interface definition language and its message format, though other formats are possible.",
+    "requirement": "common-combination",
+    "evidence": "https://protobuf.dev/",
+    "confidence": "documented"
+  },
+  {
+    "source": "protobuf",
+    "target": "cpp",
+    "type": "BUILT_WITH",
+    "description": "The protobuf compiler and reference runtime are implemented in C++; the README's build instructions begin with C++.",
+    "requirement": "required",
+    "evidence": "https://raw.githubusercontent.com/protocolbuffers/protobuf/main/README.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "protobuf",
+    "target": "kafka",
+    "type": "INTEGRATES_WITH",
+    "description": "Protobuf is a common record format for Kafka topics, typically governed by a schema registry.",
+    "requirement": "optional",
+    "evidence": "https://protobuf.dev/",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "protobuf",
+    "target": "python",
+    "type": "INTEGRATES_WITH",
+    "description": "Protobuf publishes a Python runtime package (protobuf on PyPI) and protoc can generate Python code.",
+    "requirement": "optional",
+    "evidence": "https://pypi.org/pypi/protobuf/json",
+    "confidence": "verified"
+  },
+  {
+    "source": "pytorch",
+    "target": "python",
+    "type": "BUILT_WITH",
+    "description": "The README describes PyTorch as a Python package, with a C++ core underneath.",
+    "requirement": "required",
+    "evidence": "https://raw.githubusercontent.com/pytorch/pytorch/main/README.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "pytorch",
+    "target": "cuda",
+    "type": "RUNS_ON",
+    "description": "PyTorch uses CUDA for GPU acceleration on NVIDIA hardware, as its README's NVIDIA CUDA support section documents.",
+    "requirement": "optional",
+    "evidence": "https://raw.githubusercontent.com/pytorch/pytorch/main/README.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "pytorch",
+    "target": "rocm",
+    "type": "RUNS_ON",
+    "description": "PyTorch supports AMD GPUs through ROCm, per the README's AMD ROCm support section.",
+    "requirement": "optional",
+    "evidence": "https://raw.githubusercontent.com/pytorch/pytorch/main/README.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "pytorch",
+    "target": "onnx",
+    "type": "INTEGRATES_WITH",
+    "description": "PyTorch models can be exported to the ONNX format for use in other runtimes (torch.onnx is part of PyTorch).",
+    "requirement": "optional",
+    "evidence": "https://pytorch.org/docs/stable/index.html",
+    "confidence": "documented"
+  },
+  {
+    "source": "pytorch",
+    "target": "tensorflow",
+    "type": "ALTERNATIVE_TO",
+    "description": "PyTorch and TensorFlow are the two best-known general-purpose deep-learning frameworks with overlapping scope.",
+    "requirement": "conceptual",
+    "evidence": "https://pytorch.org",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "pytorch",
+    "target": "jax",
+    "type": "ALTERNATIVE_TO",
+    "description": "JAX and PyTorch both offer GPU array computation with automatic differentiation, with different programming models (functional transforms versus eager autograd).",
+    "requirement": "conceptual",
+    "evidence": "https://docs.jax.dev/en/latest/",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "tensorflow",
+    "target": "python",
+    "type": "BUILT_WITH",
+    "description": "TensorFlow's primary user API is Python, with a C++ core runtime, as its PyPI package and README present.",
+    "requirement": "required",
+    "evidence": "https://pypi.org/pypi/tensorflow/json",
+    "confidence": "documented"
+  },
+  {
+    "source": "tensorflow",
+    "target": "cuda",
+    "type": "RUNS_ON",
+    "description": "TensorFlow runs on NVIDIA GPUs through CUDA libraries when installed with GPU support; CPU use needs no CUDA.",
+    "requirement": "optional",
+    "evidence": "https://www.tensorflow.org/guide",
+    "confidence": "documented"
+  },
+  {
+    "source": "tensorflow",
+    "target": "onnx",
+    "type": "INTEGRATES_WITH",
+    "description": "TensorFlow models can be converted to ONNX using community converters such as tf2onnx, not a built-in feature.",
+    "requirement": "optional",
+    "evidence": "https://onnx.ai/onnx/intro/",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "tensorflow",
+    "target": "pytorch",
+    "type": "ALTERNATIVE_TO",
+    "description": "TensorFlow and PyTorch address the same model training and deployment needs, with different histories and deployment tooling.",
+    "requirement": "conceptual",
+    "evidence": "https://www.tensorflow.org",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "tensorflow",
+    "target": "rocm",
+    "type": "RUNS_ON",
+    "description": "The ROCm README states that ROCm integrates with TensorFlow, enabling AMD GPU use.",
+    "requirement": "optional",
+    "evidence": "https://raw.githubusercontent.com/ROCm/ROCm/develop/README.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "jax",
+    "target": "python",
+    "type": "BUILT_WITH",
+    "description": "JAX is a Python library; its README describes it as a Python library for accelerator-oriented array computation.",
+    "requirement": "required",
+    "evidence": "https://raw.githubusercontent.com/jax-ml/jax/main/README.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "jax",
+    "target": "cuda",
+    "type": "RUNS_ON",
+    "description": "JAX runs on NVIDIA GPUs through CUDA-enabled jaxlib builds; CPU use needs none.",
+    "requirement": "optional",
+    "evidence": "https://docs.jax.dev/en/latest/",
+    "confidence": "documented"
+  },
+  {
+    "source": "jax",
+    "target": "rocm",
+    "type": "RUNS_ON",
+    "description": "The ROCm documentation lists JAX among AI frameworks installable on ROCm, enabling AMD GPU use.",
+    "requirement": "optional",
+    "evidence": "https://rocm.docs.amd.com/en/latest/",
+    "confidence": "documented"
+  },
+  {
+    "source": "jax",
+    "target": "tensorflow",
+    "type": "INTEGRATES_WITH",
+    "description": "JAX uses XLA, the compiler that also underlies TensorFlow's optional XLA path; the README states JAX uses XLA to compile programs.",
+    "requirement": "conceptual",
+    "evidence": "https://raw.githubusercontent.com/jax-ml/jax/main/README.md",
+    "confidence": "documented"
+  },
+  {
+    "source": "vllm",
+    "target": "pytorch",
+    "type": "DEPENDS_ON",
+    "description": "vLLM's model code runs on PyTorch and it uses torch.compile, as its README lists; PyTorch is a required runtime dependency in practice.",
+    "requirement": "required",
+    "evidence": "https://raw.githubusercontent.com/vllm-project/vllm/main/README.md",
+    "confidence": "documented"
+  },
+  {
+    "source": "vllm",
+    "target": "cuda",
+    "type": "RUNS_ON",
+    "description": "vLLM targets NVIDIA GPUs, using CUDA kernels and CUDA graphs per its README.",
+    "requirement": "optional",
+    "evidence": "https://raw.githubusercontent.com/vllm-project/vllm/main/README.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "vllm",
+    "target": "rocm",
+    "type": "RUNS_ON",
+    "description": "The ROCm documentation includes an installation page for vLLM, and the README mentions HIP graphs, so AMD GPUs are a supported target.",
+    "requirement": "optional",
+    "evidence": "https://rocm.docs.amd.com/en/latest/",
+    "confidence": "documented"
+  },
+  {
+    "source": "vllm",
+    "target": "ray",
+    "type": "INTEGRATES_WITH",
+    "description": "vLLM can use Ray for multi-node distributed execution as an optional backend; this was not verified in fetched files.",
+    "requirement": "optional",
+    "evidence": "https://docs.vllm.ai/en/latest/",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "vllm",
+    "target": "ollama",
+    "type": "ALTERNATIVE_TO",
+    "description": "vLLM and Ollama both serve LLMs over an HTTP API, with vLLM aimed at high-throughput serving and Ollama at simple local use.",
+    "requirement": "conceptual",
+    "evidence": "https://docs.vllm.ai/en/latest/",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "ollama",
+    "target": "go",
+    "type": "BUILT_WITH",
+    "description": "Ollama is a Go project: its server and CLI are written in Go (general project knowledge, not stated in the README text read).",
+    "requirement": "required",
+    "evidence": "https://raw.githubusercontent.com/ollama/ollama/main/README.md",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "ollama",
+    "target": "vllm",
+    "type": "ALTERNATIVE_TO",
+    "description": "Ollama and vLLM both run open-weight language models behind an API; Ollama emphasizes ease of local use.",
+    "requirement": "conceptual",
+    "evidence": "https://ollama.com",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "ollama",
+    "target": "docker",
+    "type": "DEPLOYS_TO",
+    "description": "Ollama is commonly run in Docker containers on servers; an official image exists, though the README's main path is a native installer.",
+    "requirement": "optional",
+    "evidence": "https://ollama.com",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "ollama",
+    "target": "cuda",
+    "type": "RUNS_ON",
+    "description": "Ollama can use NVIDIA GPUs for inference, which depends on CUDA-capable drivers, and falls back to CPU otherwise.",
+    "requirement": "optional",
+    "evidence": "https://ollama.com",
+    "confidence": "documented"
+  },
+  {
+    "source": "ray",
+    "target": "python",
+    "type": "BUILT_WITH",
+    "description": "Ray's primary API is Python; its README describes a framework for scaling Python and AI applications.",
+    "requirement": "required",
+    "evidence": "https://raw.githubusercontent.com/ray-project/ray/master/README.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "ray",
+    "target": "kubernetes",
+    "type": "DEPLOYS_TO",
+    "description": "Ray clusters can run on Kubernetes through the KubeRay project, one of several deployment options.",
+    "requirement": "optional",
+    "evidence": "https://docs.ray.io/en/latest/",
+    "confidence": "documented"
+  },
+  {
+    "source": "ray",
+    "target": "pytorch",
+    "type": "INTEGRATES_WITH",
+    "description": "Ray Train runs distributed PyTorch training, one of its supported frameworks, though use is optional.",
+    "requirement": "optional",
+    "evidence": "https://docs.ray.io/en/latest/",
+    "confidence": "documented"
+  },
+  {
+    "source": "ray",
+    "target": "vllm",
+    "type": "INTEGRATES_WITH",
+    "description": "Ray Serve and Ray Data can host vLLM for LLM serving and batch inference as a combination.",
+    "requirement": "common-combination",
+    "evidence": "https://docs.ray.io/en/latest/",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "ray",
+    "target": "kubeflow",
+    "type": "ALTERNATIVE_TO",
+    "description": "Ray's Train and Tune libraries overlap with Kubeflow's training and tuning components for distributed ML jobs.",
+    "requirement": "conceptual",
+    "evidence": "https://docs.ray.io/en/latest/",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "mlflow",
+    "target": "python",
+    "type": "BUILT_WITH",
+    "description": "MLflow is primarily a Python project with a Python client; the README presents Python usage and it is distributed on PyPI.",
+    "requirement": "required",
+    "evidence": "https://pypi.org/pypi/mlflow/json",
+    "confidence": "documented"
+  },
+  {
+    "source": "mlflow",
+    "target": "pytorch",
+    "type": "INTEGRATES_WITH",
+    "description": "MLflow provides autologging and a model flavor for PyTorch; the integration is optional.",
+    "requirement": "optional",
+    "evidence": "https://mlflow.org/docs/latest/",
+    "confidence": "documented"
+  },
+  {
+    "source": "mlflow",
+    "target": "tensorflow",
+    "type": "INTEGRATES_WITH",
+    "description": "MLflow offers autologging for TensorFlow and Keras, an optional integration.",
+    "requirement": "optional",
+    "evidence": "https://mlflow.org/docs/latest/",
+    "confidence": "documented"
+  },
+  {
+    "source": "mlflow",
+    "target": "kubeflow",
+    "type": "ALTERNATIVE_TO",
+    "description": "MLflow tracking and registry overlap with parts of Kubeflow (Pipelines metadata, model registry), though MLflow does not orchestrate jobs.",
+    "requirement": "conceptual",
+    "evidence": "https://mlflow.org/docs/latest/",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "mlflow",
+    "target": "postgresql",
+    "type": "STORES_DATA_IN",
+    "description": "An MLflow tracking server can use a SQL database such as PostgreSQL as its backend store.",
+    "requirement": "optional",
+    "evidence": "https://mlflow.org/docs/latest/",
+    "confidence": "documented"
+  },
+  {
+    "source": "kubeflow",
+    "target": "kubernetes",
+    "type": "RUNS_ON",
+    "description": "Kubeflow is described in its README as a Kubernetes-native stack, so its components run on a Kubernetes cluster.",
+    "requirement": "required",
+    "evidence": "https://raw.githubusercontent.com/kubeflow/kubeflow/master/README.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "kubeflow",
+    "target": "pytorch",
+    "type": "INTEGRATES_WITH",
+    "description": "Kubeflow's training components run distributed PyTorch jobs as Kubernetes resources; optional.",
+    "requirement": "optional",
+    "evidence": "https://www.kubeflow.org/docs/",
+    "confidence": "documented"
+  },
+  {
+    "source": "kubeflow",
+    "target": "tensorflow",
+    "type": "INTEGRATES_WITH",
+    "description": "Kubeflow's training components also run TensorFlow jobs; one of several supported frameworks.",
+    "requirement": "optional",
+    "evidence": "https://www.kubeflow.org/docs/",
+    "confidence": "documented"
+  },
+  {
+    "source": "kubeflow",
+    "target": "mlflow",
+    "type": "ALTERNATIVE_TO",
+    "description": "Kubeflow and MLflow cover the ML lifecycle from different angles: orchestration on Kubernetes versus tracking and registry.",
+    "requirement": "conceptual",
+    "evidence": "https://www.kubeflow.org/docs/",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "kubeflow",
+    "target": "go",
+    "type": "BUILT_WITH",
+    "description": "Kubeflow controllers and several components are written in Go, as is typical for Kubernetes operators; not checked per component.",
+    "requirement": "optional",
+    "evidence": "https://www.kubeflow.org/docs/",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "faiss",
+    "target": "cpp",
+    "type": "BUILT_WITH",
+    "description": "The README states Faiss is written in C++ with Python wrappers.",
+    "requirement": "required",
+    "evidence": "https://raw.githubusercontent.com/facebookresearch/faiss/main/README.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "faiss",
+    "target": "python",
+    "type": "INTEGRATES_WITH",
+    "description": "Faiss ships Python wrappers for its C++ indexes, used with NumPy arrays.",
+    "requirement": "optional",
+    "evidence": "https://raw.githubusercontent.com/facebookresearch/faiss/main/README.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "faiss",
+    "target": "cuda",
+    "type": "RUNS_ON",
+    "description": "Faiss's GPU indexes use CUDA and can replace CPU indexes; CPU use needs no CUDA.",
+    "requirement": "optional",
+    "evidence": "https://raw.githubusercontent.com/facebookresearch/faiss/main/README.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "faiss",
+    "target": "pgvector",
+    "type": "ALTERNATIVE_TO",
+    "description": "pgvector and Faiss both provide nearest-neighbour search over vectors; pgvector stores them in PostgreSQL, Faiss is a standalone library.",
+    "requirement": "conceptual",
+    "evidence": "https://faiss.ai",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "faiss",
+    "target": "qdrant",
+    "type": "ALTERNATIVE_TO",
+    "description": "Qdrant is a vector database with a server; Faiss is an embeddable library for the same similarity-search job.",
+    "requirement": "conceptual",
+    "evidence": "https://faiss.ai",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "cuda",
+    "target": "cpp",
+    "type": "BUILT_WITH",
+    "description": "CUDA kernels are written in C++ with extensions and compiled with nvcc, as the CUDA programming guide describes.",
+    "requirement": "required",
+    "evidence": "https://docs.nvidia.com/cuda/cuda-c-programming-guide/index.html",
+    "confidence": "verified"
+  },
+  {
+    "source": "cuda",
+    "target": "rocm",
+    "type": "ALTERNATIVE_TO",
+    "description": "ROCm's HIP offers a CUDA-like interface for AMD GPUs, as the ROCm README states, making it the closest counterpart to CUDA.",
+    "requirement": "conceptual",
+    "evidence": "https://raw.githubusercontent.com/ROCm/ROCm/develop/README.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "cuda",
+    "target": "pytorch",
+    "type": "INTEGRATES_WITH",
+    "description": "PyTorch is the commonly used framework running on CUDA; its README documents NVIDIA CUDA support.",
+    "requirement": "common-combination",
+    "evidence": "https://raw.githubusercontent.com/pytorch/pytorch/main/README.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "cuda",
+    "target": "linux-kernel",
+    "type": "RUNS_ON",
+    "description": "On Linux the CUDA stack requires NVIDIA's kernel driver and installs under /usr/local/cuda-#.#, per the EULA's install locations.",
+    "requirement": "required",
+    "evidence": "https://docs.nvidia.com/cuda/eula/index.html",
+    "confidence": "documented"
+  },
+  {
+    "source": "rocm",
+    "target": "cuda",
+    "type": "ALTERNATIVE_TO",
+    "description": "ROCm provides a similar GPU programming stack for AMD hardware, with HIP designed to resemble CUDA.",
+    "requirement": "conceptual",
+    "evidence": "https://raw.githubusercontent.com/ROCm/ROCm/develop/README.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "rocm",
+    "target": "pytorch",
+    "type": "INTEGRATES_WITH",
+    "description": "The ROCm README lists integration with PyTorch, and PyTorch ships ROCm builds.",
+    "requirement": "optional",
+    "evidence": "https://raw.githubusercontent.com/ROCm/ROCm/develop/README.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "rocm",
+    "target": "cpp",
+    "type": "BUILT_WITH",
+    "description": "HIP is described as a C++ runtime API and kernel language.",
+    "requirement": "required",
+    "evidence": "https://raw.githubusercontent.com/ROCm/ROCm/develop/README.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "rocm",
+    "target": "linux-kernel",
+    "type": "RUNS_ON",
+    "description": "ROCm is installed on Linux distributions (Ubuntu, RHEL, SLES and others listed in the README) and relies on AMD's kernel driver.",
+    "requirement": "required",
+    "evidence": "https://raw.githubusercontent.com/ROCm/ROCm/develop/README.md",
+    "confidence": "documented"
+  },
+  {
+    "source": "onnx",
+    "target": "protobuf",
+    "type": "BUILT_WITH",
+    "description": "The ONNX file format is built on Protocol Buffers; the model is stored as protobuf messages.",
+    "requirement": "required",
+    "evidence": "https://onnx.ai/onnx/intro/",
+    "confidence": "documented"
+  },
+  {
+    "source": "onnx",
+    "target": "pytorch",
+    "type": "INTEGRATES_WITH",
+    "description": "PyTorch can export models to ONNX; this is one of the main entry points into the format.",
+    "requirement": "optional",
+    "evidence": "https://pytorch.org/docs/stable/index.html",
+    "confidence": "documented"
+  },
+  {
+    "source": "onnx",
+    "target": "tensorflow",
+    "type": "INTEGRATES_WITH",
+    "description": "TensorFlow models are commonly converted to ONNX with community converters.",
+    "requirement": "optional",
+    "evidence": "https://onnx.ai/onnx/intro/",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "onnx",
+    "target": "python",
+    "type": "INTEGRATES_WITH",
+    "description": "The ONNX repository provides a Python package for creating, checking and transforming models.",
+    "requirement": "optional",
+    "evidence": "https://raw.githubusercontent.com/onnx/onnx/main/README.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "onnx",
+    "target": "cpp",
+    "type": "BUILT_WITH",
+    "description": "The ONNX package is implemented in C++ with Python bindings.",
+    "requirement": "optional",
+    "evidence": "https://raw.githubusercontent.com/onnx/onnx/main/README.md",
+    "confidence": "common-practice"
+  }
+]

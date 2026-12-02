@@ -1,0 +1,138 @@
+{
+  "slug": "react-vs-svelte",
+  "title": "React vs Svelte",
+  "items": [
+    "react",
+    "svelte"
+  ],
+  "summary": "React is a library that re-renders components from state and reconciles the result with the DOM. Svelte is a compiler that turns components into JavaScript that updates the DOM directly.",
+  "as_of": "2026-12-02",
+  "rows": [
+    {
+      "criterion": "Purpose",
+      "values": {
+        "react": "A JavaScript library for building user interfaces from components, created at Facebook and open-sourced in 2013.",
+        "svelte": "A component framework that compiles declarative components into JavaScript that updates the DOM directly, with a small runtime."
+      }
+    },
+    {
+      "criterion": "Architecture",
+      "values": {
+        "react": "A renderer-agnostic core with renderer packages such as react-dom and React Native; a reconciler diffs element trees and commits changes.",
+        "svelte": "A compiler plus a small runtime; a bundler plugin, usually Vite, compiles each .svelte file, with separate client and server output."
+      }
+    },
+    {
+      "criterion": "Language",
+      "values": {
+        "react": "JSX with JavaScript or TypeScript, requiring a compile step; hooks have call-order rules.",
+        "svelte": ".svelte single-file components with their own syntax; Svelte 5 uses explicit runes for reactivity; supports TypeScript."
+      }
+    },
+    {
+      "criterion": "Performance considerations",
+      "values": {
+        "react": "Components re-render by default when state changes, which can cause unnecessary work in large trees unless structured with care.",
+        "svelte": "Compile-time analysis generates targeted DOM updates; actual speed depends on the application and was not measured here."
+      }
+    },
+    {
+      "criterion": "Complexity",
+      "values": {
+        "react": "Only the view layer: routing, data fetching and build setup must be chosen separately.",
+        "svelte": "Less boilerplate for state and events, but Svelte 5 changed core concepts so older examples can mislead."
+      }
+    },
+    {
+      "criterion": "Ecosystem",
+      "values": {
+        "react": "Very large library and learning material ecosystem; Next.js, React Router, Radix UI and shadcn/ui are common choices by convention.",
+        "svelte": "SvelteKit as the official application framework, Bits UI for headless components; a smaller third-party component ecosystem than React."
+      }
+    },
+    {
+      "criterion": "Deployment",
+      "values": {
+        "react": "Browser bundle, server-side rendering or static export.",
+        "svelte": "Browser bundle, server-side rendering or static export, typically through SvelteKit adapters."
+      }
+    },
+    {
+      "criterion": "Scalability",
+      "values": {
+        "react": "Scales with component structure and framework choice; one component model reaches the web, server and native mobile.",
+        "svelte": "Scales through the compiled component model; large-application practices depend more on SvelteKit and team conventions."
+      }
+    },
+    {
+      "criterion": "Maintenance",
+      "values": {
+        "react": "Active: react 19.3.1 (2026-10-14) was latest on npm when read on 2026-12-02.",
+        "svelte": "Active: svelte 5.59.2 (2026-11-25) was latest on npm when read on 2026-12-02."
+      }
+    },
+    {
+      "criterion": "Licensing",
+      "values": {
+        "react": "MIT.",
+        "svelte": "MIT."
+      }
+    },
+    {
+      "criterion": "Use cases",
+      "values": {
+        "react": "Large applications, teams that need a big hiring pool, and projects that also target React Native.",
+        "svelte": "Interactive sites and apps where concise components and a compiler-based approach appeal, often through SvelteKit."
+      }
+    }
+  ],
+  "choose": {
+    "react": [
+      "You need the largest ecosystem of libraries and learning resources",
+      "You also target native mobile with React Native",
+      "Your team already knows React"
+    ],
+    "svelte": [
+      "You prefer less boilerplate and compiler-checked reactivity",
+      "You plan to build with SvelteKit",
+      "You can accept a smaller third-party component ecosystem"
+    ]
+  },
+  "balance_note": "This comparison does not rank speed, bundle size or developer satisfaction; none were measured here. Svelte 5 and React 19 are both recent, so older comparisons of earlier versions may not apply.",
+  "sources": [
+    {
+      "title": "React learn",
+      "url": "https://react.dev/learn",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "React on npm",
+      "url": "https://registry.npmjs.org/react",
+      "kind": "other",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Svelte overview",
+      "url": "https://svelte.dev/docs/svelte/overview",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Svelte on npm",
+      "url": "https://registry.npmjs.org/svelte",
+      "kind": "other",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "React (software) on Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/React_(software)",
+      "kind": "wikipedia",
+      "accessed": "2026-12-02"
+    }
+  ],
+  "uncertain": [
+    "The React 2013 open-source date and Fiber description come from Wikipedia.",
+    "Svelte implementation language not verified."
+  ]
+}

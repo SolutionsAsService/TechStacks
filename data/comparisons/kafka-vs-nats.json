@@ -1,0 +1,150 @@
+{
+  "slug": "kafka-vs-nats",
+  "title": "Apache Kafka vs NATS",
+  "items": [
+    "kafka",
+    "nats"
+  ],
+  "summary": "Kafka is a distributed event streaming platform built around durable, replayable logs. NATS is a lightweight messaging system by subject; its JetStream layer adds persistence and replay.",
+  "as_of": "2026-12-02",
+  "rows": [
+    {
+      "criterion": "Purpose",
+      "values": {
+        "kafka": "An event streaming platform to publish and subscribe to streams of events, store them durably and process them in real time or retrospectively.",
+        "nats": "An open source messaging system where applications exchange messages by subject without knowing each other's addresses."
+      }
+    },
+    {
+      "criterion": "Architecture",
+      "values": {
+        "kafka": "A cluster of servers where brokers form the storage layer, plus Kafka Connect servers; clients speak a TCP protocol, and events are stored in topics.",
+        "nats": "A single nats-server binary; clustering, JetStream, leaf nodes, MQTT and WebSocket are configuration on the same process."
+      }
+    },
+    {
+      "criterion": "Language",
+      "values": {
+        "kafka": "Written in Scala and Java (Wikipedia); official clients for Java and Scala plus community clients for Go, Python, C/C++ and others.",
+        "nats": "Server ported from Ruby to Go; official clients for Go, JavaScript/TypeScript, Python, Java, Rust, C# and C."
+      }
+    },
+    {
+      "criterion": "Performance considerations",
+      "values": {
+        "kafka": "Designed for high throughput through sequential log writes; actual throughput depends on partitions, replication and hardware.",
+        "nats": "Docs claim millions of messages per second and sub-millisecond latency; those are the project's statements and depend on setup and delivery mode."
+      }
+    },
+    {
+      "criterion": "Complexity",
+      "values": {
+        "kafka": "A larger system to operate, with topics, partitions, consumer groups and brokers to size and tune.",
+        "nats": "Small single binary and small client API; JetStream adds streams and consumers to learn."
+      }
+    },
+    {
+      "criterion": "Ecosystem",
+      "values": {
+        "kafka": "Kafka Connect and Kafka Streams are part of the project, with many community clients and managed services from vendors.",
+        "nats": "nats CLI, nsc, Helm charts, a Prometheus exporter, bridges to Kafka/JMS/Spark/Flink and a Terraform provider."
+      }
+    },
+    {
+      "criterion": "Deployment",
+      "values": {
+        "kafka": "Bare metal, virtual machines, containers, on-premises or cloud, self-managed or through managed services.",
+        "nats": "One server on a laptop up to multi-region clusters; runs on-premise, in cloud, at the edge and on small devices."
+      }
+    },
+    {
+      "criterion": "Scalability",
+      "values": {
+        "kafka": "Cluster scales by adding servers; topics are split into partitions and replicated for fault tolerance.",
+        "nats": "Clusters can span regions; accounts isolate tenants; JetStream persistence uses replication."
+      }
+    },
+    {
+      "criterion": "Maintenance",
+      "values": {
+        "kafka": "Active: the Kafka site lists releases up to 4.4 and Wikipedia reports 4.4.0 (13 October 2026).",
+        "nats": "Active: part of the CNCF; the current server version was not verified."
+      }
+    },
+    {
+      "criterion": "Licensing",
+      "values": {
+        "kafka": "Apache License 2.0 (repository LICENSE).",
+        "nats": "Apache License 2.0 (repository LICENSE)."
+      }
+    },
+    {
+      "criterion": "Use cases",
+      "values": {
+        "kafka": "Event pipelines, log aggregation, stream processing and data integration with long retention.",
+        "nats": "Service-to-service messaging, request-reply, edge and IoT messaging, and event streams via JetStream."
+      }
+    }
+  ],
+  "choose": {
+    "kafka": [
+      "You need durable event logs with long retention and replay as a central data backbone",
+      "You plan to use Kafka Connect or Kafka Streams",
+      "You can operate or buy a managed cluster"
+    ],
+    "nats": [
+      "You want small, low-latency messaging with request-reply and subject routing",
+      "You need to run from edge devices to multi-region clusters with one binary",
+      "You want to add persistence only where needed through JetStream"
+    ]
+  },
+  "balance_note": "This comparison does not settle throughput or latency, which depend on configuration and were not benchmarked here. Delivery guarantees differ by mode (core NATS is at-most-once; JetStream adds at-least-once), so check them against your requirements.",
+  "sources": [
+    {
+      "title": "Apache Kafka introduction",
+      "url": "https://kafka.apache.org/intro",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Apache Kafka on Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Apache_Kafka",
+      "kind": "wikipedia",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Kafka LICENSE",
+      "url": "https://raw.githubusercontent.com/apache/kafka/trunk/LICENSE",
+      "kind": "repository",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "What is NATS",
+      "url": "https://docs.nats.io/nats-concepts/what-is-nats",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "NATS JetStream",
+      "url": "https://docs.nats.io/nats-concepts/jetstream",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "nats-server LICENSE",
+      "url": "https://raw.githubusercontent.com/nats-io/nats-server/main/LICENSE",
+      "kind": "repository",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "NATS Messaging on Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/NATS_Messaging",
+      "kind": "wikipedia",
+      "accessed": "2026-12-02"
+    }
+  ],
+  "uncertain": [
+    "No technology records for Kafka and NATS were available to cross-check.",
+    "NATS current server version not verified."
+  ]
+}

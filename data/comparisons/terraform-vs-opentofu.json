@@ -1,0 +1,138 @@
+{
+  "slug": "terraform-vs-opentofu",
+  "title": "Terraform vs OpenTofu",
+  "items": [
+    "terraform",
+    "opentofu"
+  ],
+  "summary": "Terraform and OpenTofu are infrastructure-as-code tools with a shared workflow of init, plan and apply. OpenTofu is a 2023 fork of Terraform; the main differences are licence and governance.",
+  "as_of": "2026-12-02",
+  "rows": [
+    {
+      "criterion": "Purpose",
+      "values": {
+        "terraform": "HashiCorp's tool that builds, changes and versions infrastructure from declarative configuration.",
+        "opentofu": "A Linux Foundation open-source infrastructure-as-code tool forked from Terraform."
+      }
+    },
+    {
+      "criterion": "Architecture",
+      "values": {
+        "terraform": "A core binary builds a dependency graph, loads state from a backend and talks to provider plugins distributed through a registry.",
+        "opentofu": "The same architecture: a core that builds a resource graph, manages state in a backend and drives provider plugins; it has its own registry."
+      }
+    },
+    {
+      "criterion": "Language",
+      "values": {
+        "terraform": "Go program; configuration is written in HCL.",
+        "opentofu": "Go program; configuration uses the same HCL-based language, and the command is `tofu`."
+      }
+    },
+    {
+      "criterion": "Performance considerations",
+      "values": {
+        "terraform": "Plan and apply time depends mainly on provider API calls and graph size rather than the core binary; no figures are claimed.",
+        "opentofu": "The same: dominated by provider calls; no measurements were made here."
+      }
+    },
+    {
+      "criterion": "Complexity",
+      "values": {
+        "terraform": "State must be stored, locked and protected, and can contain secrets; manual changes cause drift.",
+        "opentofu": "Same state-handling concerns; compatibility with newer Terraform features is not guaranteed and should be tested."
+      }
+    },
+    {
+      "criterion": "Ecosystem",
+      "values": {
+        "terraform": "The Terraform Registry for providers and modules, plus HCP Terraform and Terraform Enterprise as commercial offerings.",
+        "opentofu": "Its own registry, and many providers originally written for Terraform work with it; community tools often work too, to be checked per tool."
+      }
+    },
+    {
+      "criterion": "Deployment",
+      "values": {
+        "terraform": "Command line, self-hosted runners or a hosted service.",
+        "opentofu": "Command line and self-hosted."
+      }
+    },
+    {
+      "criterion": "Scalability",
+      "values": {
+        "terraform": "Scales by splitting configurations into modules and separate state files.",
+        "opentofu": "Same approach: modules and separate state files."
+      }
+    },
+    {
+      "criterion": "Maintenance",
+      "values": {
+        "terraform": "Active: the HashiCorp checkpoint API reported 1.17.2 (2026-11-11) when fetched.",
+        "opentofu": "Active; fork announced 2023-08 per Wikipedia; current version not verified."
+      }
+    },
+    {
+      "criterion": "Licensing",
+      "values": {
+        "terraform": "BUSL-1.1 (source-available) for 1.6.0 or later; earlier versions MPL-2.0.",
+        "opentofu": "MPL-2.0 (LICENSE file), with neutral foundation governance."
+      }
+    },
+    {
+      "criterion": "Use cases",
+      "values": {
+        "terraform": "Teams that use HashiCorp's commercial products or want the reference implementation.",
+        "opentofu": "Teams that require an open-source licence or foundation governance and have verified compatibility."
+      }
+    }
+  ],
+  "choose": {
+    "terraform": [
+      "You use HCP Terraform or Terraform Enterprise",
+      "You want the vendor-maintained reference implementation",
+      "The BUSL terms are acceptable for your use"
+    ],
+    "opentofu": [
+      "You need an OSI-style open-source licence for the tool",
+      "You prefer foundation governance",
+      "Your providers and modules have been verified to work with it"
+    ]
+  },
+  "balance_note": "This comparison does not test compatibility between the tools or their state files, and does not evaluate the 2024 legal dispute reported in the press. Licence suitability for your company is a legal question.",
+  "sources": [
+    {
+      "title": "Terraform introduction",
+      "url": "https://developer.hashicorp.com/terraform/intro",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Terraform LICENSE",
+      "url": "https://raw.githubusercontent.com/hashicorp/terraform/main/LICENSE",
+      "kind": "repository",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "OpenTofu introduction",
+      "url": "https://opentofu.org/docs/intro/",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "OpenTofu LICENSE",
+      "url": "https://raw.githubusercontent.com/opentofu/opentofu/main/LICENSE",
+      "kind": "repository",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "OpenTofu on Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/OpenTofu",
+      "kind": "wikipedia",
+      "accessed": "2026-12-02"
+    }
+  ],
+  "uncertain": [
+    "Fork month comes from Wikipedia; first tagged OpenTofu release not verified.",
+    "Degree of compatibility was not tested."
+  ]
+}

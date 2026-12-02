@@ -1,0 +1,138 @@
+{
+  "slug": "sveltekit-vs-astro",
+  "title": "SvelteKit vs Astro",
+  "items": [
+    "sveltekit",
+    "astro"
+  ],
+  "summary": "SvelteKit is the application framework for Svelte; Astro is a content-focused framework that renders mostly on the server and can host components from several UI libraries, including Svelte.",
+  "as_of": "2026-12-02",
+  "rows": [
+    {
+      "criterion": "Purpose",
+      "values": {
+        "sveltekit": "The official application framework for Svelte, adding file-based routing, server-side rendering, data loading and deployment adapters on top of Vite.",
+        "astro": "A web framework for content-driven sites such as blogs, marketing and e-commerce sites, which the Astro docs describe as server-first and shipping zero JavaScript by default."
+      }
+    },
+    {
+      "criterion": "Architecture",
+      "values": {
+        "sveltekit": "A Vite-based tool producing a client bundle and a server handler, which an adapter packages for the target platform; the same app hydrates in the browser and then handles navigation.",
+        "astro": "Pages are rendered to HTML on the server (prerendered or on demand); interactive parts are opt-in \"islands\", and components from React, Preact, Svelte, Vue, Solid and others can be used."
+      }
+    },
+    {
+      "criterion": "Language",
+      "values": {
+        "sveltekit": "Svelte components with TypeScript or JavaScript; load functions and form actions for data and mutations.",
+        "astro": ".astro components that are HTML, CSS and JavaScript or TypeScript, with Markdown content collections; other UI frameworks bring their own syntax."
+      }
+    },
+    {
+      "criterion": "Performance considerations",
+      "values": {
+        "sveltekit": "Per-route choice of prerender, server render or client render; client code and data are loaded per navigation. Results depend on the application.",
+        "astro": "The docs argue that less client-side JavaScript helps metrics such as Interaction to Next Paint for content sites; this is the project's own position, and outcomes depend on the pages built."
+      }
+    },
+    {
+      "criterion": "Complexity",
+      "values": {
+        "sveltekit": "One framework covers routing, data and rendering modes, but upgrades are tied to Svelte, Vite and TypeScript peer-dependency ranges.",
+        "astro": "Simple for content pages; complex interactive applications need islands, client directives and often a second UI framework."
+      }
+    },
+    {
+      "criterion": "Ecosystem",
+      "values": {
+        "sveltekit": "Official sv scaffolding tool and adapters for several hosts; component libraries such as Bits UI; smaller community resources than Next.js.",
+        "astro": "Hundreds of integrations and API hooks per the docs, content collections, and the ability to reuse components from other frameworks."
+      }
+    },
+    {
+      "criterion": "Deployment",
+      "values": {
+        "sveltekit": "Adapters for Node servers, static hosting, Cloudflare, Netlify and Vercel; platform differences are only partly hidden.",
+        "astro": "Static output or on-demand rendering through adapters; the docs list server rendering, server islands and actions."
+      }
+    },
+    {
+      "criterion": "Scalability",
+      "values": {
+        "sveltekit": "Scale follows the chosen runtime and adapter; prerendered routes are static files.",
+        "astro": "Static and prerendered pages scale as files; on-demand pages scale with the server runtime chosen."
+      }
+    },
+    {
+      "criterion": "Maintenance",
+      "values": {
+        "sveltekit": "Active: @sveltejs/kit 3.4.1 (2026-11-25) was latest on npm when read on 2026-12-02.",
+        "astro": "Active: the astro package was at 7.4.14 on the npm registry when read on 2026-12-02."
+      }
+    },
+    {
+      "criterion": "Licensing",
+      "values": {
+        "sveltekit": "MIT.",
+        "astro": "MIT (LICENSE file and npm metadata)."
+      }
+    },
+    {
+      "criterion": "Use cases",
+      "values": {
+        "sveltekit": "Interactive web applications and sites built with Svelte, including dashboards and apps with forms and server logic.",
+        "astro": "Blogs, documentation, marketing and e-commerce sites where most pages are content and interactivity is limited to specific components."
+      }
+    }
+  ],
+  "choose": {
+    "sveltekit": [
+      "You are building an application with substantial client interactivity in Svelte",
+      "You want one framework to cover routing, data loading and form handling",
+      "Your team already uses Svelte"
+    ],
+    "astro": [
+      "Your site is mostly content, such as articles or documentation",
+      "You want to mix components from several UI frameworks",
+      "You want to ship JavaScript only for the parts that need it"
+    ]
+  },
+  "balance_note": "This comparison does not measure page speed; the performance statements in Astro's docs are the project's own. The two can also be combined, since Astro can host Svelte components, so they are not strictly exclusive.",
+  "sources": [
+    {
+      "title": "SvelteKit introduction",
+      "url": "https://raw.githubusercontent.com/sveltejs/kit/main/documentation/docs/10-getting-started/10-introduction.md",
+      "kind": "repository",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "SvelteKit on npm",
+      "url": "https://registry.npmjs.org/@sveltejs%2Fkit",
+      "kind": "other",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Why Astro?",
+      "url": "https://docs.astro.build/en/concepts/why-astro/",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Astro on npm",
+      "url": "https://registry.npmjs.org/astro/latest",
+      "kind": "other",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Astro LICENSE",
+      "url": "https://raw.githubusercontent.com/withastro/astro/main/LICENSE",
+      "kind": "repository",
+      "accessed": "2026-12-02"
+    }
+  ],
+  "uncertain": [
+    "No technology record for Astro was available to cross-check licence and maintenance; they come from the LICENSE file and npm metadata.",
+    "Astro deployment options are read from the docs navigation and not tested."
+  ]
+}

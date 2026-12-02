@@ -1,0 +1,250 @@
+{
+  "slug": "multi-region-cloud",
+  "name": "Multi-region cloud",
+  "summary": "An application deployed in two cloud regions with DNS-based traffic steering, regional stacks and cross-region data replication.",
+  "description": "In a multi-region deployment the same application runs in more than one geographic region of a cloud provider so that users are served from a nearby region and a regional outage does not stop the service. A DNS service with routing policies (for example latency-based, geolocation or failover routing) steers clients to a region; each region has its own load balancer, application instances spread over several availability zones and a data store. Data must be copied between regions, which is the hard part: replication across regions has higher latency than within a region and therefore usually means either asynchronous replication with possible data loss on failover, or a database built for synchronous or consensus replication with higher write latency. Regions are designed as independent fault-isolation boundaries by providers such as AWS, but the application must be designed to use that independence.",
+  "diagram": {
+    "nodes": [
+      {
+        "id": "global-dns",
+        "label": "Global DNS and traffic steering",
+        "kind": "dns",
+        "purpose": "DNS service whose routing policies return different addresses depending on client location, latency or the health of each region.",
+        "responsibilities": [
+          "Answer queries with region-specific records",
+          "Run health checks on regional endpoints",
+          "Fail over to another region when health checks fail"
+        ],
+        "communication": "Standard DNS answers with short TTLs so changes take effect quickly; health checks use HTTP or TCP probes.",
+        "data_flow": "Clients resolve the service name and receive the address of the chosen region.",
+        "depends_on": [],
+        "failure_modes": [
+          "Resolvers that cache beyond the TTL keep sending clients to a failed region",
+          "Failover rules that are never exercised fail when needed"
+        ],
+        "technologies": [
+          "dns",
+          "aws",
+          "cloudflare"
+        ]
+      },
+      {
+        "id": "region-a-entry",
+        "label": "Region A entry (load balancer)",
+        "kind": "load-balancer",
+        "purpose": "Regional load balancer that receives traffic steered to region A and distributes it over the availability zones in that region.",
+        "responsibilities": [
+          "Terminate TLS for the regional endpoint",
+          "Balance across instances in several availability zones"
+        ],
+        "communication": "HTTPS from clients; HTTP to instances in the region's private network.",
+        "data_flow": "Requests are spread across zones; unhealthy zones are skipped.",
+        "depends_on": [
+          "global-dns"
+        ],
+        "failure_modes": [
+          "A regional control-plane or networking failure removes the whole region from service"
+        ],
+        "technologies": [
+          "envoy",
+          "haproxy"
+        ]
+      },
+      {
+        "id": "region-a-app",
+        "label": "Region A application tier",
+        "kind": "application",
+        "purpose": "Application instances in region A, distributed over availability zones so that the loss of one zone does not stop the region.",
+        "responsibilities": [
+          "Serve requests with local data access",
+          "Be stateless so any instance can handle any request"
+        ],
+        "communication": "Receives requests from the regional load balancer; queries the regional database primary.",
+        "data_flow": "Request data becomes reads and writes on the regional database.",
+        "depends_on": [
+          "region-a-entry",
+          "region-a-db"
+        ],
+        "failure_modes": [
+          "A zone failure removes part of the capacity",
+          "A bad deploy to one region reduces the benefit of a second region if rolled out to both at once"
+        ],
+        "technologies": [
+          "kubernetes",
+          "go"
+        ]
+      },
+      {
+        "id": "region-a-db",
+        "label": "Region A database (primary)",
+        "kind": "data",
+        "purpose": "Writable copy of the data in region A, replicating changes to region B.",
+        "responsibilities": [
+          "Accept writes in region A",
+          "Ship changes to the other region"
+        ],
+        "communication": "Database replication protocol across regions over the provider backbone or the internet.",
+        "data_flow": "Committed writes are streamed to the replica in region B.",
+        "depends_on": [],
+        "failure_modes": [
+          "Replication lag means region B misses the latest writes if A fails",
+          "Split-brain if both regions accept writes without a conflict strategy"
+        ],
+        "technologies": [
+          "postgresql",
+          "cockroachdb"
+        ]
+      },
+      {
+        "id": "region-b-entry",
+        "label": "Region B entry (load balancer)",
+        "kind": "load-balancer",
+        "purpose": "Equivalent regional load balancer in region B.",
+        "responsibilities": [
+          "Terminate TLS for the regional endpoint",
+          "Balance across instances in region B zones"
+        ],
+        "communication": "HTTPS from clients, HTTP to private instances.",
+        "data_flow": "Requests are distributed over region B instances.",
+        "depends_on": [
+          "global-dns"
+        ],
+        "failure_modes": [
+          "A regional failure removes region B from service"
+        ],
+        "technologies": [
+          "envoy",
+          "haproxy"
+        ]
+      },
+      {
+        "id": "region-b-app",
+        "label": "Region B application tier",
+        "kind": "application",
+        "purpose": "Application instances in region B, serving local users and able to take over region A's traffic.",
+        "responsibilities": [
+          "Serve regional users",
+          "Absorb extra traffic during a failover"
+        ],
+        "communication": "Receives requests from the regional load balancer and reads from or writes to its regional database.",
+        "data_flow": "Reads use the local replica; writes use the local primary or are forwarded, depending on the design.",
+        "depends_on": [
+          "region-b-entry",
+          "region-b-db"
+        ],
+        "failure_modes": [
+          "Insufficient reserved capacity makes failover overload region B"
+        ],
+        "technologies": [
+          "kubernetes",
+          "go"
+        ]
+      },
+      {
+        "id": "region-b-db",
+        "label": "Region B database (replica)",
+        "kind": "data",
+        "purpose": "Copy of the data in region B that is read locally and promoted to primary if region A is lost.",
+        "responsibilities": [
+          "Apply changes streamed from region A",
+          "Be promoted on failover"
+        ],
+        "communication": "Receives the replication stream; serves local read queries.",
+        "data_flow": "Replicated changes are applied in commit order.",
+        "depends_on": [
+          "region-a-db"
+        ],
+        "failure_modes": [
+          "Replication lag exceeds the recovery point objective",
+          "Promotion is manual or untested and takes longer than planned"
+        ],
+        "technologies": [
+          "postgresql",
+          "cockroachdb"
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "from": "global-dns",
+        "to": "region-a-entry",
+        "label": "Steer clients to region A",
+        "protocol": "DNS routing policy"
+      },
+      {
+        "from": "global-dns",
+        "to": "region-b-entry",
+        "label": "Steer clients to region B",
+        "protocol": "DNS routing policy"
+      },
+      {
+        "from": "region-a-entry",
+        "to": "region-a-app",
+        "label": "Distribute requests over zones",
+        "protocol": "HTTP"
+      },
+      {
+        "from": "region-b-entry",
+        "to": "region-b-app",
+        "label": "Distribute requests over zones",
+        "protocol": "HTTP"
+      },
+      {
+        "from": "region-a-app",
+        "to": "region-a-db",
+        "label": "Queries and writes",
+        "protocol": "Database wire protocol"
+      },
+      {
+        "from": "region-b-app",
+        "to": "region-b-db",
+        "label": "Local reads, writes as designed",
+        "protocol": "Database wire protocol"
+      },
+      {
+        "from": "region-a-db",
+        "to": "region-b-db",
+        "label": "Cross-region replication",
+        "protocol": "Database replication protocol"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "title": "AWS Multi-Region Fundamentals",
+      "url": "https://docs.aws.amazon.com/whitepapers/latest/aws-multi-region-fundamentals/aws-multi-region-fundamentals.html",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "AWS Fault Isolation Boundaries: Regions",
+      "url": "https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/regions.html",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "AWS Fault Isolation Boundaries: Availability Zones",
+      "url": "https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/availability-zones.html",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Amazon Route 53 Developer Guide: Choosing a routing policy",
+      "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy.html",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "AWS Well-Architected Reliability Pillar",
+      "url": "https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/welcome.html",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "PostgreSQL documentation: High Availability, Load Balancing, and Replication",
+      "url": "https://www.postgresql.org/docs/current/high-availability.html",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    }
+  ]
+}

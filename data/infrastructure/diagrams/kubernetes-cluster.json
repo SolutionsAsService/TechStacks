@@ -1,0 +1,299 @@
+{
+  "slug": "kubernetes-cluster",
+  "name": "Kubernetes cluster",
+  "summary": "The control-plane and node components of a Kubernetes cluster and how a Deployment becomes running containers behind a Service.",
+  "description": "A Kubernetes cluster has a control plane and a set of worker nodes. The kube-apiserver exposes the Kubernetes API and is the only component that reads and writes the cluster state, which is stored in etcd. The kube-scheduler assigns unscheduled Pods to nodes, and the kube-controller-manager runs controllers that continually move the actual state toward the declared state, for example keeping the number of replicas that a Deployment asks for. On each node the kubelet makes sure the containers of assigned Pods are running, through a container runtime such as containerd, and kube-proxy (optional, depending on the network plugin) maintains the rules that implement Services. An Ingress controller or load balancer brings outside traffic to Services. The diagram shows the usual self-managed layout; managed offerings hide the control plane.",
+  "diagram": {
+    "nodes": [
+      {
+        "id": "kube-apiserver",
+        "label": "kube-apiserver",
+        "kind": "control-plane",
+        "purpose": "The front end of the control plane: it serves the Kubernetes HTTP API, authenticates and authorizes requests and validates objects before storing them.",
+        "responsibilities": [
+          "Serve the REST API to kubectl, controllers and kubelets",
+          "Authenticate, authorize and admit requests",
+          "Persist objects to etcd and notify watchers of changes"
+        ],
+        "communication": "HTTPS from clients and cluster components; the only component that talks to etcd.",
+        "data_flow": "Declared objects (Deployments, Pods, Services) are written through it; components watch it for changes.",
+        "depends_on": [
+          "etcd"
+        ],
+        "failure_modes": [
+          "If the API server is unavailable, no changes can be made, though running Pods keep running",
+          "Slow etcd or admission webhooks make API calls time out"
+        ],
+        "technologies": [
+          "kubernetes"
+        ]
+      },
+      {
+        "id": "etcd",
+        "label": "etcd",
+        "kind": "datastore",
+        "purpose": "Consistent, highly available key-value store that holds all cluster state served by the API server.",
+        "responsibilities": [
+          "Store every API object",
+          "Provide consistent reads and watch notifications",
+          "Replicate through a Raft quorum"
+        ],
+        "communication": "Accessed by the API server over gRPC with TLS; members form a quorum with each other.",
+        "data_flow": "Writes from the API server are replicated to a majority of members before they are acknowledged.",
+        "depends_on": [],
+        "failure_modes": [
+          "Loss of quorum makes the cluster read-only or unavailable",
+          "Disk latency on etcd slows the whole control plane"
+        ],
+        "technologies": [
+          "etcd"
+        ]
+      },
+      {
+        "id": "kube-scheduler",
+        "label": "kube-scheduler",
+        "kind": "control-plane",
+        "purpose": "Watches for Pods without a node and picks a suitable node for each from resource requests, constraints and policies.",
+        "responsibilities": [
+          "Filter nodes that cannot run a Pod",
+          "Score the remaining nodes and bind the Pod to one"
+        ],
+        "communication": "Watches and updates Pods through the API server only.",
+        "data_flow": "Reads unscheduled Pods and node data from the API server; writes a binding that names the chosen node.",
+        "depends_on": [
+          "kube-apiserver"
+        ],
+        "failure_modes": [
+          "Pods stay Pending when no node satisfies their requests",
+          "The scheduler being down stops new placement but not running Pods"
+        ],
+        "technologies": [
+          "kubernetes"
+        ]
+      },
+      {
+        "id": "controller-manager",
+        "label": "kube-controller-manager",
+        "kind": "control-plane",
+        "purpose": "Runs the control loops that compare actual with declared state and act to reconcile them, such as the Deployment and node controllers.",
+        "responsibilities": [
+          "Maintain the declared number of Pod replicas",
+          "Respond to node failure",
+          "Create service accounts and other derived objects"
+        ],
+        "communication": "Watches objects and writes changes through the API server.",
+        "data_flow": "Observes current state, computes the difference to the spec and creates, updates or deletes objects to close it.",
+        "depends_on": [
+          "kube-apiserver"
+        ],
+        "failure_modes": [
+          "While it is down, failed Pods are not replaced and rollouts stall",
+          "A buggy controller loop can create objects repeatedly"
+        ],
+        "technologies": [
+          "kubernetes"
+        ]
+      },
+      {
+        "id": "kubelet",
+        "label": "kubelet",
+        "kind": "node",
+        "purpose": "Agent on every node that makes the containers of Pods assigned to that node run and reports their status.",
+        "responsibilities": [
+          "Watch for Pods bound to its node",
+          "Start, stop and probe containers through the runtime",
+          "Report node and Pod status to the API server"
+        ],
+        "communication": "Talks to the API server over HTTPS and to the container runtime through the Container Runtime Interface.",
+        "data_flow": "Receives Pod specs, asks the runtime to run them and sends status back.",
+        "depends_on": [
+          "kube-apiserver",
+          "container-runtime"
+        ],
+        "failure_modes": [
+          "If a kubelet stops reporting the node is marked NotReady and its Pods are eventually rescheduled",
+          "Resource pressure on the node causes Pod eviction"
+        ],
+        "technologies": [
+          "kubernetes"
+        ]
+      },
+      {
+        "id": "container-runtime",
+        "label": "Container runtime",
+        "kind": "node",
+        "purpose": "Software that pulls images and runs containers on a node, for example containerd, driven by the kubelet through the CRI.",
+        "responsibilities": [
+          "Pull and store container images",
+          "Create and run containers with namespaces and cgroups",
+          "Report container state"
+        ],
+        "communication": "gRPC CRI calls from the kubelet; uses OCI runtimes and the Linux kernel to isolate processes.",
+        "data_flow": "Image layers become a container root file system; the container process runs with limited resources.",
+        "depends_on": [
+          "kubelet"
+        ],
+        "failure_modes": [
+          "A runtime crash stops containers on that node",
+          "Image pull failures leave Pods in ImagePullBackOff"
+        ],
+        "technologies": [
+          "containerd",
+          "linux-kernel"
+        ]
+      },
+      {
+        "id": "kube-proxy",
+        "label": "kube-proxy and Service networking",
+        "kind": "node",
+        "purpose": "Maintains network rules on nodes so traffic to a Service address reaches one of the Service's healthy Pods; some network plugins replace it.",
+        "responsibilities": [
+          "Watch Services and their endpoints",
+          "Program iptables, IPVS or equivalent rules"
+        ],
+        "communication": "Watches the API server; programs the node kernel packet-filtering rules; traffic is then forwarded in the kernel.",
+        "data_flow": "A packet sent to a Service virtual IP is rewritten to a Pod IP selected from the endpoints.",
+        "depends_on": [
+          "kube-apiserver"
+        ],
+        "failure_modes": [
+          "Stale rules can send traffic to terminated Pods for a short time",
+          "Very large numbers of Services slow rule updates"
+        ],
+        "technologies": [
+          "kubernetes"
+        ]
+      },
+      {
+        "id": "ingress",
+        "label": "Ingress controller / load balancer",
+        "kind": "edge",
+        "purpose": "Brings traffic from outside the cluster to Services using HTTP routing rules (Ingress or Gateway API) or a cloud load balancer.",
+        "responsibilities": [
+          "Terminate TLS for external hosts",
+          "Route requests by host and path to Services",
+          "Expose a stable external address"
+        ],
+        "communication": "Receives external HTTP(S); forwards to Service or Pod IPs inside the cluster network.",
+        "data_flow": "External requests are matched to rules and proxied to Pods behind a Service.",
+        "depends_on": [
+          "kube-apiserver"
+        ],
+        "failure_modes": [
+          "An Ingress object has no effect without a running controller",
+          "A misconfigured rule routes traffic to the wrong Service"
+        ],
+        "technologies": [
+          "nginx",
+          "traefik",
+          "envoy"
+        ]
+      },
+      {
+        "id": "workload",
+        "label": "Pods and workloads",
+        "kind": "workload",
+        "purpose": "The Pods created by Deployments and other workload controllers; each runs one or more containers that share network and storage.",
+        "responsibilities": [
+          "Run the application containers",
+          "Expose health probes",
+          "Mount ConfigMaps, Secrets and volumes"
+        ],
+        "communication": "Pods get cluster-internal IP addresses and talk to each other and to Services over the cluster network.",
+        "data_flow": "Handles requests routed by Services and Ingress; reads configuration and persistent volumes.",
+        "depends_on": [
+          "kubelet"
+        ],
+        "failure_modes": [
+          "A crash loop keeps a Pod restarting",
+          "Missing resource requests let a Pod starve its neighbours"
+        ],
+        "technologies": [
+          "docker"
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "from": "kube-apiserver",
+        "to": "etcd",
+        "label": "Read and write cluster state",
+        "protocol": "gRPC over TLS"
+      },
+      {
+        "from": "kube-scheduler",
+        "to": "kube-apiserver",
+        "label": "Watch Pods, write bindings",
+        "protocol": "HTTPS"
+      },
+      {
+        "from": "controller-manager",
+        "to": "kube-apiserver",
+        "label": "Watch objects, reconcile state",
+        "protocol": "HTTPS"
+      },
+      {
+        "from": "kubelet",
+        "to": "kube-apiserver",
+        "label": "Watch assigned Pods, report status",
+        "protocol": "HTTPS"
+      },
+      {
+        "from": "kubelet",
+        "to": "container-runtime",
+        "label": "Run containers",
+        "protocol": "CRI over gRPC"
+      },
+      {
+        "from": "kube-proxy",
+        "to": "kube-apiserver",
+        "label": "Watch Services and endpoints",
+        "protocol": "HTTPS"
+      },
+      {
+        "from": "ingress",
+        "to": "workload",
+        "label": "Route external requests to Pods",
+        "protocol": "HTTP"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "title": "Kubernetes documentation: Cluster components",
+      "url": "https://kubernetes.io/docs/concepts/overview/components/",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Kubernetes documentation: Service",
+      "url": "https://kubernetes.io/docs/concepts/services-networking/service/",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Kubernetes documentation: Ingress",
+      "url": "https://kubernetes.io/docs/concepts/services-networking/ingress/",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Kubernetes documentation: Nodes",
+      "url": "https://kubernetes.io/docs/concepts/architecture/nodes/",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Kubernetes documentation: Deployments",
+      "url": "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Kubernetes documentation: Containers",
+      "url": "https://kubernetes.io/docs/concepts/containers/",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    }
+  ]
+}
