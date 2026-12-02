@@ -10,13 +10,13 @@
   let { data } = $props();
   const c = $derived(data.counts);
   const doors = $derived([
-    { href: '/map', label: 'Technology map', n: `${c.relationships} relationships`, d: 'Typed, evidenced edges' },
+    { href: '/map', label: 'Technology map', n: `${c.relationships} recorded links`, d: 'Typed, with evidence' },
     { href: '/technologies', label: 'Technologies', n: `${c.technologies} entries`, d: 'Sourced and dated' },
     { href: '/stacks', label: 'Stacks', n: `${c.stacks} stacks`, d: 'Classic and modern' },
     { href: '/architectures', label: 'Architectures', n: `${c.architectures} patterns`, d: 'Interactive diagrams' },
-    { href: '/builder', label: 'Stack builder', n: '22 layers', d: 'Compose and validate' },
+    { href: '/builder', label: 'Stack builder', n: 'Build your own', d: 'Compose and validate' },
     { href: '/compare', label: 'Compare', n: `${c.comparisons} comparisons`, d: 'Balanced, no winners' },
-    { href: '/learn', label: 'Learning', n: `${c.lessons} lessons`, d: 'Three levels' },
+    { href: '/learn', label: 'Lessons', n: `${c.lessons} lessons`, d: 'Beginner to advanced' },
     { href: '/history', label: 'History', n: `${c.milestones} milestones`, d: 'Lineage over time' }
   ]);
   const arch = $derived(data.arch);
@@ -28,9 +28,9 @@
   <section class="border-b hair" aria-labelledby="hero-h">
     <div class="page grid items-center gap-x-10 gap-y-5 py-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:py-10">
       <div>
-        <p class="mono-label m-0 mb-3">Understand everything. Connect anything. Build anything.</p>
+        <p class="mono-label m-0 mb-3">{c.technologies} technologies · {c.relationships} recorded relationships</p>
         <h1 id="hero-h" class="text-[clamp(2.3rem,5.4vw,4.4rem)] leading-[1.02]">Explore the Architecture of Technology.</h1>
-        <p class="mt-4 max-w-xl text-[clamp(1.02rem,1.5vw,1.2rem)] leading-snug text-text2">From programming languages and frameworks to operating systems, networks, and distributed infrastructure. Understand how everything connects.</p>
+        <p class="mt-4 max-w-xl text-[clamp(1.02rem,1.5vw,1.2rem)] leading-snug text-text2">From programming languages and frameworks to operating systems, networks, and distributed infrastructure. See how they connect, and where each claim comes from. <a href="/about" class="text-accent">How this was made and what it leaves out</a>.</p>
         <p class="mt-5 mb-0 flex flex-wrap gap-3"><a href="/map" class="btn btn-primary">Explore Technology Map</a><a href="/stacks" class="btn">Discover Technology Stacks</a></p>
       </div>
       <div>
@@ -88,7 +88,7 @@
 
     {#if arch}
     <section aria-labelledby="aow">
-      <div class="mb-6 flex flex-wrap items-end justify-between gap-3"><div><p class="mono-label m-0 mb-1">05</p><h2 id="aow" class="text-3xl">Architecture of the week: {arch.name}</h2><p class="mt-2 max-w-2xl text-text2">{arch.summary}</p></div><a href="/architectures/{arch.slug}" class="btn">Read the full entry →</a></div>
+      <div class="mb-6 flex flex-wrap items-end justify-between gap-3"><div><p class="mono-label m-0 mb-1">05</p><h2 id="aow" class="text-3xl">Featured architecture: {arch.name}</h2><p class="mt-2 max-w-2xl text-text2">{arch.summary}</p></div><a href="/architectures/{arch.slug}" class="btn">Read the full entry →</a></div>
       {#if arch.layout}<Diagram layout={arch.layout} nodes={arch.nodes} techNames={arch.names} techCats={arch.cats as Record<string, Category>} title={arch.name} />{/if}
     </section>
     {/if}

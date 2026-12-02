@@ -65,7 +65,7 @@
   function load(i: number) { const v = saved[i]; mode = v.mode; seeds = v.seeds; depth = v.depth; layout = v.layout; cats = v.cats; types = v.types; extra = v.extra; selected = v.seeds[0] ?? null; }
   function drop(i: number) { saved = saved.filter((_, j) => j !== i); localStorage.setItem('stackatlas-views', JSON.stringify(saved)); }
   function png() { if (!api) return; const a = document.createElement('a'); a.href = api.png(); a.download = 'stackatlas-map.png'; a.click(); }
-  const TYPE_GROUPS: [string, RelType[]][] = [['Dependency', ['DEPENDS_ON', 'BUILT_WITH', 'RUNS_ON', 'COMPILES_TO', 'TRANSPILES_TO', 'BUNDLES_WITH']], ['Integration', ['INTEGRATES_WITH', 'COMMUNICATES_WITH', 'STORES_DATA_IN', 'DEPLOYS_TO', 'ORCHESTRATED_BY', 'MANAGED_BY']], ['Kinship', ['ALTERNATIVE_TO', 'EXTENDS', 'IMPLEMENTS', 'INSPIRED_BY', 'COMPATIBLE_WITH']]];
+  const TYPE_GROUPS: [string, RelType[]][] = [['Dependency', ['DEPENDS_ON', 'BUILT_WITH', 'RUNS_ON', 'COMPILES_TO', 'TRANSPILES_TO', 'BUNDLES_WITH']], ['Integration', ['INTEGRATES_WITH', 'COMMUNICATES_WITH', 'STORES_DATA_IN', 'DEPLOYS_TO', 'ORCHESTRATED_BY', 'MANAGED_BY']], ['Similarity and lineage', ['ALTERNATIVE_TO', 'EXTENDS', 'IMPLEMENTS', 'INSPIRED_BY', 'COMPATIBLE_WITH']]];
 </script>
 
 <Seo title="Technology map" description="An interactive map of how software technologies connect: typed relationships with evidence, progressive expansion, seven visualization modes and a list view for keyboard use." path="/map" />

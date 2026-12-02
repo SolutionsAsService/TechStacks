@@ -77,7 +77,11 @@ const hn: HN[] = graph.nodes.filter((n) => heroSet.has(n.slug)).map((n, i) => { 
 const hl = edges.filter((e) => heroSet.has(e.source) && heroSet.has(e.target)).map((e) => ({ source: e.source, target: e.target, type: e.type }));
 const sim = forceSimulation(hn as any).randomSource(() => 0.5).force('link', forceLink(hl as any).id((d: any) => d.slug).distance(70).strength(0.25)).force('charge', forceManyBody().strength(-120)).force('collide', forceCollide(24)).force('x', forceX((d: any) => centers.get(d.category)![0]).strength(0.16)).force('y', forceY((d: any) => centers.get(d.category)![1]).strength(0.16)).stop();
 for (let i = 0; i < 400; i++) sim.tick();
-const hero = { w: W, h: H, centers: CATEGORIES.map((c) => ({ category: c, x: Math.round(centers.get(c)![0]), y: Math.round(centers.get(c)![1]) })), nodes: hn.map((n) => ({ slug: n.slug, name: n.name, category: n.category, x: Math.round(Math.min(W - 30, Math.max(30, n.x))), y: Math.round(Math.min(H - 24, Math.max(24, n.y))) })), edges: hl.map((l: any) => ({ s: l.source.slug ?? l.source, t: l.target.slug ?? l.target, type: l.type })) };
+// halo area follows the category's technology count (radius ~ sqrt), and every mark is held inside its own halo
+const catCount = (c: Category) => graph.nodes.filter((n) => n.category === c).length;
+const haloR = (c: Category) => Math.round(36 + 46 * Math.sqrt(catCount(c) / 26));
+const held = (n: HN) => { const [cx, cy] = centers.get(n.category)!; const r = haloR(n.category) - 12; const dx = n.x - cx, dy = n.y - cy, d = Math.hypot(dx, dy) || 1; const k = d > r ? r / d : 1; return { x: cx + dx * k, y: cy + dy * k }; };
+const hero = { w: W, h: H, centers: CATEGORIES.map((c) => ({ category: c, x: Math.round(centers.get(c)![0]), y: Math.round(centers.get(c)![1]), r: haloR(c), count: catCount(c) })), nodes: hn.map((n) => { const q = held(n); return { slug: n.slug, name: n.name, category: n.category, x: Math.round(q.x), y: Math.round(q.y) }; }), edges: hl.map((l: any) => ({ s: l.source.slug ?? l.source, t: l.target.slug ?? l.target, type: l.type })) };
 
 // ---- ELK layouts of diagrams ---------------------------------------------------------------------
 const elk = new ELK();

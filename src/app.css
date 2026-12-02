@@ -59,3 +59,5 @@ main code { overflow-wrap: anywhere; }
 /* phone: label paragraphs are read as body copy, so they get the 15px floor */
 @media (max-width: 767px) { p.mono-label { font-size: 0.9375rem; } }
 @media (max-width: 767px) { a.inline-flex { min-width: 44px; justify-content: center; } }
+/* Windows high-contrast: keep every focus ring and give panels and marks a system-colour border */
+@media (forced-colors: active) { :focus-visible { outline: 2px solid Highlight; outline-offset: 3px; } .panel, .btn, svg circle, svg rect, svg line { forced-color-adjust: auto; } .panel, .btn { border: 1px solid CanvasText; } svg circle { stroke: CanvasText; } svg line, svg path { stroke: CanvasText; } }

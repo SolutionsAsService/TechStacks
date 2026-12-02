@@ -8,7 +8,7 @@
 
 <header class="sticky top-0 z-40 border-b hair bg-bg/92 backdrop-blur-sm">
   <div class="page flex h-14 items-center gap-3">
-    <button type="button" class="btn !px-2.5" onclick={onmenu} aria-label="Open the explore menu"><Menu size={18} aria-hidden="true" class="lg:hidden" /><PanelLeft size={18} aria-hidden="true" class="hidden lg:block" /><span class="hidden sm:inline">Explore</span></button>
+    <button type="button" class="btn !px-2.5" onclick={onmenu} aria-label="Open the menu"><Menu size={18} aria-hidden="true" class="lg:hidden" /><PanelLeft size={18} aria-hidden="true" class="hidden lg:block" /><span class="hidden sm:inline">Menu</span></button>
     <a href="/" class="flex items-center gap-2 no-underline min-h-[44px]" aria-label="StackAtlas, home">
       <svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><g stroke="var(--color-accent)" stroke-width="2" fill="none"><path d="M7 22 16 8l9 14M7 22h18" /></g><g fill="var(--color-text)"><circle cx="7" cy="22" r="2.6" /><circle cx="16" cy="8" r="2.6" /><circle cx="25" cy="22" r="2.6" /></g></svg>
       <span class="font-semibold tracking-tight text-[1.05rem]">StackAtlas</span>

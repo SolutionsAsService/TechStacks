@@ -8,16 +8,17 @@
   import Seo from '$lib/components/Seo.svelte';
   let { data } = $props();
   const H = $derived(data.h);
-  const W = 1500, LANES = 5, laneH = 62, top = 70, mH = top + LANES * laneH + 30;
+  const W = 1500, LANES = 8, laneH = 44, top = 70, mH = top + (LANES + 1) * laneH + 40;
   const y0 = $derived(Math.min(...H.periods.map((p) => p.start), ...H.milestones.map((m) => m.year)));
   const y1 = $derived(Math.max(...H.periods.map((p) => p.end), ...H.milestones.map((m) => m.year)));
   const x = $derived(scaleLinear().domain([y0, y1]).range([20, W - 20]));
+  const ticks = $derived(Array.from({ length: Math.floor((y1 - Math.ceil(y0 / 10) * 10) / 10) + 1 }, (_, i) => Math.ceil(y0 / 10) * 10 + i * 10));
   let kinds = $state<string[]>(['invention', 'release', 'standard', 'event']);
   let selected = $state<string | null>(null);
   let k = $state(1), tx = $state(0);
   let lane = $derived.by(() => {
     const ends: number[] = Array(LANES).fill(-1e9); const out = new Map<string, number>();
-    for (const m of [...H.milestones].sort((a, b) => a.year - b.year)) { const px = x(m.year); let l = ends.findIndex((e) => px - e > 118); if (l < 0) l = ends.indexOf(Math.min(...ends)); ends[l] = px; out.set(m.id, l); }
+    for (const m of [...H.milestones].sort((a, b) => a.year - b.year)) { const px = x(m.year); let l = ends.findIndex((e) => px - e > 196); if (l < 0) { l = LANES; } else ends[l] = px; out.set(m.id, l); }
     return out;
   });
   const shown = $derived(H.milestones.filter((m) => kinds.includes(m.kind)));
@@ -52,17 +53,18 @@
     <div class="panel overflow-hidden rounded-lg hidden md:block">
       <svg bind:this={host} viewBox="0 0 {W} {mH}" class="block h-auto w-full touch-pan-y" role="group" aria-label="Timeline of {H.milestones.length} milestones from {y0} to {y1}. Drag to pan, scroll to zoom, or use the buttons. The list below has the same milestones.">
         <g transform="translate({tx} 0) scale({k} 1)">
+          {#each ticks as t}<line x1={x(t)} y1={mH - 30} x2={x(t)} y2={mH - 22} stroke="var(--color-muted)" stroke-width={1 / k} /><text x={x(t)} y={mH - 8} text-anchor="middle" font-size={12 / k} fill="var(--color-muted)" font-family="var(--font-mono)">{t}</text>{/each}
           {#each H.periods as p, i}
             <rect x={x(p.start)} y="0" width={Math.max(2, x(p.end) - x(p.start))} height={mH} fill={i % 2 ? 'var(--color-bg2)' : 'var(--color-panel)'} opacity="0.7" />
-            <text x={x(p.start) + 6 / k} y="22" font-size={13 / k} font-weight="600" fill="var(--color-text2)" transform="scale({1}, 1)" style="transform-box: fill-box">{p.label}</text>
+            <text x={x(p.start) + 6 / k} y={i % 2 ? 22 : 44} font-size={13 / k} font-weight="600" fill="var(--color-text2)" transform="scale({1}, 1)" style="transform-box: fill-box">{p.label}</text>
           {/each}
           {#each shown as m (m.id)}
             {@const lx = x(m.year)} {@const ly = top + (lane.get(m.id) ?? 0) * laneH}
             <g role="button" tabindex="0" aria-label="{m.year}: {m.title}" aria-pressed={selected === m.id} class="cursor-pointer" onclick={() => (selected = selected === m.id ? null : m.id)} onkeydown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selected = selected === m.id ? null : m.id; } }}>
               <line x1={lx} y1="34" x2={lx} y2={ly} stroke={KIND_COLOR[m.kind]} stroke-width={1 / k} opacity="0.5" />
               <circle cx={lx} cy={ly} r={(selected === m.id ? 7 : 5) / Math.sqrt(k)} fill={KIND_COLOR[m.kind]} stroke="var(--color-bg)" stroke-width={2 / k} />
-              <text x={lx + 9 / k} y={ly - 1} font-size={13 / k} fill="var(--color-text)" font-weight="600">{m.title.length > 26 ? m.title.slice(0, 25) + '…' : m.title}</text>
-              <text x={lx + 9 / k} y={ly + 14 / k} font-size={12 / k} fill="var(--color-muted)" font-family="var(--font-mono)">{m.year}</text>
+              {#if (lane.get(m.id) ?? 0) < LANES || selected === m.id}<text x={lx + 9 / k} y={ly - 1} font-size={13 / k} fill="var(--color-text)" font-weight="600">{m.title.length > 28 ? m.title.slice(0, 27) + '…' : m.title}</text>
+              <text x={lx + 9 / k} y={ly + 14 / k} font-size={12 / k} fill="var(--color-muted)" font-family="var(--font-mono)">{m.year}</text>{/if}
             </g>
           {/each}
         </g>

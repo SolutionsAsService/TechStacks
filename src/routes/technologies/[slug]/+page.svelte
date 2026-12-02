@@ -43,7 +43,7 @@
 
     <section id="relations" class="mb-10">
       <h2 class="text-2xl mb-2">Relationships</h2>
-      <p class="mt-0 mb-5 text-text2 text-[0.9375rem]">Each edge states how it is evidenced. Optional integrations and common combinations are never shown as dependencies.</p>
+      <p class="mt-0 mb-5 text-text2 text-[0.9375rem]">Each edge states how it is evidenced. Optional links and common combinations are labelled as such, never presented as required.</p>
       {#if data.ego.length}<div class="panel rounded-lg p-3 mb-6 hidden md:block"><EgoGraph center={t.slug} name={t.name} category={t.category} neighbors={data.ego} /></div>{/if}
       {#each [['Depends on, built with, runs on', data.dependencies], ['Used by', data.usedBy], ['Integrations', data.integrations], ['Compatible with and lineage', data.compatible]] as [label, rows]}
         {#if (rows as any[]).length}
