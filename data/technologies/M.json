@@ -1,0 +1,2596 @@
+[
+ {
+  "slug": "trpc",
+  "name": "tRPC",
+  "category": "backend",
+  "subcategory": "typesafe RPC library",
+  "summary": "tRPC is a TypeScript library for building APIs whose input and output types are shared between server and client by inference, with no schema language or code generation.",
+  "description": "tRPC is a library for writing remote procedure calls in TypeScript. A server defines routers made of procedures (queries, mutations and subscriptions); a client imports only the TypeScript type of the router, not its code, and calls procedures as if they were local functions. Because the types flow through the TypeScript compiler, a change to a procedure input or output shows up as a compile error on the client without a separate schema file or generator step. The project documentation presents RPC as the model and says the library is designed for TypeScript monorepos, where server and client can share a type import. tRPC does not define its own validation language: procedures accept a validator function or a validation library such as Zod. It is transported over ordinary HTTP (with optional request batching) and has adapters for several server frameworks and runtimes, so it sits between the application code and the web framework that actually receives requests.",
+  "origin_history": "The first version of the @trpc/server package on the npm registry, 1.0.0-alpha.17, was published on 2021-01-25. The MIT license file in the repository carries the copyright line of Alex Johansson. Major version 11 is the current line in the registry as of this session. The project description in its README (\"end-to-end typesafe APIs made easy\") is the maintainers' own wording; the motivation for starting the project was not checked against a primary source here.",
+  "core_concepts": [
+   {
+    "term": "Router",
+    "explanation": "A named collection of procedures. Routers can be merged under a shared namespace to form the application router whose type the client imports."
+   },
+   {
+    "term": "Procedure",
+    "explanation": "A single callable endpoint: a query (read), a mutation (write) or a subscription (stream), built with an optional input validator and a resolver function."
+   },
+   {
+    "term": "Input and output validators",
+    "explanation": "Functions or validation-library schemas attached to a procedure; invalid input makes the call fail with a BAD_REQUEST error."
+   },
+   {
+    "term": "Context and middleware",
+    "explanation": "Per-request context (for example the authenticated user) is created by the adapter and procedures can be wrapped by middleware."
+   },
+   {
+    "term": "Adapter and link",
+    "explanation": "A server adapter connects a router to Next.js, Express, Fastify, AWS Lambda or fetch-style runtimes; a client link (HTTP, batched HTTP, WebSocket) carries calls."
+   }
+  ],
+  "architecture": "A tRPC application has a server half and a client half joined by a shared type, not by shared code. The server builds a router tree with an initialization object, mounts it through an adapter in an HTTP framework, and exports the router's type. The client is created with that exported type as a generic parameter and a chain of links that decide how a call is sent (single request, batched request, streamed response, WebSocket). Validators, context and middleware run on the server between the adapter and the resolver.",
+  "how_it_works": "When the client calls a procedure, the client proxy turns the property path (for example greeting) into a request through its links, typically an HTTP GET for queries and POST for mutations, and queries issued at the same moment can be combined into one HTTP request by the batch link. The server adapter receives it, builds the context, finds the procedure in the router, runs middleware and the input validator, executes the resolver and serializes the result. Type checking happens only at compile time through TypeScript inference; at runtime the validators are what protect the server from bad data.",
+  "applications": [
+   "Full-stack TypeScript applications where a monorepo shares one router type between server and web client",
+   "Internal APIs consumed by a single known TypeScript client",
+   "Next.js applications that want typed server calls without a separate schema file"
+  ],
+  "advantages": [
+   "Types for inputs, outputs and errors reach the client by inference, with no code generation step",
+   "Small client footprint and no schema language to learn, according to the project README",
+   "Adapters exist for several server frameworks and runtimes, and request batching is built in",
+   "Validators can be any function or a library such as Zod, so existing schemas are reused"
+  ],
+  "limitations": [
+   "The type-sharing model assumes the client is also TypeScript and can import the server type, which fits monorepos best",
+   "It is not a language-neutral API contract, so non-TypeScript clients cannot consume it the way they consume OpenAPI or gRPC definitions",
+   "Compile-time inference over a large router can slow editor type checking (a general TypeScript cost, not measured here)",
+   "Runtime safety depends on the validators the author actually writes"
+  ],
+  "ecosystem": "The README lists adapters for Next.js, Express, Fastify, AWS Lambda and fetch-style runtimes, plus a TanStack Query integration and subscriptions over SSE and WebSockets. Zod is one of several validator libraries documented for procedure inputs. Starter projects such as the next-prisma-starter example pair it with Next.js and Prisma; that pairing is a community-documented convention, not a requirement.",
+  "alternatives": [
+   "grpc"
+  ],
+  "example_code": {
+   "language": "ts",
+   "caption": "A router with one validated query procedure; the exported type is what a client imports.",
+   "code": "import { initTRPC } from '@trpc/server';\nimport { z } from 'zod';\n\nconst t = initTRPC.create();\n\nexport const appRouter = t.router({\n  greeting: t.procedure\n    .input(z.object({ name: z.string() }))\n    .query(({ input }) => `Hello ${input.name}`),\n});\n\nexport type AppRouter = typeof appRouter;"
+  },
+  "configuration_example": null,
+  "learning_resources": [
+   {
+    "title": "tRPC documentation",
+    "url": "https://trpc.io/docs"
+   },
+   {
+    "title": "Concepts",
+    "url": "https://trpc.io/docs/concepts"
+   },
+   {
+    "title": "Input and output validators",
+    "url": "https://trpc.io/docs/server/validators"
+   },
+   {
+    "title": "tRPC README",
+    "url": "https://raw.githubusercontent.com/trpc/trpc/main/README.md"
+   }
+  ],
+  "meta": {
+   "first_release": "2021-01-25",
+   "maintenance_status": "active",
+   "license": "MIT",
+   "primary_language": "TypeScript",
+   "official_url": "https://trpc.io",
+   "documentation_url": "https://trpc.io/docs",
+   "repository_url": "https://github.com/trpc/trpc",
+   "deployment_models": [
+    "library bundled into a Node.js, serverless or edge application"
+   ]
+  },
+  "versions": [
+   {
+    "version": "11.36.0",
+    "released": "2026-12-02",
+    "note": "Latest dist-tag of @trpc/server on the npm registry (publish time from the registry document)."
+   }
+  ],
+  "sources": [
+   {
+    "title": "@trpc/server on the npm registry",
+    "url": "https://registry.npmjs.org/@trpc/server",
+    "kind": "other",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "tRPC README",
+    "url": "https://raw.githubusercontent.com/trpc/trpc/main/README.md",
+    "kind": "repository",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "tRPC concepts",
+    "url": "https://trpc.io/docs/concepts",
+    "kind": "official",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "tRPC validators",
+    "url": "https://trpc.io/docs/server/validators",
+    "kind": "official",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "tRPC LICENSE",
+    "url": "https://raw.githubusercontent.com/trpc/trpc/main/LICENSE",
+    "kind": "repository",
+    "accessed": "2026-12-02"
+   }
+  ],
+  "uncertain": [
+   "Primary implementation language (TypeScript) is inferred from the documentation and package types, not from a source-tree listing.",
+   "Original motivation and authorship history were not verified; only the first npm publish date and the license copyright line were read."
+  ],
+  "as_of": "2026-12-02"
+ },
+ {
+  "slug": "prisma",
+  "name": "Prisma",
+  "category": "databases",
+  "subcategory": "TypeScript ORM and database toolkit",
+  "summary": "Prisma is an object-relational mapper and database toolkit for TypeScript and Node.js that provides a typed query client, a migration system and a database browser.",
+  "description": "Prisma ORM is a data-access layer for Node.js and TypeScript applications. Its documentation describes three parts: Prisma Client, an auto-generated and type-safe query builder; Prisma Migrate, a migration system; and Prisma Studio, a graphical tool to view and edit data that is the one part of the ORM that is not open source. The application describes its data model declaratively and the toolkit turns that model into typed queries, so a misspelled field or a wrong result shape is caught by the TypeScript compiler. At the time of this session the repository README describes Prisma 8 as a TypeScript rewrite of Prisma ORM that is still a release candidate, with Prisma 7 maintained for eighteen months after release 8.0. Prisma talks to a relational database or MongoDB; the Prisma 8 README names PostgreSQL and MongoDB as the two databases its scaffolder wires in.",
+  "origin_history": "An npm package named prisma has existed since 2016-06-03 (first version 1.0.0 in the registry), but that package name has been used across several generations of the product, so the registry date is not a reliable first-release date for today's ORM. The current repository README says Prisma 8 is a TypeScript rewrite of Prisma ORM, that it is a release candidate at the time of reading, and that Prisma 7 stays maintained on a separate branch for eighteen months after release 8.0. A detailed history of the earlier versions was not verified.",
+  "core_concepts": [
+   {
+    "term": "Data model",
+    "explanation": "The declarative description of tables or collections and their relations from which the typed client is produced. Prisma 8 changes how this is expressed; the older docs call it the Prisma schema."
+   },
+   {
+    "term": "Prisma Client",
+    "explanation": "The generated, type-safe query builder used from Node.js or TypeScript code to read and write data."
+   },
+   {
+    "term": "Prisma Migrate",
+    "explanation": "The migration system that records schema changes as migration histories applied to a database."
+   },
+   {
+    "term": "Prisma Studio",
+    "explanation": "A local graphical interface to browse and edit database contents."
+   },
+   {
+    "term": "Prisma config",
+    "explanation": "In Prisma 8 the README says init writes a prisma.config.ts file that holds project configuration."
+   }
+  ],
+  "architecture": "Prisma is a set of packages: a CLI, a typed client used inside the application and the tooling that generates it from the data model, plus migration and studio components. The README for Prisma 8 states that the codebase is TypeScript and ships agent skill files inside the packages a project installs. The client runs in the application process and sends SQL (or MongoDB commands) to the database through a driver. The details of the query engine in version 8 were not verified; older documentation described a separate engine component.",
+  "how_it_works": "The developer describes the model, runs the CLI to generate the client and to create migrations, and then imports the client in application code. A query such as \"find users with their latest posts\" is written against the typed API; the library translates it into database statements, executes it through a connection and maps rows to typed objects. Migrations are generated from differences between the model and the database and are applied with the migration commands. The Prisma 8 quickstart in the README is npm create prisma for a new project or npx prisma orm init for an existing one.",
+  "applications": [
+   "Typed database access in Next.js, NestJS, SvelteKit, Nuxt, Astro, Hono and similar Node.js applications",
+   "Teams that want schema migrations and a typed client from one toolchain",
+   "Projects on PostgreSQL or MongoDB that use the scaffolder templates"
+  ],
+  "advantages": [
+   "Typed queries mean many data-access mistakes are compile-time errors",
+   "One toolchain covers modelling, migrations and a data browser",
+   "A scaffolder generates a runnable project for several web frameworks",
+   "Apache-2.0 licensed code with a published maintenance window for the previous major version"
+  ],
+  "limitations": [
+   "At the time of this session the registry 'latest' tag points at a Prisma 8 release candidate, so documentation and behaviour for version 8 may change before release 8.0",
+   "Requires Node.js 24 or newer according to the Prisma 8 README, and the npm package declares a range of supported Node.js releases",
+   "Prisma Studio is not open source",
+   "It adds a generated-code or build step and an abstraction over SQL that some teams prefer to avoid"
+  ],
+  "ecosystem": "The scaffolder in the README targets Next.js, Hono, Nuxt, Astro, NestJS, SvelteKit, TanStack Start and Elysia with PostgreSQL or MongoDB. The README also describes agent skill files installed for assistants. The tRPC next-prisma-starter example pairs it with tRPC and Next.js (a community-documented combination).",
+  "alternatives": [
+   "drizzle-orm"
+  ],
+  "example_code": {
+   "language": "sh",
+   "caption": "The two Prisma 8 setup commands given in the repository README: scaffold a new project, or add Prisma to an existing one.",
+   "code": "# new project (interactive scaffolder)\nnpm create prisma\n\n# existing project, run from the repository root\nnpx prisma orm init\nnpx prisma skills sync"
+  },
+  "configuration_example": null,
+  "learning_resources": [
+   {
+    "title": "Prisma ORM documentation",
+    "url": "https://www.prisma.io/docs/orm"
+   },
+   {
+    "title": "What is Prisma ORM?",
+    "url": "https://www.prisma.io/docs/orm/overview/introduction/what-is-prisma"
+   },
+   {
+    "title": "Prisma repository README",
+    "url": "https://raw.githubusercontent.com/prisma/prisma/main/README.md"
+   }
+  ],
+  "meta": {
+   "first_release": "2016",
+   "maintenance_status": "active",
+   "license": "Apache-2.0",
+   "primary_language": "TypeScript",
+   "official_url": "https://www.prisma.io",
+   "documentation_url": "https://www.prisma.io/docs/orm",
+   "repository_url": "https://github.com/prisma/prisma",
+   "deployment_models": [
+    "library inside a Node.js application",
+    "serverless function"
+   ]
+  },
+  "versions": [
+   {
+    "version": "8.0.0-rc.36",
+    "released": "2026-11-26",
+    "note": "The npm \"latest\" dist-tag of the prisma package at the time of reading; the README calls Prisma 8 a release candidate. 7.10.1 is the \"prev\" tag."
+   }
+  ],
+  "sources": [
+   {
+    "title": "prisma on the npm registry",
+    "url": "https://registry.npmjs.org/prisma",
+    "kind": "other",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Prisma repository README",
+    "url": "https://raw.githubusercontent.com/prisma/prisma/main/README.md",
+    "kind": "repository",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "What is Prisma ORM? (documentation, Prisma 6 page as cached)",
+    "url": "https://www.prisma.io/docs/orm/overview/introduction/what-is-prisma",
+    "kind": "official",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Prisma LICENSE",
+    "url": "https://raw.githubusercontent.com/prisma/prisma/main/LICENSE",
+    "kind": "repository",
+    "accessed": "2026-12-02"
+   }
+  ],
+  "uncertain": [
+   "first_release 2016 is the date of the first version of the npm package named prisma, which spans earlier product generations; the first release of the current ORM was not verified.",
+   "The component list (Client, Migrate, Studio) comes from a documentation page labelled Prisma ORM 6; Prisma 8 restructures configuration and contracts and the equivalent v8 page was not read.",
+   "The internal query-engine design in version 8 was not verified.",
+   "Supported database list beyond PostgreSQL and MongoDB (named in the v8 README) was not verified."
+  ],
+  "as_of": "2026-12-02"
+ },
+ {
+  "slug": "zod",
+  "name": "Zod",
+  "category": "frontend",
+  "subcategory": "schema validation library",
+  "summary": "Zod is a TypeScript-first validation library: schemas defined in code validate data at runtime and give the matching static TypeScript type by inference.",
+  "description": "Zod is a library for describing the shape of data and checking untrusted values against it. A schema is built from small parts such as strings, numbers and objects; calling parse on a schema returns a validated value or throws, and the same schema yields a static TypeScript type, so the runtime check and the compile-time type cannot drift apart. The documentation lists zero external dependencies, operation in Node.js and modern browsers, an immutable API where methods return new schema instances, support for plain JavaScript as well as TypeScript, and built-in JSON Schema conversion. Because TypeScript types vanish at runtime, a validation library is what protects a program at its boundaries: form input, JSON request bodies, environment variables and configuration files. Zod therefore appears both in browser code and in server code and is commonly used as the validator behind typed APIs.",
+  "origin_history": "The npm package zod first appeared on the registry on 2020-03-07 (version 1.0.0). The MIT license file names Colin McDonnell as the copyright holder, and the package repository is under the colinhacks account. The documentation site announces Zod 4 as stable, and the registry's latest tag is in the 4.6 series. Motivation and design history were not checked against a primary source.",
+  "core_concepts": [
+   {
+    "term": "Schema",
+    "explanation": "An object describing allowed values, built by composing constructors such as z.string() and z.object()."
+   },
+   {
+    "term": "parse and safeParse",
+    "explanation": "parse returns the validated value or throws; safeParse returns a result object that says whether validation succeeded."
+   },
+   {
+    "term": "Type inference",
+    "explanation": "A schema's static TypeScript type is derived from it, so there is one definition for both runtime and compile time."
+   },
+   {
+    "term": "Refinements and transforms",
+    "explanation": "Custom checks and value conversions added to a schema for rules that the basic constructors do not express."
+   },
+   {
+    "term": "JSON Schema conversion",
+    "explanation": "Zod 4 documents built-in conversion of schemas to JSON Schema for interoperability with other tools."
+   }
+  ],
+  "architecture": "Zod is a pure library: a set of schema classes and functions that are immutable values. Packages named in the documentation include Zod, Zod Mini (a variant with a smaller API surface) and Zod Core, the shared base for library authors. A schema object carries its checks; parsing walks the data against the schema and collects issues into an error. There is no runtime service or code generator, so the library is bundled with the application.",
+  "how_it_works": "A program composes schemas, for example an object with a string and a bounded integer, and then passes unknown data to parse or safeParse. The parser checks each field, applies any refinements and transforms, and either returns a fresh, correctly typed value or reports a list of issues with paths and messages. The TypeScript type of the result is derived at compile time from the schema's own type, so no separate interface declaration is needed.",
+  "applications": [
+   "Validating JSON request bodies and query parameters at API boundaries",
+   "Checking environment variables and configuration at program start",
+   "Form validation in browser applications",
+   "Procedure input validation in typed RPC libraries such as tRPC"
+  ],
+  "advantages": [
+   "One schema serves as both runtime validator and TypeScript type",
+   "Documented zero external dependencies and operation in Node.js and modern browsers",
+   "Immutable, composable API with plain JavaScript support",
+   "Built-in JSON Schema conversion"
+  ],
+  "limitations": [
+   "Validation adds runtime cost on every parse, and large schemas have a footprint that the maintainers have written about reducing",
+   "Schemas describe data shape; they do not on their own protect against semantic or authorization errors",
+   "Major version changes (Zod 3 to 4) required a migration guide",
+   "Type inference for very large or deeply recursive schemas can be slow in the TypeScript compiler (a general TypeScript property)"
+  ],
+  "ecosystem": "The documentation has an ecosystem page and a library-authors guide. tRPC lists Zod first among the validator libraries it integrates with. Other validators exist for the same job (tRPC's documentation names Yup, Valibot, ArkType and others), which makes validator choice a common convention rather than a requirement.",
+  "alternatives": [
+   "pydantic"
+  ],
+  "example_code": {
+   "language": "ts",
+   "caption": "Define a schema, derive its type, and validate unknown data without throwing.",
+   "code": "import * as z from 'zod';\n\nconst User = z.object({\n  name: z.string(),\n  age: z.number().int().min(0),\n});\ntype User = z.infer<typeof User>;\n\nconst result = User.safeParse({ name: 'Ada', age: 36 });\nif (result.success) {\n  const user: User = result.data;\n  console.log(user.name);\n}"
+  },
+  "configuration_example": null,
+  "learning_resources": [
+   {
+    "title": "Zod documentation",
+    "url": "https://zod.dev/"
+   },
+   {
+    "title": "Zod repository README path",
+    "url": "https://raw.githubusercontent.com/colinhacks/zod/main/README.md"
+   }
+  ],
+  "meta": {
+   "first_release": "2020-03-07",
+   "maintenance_status": "active",
+   "license": "MIT",
+   "primary_language": "TypeScript",
+   "official_url": "https://zod.dev",
+   "documentation_url": "https://zod.dev/",
+   "repository_url": "https://github.com/colinhacks/zod",
+   "deployment_models": [
+    "library bundled into a Node.js or browser application"
+   ]
+  },
+  "versions": [
+   {
+    "version": "4.6.7",
+    "released": "2026-10-12",
+    "note": "Latest dist-tag of zod on the npm registry."
+   }
+  ],
+  "sources": [
+   {
+    "title": "Zod documentation",
+    "url": "https://zod.dev/",
+    "kind": "official",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "zod on the npm registry",
+    "url": "https://registry.npmjs.org/zod",
+    "kind": "other",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Zod LICENSE",
+    "url": "https://raw.githubusercontent.com/colinhacks/zod/main/LICENSE",
+    "kind": "repository",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "tRPC validators",
+    "url": "https://trpc.io/docs/server/validators",
+    "kind": "official",
+    "accessed": "2026-12-02"
+   }
+  ],
+  "uncertain": [
+   "Primary implementation language (TypeScript) is inferred from the documentation, not from a source-tree listing.",
+   "The repository README at the main branch is only a pointer to packages/zod/README.md, which was not read.",
+   "Authorship and design history were not verified beyond the license copyright line."
+  ],
+  "as_of": "2026-12-02"
+ },
+ {
+  "slug": "pinia",
+  "name": "Pinia",
+  "category": "frontend",
+  "subcategory": "state management library",
+  "summary": "Pinia is the state management library for Vue: it defines stores holding shared state, getters and actions, with TypeScript support, devtools integration and server-side rendering support.",
+  "description": "Pinia is a store library for Vue applications. A store holds state that several components or pages share, along with getters (derived values) and actions (functions that change state). The Pinia documentation explains the reason for a library: a plain exported reactive object can share state in a single-page application but exposes data across requests when the application is rendered on the server, and Pinia is built to handle that case. Beyond that it provides plugin extension points, TypeScript typing with autocompletion, devtools support with a timeline of actions, and testing utilities. The README states it is the successor of Vuex, and that there is a Nuxt module. A store is created with defineStore, which returns a function that components call to get the store instance, and an application installs Pinia once as a plugin on the Vue app instance.",
+  "origin_history": "The pinia package first appeared on the npm registry on 2019-11-18 (version 0.0.0), and Wikipedia gives the initial release as November 2019 with Eduardo San Martin Morote as author, matching the MIT license file. The README answers its own FAQ with \"Yes\" to whether Pinia is the successor of Vuex, linking to the Vue guide. The current registry line is 4.1.0; the README branch used here (v3) still describes a Vue 3 plugin and mentions a v2 branch for Vue 2.",
+  "core_concepts": [
+   {
+    "term": "Store",
+    "explanation": "A named container of state, getters and actions, created with defineStore and unique by its id."
+   },
+   {
+    "term": "State",
+    "explanation": "A function returning the initial reactive data of a store."
+   },
+   {
+    "term": "Getters",
+    "explanation": "Computed values derived from state, cached like Vue computed properties."
+   },
+   {
+    "term": "Actions",
+    "explanation": "Methods on the store that change state and may be asynchronous."
+   },
+   {
+    "term": "Plugin",
+    "explanation": "A function that extends every store, and the way Pinia itself is installed on a Vue application."
+   }
+  ],
+  "architecture": "Pinia is installed on a Vue application as a plugin that creates a root store registry (the \"pinia\" instance). Each defineStore call registers a store definition; the first use of a store inside a component, or outside one by passing the pinia instance, instantiates it inside that registry. Because the registry is attached to the application instance, server-side rendering creates a separate registry per request. The package declares Vue 3 as a peer dependency, and optional TypeScript and Vue devtools peers.",
+  "how_it_works": "A store is declared in its own file with an id and an options object (state function, getters, actions) or with a setup function. Components call the returned useStore function; Pinia returns the same instance for the same id within one application, and its state is Vue reactive state, so any component reading it updates when an action changes it. The devtools integration records actions and mutations on a timeline, and plugins can add properties or react to changes. Extracting state into refs with storeToRefs keeps reactivity when destructuring.",
+  "applications": [
+   "Sharing state across components and routes in Vue 3 applications",
+   "Nuxt applications through the Nuxt module",
+   "Server-side rendered Vue applications that need per-request state"
+  ],
+  "advantages": [
+   "Typed stores with autocompletion and devtools support",
+   "Modular stores instead of one global tree, composable by importing other stores",
+   "Server-side rendering support is a stated design goal",
+   "Small API surface and a plugin system"
+  ],
+  "limitations": [
+   "Only for Vue: the package declares Vue 3 as a peer dependency, and Vue 2 needs the older v2 branch",
+   "Global shared state can make data flow harder to trace than props and events in small applications",
+   "Moving from Vuex needs a migration; the documentation provides migration pages",
+   "Store composition across files needs discipline to avoid circular imports"
+  ],
+  "ecosystem": "Documentation covers plugins, testing, hot module replacement, SSR, a Nuxt module and migration guides from Vuex and between Pinia versions. The README links to demos for Vue 3 with Vite and for Nuxt 3. Community plugins for persistence exist but were not reviewed here.",
+  "alternatives": [],
+  "example_code": {
+   "language": "ts",
+   "caption": "A store with state, a getter and an action, and its use inside a component (adapted from the README).",
+   "code": "import { defineStore } from 'pinia';\n\nexport const useMainStore = defineStore('main', {\n  state: () => ({ counter: 0, name: 'Eduardo' }),\n  getters: {\n    doubleCounter: (state) => state.counter * 2,\n  },\n  actions: {\n    reset() {\n      this.counter = 0;\n    },\n  },\n});\n\n// in a component's setup(): const main = useMainStore()"
+  },
+  "configuration_example": {
+   "file": "main.ts",
+   "language": "ts",
+   "caption": "Installing Pinia on a Vue 3 application (README).",
+   "code": "import { createApp } from 'vue';\nimport { createPinia } from 'pinia';\nimport App from './App.vue';\n\nconst pinia = createPinia();\nconst app = createApp(App);\napp.use(pinia);\napp.mount('#app');"
+  },
+  "learning_resources": [
+   {
+    "title": "Pinia documentation",
+    "url": "https://pinia.vuejs.org"
+   },
+   {
+    "title": "Introduction",
+    "url": "https://pinia.vuejs.org/introduction.html"
+   },
+   {
+    "title": "Pinia README",
+    "url": "https://raw.githubusercontent.com/vuejs/pinia/v3/README.md"
+   }
+  ],
+  "meta": {
+   "first_release": "2019-11-18",
+   "maintenance_status": "active",
+   "license": "MIT",
+   "primary_language": "TypeScript",
+   "official_url": "https://pinia.vuejs.org",
+   "documentation_url": "https://pinia.vuejs.org/introduction.html",
+   "repository_url": "https://github.com/vuejs/pinia",
+   "deployment_models": [
+    "library bundled into a Vue application"
+   ]
+  },
+  "versions": [
+   {
+    "version": "4.1.0",
+    "released": "2026-10-14",
+    "note": "Latest dist-tag of pinia on the npm registry; peer dependency vue ^3.5.11."
+   }
+  ],
+  "sources": [
+   {
+    "title": "Pinia introduction",
+    "url": "https://pinia.vuejs.org/introduction.html",
+    "kind": "official",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "pinia on the npm registry",
+    "url": "https://registry.npmjs.org/pinia",
+    "kind": "other",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Pinia README",
+    "url": "https://raw.githubusercontent.com/vuejs/pinia/v3/README.md",
+    "kind": "repository",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Pinia (Wikipedia)",
+    "url": "https://en.wikipedia.org/wiki/Pinia",
+    "kind": "wikipedia",
+    "accessed": "2026-12-02"
+   }
+  ],
+  "uncertain": [
+   "The README read is from the v3 branch while the registry latest tag is 4.1.0; the differences between 3.x and 4.x were not checked.",
+   "Primary implementation language (TypeScript) is inferred, not read from a source tree."
+  ],
+  "as_of": "2026-12-02"
+ },
+ {
+  "slug": "sqlalchemy",
+  "name": "SQLAlchemy",
+  "category": "databases",
+  "subcategory": "Python SQL toolkit and ORM",
+  "summary": "SQLAlchemy is a Python SQL toolkit and object-relational mapper with a Core layer for SQL expression and connections and an ORM built on identity map, unit of work and data mapper patterns.",
+  "description": "SQLAlchemy is the main general-purpose database toolkit for Python. It has two layers that can be used separately. The Core is a database abstraction layer with a Python SQL expression language, schema metadata, connection pooling and type coercion. On top of it, the ORM maps Python classes to tables using the identity map, unit of work and data mapper patterns, so that changes to objects are synchronized with the current transaction. The README stresses that queries written with the ORM keep SQL's relational composition (joins, subqueries and correlation) rather than hiding it, and that you can drop to literal SQL at any time. It also describes eager loading strategies for related objects, composite and natural keys, and reflection of an existing database schema into Python structures. Database access goes through DBAPI drivers that are installed as optional extras for PostgreSQL, MySQL, MariaDB, Oracle, SQL Server and SQLite.",
+  "origin_history": "Wikipedia lists the initial release as 2006-02-14 and the PyPI registry's first uploaded version, 0.1.0, is dated the same day. Michael Bayer is named as author on Wikipedia. The project is MIT licensed per PyPI. The current registry version is 2.1.9, and the 2.x line uses typed declarative mapping. The sibling migration tool Alembic is written by the same author, as the Alembic README states.",
+  "core_concepts": [
+   {
+    "term": "Engine",
+    "explanation": "The object holding connection pool and dialect, created from a database URL with create_engine."
+   },
+   {
+    "term": "Core and SQL expression language",
+    "explanation": "Python constructs that build SQL statements, independent of the ORM."
+   },
+   {
+    "term": "Session and unit of work",
+    "explanation": "The ORM object that tracks changes to mapped objects and flushes them as a transaction."
+   },
+   {
+    "term": "Declarative mapping",
+    "explanation": "Defining mapped classes whose attributes declare columns and relationships, typed in 2.x with Mapped annotations."
+   },
+   {
+    "term": "Relationship loading",
+    "explanation": "Strategies that load related collections lazily, joined or by a second query per collection."
+   }
+  ],
+  "architecture": "The library is layered. At the bottom are dialects and DBAPI drivers that speak a particular database; the Engine and connection pool manage connections. The Core adds schema metadata (tables and columns) and the SQL expression system that compiles Python constructs to SQL for the target dialect. The ORM sits on Core: mapped classes, the Session with its identity map and unit of work, and the query interface that returns objects. An asyncio extension exists and requires the greenlet package, which PyPI lists as the asyncio extra.",
+  "how_it_works": "An application creates an Engine from a database URL, defines tables or mapped classes, and opens a Session. Queries are built as select statements; the Session executes them through a pooled connection and turns rows into objects, keeping one object per primary key in its identity map. When objects are changed, the unit of work computes the INSERT, UPDATE and DELETE statements needed at flush time and runs them inside the transaction, which commit makes permanent.",
+  "applications": [
+   "Application persistence in Python web services",
+   "Database access scripts and data tooling using only the Core",
+   "Schema reflection and migration tooling, for example Alembic",
+   "Applications that must support several database vendors"
+  ],
+  "advantages": [
+   "Two usable layers: pure SQL construction or a full ORM",
+   "Many dialects and drivers supported through optional extras",
+   "Explicit control of SQL when the abstraction is not enough",
+   "Mature, widely documented patterns for sessions and transactions"
+  ],
+  "limitations": [
+   "The two-layer API and session semantics have a learning curve",
+   "The ORM can issue many queries when relationship loading is not tuned",
+   "Requires Python 3.11 or newer in the current 2.1 line, according to the PyPI metadata",
+   "Database drivers are separate installs and differ in feature support"
+  ],
+  "ecosystem": "Alembic is the companion migration tool and depends on SQLAlchemy 2.0 or newer. PyPI lists extras for psycopg, asyncpg, aiosqlite, pymysql, mysqlclient, oracledb, pyodbc and others. Frameworks such as FastAPI are commonly combined with it, a community convention rather than a requirement.",
+  "alternatives": [
+   "hibernate",
+   "drizzle-orm",
+   "prisma"
+  ],
+  "example_code": {
+   "language": "python",
+   "caption": "SQLAlchemy 2.x declarative mapping on an in-memory SQLite database.",
+   "code": "from sqlalchemy import String, create_engine, select\nfrom sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column\n\nclass Base(DeclarativeBase):\n    pass\n\nclass User(Base):\n    __tablename__ = 'user_account'\n    id: Mapped[int] = mapped_column(primary_key=True)\n    name: Mapped[str] = mapped_column(String(50))\n\nengine = create_engine('sqlite+pysqlite:///:memory:')\nBase.metadata.create_all(engine)\nwith Session(engine) as session:\n    session.add(User(name='ada'))\n    session.commit()\n    print(session.scalars(select(User)).all())"
+  },
+  "configuration_example": null,
+  "learning_resources": [
+   {
+    "title": "SQLAlchemy documentation",
+    "url": "https://docs.sqlalchemy.org"
+   },
+   {
+    "title": "Tutorial: establishing connectivity (Engine)",
+    "url": "https://docs.sqlalchemy.org/en/20/tutorial/engine.html"
+   },
+   {
+    "title": "SQLAlchemy project site",
+    "url": "https://www.sqlalchemy.org"
+   }
+  ],
+  "meta": {
+   "first_release": "2006-02-14",
+   "maintenance_status": "active",
+   "license": "MIT",
+   "primary_language": "Python",
+   "official_url": "https://www.sqlalchemy.org",
+   "documentation_url": "https://docs.sqlalchemy.org",
+   "repository_url": "https://github.com/sqlalchemy/sqlalchemy",
+   "deployment_models": [
+    "library inside a Python application"
+   ]
+  },
+  "versions": [
+   {
+    "version": "2.1.9",
+    "released": "2026-11-16",
+    "note": "Latest version on PyPI (upload time of the release files)."
+   }
+  ],
+  "sources": [
+   {
+    "title": "sqlalchemy on PyPI",
+    "url": "https://pypi.org/pypi/sqlalchemy/json",
+    "kind": "other",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "SQLAlchemy README",
+    "url": "https://raw.githubusercontent.com/sqlalchemy/sqlalchemy/main/README.rst",
+    "kind": "repository",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "SQLAlchemy (Wikipedia)",
+    "url": "https://en.wikipedia.org/wiki/SQLAlchemy",
+    "kind": "wikipedia",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "SQLAlchemy tutorial: Engine",
+    "url": "https://docs.sqlalchemy.org/en/20/tutorial/engine.html",
+    "kind": "official",
+    "accessed": "2026-12-02"
+   }
+  ],
+  "uncertain": [
+   "The example uses the 2.0-style declarative API read from general documentation knowledge; it was not executed in this session and 2.1 changes were not reviewed."
+  ],
+  "as_of": "2026-12-02"
+ },
+ {
+  "slug": "pydantic",
+  "name": "Pydantic",
+  "category": "backend",
+  "subcategory": "data validation library",
+  "summary": "Pydantic is a Python data validation library that uses type hints to define models, parse untrusted input into typed values and report validation errors.",
+  "description": "Pydantic validates and converts data in Python using type annotations. A model is a class that inherits from BaseModel with typed fields; creating an instance from raw input (a dictionary, JSON) checks each field, converts compatible values to the declared type, and raises a ValidationError listing every problem if the data does not fit. The README summarizes it as data validation using Python type hints that works well with linters and IDEs. Version 2 is described as a ground-up rewrite with new features, performance improvements and some breaking changes relative to version 1, and the package keeps the 1.10 API available through a built-in v1 namespace for incremental upgrades. The validation and serialization core is distributed as a separate PyPI package, pydantic-core, which is pinned to an exact version by each pydantic release. Pydantic is a dependency of FastAPI, which uses it to validate request and response data.",
+  "origin_history": "The pydantic package first appeared on PyPI on 2017-05-03 (version 0.0.1). The README documents a major rewrite as Pydantic V2 and the continued availability of V1.10 documentation and a 1.10.X-fixes branch. The same README promotes Pydantic Logfire, an observability product from the same organization. The original author and motivation were not verified in this session.",
+  "core_concepts": [
+   {
+    "term": "BaseModel",
+    "explanation": "The base class for models; annotated attributes become validated fields."
+   },
+   {
+    "term": "Validation versus parsing",
+    "explanation": "Input is converted where possible (the string \"123\" becomes an int) and rejected with an error where not."
+   },
+   {
+    "term": "ValidationError",
+    "explanation": "The exception that collects all field errors with their locations and messages."
+   },
+   {
+    "term": "Serialization",
+    "explanation": "Models can be dumped back to dictionaries or JSON using the same schema."
+   },
+   {
+    "term": "pydantic-core",
+    "explanation": "The separate package holding the core validation and serialization functionality that pydantic uses."
+   }
+  ],
+  "architecture": "Pydantic is a Python package with an exact-version dependency on pydantic-core, which provides the core functionality for validation and serialization; the pydantic-core README says users should use pydantic rather than the core directly. Models compile to a schema that the core executes. Extra capabilities are optional installs such as email-validator and timezone data, as the PyPI extras show.",
+  "how_it_works": "When a model class is created, Pydantic reads its annotations, builds a validation schema and hands it to pydantic-core. Instantiating the model passes the input through that schema: fields are checked and coerced, defaults are applied, and either a populated instance or a ValidationError is produced. The reverse operations (model_dump and JSON output) use the same schema, and JSON Schema can be generated from models.",
+  "applications": [
+   "Validating request and response bodies in web APIs such as FastAPI services",
+   "Parsing configuration and environment settings into typed objects",
+   "Validating structured output and tool arguments in data pipelines",
+   "Defining data contracts between services"
+  ],
+  "advantages": [
+   "Uses ordinary Python type hints, so IDEs and linters understand models",
+   "Reports all validation errors with locations in one exception",
+   "Compatible with FastAPI, which relies on it",
+   "Version 1.10 remains reachable inside version 2 to ease migration"
+  ],
+  "limitations": [
+   "Coercion by default can accept inputs a strict system would reject, and strict modes must be selected deliberately",
+   "Version 2 had breaking changes from version 1, so older code needs migration",
+   "Pydantic pins an exact pydantic-core version, which constrains dependency resolution",
+   "Requires Python 3.10 or newer per PyPI metadata for the current release"
+  ],
+  "ecosystem": "FastAPI declares pydantic as a dependency. The PyPI extras name email-validator and tzdata for optional features. Zod fills a similar role in TypeScript, and the two are conceptual counterparts, not related projects.",
+  "alternatives": [],
+  "example_code": {
+   "language": "python",
+   "caption": "A model that coerces compatible input and reports errors (adapted from the README).",
+   "code": "from datetime import datetime\nfrom pydantic import BaseModel, ValidationError\n\nclass User(BaseModel):\n    id: int\n    name: str = 'John Doe'\n    signup_ts: datetime | None = None\n    friends: list[int] = []\n\nuser = User(id='123', signup_ts='2017-06-01 12:22', friends=[1, '2'])\nprint(user.id)  # 123, converted to int\n\ntry:\n    User(id='not a number')\nexcept ValidationError as err:\n    print(err.error_count(), 'error')"
+  },
+  "configuration_example": null,
+  "learning_resources": [
+   {
+    "title": "Pydantic documentation",
+    "url": "https://pydantic.dev/docs/validation/latest/get-started/"
+   },
+   {
+    "title": "Pydantic README",
+    "url": "https://raw.githubusercontent.com/pydantic/pydantic/main/README.md"
+   }
+  ],
+  "meta": {
+   "first_release": "2017-05-03",
+   "maintenance_status": "active",
+   "license": "MIT",
+   "primary_language": "Python",
+   "official_url": "https://pydantic.dev",
+   "documentation_url": "https://pydantic.dev/docs/validation/latest/get-started/",
+   "repository_url": "https://github.com/pydantic/pydantic",
+   "deployment_models": [
+    "library inside a Python application"
+   ]
+  },
+  "versions": [
+   {
+    "version": "2.14.4",
+    "released": "2026-11-19",
+    "note": "Latest version on PyPI; requires pydantic-core==2.50.5."
+   }
+  ],
+  "sources": [
+   {
+    "title": "pydantic on PyPI",
+    "url": "https://pypi.org/pypi/pydantic/json",
+    "kind": "other",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Pydantic README",
+    "url": "https://raw.githubusercontent.com/pydantic/pydantic/main/README.md",
+    "kind": "repository",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "pydantic-core on PyPI",
+    "url": "https://pypi.org/pypi/pydantic-core/json",
+    "kind": "other",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "FastAPI on PyPI",
+    "url": "https://pypi.org/pypi/fastapi/json",
+    "kind": "other",
+    "accessed": "2026-12-02"
+   }
+  ],
+  "uncertain": [
+   "The implementation language of pydantic-core was not verified in the fetched PyPI description, so no claim about it is made.",
+   "The 2017 date is the first PyPI upload, not an announced release.",
+   "The example was adapted from the README and not executed here."
+  ],
+  "as_of": "2026-12-02"
+ },
+ {
+  "slug": "starlette",
+  "name": "Starlette",
+  "category": "backend",
+  "subcategory": "ASGI web framework and toolkit",
+  "summary": "Starlette is a lightweight ASGI framework and toolkit for asynchronous Python web services, with routing, WebSockets, middleware, background tasks and a test client.",
+  "description": "Starlette is a small Python web framework built on the ASGI interface, the asynchronous successor to WSGI. The README says it can be used as a complete framework or as a toolkit whose components, such as routing, responses and middleware, can be used independently. Its listed features are an HTTP framework, WebSocket support, in-process background tasks, startup and shutdown events, a test client, CORS, GZip, static files, streaming responses, and session and cookie support, with a codebase that is fully type-annotated and has 100 percent test coverage according to the README. It requires only the anyio package; everything else (templating with Jinja2, form parsing, sessions, the test client, OpenTelemetry middleware) is an optional install. Starlette does not include a server: the README tells users to install an ASGI server such as Uvicorn. FastAPI is built on top of Starlette, as its PyPI dependency list shows.",
+  "origin_history": "The first starlette release on PyPI, 0.1.0, was uploaded on 2018-06-25. The package is BSD-3-Clause licensed according to PyPI, and the repository is now under the Kludex account with a separate documentation site at starlette.dev. The current registry version is 1.10.0. The origin story and original author were not verified in this session.",
+  "core_concepts": [
+   {
+    "term": "ASGI",
+    "explanation": "The asynchronous server gateway interface: an application is an async callable taking scope, receive and send, which is how Starlette talks to servers like Uvicorn."
+   },
+   {
+    "term": "Routing",
+    "explanation": "Mapping URL paths and methods to endpoint functions or classes, with mounting of sub-applications."
+   },
+   {
+    "term": "Middleware",
+    "explanation": "Wrappers around the application such as CORS, GZip, sessions, or custom ones."
+   },
+   {
+    "term": "Request and Response",
+    "explanation": "Objects that read the incoming message and produce JSON, text, file or streaming output."
+   },
+   {
+    "term": "Lifespan events",
+    "explanation": "Startup and shutdown hooks for resources such as database pools."
+   }
+  ],
+  "architecture": "A Starlette application is itself an ASGI application object composed of a router, an exception handler layer and a middleware stack. Routes point at endpoints, which are async or sync callables that receive a request and return a response. Mounted sub-applications and static files plug into the same router. Because the application follows the ASGI contract, it can be served by any ASGI server and can be wrapped by other ASGI components.",
+  "how_it_works": "An ASGI server such as Uvicorn accepts a network connection, parses the HTTP message and calls the application with a scope dictionary and receive and send channels. Starlette passes the call through the middleware stack to the router, which matches the path and invokes the endpoint with a Request. The endpoint returns a Response that sends its status, headers and body through send. For WebSocket scopes the router dispatches to a WebSocket endpoint in the same way, and background tasks attached to a response run after it has been sent.",
+  "applications": [
+   "Asynchronous HTTP and WebSocket services in Python",
+   "The foundation under higher-level frameworks such as FastAPI",
+   "Small APIs that need only routing and middleware",
+   "Mounting several ASGI applications under one server"
+  ],
+  "advantages": [
+   "Small core with a single required dependency (anyio)",
+   "Works with asyncio and trio backends",
+   "Components usable separately as a toolkit",
+   "Type-annotated, fully tested codebase per the README"
+  ],
+  "limitations": [
+   "Has no built-in data validation, serialization schemas or automatic API documentation; higher-level frameworks add them",
+   "Needs a separate ASGI server to run",
+   "Optional features need extra packages (Jinja2, python-multipart, itsdangerous)",
+   "Requires Python 3.11 or newer per the current PyPI metadata"
+  ],
+  "ecosystem": "Uvicorn is the server the README recommends. FastAPI depends on Starlette, and other ASGI frameworks and middleware interoperate through the ASGI specification. The test client and templating need optional installs listed in the README.",
+  "alternatives": [
+   "flask"
+  ],
+  "example_code": {
+   "language": "python",
+   "caption": "A minimal Starlette application (README); run it with uvicorn main:app.",
+   "code": "from starlette.applications import Starlette\nfrom starlette.responses import JSONResponse\nfrom starlette.routing import Route\n\nasync def homepage(request):\n    return JSONResponse({'hello': 'world'})\n\nroutes = [\n    Route('/', endpoint=homepage),\n]\n\napp = Starlette(debug=True, routes=routes)"
+  },
+  "configuration_example": {
+   "file": "terminal",
+   "language": "sh",
+   "caption": "Install the package and an ASGI server, then serve the app (README).",
+   "code": "pip install starlette\npip install uvicorn\nuvicorn main:app"
+  },
+  "learning_resources": [
+   {
+    "title": "Starlette documentation",
+    "url": "https://starlette.dev/"
+   },
+   {
+    "title": "Starlette README",
+    "url": "https://raw.githubusercontent.com/Kludex/starlette/main/README.md"
+   }
+  ],
+  "meta": {
+   "first_release": "2018-06-25",
+   "maintenance_status": "active",
+   "license": "BSD-3-Clause",
+   "primary_language": "Python",
+   "official_url": "https://starlette.dev",
+   "documentation_url": "https://starlette.dev/",
+   "repository_url": "https://github.com/Kludex/starlette",
+   "deployment_models": [
+    "ASGI application served by an ASGI server"
+   ]
+  },
+  "versions": [
+   {
+    "version": "1.10.0",
+    "released": "2026-10-24",
+    "note": "Latest version on PyPI."
+   }
+  ],
+  "sources": [
+   {
+    "title": "Starlette README",
+    "url": "https://raw.githubusercontent.com/Kludex/starlette/main/README.md",
+    "kind": "repository",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "starlette on PyPI",
+    "url": "https://pypi.org/pypi/starlette/json",
+    "kind": "other",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "FastAPI on PyPI",
+    "url": "https://pypi.org/pypi/fastapi/json",
+    "kind": "other",
+    "accessed": "2026-12-02"
+   }
+  ],
+  "uncertain": [
+   "The licence is taken from the PyPI metadata field; the LICENSE file was not read.",
+   "Original authorship and history were not verified."
+  ],
+  "as_of": "2026-12-02"
+ },
+ {
+  "slug": "alembic",
+  "name": "Alembic",
+  "category": "databases",
+  "subcategory": "database migration tool",
+  "summary": "Alembic is a database migration tool for SQLAlchemy that records schema changes as versioned Python scripts and can generate candidate migrations by comparing models with a database.",
+  "description": "Alembic manages changes to a database schema over time. A migration is a Python script with an upgrade function and an optional downgrade function; the scripts form an ordered chain so a database can be moved forward or backward to any revision. The README lists its goals: open-ended configuration generated from templates when an environment is created, transactional DDL on databases that support it (it names PostgreSQL and Microsoft SQL Server), minimalist operations such as alter_column, rename_table and add_constraint that do not require redefining whole tables, and autogeneration of candidate migrations by comparing the Python model definitions with the live database through SQLAlchemy's schema inspection. The README is explicit that autogenerated output is a starting point to edit, since real migrations are more complex than what can be detected automatically. Alembic is written by the author of SQLAlchemy and depends on SQLAlchemy 2.0 or newer.",
+  "origin_history": "The first Alembic release on PyPI, 0.1.0, was uploaded on 2011-11-30. The README states that it was written by the author of SQLAlchemy. The package is MIT licensed per PyPI and the registry's latest version is 1.20.1. Further background on the project's creation was not verified.",
+  "core_concepts": [
+   {
+    "term": "Migration script",
+    "explanation": "A Python module with a revision id, a down_revision pointer and upgrade and downgrade functions."
+   },
+   {
+    "term": "Revision history",
+    "explanation": "Scripts linked by down_revision form a chain (or branches) that defines the order of schema changes."
+   },
+   {
+    "term": "Environment (env.py)",
+    "explanation": "The generated script that defines how Alembic connects to the database and runs migrations, which can be customized."
+   },
+   {
+    "term": "Operations (op)",
+    "explanation": "The set of functions such as create_table and add_column that emit DDL for a migration."
+   },
+   {
+    "term": "Autogenerate",
+    "explanation": "The --autogenerate option compares model metadata to the database and writes a candidate migration."
+   }
+  ],
+  "architecture": "An Alembic project has a configuration file (alembic.ini), a migration environment directory containing env.py and a versions directory of revision scripts. The command line tool reads the configuration, loads env.py, which connects through SQLAlchemy and calls Alembic's runtime context to execute migrations. Autogeneration uses SQLAlchemy's inspection of the database and the application's MetaData. Dependencies on PyPI are SQLAlchemy 2.0+, Mako (for script templates) and typing-extensions.",
+  "how_it_works": "alembic init creates the environment from a template. alembic revision creates a new script; with --autogenerate Alembic reflects the database, compares it with the model metadata and fills in upgrade and downgrade operations for the differences. alembic upgrade head runs the chain of scripts not yet applied, inside a transaction where the database supports transactional DDL, and records the current revision in a version table in the database. alembic downgrade reverses steps.",
+  "applications": [
+   "Versioned schema changes for applications using SQLAlchemy",
+   "Applying the same schema history to development, test and production databases",
+   "Generating a first draft of a migration from model changes"
+  ],
+  "advantages": [
+   "Scripts are plain Python, so data migrations and custom logic are easy to include",
+   "Autogeneration removes the first draft of repetitive work",
+   "Transactional DDL is the default where the database supports it",
+   "Environment files generated from templates can be customized"
+  ],
+  "limitations": [
+   "Autogenerate does not detect every change and its output must be reviewed",
+   "Written for SQLAlchemy, so it is not a general-purpose migration tool for other stacks",
+   "Branching revision histories need explicit merge handling",
+   "Requires Python 3.10 or newer per PyPI"
+  ],
+  "ecosystem": "Alembic is the migration companion for SQLAlchemy and is often used with FastAPI and Flask projects (a community convention). Its documentation includes a tutorial, the operations reference and cookbook recipes.",
+  "alternatives": [],
+  "example_code": {
+   "language": "python",
+   "caption": "A hand-written migration script with upgrade and downgrade steps.",
+   "code": "\"\"\"create account table\"\"\"\nfrom alembic import op\nimport sqlalchemy as sa\n\nrevision = '1975ea83b712'\ndown_revision = None\n\ndef upgrade():\n    op.create_table(\n        'account',\n        sa.Column('id', sa.Integer, primary_key=True),\n        sa.Column('name', sa.String(50), nullable=False),\n    )\n\ndef downgrade():\n    op.drop_table('account')"
+  },
+  "configuration_example": {
+   "file": "alembic.ini",
+   "language": "ini",
+   "caption": "The connection URL line from the generated alembic.ini (tutorial).",
+   "code": "sqlalchemy.url = driver://user:pass@localhost/dbname"
+  },
+  "learning_resources": [
+   {
+    "title": "Alembic tutorial",
+    "url": "https://alembic.sqlalchemy.org/en/latest/tutorial.html"
+   },
+   {
+    "title": "Alembic documentation",
+    "url": "https://alembic.sqlalchemy.org/en/latest/"
+   },
+   {
+    "title": "Alembic README",
+    "url": "https://raw.githubusercontent.com/sqlalchemy/alembic/main/README.rst"
+   }
+  ],
+  "meta": {
+   "first_release": "2011-11-30",
+   "maintenance_status": "active",
+   "license": "MIT",
+   "primary_language": "Python",
+   "official_url": "https://alembic.sqlalchemy.org",
+   "documentation_url": "https://alembic.sqlalchemy.org/en/latest/",
+   "repository_url": "https://github.com/sqlalchemy/alembic",
+   "deployment_models": [
+    "command line tool and library run during deployment"
+   ]
+  },
+  "versions": [
+   {
+    "version": "1.20.1",
+    "released": "2026-10-22",
+    "note": "Latest version on PyPI; requires SQLAlchemy>=2.0."
+   }
+  ],
+  "sources": [
+   {
+    "title": "Alembic README",
+    "url": "https://raw.githubusercontent.com/sqlalchemy/alembic/main/README.rst",
+    "kind": "repository",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "alembic on PyPI",
+    "url": "https://pypi.org/pypi/alembic/json",
+    "kind": "other",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Alembic tutorial",
+    "url": "https://alembic.sqlalchemy.org/en/latest/tutorial.html",
+    "kind": "official",
+    "accessed": "2026-12-02"
+   }
+  ],
+  "uncertain": [
+   "The first-release date is the first PyPI upload; earlier development history was not verified.",
+   "The example migration was written for illustration and was not executed here."
+  ],
+  "as_of": "2026-12-02"
+ },
+ {
+  "slug": "quarkus",
+  "name": "Quarkus",
+  "category": "backend",
+  "subcategory": "Java application framework",
+  "summary": "Quarkus is a Java framework for cloud-native applications that does much of its work at build time and can run on the JVM or as a native executable.",
+  "description": "Quarkus is a framework for writing Java applications aimed at containers and Kubernetes. Its README names the design points: container-first, minimal-footprint applications, fast startup because more work is done at build time, a choice between running on the JVM for throughput or as a native executable for constrained environments, and one programming model that unifies imperative and reactive styles. It is standards-based and builds on libraries the README lists: RESTEasy and JAX-RS, Hibernate ORM and JPA, Netty, Eclipse Vert.x, Eclipse MicroProfile and Apache Camel. Development centres on a dev mode that reloads code (started with the quarkus:dev goal) and an extension system through which libraries are integrated. Building a native executable uses the GraalVM native-image tool, and the Quarkus guide has a section on choosing a GraalVM distribution. The about page positions it for teams migrating from Spring.",
+  "origin_history": "Wikipedia gives the initial release as 2019-03-23 and Red Hat as developer; the project is Apache License 2.0 licensed according to the LICENSE file in its repository. At the time of reading the Maven Central listing for io.quarkus:quarkus-core shows a 4.0 line (4.0.0 on 2026-11-18 and 4.0.1 on 2026-11-25) alongside a 3.40 line still receiving releases. Details of the project's founding were not checked against a primary source.",
+  "core_concepts": [
+   {
+    "term": "Extension",
+    "explanation": "A module that integrates a library with Quarkus build-time processing, so that most configuration and wiring happen at build time."
+   },
+   {
+    "term": "Build-time processing",
+    "explanation": "Work such as scanning and configuration is performed during the build instead of at application start, which is the basis of the fast-startup claim."
+   },
+   {
+    "term": "JVM mode and native mode",
+    "explanation": "The same application can run on a JVM or be compiled ahead of time to a native executable with GraalVM."
+   },
+   {
+    "term": "Dev mode",
+    "explanation": "A development mode started with quarkus:dev that applies code changes live."
+   },
+   {
+    "term": "Imperative and reactive",
+    "explanation": "Blocking and non-blocking styles can be used in one application under a single programming model."
+   }
+  ],
+  "architecture": "Quarkus is a core plus a catalogue of extensions. At build time the Quarkus build step reads the application and the active extensions, performs classpath scanning and generates bytecode or metadata, producing either a runnable JVM application or an input for GraalVM native-image. At run time the application runs on Vert.x and Netty for I/O with RESTEasy for HTTP endpoints and other extensions (Hibernate ORM, MicroProfile) for services. Because configuration is resolved at build time, the runtime has less to do at startup.",
+  "how_it_works": "A project is created with Maven or Gradle, and ./mvnw quarkus:dev starts dev mode with live reload. A resource class annotated with JAX-RS annotations defines HTTP endpoints. The build produces a JVM-mode application or, through the native build, calls GraalVM native-image, which analyses reachable code and produces a platform-specific executable. Configuration comes from application.properties and environment variables, and extensions contribute their own configuration keys.",
+  "applications": [
+   "Microservices and REST APIs deployed in containers or Kubernetes",
+   "Applications that need quick startup or small memory use through native executables",
+   "Teams migrating Java services from Spring, per the about page",
+   "Reactive and event-driven Java services using Vert.x"
+  ],
+  "advantages": [
+   "Documented dev mode with live reload",
+   "Choice of JVM or native executable output",
+   "Builds on standard Java libraries (JAX-RS, JPA, MicroProfile) rather than a proprietary API",
+   "Extension catalogue integrates many libraries with build-time processing"
+  ],
+  "limitations": [
+   "Native executables need a GraalVM distribution and a slower build, and reflection or dynamic features need extra configuration",
+   "Build-time processing means some runtime-dynamic patterns common in other frameworks do not apply",
+   "A major version (4.0) arrived recently in the registry, so migration guides apply",
+   "Extensions are version-coupled to the Quarkus release"
+  ],
+  "ecosystem": "The extension catalogue (browse, use, create, share per the site navigation) and a documented migration path from Spring are the main ecosystem features. Hibernate ORM is the persistence library named in the README, and Quarkus is mentioned in the Hibernate documentation as a container that bootstraps it for you. Kubernetes is the deployment target the site emphasizes.",
+  "alternatives": [
+   "spring-boot",
+   "micronaut"
+  ],
+  "example_code": {
+   "language": "java",
+   "caption": "A JAX-RS resource in Quarkus (the Getting Started guide shape).",
+   "code": "import jakarta.ws.rs.GET;\nimport jakarta.ws.rs.Path;\nimport jakarta.ws.rs.Produces;\nimport jakarta.ws.rs.core.MediaType;\n\n@Path(\"/hello\")\npublic class GreetingResource {\n\n    @GET\n    @Produces(MediaType.TEXT_PLAIN)\n    public String hello() {\n        return \"Hello from Quarkus\";\n    }\n}"
+  },
+  "configuration_example": {
+   "file": "terminal",
+   "language": "sh",
+   "caption": "Start dev mode from a generated Maven project (Getting Started guide).",
+   "code": "./mvnw quarkus:dev"
+  },
+  "learning_resources": [
+   {
+    "title": "Quarkus getting started",
+    "url": "https://quarkus.io/guides/getting-started"
+   },
+   {
+    "title": "What is Quarkus?",
+    "url": "https://quarkus.io/about/"
+   },
+   {
+    "title": "Building a native executable",
+    "url": "https://quarkus.io/guides/building-native-image"
+   },
+   {
+    "title": "Quarkus README",
+    "url": "https://raw.githubusercontent.com/quarkusio/quarkus/main/README.md"
+   }
+  ],
+  "meta": {
+   "first_release": "2019-03-23",
+   "maintenance_status": "active",
+   "license": "Apache-2.0",
+   "primary_language": "Java",
+   "official_url": "https://quarkus.io",
+   "documentation_url": "https://quarkus.io/guides/getting-started",
+   "repository_url": "https://github.com/quarkusio/quarkus",
+   "deployment_models": [
+    "JVM application",
+    "native executable",
+    "container or Kubernetes workload"
+   ]
+  },
+  "versions": [
+   {
+    "version": "4.0.1",
+    "released": "2026-11-25",
+    "note": "Latest io.quarkus:quarkus-core on Maven Central (directory listing date)."
+   },
+   {
+    "version": "3.40.2",
+    "released": "2026-11-25",
+    "note": "Latest in the 3.40 line on Maven Central (directory listing date)."
+   }
+  ],
+  "sources": [
+   {
+    "title": "Quarkus README",
+    "url": "https://raw.githubusercontent.com/quarkusio/quarkus/main/README.md",
+    "kind": "repository",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "What is Quarkus?",
+    "url": "https://quarkus.io/about/",
+    "kind": "official",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Quarkus getting started guide",
+    "url": "https://quarkus.io/guides/getting-started",
+    "kind": "official",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Quarkus native executable guide",
+    "url": "https://quarkus.io/guides/building-native-image",
+    "kind": "official",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Quarkus (Wikipedia)",
+    "url": "https://en.wikipedia.org/wiki/Quarkus",
+    "kind": "wikipedia",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "quarkus-core on Maven Central",
+    "url": "https://repo1.maven.org/maven2/io/quarkus/quarkus-core/",
+    "kind": "other",
+    "accessed": "2026-12-02"
+   }
+  ],
+  "uncertain": [
+   "Quarkus release cadence and the 3.x versus 4.x support policy were not verified.",
+   "The initial release date comes from Wikipedia only.",
+   "Performance claims (startup time, memory) are not repeated because no measurement was fetched."
+  ],
+  "as_of": "2026-12-02"
+ },
+ {
+  "slug": "micronaut",
+  "name": "Micronaut",
+  "category": "backend",
+  "subcategory": "JVM application framework",
+  "summary": "Micronaut is a JVM framework for building modular microservices, command line tools and message-driven applications in Java, Kotlin or Groovy, using compile-time processing to reduce runtime reflection.",
+  "description": "Micronaut Framework is a full-stack JVM framework with support for Java, Kotlin and Groovy. Its README lists the infrastructure it provides: dependency injection and inversion of control, aspect-oriented programming, sensible defaults and auto-configuration, and for microservices distributed configuration, service discovery, HTTP routing and client-side load balancing. It can build HTTP servers, message-driven applications and command-line applications. The main stated differentiator is that the framework infrastructure is pre-computed at compilation time instead of at run time, which the README says gives fast startup time, reduced memory footprint, minimal use of reflection and proxies, and no runtime bytecode generation. The README also says the framework takes inspiration from lessons learned with Spring, Spring Boot and Grails, and was originally created by a team that had worked on Grails. The reference guide has a section on running Micronaut applications as GraalVM native images.",
+  "origin_history": "Wikipedia lists the first release as May 2018 with Graeme Rocher as developer, and the Maven Central listing shows micronaut-core 1.0.0 dated 2018-10-23. The README says the framework was originally created by a team who also worked on Grails, takes inspiration from Spring, Spring Boot and Grails, and is maintained by the core team with the support of the Micronaut Foundation. It is licensed Apache 2.0 according to the LICENSE file. The current Maven Central release is 5.2.27 (2026-12-02).",
+  "core_concepts": [
+   {
+    "term": "Compile-time dependency injection",
+    "explanation": "Injection and AOP metadata are computed while compiling, so the runtime does not scan or reflect to wire beans."
+   },
+   {
+    "term": "Bean and scope",
+    "explanation": "Managed objects created and injected by the framework context."
+   },
+   {
+    "term": "Controller and client",
+    "explanation": "Annotated classes that define HTTP endpoints, and a declarative HTTP client interface."
+   },
+   {
+    "term": "Configuration",
+    "explanation": "Property sources such as YAML and environment variables bound to typed configuration."
+   },
+   {
+    "term": "Native image support",
+    "explanation": "The framework documents use with GraalVM to build native executables."
+   }
+  ],
+  "architecture": "Micronaut uses annotation processors (or Kotlin and Groovy equivalents) during compilation to generate classes that describe beans, injection points, AOP advice and configuration. At run time an application context loads this precomputed metadata, starts an embedded HTTP server and instantiates beans without classpath scanning. The framework is split into a core and many modules for data access, messaging, cloud integration and others.",
+  "how_it_works": "When the application compiles, the Micronaut processors read annotations such as @Controller, @Singleton and @Inject and write bean definition classes. At startup the application context reads those definitions plus configuration and creates the singleton beans, and the HTTP server routes requests to controller methods based on the generated metadata. Because proxies and reflection are minimized, the application can also be analysed ahead of time by GraalVM native-image.",
+  "applications": [
+   "Microservices with service discovery and client-side load balancing",
+   "Command-line applications and serverless functions in Java, Kotlin or Groovy",
+   "Message-driven applications",
+   "Services that target GraalVM native images"
+  ],
+  "advantages": [
+   "Compile-time wiring reduces reflection and runtime proxies",
+   "Supports Java, Kotlin and Groovy",
+   "Built-in features for distributed configuration, discovery and load balancing",
+   "Documented GraalVM native image support"
+  ],
+  "limitations": [
+   "Annotation processing adds to compile time and requires processor setup in the build",
+   "Smaller community and library ecosystem than Spring, a general observation not measured here",
+   "The documented version line moves quickly; the registry shows 5.2.27",
+   "Some libraries that rely on runtime reflection need adaptation"
+  ],
+  "ecosystem": "The framework is released through many modules (micronaut-core is the core) on Maven Central, with example applications at guides.micronaut.io. The Micronaut Foundation supports the core team. Its documentation covers GraalVM native images in the reference guide.",
+  "alternatives": [
+   "spring-boot",
+   "quarkus"
+  ],
+  "example_code": {
+   "language": "java",
+   "caption": "An HTTP controller in Micronaut.",
+   "code": "import io.micronaut.http.MediaType;\nimport io.micronaut.http.annotation.Controller;\nimport io.micronaut.http.annotation.Get;\n\n@Controller(\"/hello\")\npublic class HelloController {\n\n    @Get(produces = MediaType.TEXT_PLAIN)\n    public String index() {\n        return \"Hello World\";\n    }\n}"
+  },
+  "configuration_example": null,
+  "learning_resources": [
+   {
+    "title": "Micronaut documentation guide",
+    "url": "https://micronaut-projects.github.io/micronaut-core/latest/guide/"
+   },
+   {
+    "title": "Micronaut project site",
+    "url": "https://micronaut.io"
+   },
+   {
+    "title": "Micronaut core README",
+    "url": "https://raw.githubusercontent.com/micronaut-projects/micronaut-core/5.2.x/README.md"
+   }
+  ],
+  "meta": {
+   "first_release": "2018-10-23",
+   "maintenance_status": "active",
+   "license": "Apache-2.0",
+   "primary_language": "Java",
+   "official_url": "https://micronaut.io",
+   "documentation_url": "https://micronaut-projects.github.io/micronaut-core/latest/guide/",
+   "repository_url": "https://github.com/micronaut-projects/micronaut-core",
+   "deployment_models": [
+    "JVM application",
+    "GraalVM native executable",
+    "serverless function"
+   ]
+  },
+  "versions": [
+   {
+    "version": "5.2.27",
+    "released": "2026-12-02",
+    "note": "Latest io.micronaut:micronaut-core on Maven Central (directory listing date)."
+   }
+  ],
+  "sources": [
+   {
+    "title": "Micronaut core README",
+    "url": "https://raw.githubusercontent.com/micronaut-projects/micronaut-core/5.2.x/README.md",
+    "kind": "repository",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Micronaut reference guide",
+    "url": "https://micronaut-projects.github.io/micronaut-core/latest/guide/",
+    "kind": "official",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Micronaut (Wikipedia)",
+    "url": "https://en.wikipedia.org/w/index.php?title=Micronaut_(framework)",
+    "kind": "wikipedia",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "micronaut-core on Maven Central",
+    "url": "https://repo1.maven.org/maven2/io/micronaut/micronaut-core/",
+    "kind": "other",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Micronaut LICENSE",
+    "url": "https://raw.githubusercontent.com/micronaut-projects/micronaut-core/5.2.x/LICENSE",
+    "kind": "repository",
+    "accessed": "2026-12-02"
+   }
+  ],
+  "uncertain": [
+   "first_release uses the date of the 1.0.0 directory on Maven Central (2018-10-23); Wikipedia says May 2018, probably an earlier milestone.",
+   "The example controller was written from general framework knowledge and not executed here.",
+   "Quantified startup and memory claims were not verified."
+  ],
+  "as_of": "2026-12-02"
+ },
+ {
+  "slug": "graalvm",
+  "name": "GraalVM",
+  "category": "languages",
+  "subcategory": "JDK with ahead-of-time compiler and polyglot runtime",
+  "summary": "GraalVM is a Java Development Kit distribution that can compile Java applications ahead of time into native executables and can run additional languages such as JavaScript, Python and WebAssembly.",
+  "description": "GraalVM is a JDK that adds an optimizing compiler, ahead-of-time compilation and a framework for running other languages. Its README says it compiles applications ahead of time into standalone binaries that start instantly, provide peak performance with no warmup, and use fewer resources, and that it can be used like any other JDK in an IDE. The main source repository includes the Graal compiler (written in Java), SubstrateVM (the framework behind Native Image), the Truffle language implementation framework, the SDK, a regular-expression engine, tools, and Espresso, a Java bytecode interpreter. Other languages live in related repositories: GraalJS (JavaScript and Node.js), GraalPy (Python), and GraalWasm (WebAssembly) in the main repository. A native executable is produced by the native-image tool, which according to the documentation first performs static analysis to determine reachable classes and methods. Frameworks such as Quarkus and Micronaut document support for building native images with it.",
+  "origin_history": "Wikipedia states the first production-ready release was GraalVM 19.0 in May 2019 and describes Graal as having been included in OpenJDK releases from Java SE 9 through 15 to provide experimental ahead-of-time compilation. The repository is Oracle's oracle/graal. Licensing differs by component: the README says the Community Edition is under GPL version 2 with the Classpath Exception, with components derived from other languages under their own licenses and some under the Universal Permissive License. Oracle also distributes builds under separate terms according to Wikipedia.",
+  "core_concepts": [
+   {
+    "term": "Native Image",
+    "explanation": "The native-image tool that compiles Java classes ahead of time into a standalone native executable after static reachability analysis."
+   },
+   {
+    "term": "Graal compiler",
+    "explanation": "A compiler written in Java used as the JIT compiler in the JDK and as the optimizer for ahead-of-time builds."
+   },
+   {
+    "term": "Truffle framework",
+    "explanation": "A framework for implementing languages and tools as interpreters that GraalVM can optimize."
+   },
+   {
+    "term": "Polyglot",
+    "explanation": "The ability to run and combine several languages (for example JavaScript, Python, WebAssembly) in one runtime."
+   },
+   {
+    "term": "Reachability metadata",
+    "explanation": "Configuration describing reflection and other dynamic features that static analysis cannot discover; the README lists a repository of such metadata for open-source libraries."
+   }
+  ],
+  "architecture": "GraalVM is a distribution assembled from several components in the oracle/graal repository: the compiler, SubstrateVM and the Native Image builder, the Truffle language framework with language implementations, the SDK APIs and tooling such as the Native Build Tools plugins for build systems. It builds on OpenJDK for the Community Edition according to Wikipedia. The JVM mode runs on the standard HotSpot JVM with the Graal compiler as the optimizer; the Native Image mode produces executables that include a minimal runtime.",
+  "how_it_works": "In native-image mode the builder takes compiled Java classes (for example from a jar) and runs a static analysis from the entry point to find every class and method that can be reached. Only the reachable code is compiled ahead of time into a binary for a specific operating system and architecture. Features that depend on run-time discovery, such as reflection, need to be declared in configuration or metadata so the analysis includes them. In JVM mode the Graal compiler optimizes code just in time like another JIT compiler.",
+  "applications": [
+   "Ahead-of-time compiled Java services and command-line tools",
+   "Running JavaScript, Python or WebAssembly alongside Java in one process",
+   "Java frameworks that offer a native executable build, such as Quarkus and Micronaut"
+  ],
+  "advantages": [
+   "Native executables with fast startup per the project README",
+   "Can be used like any other JDK",
+   "Extra language implementations on the Truffle framework",
+   "Open-source Community Edition"
+  ],
+  "limitations": [
+   "Native Image requires static analysis, so dynamic features such as reflection need configuration or metadata",
+   "Native builds are slower than ordinary Java builds (a general tradeoff described by the build model, not measured here)",
+   "Licensing is component-specific (GPL 2 with Classpath Exception, UPL) and other distributions have different terms",
+   "The peak-performance and footprint claims in the README were not independently benchmarked here"
+  ],
+  "ecosystem": "Related repositories listed in the README include GraalJS, GraalPy, reachability metadata for open-source libraries, Native Build Tools plugins and a GitHub Action (setup-graalvm). Quarkus and Micronaut documentation both include native-image guidance, which is a framework-level integration rather than a requirement.",
+  "alternatives": [],
+  "example_code": {
+   "language": "sh",
+   "caption": "Build a native executable from a jar with the native-image tool.",
+   "code": "javac HelloWorld.java\njar --create --file hello.jar --main-class HelloWorld HelloWorld.class\nnative-image -jar hello.jar\n./hello"
+  },
+  "configuration_example": null,
+  "learning_resources": [
+   {
+    "title": "GraalVM documentation",
+    "url": "https://www.graalvm.org/latest/docs/"
+   },
+   {
+    "title": "Native Image reference",
+    "url": "https://www.graalvm.org/latest/reference-manual/native-image/"
+   },
+   {
+    "title": "GraalVM README",
+    "url": "https://raw.githubusercontent.com/oracle/graal/master/README.md"
+   }
+  ],
+  "meta": {
+   "first_release": "2019",
+   "maintenance_status": "active",
+   "license": "GPL-2.0 with Classpath Exception (Community Edition); components vary",
+   "primary_language": "Java",
+   "official_url": "https://www.graalvm.org",
+   "documentation_url": "https://www.graalvm.org/latest/docs/",
+   "repository_url": "https://github.com/oracle/graal",
+   "deployment_models": [
+    "JDK distribution",
+    "native executable",
+    "polyglot runtime"
+   ]
+  },
+  "versions": [],
+  "sources": [
+   {
+    "title": "GraalVM README",
+    "url": "https://raw.githubusercontent.com/oracle/graal/master/README.md",
+    "kind": "repository",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "GraalVM Native Image reference",
+    "url": "https://www.graalvm.org/latest/reference-manual/native-image/",
+    "kind": "official",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "GraalVM (Wikipedia)",
+    "url": "https://en.wikipedia.org/wiki/GraalVM",
+    "kind": "wikipedia",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Quarkus native executable guide",
+    "url": "https://quarkus.io/guides/building-native-image",
+    "kind": "official",
+    "accessed": "2026-12-02"
+   }
+  ],
+  "uncertain": [
+   "Current GraalVM release number and date were not verified; the graal-sdk artifact on Maven Central showed 25.6.5.1 but its mapping to a GraalVM release was not confirmed.",
+   "first_release 2019 is the first production-ready release per Wikipedia; earlier research releases existed.",
+   "The jar-based example commands were written from general documentation knowledge and not executed here.",
+   "Whether this is \"active\" in the narrow sense (recent commits) rests on the Maven artifact being updated on 2026-11-24."
+  ],
+  "as_of": "2026-12-02"
+ },
+ {
+  "slug": "hibernate",
+  "name": "Hibernate",
+  "category": "databases",
+  "subcategory": "Java object-relational mapper",
+  "summary": "Hibernate ORM is an object/relational mapping solution for Java and an implementation of Jakarta Persistence, Jakarta Query and Jakarta Data.",
+  "description": "Hibernate ORM maps Java objects to relational tables and lets a program query and update them while keeping work in memory synchronized with the database. Its README calls it the de facto standard implementation of the Java Persistence API (now Jakarta Persistence), and also of Jakarta Query and Jakarta Data. It lists capabilities: complex queries with type-safe results, synchronizing in-memory changes with the database, respecting ACID transactions, automatic handling of temporal data and audit logging, multi-tenancy and row-level security, and performance tuning after the basic persistence logic exists. A program obtains a session factory through standard JPA bootstrap or Hibernate's own API, and the documentation notes that application servers and microservice frameworks such as WildFly and Quarkus bootstrap it for you. Database access goes through JDBC drivers, and Hibernate documents drivers for PostgreSQL and CockroachDB, MySQL and TiDB, Oracle and others, with a MongoDB dialect available separately.",
+  "origin_history": "Wikipedia gives the initial release as 2001-05-23 with Red Hat as developer, and the LICENSE file in the repository is the Apache License 2.0 (Wikipedia agrees; earlier versions of the project were under a different license, which was not verified here). On Maven Central hibernate-core has a 7.4 line (latest 7.4.17.Final, 2026-11-19) and a version 8 line in pre-release (8.0.0.CR2, 2026-11-24). The README says the build requires JDK 25 and produces Java 17 bytecode.",
+  "core_concepts": [
+   {
+    "term": "Entity",
+    "explanation": "A Java class mapped to a table, annotated with Jakarta Persistence annotations such as @Entity and @Id."
+   },
+   {
+    "term": "Session and SessionFactory",
+    "explanation": "The SessionFactory is the configured, shared bootstrap object; a Session is a unit of work that tracks entity changes."
+   },
+   {
+    "term": "Persistence context",
+    "explanation": "The set of entity instances a session manages, whose changes are flushed to the database."
+   },
+   {
+    "term": "HQL and Jakarta Query",
+    "explanation": "An object-oriented query language that is compiled to SQL for the target database."
+   },
+   {
+    "term": "Dialect",
+    "explanation": "The component that adapts generated SQL to a specific database product; community dialects live in a separate artifact."
+   }
+  ],
+  "architecture": "Hibernate ORM is a Java library centred on hibernate-core, which holds the session, mapping metadata, query engine and SQL generation. A dialect translates to the target database, and JDBC drivers (PostgreSQL, MySQL, Oracle and others) carry the statements. Bootstrapping can follow the standard JPA path (persistence.xml or PersistenceConfiguration), Hibernate's own configuration classes, or a container. Optional modules add features such as community dialects.",
+  "how_it_works": "At startup Hibernate reads the mapping annotations to build metadata and creates a SessionFactory configured with the JDBC URL and related properties. Application code opens a session, loads or creates entities and changes them; at flush or commit Hibernate computes the INSERT, UPDATE and DELETE statements from the changed state and executes them within a transaction. Queries written in HQL are parsed, translated to SQL for the dialect, executed, and the rows converted to entity objects.",
+  "applications": [
+   "Persistence layer of enterprise Java applications",
+   "Backing implementation for JPA in application servers and in frameworks such as Quarkus",
+   "Applications needing multi-tenancy or audit logging at the ORM layer"
+  ],
+  "advantages": [
+   "Standards-based: implements Jakarta Persistence, Query and Data",
+   "Broad database support through dialects and JDBC drivers",
+   "Features such as multi-tenancy and temporal data handling are built in",
+   "Built into major Java application servers and microservice frameworks per its documentation"
+  ],
+  "limitations": [
+   "An ORM can hide the number and shape of SQL statements, so performance tuning needs attention",
+   "Lazy loading and the session lifecycle are common sources of bugs for newcomers",
+   "The 8.0 line is still in pre-release in the registry, and the README says building needs JDK 25",
+   "Mapping a model to an existing schema can need explicit annotations"
+  ],
+  "ecosystem": "Hibernate is embedded by Quarkus (documented in the Hibernate configuration guide) and by other containers. Companion modules and community dialects exist, and the Jakarta Persistence specification is the portable API around it. Combining it with Spring-based applications is a common practice that was not verified in this session.",
+  "alternatives": [
+   "sqlalchemy",
+   "prisma"
+  ],
+  "example_code": {
+   "language": "java",
+   "caption": "A mapped entity and an HQL query through a Hibernate session.",
+   "code": "import jakarta.persistence.*;\n\n@Entity\npublic class Book {\n    @Id @GeneratedValue Long id;\n    String title;\n}\n\n// elsewhere, with an open Session `session`:\nList<Book> books = session\n    .createSelectionQuery(\"from Book where title like :t\", Book.class)\n    .setParameter(\"t\", \"%Java%\")\n    .getResultList();"
+  },
+  "configuration_example": {
+   "file": "hibernate.properties",
+   "language": "properties",
+   "caption": "JDBC connection settings (the shape shown in the Hibernate configuration guide).",
+   "code": "jakarta.persistence.jdbc.url=jdbc:postgresql://localhost/example\njakarta.persistence.jdbc.user=hibernate\njakarta.persistence.jdbc.password=change-me\nhibernate.show_sql=true"
+  },
+  "learning_resources": [
+   {
+    "title": "Hibernate ORM site",
+    "url": "https://hibernate.org/orm/"
+   },
+   {
+    "title": "Configuration and bootstrap (introduction guide)",
+    "url": "https://raw.githubusercontent.com/hibernate/hibernate-orm/main/documentation/src/main/asciidoc/introduction/Configuration.adoc"
+   },
+   {
+    "title": "Hibernate README",
+    "url": "https://raw.githubusercontent.com/hibernate/hibernate-orm/main/README.adoc"
+   }
+  ],
+  "meta": {
+   "first_release": "2001-05-23",
+   "maintenance_status": "active",
+   "license": "Apache-2.0",
+   "primary_language": "Java",
+   "official_url": "https://hibernate.org/orm/",
+   "documentation_url": "https://hibernate.org/orm/documentation/",
+   "repository_url": "https://github.com/hibernate/hibernate-orm",
+   "deployment_models": [
+    "library inside a Java application",
+    "container-managed in application servers"
+   ]
+  },
+  "versions": [
+   {
+    "version": "7.4.17.Final",
+    "released": "2026-11-19",
+    "note": "Latest 7.4 release of org.hibernate.orm:hibernate-core on Maven Central (directory listing date)."
+   },
+   {
+    "version": "8.0.0.CR2",
+    "released": "2026-11-24",
+    "note": "Pre-release candidate of the 8.0 line on Maven Central, not a final release."
+   }
+  ],
+  "sources": [
+   {
+    "title": "Hibernate ORM README",
+    "url": "https://raw.githubusercontent.com/hibernate/hibernate-orm/main/README.adoc",
+    "kind": "repository",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Hibernate configuration guide source",
+    "url": "https://raw.githubusercontent.com/hibernate/hibernate-orm/main/documentation/src/main/asciidoc/introduction/Configuration.adoc",
+    "kind": "repository",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Hibernate ORM LICENSE",
+    "url": "https://raw.githubusercontent.com/hibernate/hibernate-orm/main/LICENSE.txt",
+    "kind": "repository",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Hibernate (Wikipedia)",
+    "url": "https://en.wikipedia.org/wiki/Hibernate_(framework)",
+    "kind": "wikipedia",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "hibernate-core on Maven Central",
+    "url": "https://repo1.maven.org/maven2/org/hibernate/orm/hibernate-core/",
+    "kind": "other",
+    "accessed": "2026-12-02"
+   }
+  ],
+  "uncertain": [
+   "Earlier license history (before Apache 2.0) was not verified.",
+   "The HQL example was written from general knowledge of the 6/7 API and not executed here.",
+   "The documentation URL hibernate.org/orm/documentation/ was not fetched; it is the standard documentation landing page."
+  ],
+  "as_of": "2026-12-02"
+ },
+ {
+  "slug": "wordpress",
+  "name": "WordPress",
+  "category": "backend",
+  "subcategory": "content management system",
+  "summary": "WordPress is an open-source content management system written in PHP that stores content in a MySQL or MariaDB database and is extended with themes and plugins.",
+  "description": "WordPress is publishing software used to build blogs and websites. It is written in PHP and uses a relational database, MySQL or MariaDB, to store posts, pages, users and settings. The bundled readme describes a five-minute installation: unpack the files on a web host, open the installer in a browser, which collects database connection details into a wp-config.php file, and then create the site tables. The same readme lists the system requirements as PHP 7.4 or greater and MySQL 5.5.5 or greater and recommends PHP 8.3 or greater, MySQL 8.4 or greater or MariaDB 10.11 or greater, the mod_rewrite Apache module and HTTPS. Site features are added through themes (presentation) and plugins (functionality) that hook into the core using actions and filters. WordPress updates itself through an automatic updater in the admin area, and the WordPress.org version-check API serves the current release and the supported older branches.",
+  "origin_history": "Wikipedia gives the initial release as 2003-05-27, citing the announcement \"WordPress Now Available\" on wordpress.org by Matt Mullenweg. The license file states the software is free software under the GNU General Public License version 2 or, at the user's option, any later version, with copyright by the contributors from 2011 to 2026. The version-check API at the time of reading offered 7.1.5 as the current release, and also listed maintained maintenance branches back to 4.7.",
+  "core_concepts": [
+   {
+    "term": "Theme",
+    "explanation": "A set of templates and styles that control a site's presentation."
+   },
+   {
+    "term": "Plugin",
+    "explanation": "A PHP package that adds functionality by attaching to the core's hooks."
+   },
+   {
+    "term": "Hooks: actions and filters",
+    "explanation": "Extension points where plugins and themes run code or alter data."
+   },
+   {
+    "term": "wp-config.php",
+    "explanation": "The configuration file holding database connection details and other constants."
+   },
+   {
+    "term": "Posts and pages",
+    "explanation": "The main content types stored in the database; custom post types extend them."
+   }
+  ],
+  "architecture": "WordPress is a PHP application served by a web server (Apache is the one the readme names for mod_rewrite) that runs PHP code on each request. The core loads configuration from wp-config.php, connects to the MySQL or MariaDB database, loads active plugins and the active theme, and then resolves the request URL to content. The theme's template files render the page. Administration happens in the wp-admin area of the same application.",
+  "how_it_works": "A request reaches the web server, which hands it to PHP running WordPress's index file. The core boots, reads the database settings, loads plugins, which register hooks, and parses the URL (with rewrite rules provided by mod_rewrite or equivalent) to select the content to display. It queries the database, passes the results through filters and renders the active theme's template. Content edited in the admin area is written back to the database, and the automatic updater can fetch new core releases.",
+  "applications": [
+   "Blogs and content-driven websites",
+   "Small business and marketing sites",
+   "Sites extended by a large catalogue of themes and plugins"
+  ],
+  "advantages": [
+   "Quick installation described in the bundled readme",
+   "Large extension model of themes and plugins",
+   "Runs on commodity PHP and MySQL or MariaDB hosting",
+   "Supported older branches receive updates through the version-check API"
+  ],
+  "limitations": [
+   "Third-party plugins and themes are a common source of security and compatibility problems (a widely stated concern, not measured here)",
+   "PHP and database requirements limit hosting choices",
+   "Dynamic page generation per request typically needs caching for high traffic",
+   "Tight coupling to its own database schema and hooks makes migration to another system laborious"
+  ],
+  "ecosystem": "The wordpress.org site provides a HelpHub documentation set, news and the update API. Themes and plugins are the main ecosystem; they are PHP code integrated through the core hooks (a community convention). Apache with mod_rewrite is the documented recommendation, and other servers such as Nginx are widely used but not verified in this session.",
+  "alternatives": [
+   "jekyll",
+   "hugo"
+  ],
+  "example_code": {
+   "language": "php",
+   "caption": "A minimal plugin-style snippet registering a shortcode through the hooks API.",
+   "code": "<?php\n/* Plugin Name: Greeting */\n\nfunction greeting_shortcode( $atts ) {\n    $atts = shortcode_atts( array( 'name' => 'world' ), $atts );\n    return 'Hello, ' . esc_html( $atts['name'] ) . '!';\n}\nadd_shortcode( 'greeting', 'greeting_shortcode' );"
+  },
+  "configuration_example": {
+   "file": "wp-config.php",
+   "language": "php",
+   "caption": "Database constants from the sample configuration file in the repository.",
+   "code": "define( 'DB_NAME', 'database_name_here' );\ndefine( 'DB_USER', 'username_here' );\ndefine( 'DB_PASSWORD', 'password_here' );\ndefine( 'DB_HOST', 'localhost' );\ndefine( 'DB_CHARSET', 'utf8mb4' );"
+  },
+  "learning_resources": [
+   {
+    "title": "WordPress.org",
+    "url": "https://wordpress.org/"
+   },
+   {
+    "title": "Requirements and readme (repository)",
+    "url": "https://raw.githubusercontent.com/WordPress/WordPress/master/readme.html"
+   },
+   {
+    "title": "WordPress (Wikipedia)",
+    "url": "https://en.wikipedia.org/wiki/WordPress"
+   }
+  ],
+  "meta": {
+   "first_release": "2003-05-27",
+   "maintenance_status": "active",
+   "license": "GPL-2.0-or-later",
+   "primary_language": "PHP",
+   "official_url": "https://wordpress.org",
+   "documentation_url": "https://wordpress.org/documentation/",
+   "repository_url": "https://github.com/WordPress/WordPress",
+   "deployment_models": [
+    "self-hosted PHP application",
+    "managed hosting"
+   ]
+  },
+  "versions": [],
+  "sources": [
+   {
+    "title": "WordPress readme (repository)",
+    "url": "https://raw.githubusercontent.com/WordPress/WordPress/master/readme.html",
+    "kind": "repository",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "WordPress license.txt",
+    "url": "https://raw.githubusercontent.com/WordPress/WordPress/master/license.txt",
+    "kind": "repository",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "WordPress version-check API",
+    "url": "https://api.wordpress.org/core/version-check/1.7/",
+    "kind": "other",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "wp-config-sample.php",
+    "url": "https://raw.githubusercontent.com/WordPress/WordPress/master/wp-config-sample.php",
+    "kind": "repository",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "WordPress (Wikipedia)",
+    "url": "https://en.wikipedia.org/wiki/WordPress",
+    "kind": "wikipedia",
+    "accessed": "2026-12-02"
+   }
+  ],
+  "uncertain": [
+   "The current release is 7.1.5 per the version-check API, but its release date was not available, so no version entry is given.",
+   "The documentation URL wordpress.org/documentation/ was not fetched.",
+   "The plugin example was written from general knowledge and not run."
+  ],
+  "as_of": "2026-12-02"
+ },
+ {
+  "slug": "jekyll",
+  "name": "Jekyll",
+  "category": "frontend",
+  "subcategory": "static site generator",
+  "summary": "Jekyll is a blog-aware static site generator written in Ruby that turns Markdown and Liquid templates into a static website and powers GitHub Pages.",
+  "description": "Jekyll is a static site generator: it reads content and templates from a directory, renders Markdown and Liquid templates, and writes a complete static site that any web server can serve. The README describes it as simple and blog-aware, \"like a file-based CMS without the complexity\", with output ready to be served by Apache, Nginx or another web server, and says it is the engine behind GitHub Pages, so sites can be hosted straight from a GitHub repository. Pages carry front matter that supplies metadata, posts follow a date-based naming convention, and Liquid extensions provide loops and includes. Plugins can generate content specific to a site. The Jekyll philosophy page, linked from the README, says it does what the user tells it to without making bold assumptions. It is distributed as a Ruby gem, so building a site requires a Ruby installation.",
+  "origin_history": "Wikipedia gives the first release as 0.1.0 on 2008-11-05 and names Tom Preston-Werner as original developer, with later contributors including Parker Moore and Matt Rogers (the RubyGems record lists Tom Preston-Werner, Parker Moore and Matt Rogers as authors). The license is MIT per the LICENSE file. The latest gem on RubyGems is 4.4.1 (2025-01-29).",
+  "core_concepts": [
+   {
+    "term": "Front matter",
+    "explanation": "A YAML block at the top of a file that sets variables and tells Jekyll to process the file."
+   },
+   {
+    "term": "Liquid templates",
+    "explanation": "The template language used for layouts, includes and loops."
+   },
+   {
+    "term": "Posts, pages and collections",
+    "explanation": "Content types: dated posts, standalone pages and user-defined collections."
+   },
+   {
+    "term": "_config.yml",
+    "explanation": "The site configuration file read at build time."
+   },
+   {
+    "term": "Plugins",
+    "explanation": "Ruby code that generates content or adds tags and filters."
+   }
+  ],
+  "architecture": "Jekyll is a command-line Ruby program. A site is a directory containing content files with front matter, layouts, includes, data files and a configuration file. The generator reads these, runs content through the Markdown converter and Liquid renderer, applies layouts and writes the result to a _site directory. A built-in development server (jekyll serve) can rebuild and serve while editing.",
+  "how_it_works": "When jekyll build runs, it reads _config.yml, collects pages, posts and collections, and for each one renders Markdown to HTML and Liquid tags to text inside the chosen layout. Static files are copied. The output directory contains only HTML, CSS, JavaScript and assets, which a server such as Nginx or Apache, or GitHub Pages, can serve with no runtime on the server.",
+  "applications": [
+   "Project, personal and organization websites hosted on GitHub Pages",
+   "Blogs authored in Markdown",
+   "Documentation sites"
+  ],
+  "advantages": [
+   "Output is plain static files that any server can host",
+   "Integrated with GitHub Pages hosting",
+   "Simple model of content files, layouts and Liquid",
+   "MIT licensed"
+  ],
+  "limitations": [
+   "Requires a Ruby toolchain to build",
+   "Build time grows with the number of pages (a general property of static generators, not measured here)",
+   "No built-in dynamic features; forms, search or comments need external services",
+   "Latest gem release is from January 2025, so the pace of releases is slower than some alternatives"
+  ],
+  "ecosystem": "Documentation covers installation, usage, configuration, front matter, variables, permalinks, templates and plugins, with a migration importer and a community forum, according to the README. GitHub Pages is the main host. Ruby gems provide themes and plugins.",
+  "alternatives": [
+   "hugo"
+  ],
+  "example_code": {
+   "language": "liquid",
+   "caption": "A Liquid loop that lists all posts, usable in any Jekyll layout or page.",
+   "code": "<ul>\n{% for post in site.posts %}\n  <li>\n    <a href=\"{{ post.url }}\">{{ post.title }}</a>\n  </li>\n{% endfor %}\n</ul>"
+  },
+  "configuration_example": {
+   "file": "_config.yml",
+   "language": "yaml",
+   "caption": "Common site settings (keys from the Jekyll configuration options page).",
+   "code": "baseurl: \"\"\nexclude:\n  - vendor\n  - Gemfile"
+  },
+  "learning_resources": [
+   {
+    "title": "Jekyll documentation",
+    "url": "https://jekyllrb.com/docs/"
+   },
+   {
+    "title": "Configuration options",
+    "url": "https://jekyllrb.com/docs/configuration/options/"
+   },
+   {
+    "title": "Jekyll README",
+    "url": "https://raw.githubusercontent.com/jekyll/jekyll/master/README.markdown"
+   }
+  ],
+  "meta": {
+   "first_release": "2008-11-05",
+   "maintenance_status": "community-maintained",
+   "license": "MIT",
+   "primary_language": "Ruby",
+   "official_url": "https://jekyllrb.com",
+   "documentation_url": "https://jekyllrb.com/docs/",
+   "repository_url": "https://github.com/jekyll/jekyll",
+   "deployment_models": [
+    "static output served by any web server",
+    "GitHub Pages"
+   ]
+  },
+  "versions": [
+   {
+    "version": "4.4.1",
+    "released": "2025-01-29",
+    "note": "Latest jekyll gem on RubyGems."
+   }
+  ],
+  "sources": [
+   {
+    "title": "Jekyll README",
+    "url": "https://raw.githubusercontent.com/jekyll/jekyll/master/README.markdown",
+    "kind": "repository",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "jekyll on RubyGems",
+    "url": "https://rubygems.org/api/v1/gems/jekyll.json",
+    "kind": "other",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Jekyll (Wikipedia)",
+    "url": "https://en.wikipedia.org/wiki/Jekyll_(software)",
+    "kind": "wikipedia",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Jekyll configuration options",
+    "url": "https://jekyllrb.com/docs/configuration/options/",
+    "kind": "official",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Jekyll LICENSE",
+    "url": "https://raw.githubusercontent.com/jekyll/jekyll/master/LICENSE",
+    "kind": "repository",
+    "accessed": "2026-12-02"
+   }
+  ],
+  "uncertain": [
+   "maintenance_status is community-maintained because the last gem release read (2025-01-29) is more than a year old; recent commit activity was not verified, although an unreleased History.markdown shows queued changes.",
+   "The Liquid example was written from general knowledge and not run."
+  ],
+  "as_of": "2026-12-02"
+ },
+ {
+  "slug": "hugo",
+  "name": "Hugo",
+  "category": "frontend",
+  "subcategory": "static site generator",
+  "summary": "Hugo is a static site generator written in Go, designed for fast builds, with templating, multilingual support, taxonomies and built-in asset pipelines for CSS, images, JavaScript and Sass.",
+  "description": "Hugo is a static site generator written in Go. The README describes it as optimized for speed and flexible, with an advanced templating system and fast asset pipelines. A site is built from content files, templates and configuration into plain files that any web host can serve, and Hugo has an embedded development server that rebuilds as files change. The asset pipelines process CSS (including PostCSS), images, JavaScript and TypeScript bundling, Sass and Tailwind CSS. Hugo Modules let a project share content, assets, data, templates and configuration with other projects through Git repositories. The README lists typical uses: corporate and project sites, documentation, portfolios, landing pages, blogs and resumes. There are two editions, the standard one and a deploy edition that can upload a site directly to a Google Cloud Storage bucket, an AWS S3 bucket or an Azure Storage container. The project documentation includes a page on deploying to Netlify.",
+  "origin_history": "Wikipedia gives the first release as 2013-07-05 and the LICENSE file shows the Apache License 2.0. The README credits bep, spf13 and friends. The Go module proxy lists v0.171.0 (2026-11-30) as the latest version. Further history of the project was not verified.",
+  "core_concepts": [
+   {
+    "term": "Content and front matter",
+    "explanation": "Markdown (or other) files with metadata that become pages organized by directory."
+   },
+   {
+    "term": "Templates",
+    "explanation": "Go-template based layouts that render content into HTML."
+   },
+   {
+    "term": "Taxonomies",
+    "explanation": "Groupings such as tags and categories, with automatically generated listing pages."
+   },
+   {
+    "term": "Hugo Pipes (asset pipelines)",
+    "explanation": "Built-in processing for CSS, Sass, images and JavaScript bundling."
+   },
+   {
+    "term": "Hugo Modules",
+    "explanation": "A mechanism to share content, themes and configuration through Git repositories."
+   }
+  ],
+  "architecture": "Hugo is a single Go binary. It reads a project directory with content, layouts, assets, data and a hugo.toml (or equivalent) configuration file, builds an in-memory representation of the site, applies templates and pipelines, and writes static files to the publish directory. The development server is built into the same binary. The README lists Git and Go as prerequisites for building Hugo from source, not for using the released binary.",
+  "how_it_works": "hugo new site creates the project skeleton, content is added with hugo new, and hugo server runs a development server that rebuilds and reloads on change. Running hugo builds the site: it reads configuration, loads content and templates, runs the asset pipelines, and writes pages to the public directory. Because the output is static, deployment is copying files to a host, pushing to a Git provider that builds them, or using the deploy edition to publish to a cloud bucket.",
+  "applications": [
+   "Documentation sites and blogs",
+   "Multilingual corporate or project sites",
+   "Portfolios and landing pages",
+   "Sites built and deployed by Git-driven services such as Netlify"
+  ],
+  "advantages": [
+   "Single binary with no runtime dependencies on the host",
+   "Built-in asset pipelines including Sass, Tailwind CSS and JavaScript bundling",
+   "Embedded development server",
+   "Multilingual and taxonomy support built in"
+  ],
+  "limitations": [
+   "Go templates have their own syntax that takes time to learn",
+   "Some features (for example certain image and Sass processing) are available only in the extended build of the binary, a point not verified here",
+   "Static output has no server-side logic; dynamic features need external services",
+   "Frequent pre-1.0 version numbers (v0.171.0) mean that changes between releases can break themes"
+  ],
+  "ecosystem": "Themes are shared through the documentation site and Hugo Modules, and the README links documentation, a forum and a Mastodon account. Deployment guides cover Netlify and the deploy edition covers cloud storage. Third-party tools such as Tailwind CSS and Sass are called out as supported in the asset pipelines.",
+  "alternatives": [
+   "jekyll"
+  ],
+  "example_code": {
+   "language": "go-html-template",
+   "caption": "A Hugo template fragment that lists pages of a section.",
+   "code": "<ul>\n  {{ range .Pages }}\n    <li><a href=\"{{ .RelPermalink }}\">{{ .Title }}</a></li>\n  {{ end }}\n</ul>"
+  },
+  "configuration_example": {
+   "file": "terminal",
+   "language": "sh",
+   "caption": "Create a site and run the development server (quick start).",
+   "code": "hugo new site quickstart\ncd quickstart\nhugo server"
+  },
+  "learning_resources": [
+   {
+    "title": "Hugo documentation",
+    "url": "https://gohugo.io/documentation/"
+   },
+   {
+    "title": "Quick start",
+    "url": "https://gohugo.io/getting-started/quick-start/"
+   },
+   {
+    "title": "Host on Netlify",
+    "url": "https://gohugo.io/host-and-deploy/host-on-netlify/"
+   },
+   {
+    "title": "Hugo README",
+    "url": "https://raw.githubusercontent.com/gohugoio/hugo/master/README.md"
+   }
+  ],
+  "meta": {
+   "first_release": "2013-07-05",
+   "maintenance_status": "active",
+   "license": "Apache-2.0",
+   "primary_language": "Go",
+   "official_url": "https://gohugo.io",
+   "documentation_url": "https://gohugo.io/documentation/",
+   "repository_url": "https://github.com/gohugoio/hugo",
+   "deployment_models": [
+    "static output served by any web host",
+    "Git-driven build service",
+    "cloud storage via the deploy edition"
+   ]
+  },
+  "versions": [
+   {
+    "version": "0.171.0",
+    "released": "2026-11-30",
+    "note": "Latest tag on the Go module proxy (github.com/gohugoio/hugo)."
+   }
+  ],
+  "sources": [
+   {
+    "title": "Hugo README",
+    "url": "https://raw.githubusercontent.com/gohugoio/hugo/master/README.md",
+    "kind": "repository",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Hugo quick start",
+    "url": "https://gohugo.io/getting-started/quick-start/",
+    "kind": "official",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Host on Netlify",
+    "url": "https://gohugo.io/host-and-deploy/host-on-netlify/",
+    "kind": "official",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Hugo (Wikipedia)",
+    "url": "https://en.wikipedia.org/wiki/Hugo_(software)",
+    "kind": "wikipedia",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Go module proxy: hugo latest",
+    "url": "https://proxy.golang.org/github.com/gohugoio/hugo/@latest",
+    "kind": "other",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Hugo LICENSE",
+    "url": "https://raw.githubusercontent.com/gohugoio/hugo/master/LICENSE",
+    "kind": "repository",
+    "accessed": "2026-12-02"
+   }
+  ],
+  "uncertain": [
+   "The standard versus extended edition distinction and which asset features need it was not verified (the README lists standard and deploy editions only).",
+   "The template example was written from general knowledge and not run."
+  ],
+  "as_of": "2026-12-02"
+ },
+ {
+  "slug": "netlify",
+  "name": "Netlify",
+  "category": "infrastructure",
+  "subcategory": "web hosting and deployment platform",
+  "summary": "Netlify is a commercial platform that builds sites from Git repositories and hosts them with serverless functions, edge functions, redirects, previews and other primitives.",
+  "description": "Netlify is a hosted platform for building and deploying web projects. Its documentation lists primitives such as serverless, background and scheduled functions, edge functions, a long-lived Node.js server, blob storage, a database, an image CDN and an AI gateway, along with build and deploy features such as deploy previews and monitoring. Configuration can be set in the web UI or in a netlify.toml file in the repository, which describes how Netlify builds and deploys the site including redirects, headers and context-specific settings; settings in the file override the UI. Wikipedia describes it as a cloud computing company offering a development platform for web applications and dynamic websites whose source files are stored in Git and generated into static web content. Static site generators such as Hugo have documentation for deploying to it, and Netlify Functions are written as TypeScript or JavaScript handlers that receive a web-platform Request and return a Response.",
+  "origin_history": "Wikipedia states that Netlify, Inc. was incorporated in California on 2014-01-27 (formerly MakerLoop) and founded by Danish entrepreneur Mathias Biilmann, who was running the content-management startup Webpop in San Francisco. Wikipedia also reports later acquisitions and a launch on AWS Marketplace. The company details above rely on Wikipedia as a secondary source and were not checked against a primary company page.",
+  "core_concepts": [
+   {
+    "term": "Git-based deploy",
+    "explanation": "Builds are triggered from a connected Git repository and the result is deployed as a site."
+   },
+   {
+    "term": "netlify.toml",
+    "explanation": "A file in the repository that configures build commands, publish directory, redirects, headers and context-specific settings."
+   },
+   {
+    "term": "Deploy context and preview",
+    "explanation": "Production and per-branch or per-pull-request builds with their own settings."
+   },
+   {
+    "term": "Netlify Functions",
+    "explanation": "Serverless functions in netlify/functions that handle a Request and return a Response."
+   },
+   {
+    "term": "Edge Functions",
+    "explanation": "Functions that run at the network edge close to visitors."
+   }
+  ],
+  "architecture": "Netlify is a hosted service, not software you install. A build service clones the connected repository, runs the configured build command and publishes the output directory to its CDN. Functions and edge functions run on its infrastructure, and storage products (Blobs, Database) are offered alongside. A command line and the netlify.toml file let a project define configuration in code. Its internal architecture is not described in the documentation pages read here.",
+  "how_it_works": "A project is connected to a Git provider and a build command and publish directory are set in the UI or netlify.toml. Each push triggers a build, and the published result is served as a deploy; branches and pull requests can produce previews according to deploy-context settings. Redirects and headers from netlify.toml are applied after the build, and requests to function paths invoke the functions.",
+  "applications": [
+   "Hosting static sites produced by Hugo, Jekyll and JavaScript frameworks",
+   "Deploy previews for branches and pull requests",
+   "Serverless endpoints beside a static front end"
+  ],
+  "advantages": [
+   "Git-driven build and deploy workflow",
+   "Configuration can live in the repository as netlify.toml",
+   "Functions, edge functions and storage primitives on one platform",
+   "Documentation for many static site generators and frameworks"
+  ],
+  "limitations": [
+   "A proprietary hosted service, so the platform itself cannot be self-hosted or inspected",
+   "Lock-in risk for platform-specific functions and configuration (a general consideration)",
+   "Pricing, limits and uptime terms were not reviewed here",
+   "Documentation features and product names change frequently"
+  ],
+  "ecosystem": "The docs cover framework-specific guides, build plugins and extensions, environment variables and the CLI. Netlify Functions use the @netlify/functions module. Static generators such as Hugo publish deployment guides for Netlify.",
+  "alternatives": [
+   "vercel",
+   "cloudflare"
+  ],
+  "example_code": {
+   "language": "toml",
+   "caption": "Redirect rules in netlify.toml, in the format shown in the Netlify documentation.",
+   "code": "[[redirects]]\n  from = \"/old-path\"\n  to = \"/new-path\"\n  status = 301\n\n[[redirects]]\n  from = \"/news\"\n  to = \"/blog\"\n  status = 301"
+  },
+  "configuration_example": {
+   "file": "netlify.toml",
+   "language": "toml",
+   "caption": "Build command and publish directory (Netlify file-based configuration docs).",
+   "code": "[build]\n  command = \"npm run build\"\n  publish = \"dist\""
+  },
+  "learning_resources": [
+   {
+    "title": "Netlify documentation",
+    "url": "https://docs.netlify.com/"
+   },
+   {
+    "title": "File-based configuration",
+    "url": "https://docs.netlify.com/build/configure-builds/file-based-configuration/"
+   },
+   {
+    "title": "Get started with functions",
+    "url": "https://docs.netlify.com/build/functions/get-started/"
+   }
+  ],
+  "meta": {
+   "first_release": "2014",
+   "maintenance_status": "active",
+   "license": "Proprietary hosted service (terms not reviewed)",
+   "primary_language": null,
+   "official_url": "https://www.netlify.com",
+   "documentation_url": "https://docs.netlify.com/",
+   "repository_url": null,
+   "deployment_models": [
+    "hosted platform service"
+   ]
+  },
+  "versions": [],
+  "sources": [
+   {
+    "title": "Netlify documentation",
+    "url": "https://docs.netlify.com/",
+    "kind": "official",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Netlify file-based configuration",
+    "url": "https://docs.netlify.com/build/configure-builds/file-based-configuration/",
+    "kind": "official",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Netlify functions get started",
+    "url": "https://docs.netlify.com/build/functions/get-started/",
+    "kind": "official",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Netlify (Wikipedia)",
+    "url": "https://en.wikipedia.org/wiki/Netlify",
+    "kind": "wikipedia",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Hugo: host on Netlify",
+    "url": "https://gohugo.io/host-and-deploy/host-on-netlify/",
+    "kind": "official",
+    "accessed": "2026-12-02"
+   }
+  ],
+  "uncertain": [
+   "first_release 2014 is the incorporation date from Wikipedia, not a product launch date.",
+   "The licensing and terms of service were not reviewed; proprietary is inferred from it being a commercial hosted service.",
+   "Product list and pricing change often and were read once on 2026-12-02.",
+   "The maintenance status active is inferred from the live documentation, not from a release feed."
+  ],
+  "as_of": "2026-12-02"
+ },
+ {
+  "slug": "memcached",
+  "name": "Memcached",
+  "category": "databases",
+  "subcategory": "in-memory key-value cache",
+  "summary": "Memcached is a high-performance, multithreaded, event-based in-memory key-value cache intended to be used in distributed systems.",
+  "description": "Memcached is an in-memory key-value cache. The README describes it as a high-performance multithreaded event-based key/value cache store intended for use in a distributed system, and warns that it does non-blocking network I/O but not disk I/O: it should never go to disk, which is the whole point. Clients store and retrieve opaque data blocks identified by a key over a simple text protocol (with storage commands such as set, add and replace and retrieval commands such as get) described in the protocol document in the repository; each stored item has flags and an expiration time. The server does not coordinate with other servers: distribution happens in the client, which chooses which server holds a key, so a cache cluster is a set of independent memcached processes. It is written in C, depends on libevent, and supports optional TLS through OpenSSL.",
+  "origin_history": "Wikipedia states that Memcached was first developed by Brad Fitzpatrick for LiveJournal on 2003-05-22 and lists Dormando as a developer, and the license is the revised BSD license; the LICENSE file in the repository is a BSD license that names Danga Interactive. The repository README points to memcached.org for the about, tutorial and wiki pages. The latest release version was not verified in this session.",
+  "core_concepts": [
+   {
+    "term": "Key-value item",
+    "explanation": "Data stored under a key (a text key up to a length limit in the protocol document) with flags, expiration time and a byte block."
+   },
+   {
+    "term": "Expiration and eviction",
+    "explanation": "Items expire after their time and are evicted when memory is full; the cache is not durable."
+   },
+   {
+    "term": "Text protocol",
+    "explanation": "A line-based protocol (set, get, delete and others) usable with tools such as telnet."
+   },
+   {
+    "term": "Client-side distribution",
+    "explanation": "The client library hashes keys across a set of servers; the servers do not know about each other."
+   },
+   {
+    "term": "Compare and swap (cas)",
+    "explanation": "An optimistic concurrency command that updates an item only if it has not changed since it was read."
+   }
+  ],
+  "architecture": "Memcached is one multithreaded process per node that keeps all items in memory and listens on a TCP port (11211 in the README example). Threads use libevent for event-based network I/O. Optional features are build-time choices: TLS via OpenSSL, process restrictions via libseccomp, and an experimental proxy. There is no replication or clustering in the server; applications place data across nodes through the client.",
+  "how_it_works": "A client opens a TCP connection and sends a command line followed, for storage commands, by a data block. For set, the line is the command name, key, flags, expiration time and byte count; the server replies STORED on success. For get, the server answers with a VALUE line giving key, flags and length, then the data and finally END. Items live only in RAM and are removed on expiry, delete, or when memory is needed.",
+  "applications": [
+   "Caching database query results and rendered fragments",
+   "Storing session data that can be rebuilt",
+   "Offloading repeated computation in distributed web applications"
+  ],
+  "advantages": [
+   "Simple text protocol that is easy to debug",
+   "Multithreaded and event-based design for concurrency",
+   "No disk I/O by design",
+   "Open-source BSD licensed"
+  ],
+  "limitations": [
+   "No persistence: data is lost on restart and evicted under memory pressure",
+   "Server does not replicate or shard; clients must distribute keys and failover",
+   "Only opaque values with simple operations; no rich data types, unlike Redis",
+   "Security depends on network controls and optional TLS being enabled at build time"
+  ],
+  "ecosystem": "Client libraries exist for most languages and are community-developed; the project site memcached.org provides about, tutorial, wiki and timeout-troubleshooting pages, and a multi-platform build status page. It is often compared with Redis for caching (a conceptual comparison, not a relationship).",
+  "alternatives": [
+   "redis",
+   "valkey"
+  ],
+  "example_code": {
+   "language": "text",
+   "caption": "A telnet-style session on port 11211 using the text protocol (commands from the protocol document).",
+   "code": "set greeting 0 60 5\nhello\nSTORED\nget greeting\nVALUE greeting 0 5\nhello\nEND\ndelete greeting\nDELETED"
+  },
+  "configuration_example": {
+   "file": "terminal",
+   "language": "sh",
+   "caption": "Build from git with the steps in the README and test with telnet.",
+   "code": "./autogen.sh\n./configure\nmake\nmake test\n./memcached\ntelnet 127.0.0.1 11211"
+  },
+  "learning_resources": [
+   {
+    "title": "memcached.org",
+    "url": "https://memcached.org/"
+   },
+   {
+    "title": "Protocol document",
+    "url": "https://raw.githubusercontent.com/memcached/memcached/master/doc/protocol.txt"
+   },
+   {
+    "title": "Memcached README",
+    "url": "https://raw.githubusercontent.com/memcached/memcached/master/README.md"
+   }
+  ],
+  "meta": {
+   "first_release": "2003-05-22",
+   "maintenance_status": "unknown",
+   "license": "BSD-3-Clause (Revised BSD)",
+   "primary_language": "C",
+   "official_url": "https://memcached.org",
+   "documentation_url": "https://memcached.org/about",
+   "repository_url": "https://github.com/memcached/memcached",
+   "deployment_models": [
+    "standalone daemon on each cache node"
+   ]
+  },
+  "versions": [],
+  "sources": [
+   {
+    "title": "Memcached README",
+    "url": "https://raw.githubusercontent.com/memcached/memcached/master/README.md",
+    "kind": "repository",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Memcached protocol document",
+    "url": "https://raw.githubusercontent.com/memcached/memcached/master/doc/protocol.txt",
+    "kind": "repository",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Memcached LICENSE",
+    "url": "https://raw.githubusercontent.com/memcached/memcached/master/LICENSE",
+    "kind": "repository",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Memcached (Wikipedia)",
+    "url": "https://en.wikipedia.org/wiki/Memcached",
+    "kind": "wikipedia",
+    "accessed": "2026-12-02"
+   }
+  ],
+  "uncertain": [
+   "Latest release version, release date and current maintenance activity were not verified, so maintenance_status is unknown.",
+   "The license is described as BSD 3-clause from the LICENSE text (three conditions read) and Wikipedia; the SPDX id was not confirmed against the file header.",
+   "The \"get\" and \"set\" output in the example was compared to the protocol document but not run against a live server."
+  ],
+  "as_of": "2026-12-02"
+ },
+ {
+  "slug": "tokio",
+  "name": "Tokio",
+  "category": "backend",
+  "subcategory": "asynchronous runtime for Rust",
+  "summary": "Tokio is an event-driven, non-blocking I/O runtime for Rust with a multithreaded work-stealing scheduler, a reactor over the OS event queue and asynchronous TCP and UDP sockets.",
+  "description": "Tokio is a runtime for writing asynchronous applications in Rust. Rust's async/await syntax defines tasks but does not include an executor or I/O driver, and Tokio supplies them. The README describes its major components: a multithreaded work-stealing task scheduler, a reactor backed by the operating system's event queue (epoll, kqueue, IOCP and others), and asynchronous TCP and UDP sockets. Applications mark their entry point with the tokio::main attribute, spawn tasks with tokio::spawn, and use asynchronous versions of network and timing operations. The crate is feature-gated, so a program enables only what it needs, with a \"full\" feature turning everything on. Tokio is the runtime that many Rust libraries (the web framework Axum, database crates such as SQLx and the Deno runtime, according to Wikipedia) build on.",
+  "origin_history": "The tokio crate's first version on crates.io was published on 2016-07-01, and Wikipedia says the project began in August 2016 as a network application framework built on futures, developed by Carl Lerche. Wikipedia gives the 1.0 release as 2020-12-23 and notes that Rust gained async/await in version 1.39 (November 2019). The license is MIT per crates.io and the README, and the latest registry version is 1.54.1.",
+  "core_concepts": [
+   {
+    "term": "Runtime",
+    "explanation": "The combination of scheduler, I/O driver and timer that executes async tasks."
+   },
+   {
+    "term": "Task",
+    "explanation": "A lightweight unit of asynchronous work spawned with tokio::spawn and scheduled across worker threads."
+   },
+   {
+    "term": "Reactor",
+    "explanation": "The component that waits on the operating system event queue and wakes tasks when I/O is ready."
+   },
+   {
+    "term": "Async I/O types",
+    "explanation": "Asynchronous TCP and UDP sockets and read/write traits such as AsyncReadExt."
+   },
+   {
+    "term": "Feature flags",
+    "explanation": "Cargo features that select which parts of Tokio are compiled, such as net, time or full."
+   }
+  ],
+  "architecture": "A Tokio runtime consists of a scheduler (single-threaded or multithreaded with work stealing), an I/O driver built on the platform's readiness mechanism, and a timer. The tokio crate exposes these along with modules for networking, filesystem operations, synchronization primitives, time and process handling, each behind Cargo features. Applications usually start a multithreaded runtime from the tokio::main attribute macro.",
+  "how_it_works": "An async function compiles to a state machine that yields when it would block. The runtime polls spawned tasks on worker threads; when a task waits for a socket, it registers interest with the reactor and returns. The reactor blocks on the OS event queue, and when the socket is ready it wakes the task, which is polled again. The multithreaded scheduler moves tasks between workers by work stealing to balance load.",
+  "applications": [
+   "Network servers and clients in Rust",
+   "Asynchronous database drivers and web frameworks that use it as their runtime",
+   "Services that need many concurrent connections with few threads"
+  ],
+  "advantages": [
+   "Complete runtime: scheduler, I/O and timers",
+   "Uses the operating system's native event queue on each platform",
+   "Feature flags limit compiled code",
+   "The runtime that a large share of the Rust async ecosystem targets"
+  ],
+  "limitations": [
+   "Async Rust has a learning curve (lifetimes, pinning, Send bounds)",
+   "Blocking operations on runtime threads stall other tasks and must be moved to dedicated blocking threads",
+   "Libraries are often tied to a runtime, so mixing Tokio with another runtime needs care",
+   "Compile times and binary size grow with enabled features"
+  ],
+  "ecosystem": "The README links Tokio's tutorial, API documentation and examples, including a mini-redis example. Wikipedia reports that Deno uses Tokio and that Discord and AWS Lambda development teams use it. SQLx documents Tokio as one of its supported runtimes.",
+  "alternatives": [],
+  "example_code": {
+   "language": "rust",
+   "caption": "A TCP echo server (README example, shortened).",
+   "code": "use tokio::io::{AsyncReadExt, AsyncWriteExt};\nuse tokio::net::TcpListener;\n\n#[tokio::main]\nasync fn main() -> Result<(), Box<dyn std::error::Error>> {\n    let listener = TcpListener::bind(\"127.0.0.1:8080\").await?;\n    loop {\n        let (mut socket, _) = listener.accept().await?;\n        tokio::spawn(async move {\n            let mut buf = [0; 1024];\n            while let Ok(n) = socket.read(&mut buf).await {\n                if n == 0 || socket.write_all(&buf[..n]).await.is_err() { return; }\n            }\n        });\n    }\n}"
+  },
+  "configuration_example": {
+   "file": "Cargo.toml",
+   "language": "toml",
+   "caption": "Enable all Tokio features (README).",
+   "code": "[dependencies]\ntokio = { version = \"1.54.1\", features = [\"full\"] }"
+  },
+  "learning_resources": [
+   {
+    "title": "Tokio website",
+    "url": "https://tokio.rs"
+   },
+   {
+    "title": "Tokio tutorial",
+    "url": "https://tokio.rs/tokio/tutorial"
+   },
+   {
+    "title": "API documentation",
+    "url": "https://docs.rs/tokio/latest/tokio"
+   },
+   {
+    "title": "Tokio README",
+    "url": "https://raw.githubusercontent.com/tokio-rs/tokio/master/README.md"
+   }
+  ],
+  "meta": {
+   "first_release": "2016-07-01",
+   "maintenance_status": "active",
+   "license": "MIT",
+   "primary_language": "Rust",
+   "official_url": "https://tokio.rs",
+   "documentation_url": "https://tokio.rs/tokio/tutorial",
+   "repository_url": "https://github.com/tokio-rs/tokio",
+   "deployment_models": [
+    "library compiled into a Rust application"
+   ]
+  },
+  "versions": [
+   {
+    "version": "1.54.1",
+    "released": "2026-10-21",
+    "note": "Latest version on crates.io."
+   }
+  ],
+  "sources": [
+   {
+    "title": "Tokio README",
+    "url": "https://raw.githubusercontent.com/tokio-rs/tokio/master/README.md",
+    "kind": "repository",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "tokio on crates.io",
+    "url": "https://crates.io/api/v1/crates/tokio",
+    "kind": "other",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Tokio (Wikipedia)",
+    "url": "https://en.wikipedia.org/wiki/Tokio_(software)",
+    "kind": "wikipedia",
+    "accessed": "2026-12-02"
+   }
+  ],
+  "uncertain": [
+   "The example was shortened from the README (the read loop condensed) and not compiled here.",
+   "The adoption claims (Deno, Discord, AWS Lambda) come from Wikipedia only."
+  ],
+  "as_of": "2026-12-02"
+ },
+ {
+  "slug": "sqlx",
+  "name": "SQLx",
+  "category": "databases",
+  "subcategory": "async SQL toolkit for Rust",
+  "summary": "SQLx is an asynchronous, pure-Rust SQL crate with optional compile-time checked queries, supporting PostgreSQL, MySQL, MariaDB and SQLite without an ORM or DSL.",
+  "description": "SQLx is a Rust crate for talking to SQL databases. The README says it is async, pure Rust (except for the SQLite driver, which wraps the C library), and features compile-time checked queries without a domain-specific language, and it stresses that it is not an ORM: you write SQL. It supports PostgreSQL, MySQL, MariaDB and SQLite (a Microsoft SQL Server driver was removed before version 0.7 pending a rewrite). Queries can be unprepared (plain strings) or prepared and cached per connection through sqlx::query, and the query! macro checks the SQL syntactically and semantically at compile time by connecting to a database named in DATABASE_URL or by using saved offline data. It is runtime-agnostic: you choose a runtime feature (async-std or tokio) and a TLS backend (native-tls or rustls) when adding the dependency. It includes connection pooling, row streaming, transactions with savepoints, LISTEN/NOTIFY for PostgreSQL and a migration facility.",
+  "origin_history": "The sqlx crate's first version on crates.io was published on 2019-06-06. The README credits the LaunchBadge team, and the crate is licensed MIT OR Apache-2.0 per crates.io. The current registry version is 0.9.1 (2026-11-18), a pre-1.0 version, and the README mentions that MSSQL support was removed after 0.6 pending a rewrite.",
+  "core_concepts": [
+   {
+    "term": "query and query_as",
+    "explanation": "Functions that build prepared statements, bind parameters and fetch rows into tuples or structs."
+   },
+   {
+    "term": "query! macros",
+    "explanation": "Macros that check SQL and result types at compile time against a live or saved description of the database."
+   },
+   {
+    "term": "Pool",
+    "explanation": "sqlx::Pool, a built-in connection pool."
+   },
+   {
+    "term": "Runtime and TLS features",
+    "explanation": "Cargo features chosen when adding the dependency: runtime-tokio or runtime-async-std plus a TLS backend."
+   },
+   {
+    "term": "Migrations",
+    "explanation": "A migrate feature and macro for managing and embedding schema migrations."
+   }
+  ],
+  "architecture": "SQLx is a workspace of crates: the main sqlx crate re-exports database-specific drivers (postgres, mysql, sqlite) behind Cargo features, with shared core types for pooling, rows and encoding. The PostgreSQL and MySQL/MariaDB drivers are implemented in pure Rust, while the SQLite driver calls libsqlite3. A runtime feature selects the async executor and the TLS feature selects the TLS library. A command-line tool (sqlx-cli) supports migrations and the offline mode for query checking.",
+  "how_it_works": "Application code creates a pool, for example from PgPoolOptions, and runs queries with sqlx::query or query_as, which prepare a statement (cached per connection), bind parameters, execute it asynchronously over the driver and decode rows. When the query! macros are used, the compiler runs the macro, which connects to the database named by DATABASE_URL (or reads saved metadata in offline mode) to validate the SQL and derive the result types, so errors appear at compile time.",
+  "applications": [
+   "Database access in Rust web services (for example with Axum or Actix)",
+   "Applications that prefer writing SQL directly with type safety",
+   "Programs that must support more than one of PostgreSQL, MySQL and SQLite"
+  ],
+  "advantages": [
+   "Compile-time checked queries are optional",
+   "Built-in pooling, streaming and statement caching",
+   "Several databases and TLS backends from one API",
+   "Not tied to a single async runtime"
+  ],
+  "limitations": [
+   "Not an ORM: relations and object mapping are your responsibility",
+   "Compile-time checks need a reachable database or prepared offline data at build time",
+   "Pre-1.0 versions (0.9.x) can change APIs",
+   "The SQLite driver uses unsafe code and the C library, unlike the other drivers"
+  ],
+  "ecosystem": "SQLx is used with Tokio, async-std and Actix runtimes and with rustls or native-tls. The sqlx-cli tool and migrate feature support schema management; serialization crates such as Serde are common companions for web payloads (a community convention).",
+  "alternatives": [],
+  "example_code": {
+   "language": "rust",
+   "caption": "README quick start: create a PostgreSQL pool and run a parameterized query.",
+   "code": "use sqlx::postgres::PgPoolOptions;\n\n#[tokio::main]\nasync fn main() -> Result<(), sqlx::Error> {\n    let pool = PgPoolOptions::new()\n        .max_connections(5)\n        .connect(\"postgres://postgres:password@localhost/test\").await?;\n\n    let row: (i64,) = sqlx::query_as(\"SELECT $1\")\n        .bind(150_i64)\n        .fetch_one(&pool).await?;\n\n    assert_eq!(row.0, 150);\n    Ok(())\n}"
+  },
+  "configuration_example": {
+   "file": "Cargo.toml",
+   "language": "toml",
+   "caption": "Choose a runtime, TLS backend and database driver (README Cargo features).",
+   "code": "[dependencies]\nsqlx = { version = \"0.9\", features = [\"runtime-tokio\", \"tls-rustls-ring-webpki\", \"postgres\"] }"
+  },
+  "learning_resources": [
+   {
+    "title": "SQLx README",
+    "url": "https://raw.githubusercontent.com/launchbadge/sqlx/main/README.md"
+   },
+   {
+    "title": "sqlx on crates.io",
+    "url": "https://crates.io/crates/sqlx"
+   },
+   {
+    "title": "API documentation",
+    "url": "https://docs.rs/sqlx"
+   }
+  ],
+  "meta": {
+   "first_release": "2019-06-06",
+   "maintenance_status": "active",
+   "license": "MIT OR Apache-2.0",
+   "primary_language": "Rust",
+   "official_url": "https://github.com/launchbadge/sqlx",
+   "documentation_url": "https://docs.rs/sqlx",
+   "repository_url": "https://github.com/launchbadge/sqlx",
+   "deployment_models": [
+    "library compiled into a Rust application"
+   ]
+  },
+  "versions": [
+   {
+    "version": "0.9.1",
+    "released": "2026-11-18",
+    "note": "Latest version on crates.io."
+   }
+  ],
+  "sources": [
+   {
+    "title": "SQLx README",
+    "url": "https://raw.githubusercontent.com/launchbadge/sqlx/main/README.md",
+    "kind": "repository",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "sqlx on crates.io",
+    "url": "https://crates.io/api/v1/crates/sqlx",
+    "kind": "other",
+    "accessed": "2026-12-02"
+   }
+  ],
+  "uncertain": [
+   "The official_url is the repository because no separate project site was fetched.",
+   "The docs.rs links were not fetched; they are the standard API documentation location for the crate."
+  ],
+  "as_of": "2026-12-02"
+ },
+ {
+  "slug": "serde",
+  "name": "Serde",
+  "category": "languages",
+  "subcategory": "Rust serialization framework",
+  "summary": "Serde is a framework for serializing and deserializing Rust data structures efficiently and generically, with derive macros and separate crates for each data format.",
+  "description": "Serde is the standard serialization framework for Rust. Its README describes it as a framework for serializing and deserializing Rust data structures efficiently and generically. The core crate defines two traits, Serialize and Deserialize, and a data model that sits between a Rust type and a data format. A struct opts in with #[derive(Serialize, Deserialize)], enabled by the derive feature, and each data format lives in its own crate (serde_json for JSON is the README example) that implements the Serializer and Deserializer side. The Serde site lists many formats including JSON, MessagePack, CBOR, YAML, TOML, Pickle, Avro and Bencode, so the same derived type can be written in any of them. Attributes on containers, variants and fields customize names, defaults and conversions, and the traits can be implemented by hand for custom behaviour.",
+  "origin_history": "The serde crate's first version on crates.io was published on 2014-12-05. The README and crates.io list the license as MIT OR Apache-2.0 and the current registry version is 1.0.229 (2026-07-18). The README notes minimum supported Rust versions for serde and serde_derive. The project's authorship and early design history were not verified.",
+  "core_concepts": [
+   {
+    "term": "Serialize and Deserialize traits",
+    "explanation": "Traits a type implements to be written to or read from any supported format."
+   },
+   {
+    "term": "Data model",
+    "explanation": "The abstract set of types (primitives, sequences, maps, structs, enums) that mediates between Rust types and formats."
+   },
+   {
+    "term": "Derive macros",
+    "explanation": "#[derive(Serialize, Deserialize)] generates trait implementations; it needs the derive feature."
+   },
+   {
+    "term": "Format crates",
+    "explanation": "Separate crates such as serde_json that implement a Serializer and Deserializer for one data format."
+   },
+   {
+    "term": "Attributes",
+    "explanation": "Annotations such as renaming and default values that customize generated code on containers, variants and fields."
+   }
+  ],
+  "architecture": "Serde separates the data structure from the data format through an intermediate data model. The serde crate holds the traits and the model; serde_derive provides the procedural macros that generate implementations at compile time; each format is an independent crate that implements the Serializer and Deserializer traits. Because the code is generated at compile time and monomorphized, there is no runtime reflection.",
+  "how_it_works": "When a type derives Serialize, the macro generates code that visits the type's fields and calls methods on a Serializer for each part. A format crate implements the Serializer to write those parts as JSON text, binary and so on. Deserialization runs in reverse: the format crate drives a Visitor that the derived Deserialize implementation provides, which builds the Rust value from the parsed input. The same derived implementation therefore works with every format that implements the traits.",
+  "applications": [
+   "Reading and writing JSON, TOML, YAML and binary formats in Rust applications",
+   "Web services that decode request bodies and encode responses",
+   "Configuration loading and data interchange between programs"
+  ],
+  "advantages": [
+   "One derive works across many formats",
+   "Generated at compile time, so no runtime reflection",
+   "Customization through attributes and manual implementations",
+   "Widely supported by other Rust libraries"
+  ],
+  "limitations": [
+   "Format support depends on separate crates of varying maintenance",
+   "Derive macros increase compile times (a general property of procedural macros)",
+   "Complex enum representations need careful attribute use",
+   "Not designed for schema evolution rules in the way schema-based systems such as Protocol Buffers are"
+  ],
+  "ecosystem": "The Serde site lists data formats including JSON, MessagePack, CBOR, YAML, TOML, Pickle, Avro and Bencode, plus guides on attributes, custom serialization and writing a data format. Many other crates (for example SQLx and web frameworks) expose Serde integration as an optional feature.",
+  "alternatives": [],
+  "example_code": {
+   "language": "rust",
+   "caption": "Derive the traits and round-trip a struct through JSON (README example).",
+   "code": "use serde::{Deserialize, Serialize};\n\n#[derive(Serialize, Deserialize, Debug)]\nstruct Point {\n    x: i32,\n    y: i32,\n}\n\nfn main() {\n    let point = Point { x: 1, y: 2 };\n    let serialized = serde_json::to_string(&point).unwrap();\n    println!(\"serialized = {}\", serialized);\n    let deserialized: Point = serde_json::from_str(&serialized).unwrap();\n    println!(\"deserialized = {:?}\", deserialized);\n}"
+  },
+  "configuration_example": {
+   "file": "Cargo.toml",
+   "language": "toml",
+   "caption": "Enable the derive feature and add a format crate (README).",
+   "code": "[dependencies]\nserde = { version = \"1.0\", features = [\"derive\"] }\nserde_json = \"1.0\""
+  },
+  "learning_resources": [
+   {
+    "title": "Serde website",
+    "url": "https://serde.rs/"
+   },
+   {
+    "title": "Using derive",
+    "url": "https://serde.rs/derive.html"
+   },
+   {
+    "title": "Serde README",
+    "url": "https://raw.githubusercontent.com/serde-rs/serde/master/README.md"
+   },
+   {
+    "title": "API documentation",
+    "url": "https://docs.rs/serde"
+   }
+  ],
+  "meta": {
+   "first_release": "2014-12-05",
+   "maintenance_status": "active",
+   "license": "MIT OR Apache-2.0",
+   "primary_language": "Rust",
+   "official_url": "https://serde.rs",
+   "documentation_url": "https://serde.rs/",
+   "repository_url": "https://github.com/serde-rs/serde",
+   "deployment_models": [
+    "library compiled into a Rust application"
+   ]
+  },
+  "versions": [
+   {
+    "version": "1.0.229",
+    "released": "2026-07-18",
+    "note": "Latest version on crates.io."
+   }
+  ],
+  "sources": [
+   {
+    "title": "Serde README",
+    "url": "https://raw.githubusercontent.com/serde-rs/serde/master/README.md",
+    "kind": "repository",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Serde website",
+    "url": "https://serde.rs/",
+    "kind": "official",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "serde on crates.io",
+    "url": "https://crates.io/api/v1/crates/serde",
+    "kind": "other",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Serde derive guide",
+    "url": "https://serde.rs/derive.html",
+    "kind": "official",
+    "accessed": "2026-12-02"
+   }
+  ],
+  "uncertain": [
+   "The latest crates.io release date (2026-07-18) is more than four months before this session, so the \"active\" status rests on that and on the project's stable 1.0 line, not on recent commits.",
+   "Early authorship and design history were not verified."
+  ],
+  "as_of": "2026-12-02"
+ }
+]

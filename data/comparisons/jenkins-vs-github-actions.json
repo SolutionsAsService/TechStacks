@@ -1,0 +1,163 @@
+{
+  "slug": "jenkins-vs-github-actions",
+  "title": "Jenkins vs GitHub Actions",
+  "items": [
+    "jenkins",
+    "github-actions"
+  ],
+  "summary": "Jenkins is a self-hosted, open source automation server extended by plugins; GitHub Actions is the CI/CD service built into GitHub and run on hosted or self-hosted runners. Both define pipelines as code.",
+  "as_of": "2026-12-02",
+  "rows": [
+    {
+      "criterion": "Purpose",
+      "values": {
+        "jenkins": "A self-contained open source automation server for building, testing and delivering or deploying software (Jenkins docs).",
+        "github-actions": "A CI/CD platform in GitHub for automating build, test and deployment, and for running workflows on other repository events (GitHub docs)."
+      }
+    },
+    {
+      "criterion": "Architecture",
+      "values": {
+        "jenkins": "A controller schedules jobs onto agents, which connect over local or cloud mechanisms; pipelines are written as a Jenkinsfile in Pipeline DSL syntax.",
+        "github-actions": "Workflows are YAML files in the repository that run jobs on runners, each job in a fresh virtual machine or in a container, with steps that run scripts or actions."
+      }
+    },
+    {
+      "criterion": "Language",
+      "values": {
+        "jenkins": "Written in Java; Pipeline is a Groovy-based DSL committed as a Jenkinsfile.",
+        "github-actions": "Workflows are YAML under .github/workflows; the service itself is proprietary and its implementation language is not documented there."
+      }
+    },
+    {
+      "criterion": "Performance considerations",
+      "values": {
+        "jenkins": "Depends on controller sizing, agent capacity and plugins; executor starvation is a documented concern. No benchmark is claimed.",
+        "github-actions": "Depends on runner type and queue time; hosted runners start as new VMs, and self-hosted runners give control over hardware. No benchmark is claimed."
+      }
+    },
+    {
+      "criterion": "Complexity",
+      "values": {
+        "jenkins": "You operate the controller, agents, upgrades and plugin set yourself, which gives control and adds maintenance.",
+        "github-actions": "No server to run for hosted runners; workflows live next to the code, but the platform ties pipelines to GitHub."
+      }
+    },
+    {
+      "criterion": "Ecosystem",
+      "values": {
+        "jenkins": "Over a thousand plugins are installable from the project's Update Center (Jenkins docs), integrating build tools, cloud providers and analysis tools.",
+        "github-actions": "Reusable actions can be used as steps in workflows; events, schedules and manual triggers start runs (GitHub docs)."
+      }
+    },
+    {
+      "criterion": "Deployment",
+      "values": {
+        "jenkins": "Installed from native packages, Docker, or run standalone with a Java runtime; all self-hosted.",
+        "github-actions": "Hosted Linux, Windows and macOS runners from GitHub, or self-hosted runners in your own data center or cloud."
+      }
+    },
+    {
+      "criterion": "Scalability",
+      "values": {
+        "jenkins": "Distributed builds across agents with labels and executors; scaling the controller and plugin set is the operator's job.",
+        "github-actions": "Jobs run in parallel on separate runners; hosted capacity is managed by GitHub and self-hosted fleets by you."
+      }
+    },
+    {
+      "criterion": "Maintenance",
+      "values": {
+        "jenkins": "Active; the technology record lists current and stable lines, and the project publishes security advisories for core and plugins.",
+        "github-actions": "Active, maintained by GitHub as part of its service; first released on 2019-11-13 per the technology record."
+      }
+    },
+    {
+      "criterion": "Licensing",
+      "values": {
+        "jenkins": "MIT (Jenkins LICENSE file).",
+        "github-actions": "Proprietary hosted service; the self-hosted runner component is separate and its licence was not checked."
+      }
+    },
+    {
+      "criterion": "Use cases",
+      "values": {
+        "jenkins": "Teams that need an on-premises or air-gapped CI server, custom agents, or integrations delivered through plugins.",
+        "github-actions": "Projects hosted on GitHub that want CI/CD configured alongside their repository without running a CI server."
+      }
+    }
+  ],
+  "choose": {
+    "jenkins": [
+      "You must run CI on your own infrastructure or in a restricted network",
+      "You need a specific plugin or custom agent setup",
+      "You want an MIT-licensed automation server independent of any code host"
+    ],
+    "github-actions": [
+      "Your code is already on GitHub and you want workflows beside it",
+      "You prefer no CI server to maintain and are happy with hosted runners",
+      "You want to reuse shared actions and trigger runs from repository events"
+    ]
+  },
+  "balance_note": "This comparison does not measure build speed or cost, and prices for GitHub Actions depend on plan and repository visibility. It does not cover GitLab CI or other systems, and the two can coexist, for example Jenkins calling GitHub or GitHub Actions deploying to a Jenkins-managed environment.",
+  "sources": [
+    {
+      "title": "Jenkins documentation",
+      "url": "https://www.jenkins.io/doc/",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Jenkins Pipeline",
+      "url": "https://www.jenkins.io/doc/book/pipeline/",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Jenkins plugins",
+      "url": "https://www.jenkins.io/doc/book/managing/plugins/",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Jenkins agents",
+      "url": "https://www.jenkins.io/doc/book/using/using-agents/",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Jenkins README",
+      "url": "https://raw.githubusercontent.com/jenkinsci/jenkins/master/README.md",
+      "kind": "repository",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Jenkins LICENSE file",
+      "url": "https://raw.githubusercontent.com/jenkinsci/jenkins/master/LICENSE.txt",
+      "kind": "repository",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Understanding GitHub Actions",
+      "url": "https://docs.github.com/en/actions/get-started/understand-github-actions",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "GitHub-hosted runners",
+      "url": "https://docs.github.com/en/actions/concepts/runners/github-hosted-runners",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Self-hosted runners",
+      "url": "https://docs.github.com/en/actions/concepts/runners/self-hosted-runners",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    }
+  ],
+  "uncertain": [
+    "Jenkins Pipeline being Groovy-based, and Jenkins being written in Java, come from the technology record rather than a fetched page.",
+    "The licence of the GitHub Actions runner software was not checked.",
+    "Current Jenkins and GitHub Actions pricing and limits were not verified."
+  ]
+}

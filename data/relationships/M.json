@@ -1,0 +1,830 @@
+[
+ {
+  "source": "trpc",
+  "target": "typescript",
+  "type": "BUILT_WITH",
+  "description": "tRPC is a TypeScript library whose client gets server types by inference; the docs describe it as designed for TypeScript monorepos.",
+  "requirement": "required",
+  "evidence": "https://trpc.io/docs/concepts",
+  "confidence": "documented"
+ },
+ {
+  "source": "trpc",
+  "target": "nextjs",
+  "type": "INTEGRATES_WITH",
+  "description": "tRPC ships a Next.js adapter, and its quickstart example builds a full-stack Next.js app, but it can be used without Next.js.",
+  "requirement": "common-combination",
+  "evidence": "https://raw.githubusercontent.com/trpc/trpc/main/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "trpc",
+  "target": "express",
+  "type": "INTEGRATES_WITH",
+  "description": "tRPC has an Express adapter that mounts a router as middleware; the README lists Express among its adapters.",
+  "requirement": "optional",
+  "evidence": "https://raw.githubusercontent.com/trpc/trpc/main/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "trpc",
+  "target": "fastify",
+  "type": "INTEGRATES_WITH",
+  "description": "tRPC has a Fastify adapter listed in the README, so a router can be served from a Fastify application.",
+  "requirement": "optional",
+  "evidence": "https://raw.githubusercontent.com/trpc/trpc/main/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "trpc",
+  "target": "zod",
+  "type": "INTEGRATES_WITH",
+  "description": "tRPC procedure inputs can be validated with Zod, which the validators page documents first among several supported validation libraries.",
+  "requirement": "common-combination",
+  "evidence": "https://trpc.io/docs/server/validators",
+  "confidence": "verified"
+ },
+ {
+  "source": "trpc",
+  "target": "prisma",
+  "type": "INTEGRATES_WITH",
+  "description": "The tRPC repository includes a next-prisma-starter example that pairs tRPC with Prisma and Next.js; the pairing is a convention, not a requirement.",
+  "requirement": "common-combination",
+  "evidence": "https://raw.githubusercontent.com/trpc/trpc/main/README.md",
+  "confidence": "documented"
+ },
+ {
+  "source": "trpc",
+  "target": "grpc",
+  "type": "ALTERNATIVE_TO",
+  "description": "Both model remote calls as typed procedures; tRPC relies on shared TypeScript types, while gRPC uses language-neutral definitions.",
+  "requirement": "conceptual",
+  "evidence": "https://trpc.io/docs/concepts",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "prisma",
+  "target": "typescript",
+  "type": "BUILT_WITH",
+  "description": "The Prisma repository README describes Prisma 8 as a TypeScript rewrite of Prisma ORM.",
+  "requirement": "required",
+  "evidence": "https://raw.githubusercontent.com/prisma/prisma/main/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "prisma",
+  "target": "nodejs",
+  "type": "RUNS_ON",
+  "description": "The Prisma 8 README lists Node.js 24 or newer as a prerequisite, and the npm package declares supported Node.js ranges.",
+  "requirement": "required",
+  "evidence": "https://raw.githubusercontent.com/prisma/prisma/main/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "prisma",
+  "target": "postgresql",
+  "type": "INTEGRATES_WITH",
+  "description": "The Prisma 8 scaffolder and quickstart wire the ORM to PostgreSQL as one of two named databases.",
+  "requirement": "common-combination",
+  "evidence": "https://raw.githubusercontent.com/prisma/prisma/main/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "prisma",
+  "target": "mongodb",
+  "type": "INTEGRATES_WITH",
+  "description": "The Prisma 8 README names MongoDB as the other database its scaffolder and quickstarts support.",
+  "requirement": "common-combination",
+  "evidence": "https://raw.githubusercontent.com/prisma/prisma/main/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "prisma",
+  "target": "nextjs",
+  "type": "INTEGRATES_WITH",
+  "description": "Next.js is one of the app templates offered by the Prisma 8 scaffolder, which wires the ORM into the generated project.",
+  "requirement": "common-combination",
+  "evidence": "https://raw.githubusercontent.com/prisma/prisma/main/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "prisma",
+  "target": "nestjs",
+  "type": "INTEGRATES_WITH",
+  "description": "NestJS is one of the app templates offered by the Prisma 8 scaffolder (npm create prisma).",
+  "requirement": "common-combination",
+  "evidence": "https://raw.githubusercontent.com/prisma/prisma/main/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "prisma",
+  "target": "drizzle-orm",
+  "type": "ALTERNATIVE_TO",
+  "description": "Both are TypeScript data-access libraries for relational databases, so a team may choose one or the other; they differ in model definition and API.",
+  "requirement": "conceptual",
+  "evidence": "https://www.prisma.io/docs/orm/overview/introduction/what-is-prisma",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "zod",
+  "target": "typescript",
+  "type": "BUILT_WITH",
+  "description": "Zod describes itself as TypeScript-first: schemas produce static TypeScript types by inference.",
+  "requirement": "required",
+  "evidence": "https://zod.dev/",
+  "confidence": "verified"
+ },
+ {
+  "source": "zod",
+  "target": "javascript",
+  "type": "COMPATIBLE_WITH",
+  "description": "The Zod documentation says it works with plain JavaScript as well as TypeScript, though the inferred types are TypeScript only.",
+  "requirement": "optional",
+  "evidence": "https://zod.dev/",
+  "confidence": "verified"
+ },
+ {
+  "source": "zod",
+  "target": "nodejs",
+  "type": "RUNS_ON",
+  "description": "The Zod feature list states it works in Node.js and all modern browsers.",
+  "requirement": "optional",
+  "evidence": "https://zod.dev/",
+  "confidence": "verified"
+ },
+ {
+  "source": "pinia",
+  "target": "vue",
+  "type": "DEPENDS_ON",
+  "description": "The pinia npm package declares vue ^3.5.11 as a peer dependency, and the README calls it the store for Vue.",
+  "requirement": "required",
+  "evidence": "https://registry.npmjs.org/pinia",
+  "confidence": "verified"
+ },
+ {
+  "source": "pinia",
+  "target": "nuxt",
+  "type": "INTEGRATES_WITH",
+  "description": "The Pinia README lists a Nuxt module and the documentation has a Nuxt SSR page, so Nuxt applications can use it.",
+  "requirement": "common-combination",
+  "evidence": "https://raw.githubusercontent.com/vuejs/pinia/v3/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "pinia",
+  "target": "typescript",
+  "type": "INTEGRATES_WITH",
+  "description": "Pinia documents proper TypeScript support and autocompletion; the package lists typescript as an optional peer dependency.",
+  "requirement": "optional",
+  "evidence": "https://pinia.vuejs.org/introduction.html",
+  "confidence": "documented"
+ },
+ {
+  "source": "sqlalchemy",
+  "target": "python",
+  "type": "BUILT_WITH",
+  "description": "SQLAlchemy is the Python SQL toolkit and object-relational mapper, distributed on PyPI and requiring Python 3.11 or newer in the current line.",
+  "requirement": "required",
+  "evidence": "https://pypi.org/pypi/sqlalchemy/json",
+  "confidence": "verified"
+ },
+ {
+  "source": "sqlalchemy",
+  "target": "postgresql",
+  "type": "INTEGRATES_WITH",
+  "description": "SQLAlchemy provides a PostgreSQL dialect; PyPI lists a postgresql extra that installs the psycopg driver.",
+  "requirement": "optional",
+  "evidence": "https://pypi.org/pypi/sqlalchemy/json",
+  "confidence": "verified"
+ },
+ {
+  "source": "sqlalchemy",
+  "target": "mysql",
+  "type": "INTEGRATES_WITH",
+  "description": "PyPI lists mysql, pymysql and mysql-connector extras so SQLAlchemy can connect to MySQL through a DBAPI driver.",
+  "requirement": "optional",
+  "evidence": "https://pypi.org/pypi/sqlalchemy/json",
+  "confidence": "verified"
+ },
+ {
+  "source": "sqlalchemy",
+  "target": "mariadb",
+  "type": "INTEGRATES_WITH",
+  "description": "PyPI lists a mariadb-connector extra, so SQLAlchemy can connect to MariaDB through the MariaDB connector.",
+  "requirement": "optional",
+  "evidence": "https://pypi.org/pypi/sqlalchemy/json",
+  "confidence": "verified"
+ },
+ {
+  "source": "sqlalchemy",
+  "target": "sqlite",
+  "type": "INTEGRATES_WITH",
+  "description": "The SQLAlchemy tutorial creates an engine for an in-memory SQLite database with the pysqlite driver, and PyPI lists an aiosqlite extra.",
+  "requirement": "optional",
+  "evidence": "https://docs.sqlalchemy.org/en/20/tutorial/engine.html",
+  "confidence": "verified"
+ },
+ {
+  "source": "sqlalchemy",
+  "target": "hibernate",
+  "type": "ALTERNATIVE_TO",
+  "description": "Both are object-relational mappers built on unit-of-work style session handling, one for Python and one for Java.",
+  "requirement": "conceptual",
+  "evidence": "https://raw.githubusercontent.com/sqlalchemy/sqlalchemy/main/README.rst",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "pydantic",
+  "target": "python",
+  "type": "BUILT_WITH",
+  "description": "Pydantic is a Python package that defines models from standard type hints; the current release requires Python 3.10 or newer.",
+  "requirement": "required",
+  "evidence": "https://pypi.org/pypi/pydantic/json",
+  "confidence": "verified"
+ },
+ {
+  "source": "pydantic",
+  "target": "fastapi",
+  "type": "INTEGRATES_WITH",
+  "description": "FastAPI lists pydantic as a dependency on PyPI and uses it for validating request and response data; Pydantic itself does not require FastAPI.",
+  "requirement": "common-combination",
+  "evidence": "https://pypi.org/pypi/fastapi/json",
+  "confidence": "verified"
+ },
+ {
+  "source": "pydantic",
+  "target": "zod",
+  "type": "ALTERNATIVE_TO",
+  "description": "Both validate untrusted data against schemas declared in code and derive types from them, in Python and TypeScript respectively.",
+  "requirement": "conceptual",
+  "evidence": "https://raw.githubusercontent.com/pydantic/pydantic/main/README.md",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "starlette",
+  "target": "python",
+  "type": "BUILT_WITH",
+  "description": "Starlette is a Python ASGI framework; the PyPI release requires Python 3.11 or newer.",
+  "requirement": "required",
+  "evidence": "https://pypi.org/pypi/starlette/json",
+  "confidence": "verified"
+ },
+ {
+  "source": "starlette",
+  "target": "uvicorn",
+  "type": "INTEGRATES_WITH",
+  "description": "The Starlette README says to install an ASGI server such as Uvicorn and shows running the app with uvicorn main:app.",
+  "requirement": "common-combination",
+  "evidence": "https://raw.githubusercontent.com/Kludex/starlette/main/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "starlette",
+  "target": "websocket",
+  "type": "IMPLEMENTS",
+  "description": "The README lists WebSocket support among Starlette's features, so applications can define WebSocket endpoints.",
+  "requirement": "optional",
+  "evidence": "https://raw.githubusercontent.com/Kludex/starlette/main/README.md",
+  "confidence": "documented"
+ },
+ {
+  "source": "starlette",
+  "target": "opentelemetry",
+  "type": "INTEGRATES_WITH",
+  "description": "The README lists opentelemetry-api as an optional dependency required for the OpenTelemetryMiddleware.",
+  "requirement": "optional",
+  "evidence": "https://raw.githubusercontent.com/Kludex/starlette/main/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "starlette",
+  "target": "flask",
+  "type": "ALTERNATIVE_TO",
+  "description": "Both are small Python web frameworks for building HTTP services; Starlette targets ASGI and async handlers.",
+  "requirement": "conceptual",
+  "evidence": "https://raw.githubusercontent.com/Kludex/starlette/main/README.md",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "alembic",
+  "target": "sqlalchemy",
+  "type": "DEPENDS_ON",
+  "description": "Alembic requires SQLAlchemy 2.0 or newer on PyPI and uses its schema inspection for autogeneration.",
+  "requirement": "required",
+  "evidence": "https://pypi.org/pypi/alembic/json",
+  "confidence": "verified"
+ },
+ {
+  "source": "alembic",
+  "target": "python",
+  "type": "BUILT_WITH",
+  "description": "Alembic is a Python package; migration scripts are Python modules, and the current release requires Python 3.10 or newer.",
+  "requirement": "required",
+  "evidence": "https://pypi.org/pypi/alembic/json",
+  "confidence": "verified"
+ },
+ {
+  "source": "alembic",
+  "target": "postgresql",
+  "type": "INTEGRATES_WITH",
+  "description": "The README names PostgreSQL (with Microsoft SQL Server) as a database where transactional DDL lets migrations run in a transaction.",
+  "requirement": "common-combination",
+  "evidence": "https://raw.githubusercontent.com/sqlalchemy/alembic/main/README.rst",
+  "confidence": "verified"
+ },
+ {
+  "source": "quarkus",
+  "target": "java",
+  "type": "BUILT_WITH",
+  "description": "Quarkus is a framework for writing Java applications, according to its README.",
+  "requirement": "required",
+  "evidence": "https://raw.githubusercontent.com/quarkusio/quarkus/main/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "quarkus",
+  "target": "hibernate",
+  "type": "INTEGRATES_WITH",
+  "description": "The README lists Hibernate ORM and JPA among the standards-based libraries Quarkus builds on, and Hibernate documents Quarkus as a container that bootstraps it.",
+  "requirement": "common-combination",
+  "evidence": "https://raw.githubusercontent.com/quarkusio/quarkus/main/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "quarkus",
+  "target": "graalvm",
+  "type": "INTEGRATES_WITH",
+  "description": "The Quarkus native executable guide uses GraalVM to build native executables and covers choosing a GraalVM distribution; native mode is optional.",
+  "requirement": "optional",
+  "evidence": "https://quarkus.io/guides/building-native-image",
+  "confidence": "verified"
+ },
+ {
+  "source": "quarkus",
+  "target": "kubernetes",
+  "type": "INTEGRATES_WITH",
+  "description": "The README and about page describe Quarkus as Kubernetes-native and container-first, designed for 12-factor deployment on Kubernetes.",
+  "requirement": "common-combination",
+  "evidence": "https://quarkus.io/about/",
+  "confidence": "documented"
+ },
+ {
+  "source": "quarkus",
+  "target": "spring-boot",
+  "type": "ALTERNATIVE_TO",
+  "description": "The Quarkus site has a \"using Spring\" section with a migration guide, positioning Quarkus as an alternative to Spring for Java services.",
+  "requirement": "conceptual",
+  "evidence": "https://quarkus.io/about/",
+  "confidence": "common-practice"
+ },
+ {
+  "source": "micronaut",
+  "target": "java",
+  "type": "BUILT_WITH",
+  "description": "Micronaut is a JVM framework primarily for Java; Wikipedia lists Java as its implementation language.",
+  "requirement": "required",
+  "evidence": "https://en.wikipedia.org/w/index.php?title=Micronaut_(framework)",
+  "confidence": "documented"
+ },
+ {
+  "source": "micronaut",
+  "target": "kotlin",
+  "type": "INTEGRATES_WITH",
+  "description": "The README says the framework supports applications written in Java, Kotlin and Groovy.",
+  "requirement": "optional",
+  "evidence": "https://raw.githubusercontent.com/micronaut-projects/micronaut-core/5.2.x/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "micronaut",
+  "target": "spring-boot",
+  "type": "INSPIRED_BY",
+  "description": "The README says Micronaut takes inspiration from lessons learned building applications with Spring, Spring Boot and Grails.",
+  "requirement": "historical",
+  "evidence": "https://raw.githubusercontent.com/micronaut-projects/micronaut-core/5.2.x/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "micronaut",
+  "target": "spring-boot",
+  "type": "ALTERNATIVE_TO",
+  "description": "The README positions Micronaut as avoiding the downsides of Spring and Spring Boot, such as slow startup and heavy reflection.",
+  "requirement": "conceptual",
+  "evidence": "https://raw.githubusercontent.com/micronaut-projects/micronaut-core/5.2.x/README.md",
+  "confidence": "documented"
+ },
+ {
+  "source": "micronaut",
+  "target": "graalvm",
+  "type": "INTEGRATES_WITH",
+  "description": "The Micronaut reference guide has a section on running microservices as GraalVM native images; native builds are optional.",
+  "requirement": "optional",
+  "evidence": "https://micronaut-projects.github.io/micronaut-core/latest/guide/",
+  "confidence": "verified"
+ },
+ {
+  "source": "graalvm",
+  "target": "java",
+  "type": "INTEGRATES_WITH",
+  "description": "The README says GraalVM can be used just like any other Java Development Kit and compiles Java applications ahead of time.",
+  "requirement": "common-combination",
+  "evidence": "https://raw.githubusercontent.com/oracle/graal/master/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "graalvm",
+  "target": "javascript",
+  "type": "INTEGRATES_WITH",
+  "description": "The README lists GraalJS, an implementation of JavaScript and Node.js, among GraalVM's related repositories.",
+  "requirement": "optional",
+  "evidence": "https://raw.githubusercontent.com/oracle/graal/master/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "graalvm",
+  "target": "python",
+  "type": "INTEGRATES_WITH",
+  "description": "The README lists GraalPy, an implementation of the Python language, among GraalVM's related repositories.",
+  "requirement": "optional",
+  "evidence": "https://raw.githubusercontent.com/oracle/graal/master/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "graalvm",
+  "target": "webassembly",
+  "type": "INTEGRATES_WITH",
+  "description": "The README's repository table lists GraalWasm, a WebAssembly implementation, as a component of GraalVM.",
+  "requirement": "optional",
+  "evidence": "https://raw.githubusercontent.com/oracle/graal/master/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "hibernate",
+  "target": "java",
+  "type": "BUILT_WITH",
+  "description": "The README presents Hibernate ORM as an object/relational mapping solution for Java and an implementation of Jakarta Persistence.",
+  "requirement": "required",
+  "evidence": "https://raw.githubusercontent.com/hibernate/hibernate-orm/main/README.adoc",
+  "confidence": "verified"
+ },
+ {
+  "source": "hibernate",
+  "target": "postgresql",
+  "type": "INTEGRATES_WITH",
+  "description": "The configuration guide lists the PostgreSQL JDBC driver for PostgreSQL (and CockroachDB) databases.",
+  "requirement": "optional",
+  "evidence": "https://raw.githubusercontent.com/hibernate/hibernate-orm/main/documentation/src/main/asciidoc/introduction/Configuration.adoc",
+  "confidence": "verified"
+ },
+ {
+  "source": "hibernate",
+  "target": "mysql",
+  "type": "INTEGRATES_WITH",
+  "description": "The configuration guide lists the MySQL Connector/J driver for MySQL (and TiDB) databases.",
+  "requirement": "optional",
+  "evidence": "https://raw.githubusercontent.com/hibernate/hibernate-orm/main/documentation/src/main/asciidoc/introduction/Configuration.adoc",
+  "confidence": "verified"
+ },
+ {
+  "source": "hibernate",
+  "target": "mongodb",
+  "type": "INTEGRATES_WITH",
+  "description": "The configuration guide lists a separate MongoDB dialect, with the MongoDB JDBC driver bundled with that dialect.",
+  "requirement": "optional",
+  "evidence": "https://raw.githubusercontent.com/hibernate/hibernate-orm/main/documentation/src/main/asciidoc/introduction/Configuration.adoc",
+  "confidence": "verified"
+ },
+ {
+  "source": "hibernate",
+  "target": "cockroachdb",
+  "type": "INTEGRATES_WITH",
+  "description": "The configuration guide groups CockroachDB with PostgreSQL under the PostgreSQL JDBC driver.",
+  "requirement": "optional",
+  "evidence": "https://raw.githubusercontent.com/hibernate/hibernate-orm/main/documentation/src/main/asciidoc/introduction/Configuration.adoc",
+  "confidence": "verified"
+ },
+ {
+  "source": "wordpress",
+  "target": "php",
+  "type": "BUILT_WITH",
+  "description": "WordPress is written in PHP, and its readme lists PHP 7.4 or greater as a system requirement.",
+  "requirement": "required",
+  "evidence": "https://raw.githubusercontent.com/WordPress/WordPress/master/readme.html",
+  "confidence": "verified"
+ },
+ {
+  "source": "wordpress",
+  "target": "mysql",
+  "type": "DEPENDS_ON",
+  "description": "The readme lists MySQL 5.5.5 or greater as a requirement (MariaDB is recommended as an alternative), and the version-check API reports the same minimum.",
+  "requirement": "required",
+  "evidence": "https://raw.githubusercontent.com/WordPress/WordPress/master/readme.html",
+  "confidence": "verified"
+ },
+ {
+  "source": "wordpress",
+  "target": "mariadb",
+  "type": "DEPENDS_ON",
+  "description": "The readme recommends MySQL 8.4 or greater or MariaDB 10.11 or greater, so MariaDB is an accepted database for WordPress.",
+  "requirement": "optional",
+  "evidence": "https://raw.githubusercontent.com/WordPress/WordPress/master/readme.html",
+  "confidence": "verified"
+ },
+ {
+  "source": "wordpress",
+  "target": "apache-http-server",
+  "type": "INTEGRATES_WITH",
+  "description": "The readme recommends the mod_rewrite Apache module for WordPress permalinks; other web servers are also used.",
+  "requirement": "common-combination",
+  "evidence": "https://raw.githubusercontent.com/WordPress/WordPress/master/readme.html",
+  "confidence": "documented"
+ },
+ {
+  "source": "jekyll",
+  "target": "ruby",
+  "type": "BUILT_WITH",
+  "description": "Jekyll is distributed as a Ruby gem on RubyGems and is installed with Ruby tooling.",
+  "requirement": "required",
+  "evidence": "https://rubygems.org/api/v1/gems/jekyll.json",
+  "confidence": "verified"
+ },
+ {
+  "source": "jekyll",
+  "target": "github",
+  "type": "INTEGRATES_WITH",
+  "description": "The README says Jekyll is the engine behind GitHub Pages, so sites can be hosted straight from a GitHub repository.",
+  "requirement": "common-combination",
+  "evidence": "https://raw.githubusercontent.com/jekyll/jekyll/master/README.markdown",
+  "confidence": "verified"
+ },
+ {
+  "source": "jekyll",
+  "target": "nginx",
+  "type": "INTEGRATES_WITH",
+  "description": "The README says the generated static site is ready to be served by Apache, Nginx or another web server.",
+  "requirement": "common-combination",
+  "evidence": "https://raw.githubusercontent.com/jekyll/jekyll/master/README.markdown",
+  "confidence": "verified"
+ },
+ {
+  "source": "jekyll",
+  "target": "apache-http-server",
+  "type": "INTEGRATES_WITH",
+  "description": "The README names Apache as one of the web servers that can serve a generated Jekyll site.",
+  "requirement": "common-combination",
+  "evidence": "https://raw.githubusercontent.com/jekyll/jekyll/master/README.markdown",
+  "confidence": "verified"
+ },
+ {
+  "source": "jekyll",
+  "target": "hugo",
+  "type": "ALTERNATIVE_TO",
+  "description": "Both are file-based static site generators that render content and templates to static files, written in Ruby and Go respectively.",
+  "requirement": "conceptual",
+  "evidence": "https://raw.githubusercontent.com/jekyll/jekyll/master/README.markdown",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "hugo",
+  "target": "go",
+  "type": "BUILT_WITH",
+  "description": "The README describes Hugo as a static site generator written in Go.",
+  "requirement": "required",
+  "evidence": "https://raw.githubusercontent.com/gohugoio/hugo/master/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "hugo",
+  "target": "sass",
+  "type": "INTEGRATES_WITH",
+  "description": "The README lists Sass processing among Hugo's asset pipelines: transpile Sass to CSS, bundle, minify and more.",
+  "requirement": "optional",
+  "evidence": "https://raw.githubusercontent.com/gohugoio/hugo/master/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "hugo",
+  "target": "tailwindcss",
+  "type": "INTEGRATES_WITH",
+  "description": "The README lists Tailwind CSS processing among Hugo's asset pipelines.",
+  "requirement": "optional",
+  "evidence": "https://raw.githubusercontent.com/gohugoio/hugo/master/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "hugo",
+  "target": "netlify",
+  "type": "DEPLOYS_TO",
+  "description": "The Hugo documentation has a page on deploying a Hugo site to Netlify, one of several host options.",
+  "requirement": "optional",
+  "evidence": "https://gohugo.io/host-and-deploy/host-on-netlify/",
+  "confidence": "verified"
+ },
+ {
+  "source": "hugo",
+  "target": "git",
+  "type": "INTEGRATES_WITH",
+  "description": "The README describes pushing changes to a Git provider for automated builds and deployment, and Hugo Modules share content through Git repositories.",
+  "requirement": "common-combination",
+  "evidence": "https://raw.githubusercontent.com/gohugoio/hugo/master/README.md",
+  "confidence": "documented"
+ },
+ {
+  "source": "netlify",
+  "target": "git",
+  "type": "INTEGRATES_WITH",
+  "description": "Netlify builds sites from source files kept in Git and its documentation has a Git workflows section.",
+  "requirement": "common-combination",
+  "evidence": "https://en.wikipedia.org/wiki/Netlify",
+  "confidence": "documented"
+ },
+ {
+  "source": "netlify",
+  "target": "nodejs",
+  "type": "INTEGRATES_WITH",
+  "description": "Netlify documents a server product that runs a long-lived Node.js backend, and Netlify Functions are JavaScript or TypeScript handlers.",
+  "requirement": "optional",
+  "evidence": "https://docs.netlify.com/",
+  "confidence": "documented"
+ },
+ {
+  "source": "netlify",
+  "target": "typescript",
+  "type": "INTEGRATES_WITH",
+  "description": "The Netlify Functions get-started guide creates functions as TypeScript files (.mts) using the @netlify/functions types.",
+  "requirement": "optional",
+  "evidence": "https://docs.netlify.com/build/functions/get-started/",
+  "confidence": "verified"
+ },
+ {
+  "source": "netlify",
+  "target": "vercel",
+  "type": "ALTERNATIVE_TO",
+  "description": "Both are hosted platforms that build web projects from Git and run serverless functions; trade press has discussed them together.",
+  "requirement": "conceptual",
+  "evidence": "https://en.wikipedia.org/wiki/Netlify",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "memcached",
+  "target": "c",
+  "type": "BUILT_WITH",
+  "description": "Memcached is written in C and built with autotools and libevent, per its README build steps and Wikipedia.",
+  "requirement": "required",
+  "evidence": "https://en.wikipedia.org/wiki/Memcached",
+  "confidence": "documented"
+ },
+ {
+  "source": "memcached",
+  "target": "tls",
+  "type": "INTEGRATES_WITH",
+  "description": "The README says OpenSSL is optional and enables TLS support when memcached is configured with --enable-tls.",
+  "requirement": "optional",
+  "evidence": "https://raw.githubusercontent.com/memcached/memcached/master/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "memcached",
+  "target": "tcp",
+  "type": "COMMUNICATES_WITH",
+  "description": "Memcached serves its text protocol over TCP; the README tests it by telnet to port 11211.",
+  "requirement": "required",
+  "evidence": "https://raw.githubusercontent.com/memcached/memcached/master/doc/protocol.txt",
+  "confidence": "documented"
+ },
+ {
+  "source": "memcached",
+  "target": "redis",
+  "type": "ALTERNATIVE_TO",
+  "description": "Both can hold cache data in memory as key-value items; Redis adds data types and optional persistence.",
+  "requirement": "conceptual",
+  "evidence": "https://raw.githubusercontent.com/memcached/memcached/master/README.md",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "tokio",
+  "target": "rust",
+  "type": "BUILT_WITH",
+  "description": "Tokio is a runtime for writing asynchronous applications with Rust and is published as a Rust crate.",
+  "requirement": "required",
+  "evidence": "https://raw.githubusercontent.com/tokio-rs/tokio/master/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "tokio",
+  "target": "tcp",
+  "type": "INTEGRATES_WITH",
+  "description": "The README lists asynchronous TCP and UDP sockets among Tokio's main components.",
+  "requirement": "optional",
+  "evidence": "https://raw.githubusercontent.com/tokio-rs/tokio/master/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "tokio",
+  "target": "udp",
+  "type": "INTEGRATES_WITH",
+  "description": "The README lists asynchronous TCP and UDP sockets among Tokio's main components.",
+  "requirement": "optional",
+  "evidence": "https://raw.githubusercontent.com/tokio-rs/tokio/master/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "tokio",
+  "target": "linux-kernel",
+  "type": "RUNS_ON",
+  "description": "Tokio's reactor is backed by the operating system event queue; the README names epoll, which is the Linux mechanism.",
+  "requirement": "optional",
+  "evidence": "https://raw.githubusercontent.com/tokio-rs/tokio/master/README.md",
+  "confidence": "documented"
+ },
+ {
+  "source": "tokio",
+  "target": "windows",
+  "type": "RUNS_ON",
+  "description": "The README names IOCP among the OS event queues the reactor uses, which is the Windows mechanism.",
+  "requirement": "optional",
+  "evidence": "https://raw.githubusercontent.com/tokio-rs/tokio/master/README.md",
+  "confidence": "documented"
+ },
+ {
+  "source": "sqlx",
+  "target": "rust",
+  "type": "BUILT_WITH",
+  "description": "SQLx is described as an async, pure Rust SQL crate; the SQLite driver wraps the C library.",
+  "requirement": "required",
+  "evidence": "https://raw.githubusercontent.com/launchbadge/sqlx/main/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "sqlx",
+  "target": "tokio",
+  "type": "INTEGRATES_WITH",
+  "description": "The README says SQLx works with the tokio runtime through the runtime-tokio Cargo feature (async-std is the other option).",
+  "requirement": "common-combination",
+  "evidence": "https://raw.githubusercontent.com/launchbadge/sqlx/main/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "sqlx",
+  "target": "postgresql",
+  "type": "INTEGRATES_WITH",
+  "description": "The README lists PostgreSQL support through the postgres feature, with LISTEN and NOTIFY notifications.",
+  "requirement": "optional",
+  "evidence": "https://raw.githubusercontent.com/launchbadge/sqlx/main/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "sqlx",
+  "target": "mysql",
+  "type": "INTEGRATES_WITH",
+  "description": "The README lists MySQL support through the mysql feature.",
+  "requirement": "optional",
+  "evidence": "https://raw.githubusercontent.com/launchbadge/sqlx/main/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "sqlx",
+  "target": "mariadb",
+  "type": "INTEGRATES_WITH",
+  "description": "The README lists MariaDB support, shared with the mysql driver feature.",
+  "requirement": "optional",
+  "evidence": "https://raw.githubusercontent.com/launchbadge/sqlx/main/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "sqlx",
+  "target": "sqlite",
+  "type": "INTEGRATES_WITH",
+  "description": "The README lists SQLite support through the sqlite feature, with the SQLite library bundled and statically linked.",
+  "requirement": "optional",
+  "evidence": "https://raw.githubusercontent.com/launchbadge/sqlx/main/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "serde",
+  "target": "rust",
+  "type": "BUILT_WITH",
+  "description": "Serde is a framework for serializing and deserializing Rust data structures, and a Rust crate.",
+  "requirement": "required",
+  "evidence": "https://raw.githubusercontent.com/serde-rs/serde/master/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "serde",
+  "target": "bittorrent",
+  "type": "INTEGRATES_WITH",
+  "description": "The Serde site lists Bencode, the simple binary format used in the BitTorrent protocol, among the data formats available as crates.",
+  "requirement": "optional",
+  "evidence": "https://serde.rs/",
+  "confidence": "documented"
+ },
+ {
+  "source": "serde",
+  "target": "hadoop",
+  "type": "INTEGRATES_WITH",
+  "description": "The Serde site lists Avro, a binary format used within Apache Hadoop, among the data formats available as crates.",
+  "requirement": "optional",
+  "evidence": "https://serde.rs/",
+  "confidence": "documented"
+ }
+]

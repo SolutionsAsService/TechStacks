@@ -1,0 +1,175 @@
+{
+  "slug": "istio-vs-linkerd",
+  "title": "Istio vs Linkerd",
+  "items": [
+    "istio",
+    "linkerd"
+  ],
+  "summary": "Istio and Linkerd are service meshes for Kubernetes that add mutual TLS, traffic control and telemetry without application changes. They differ in proxy design, data-plane modes, scope and how releases are distributed.",
+  "as_of": "2026-12-02",
+  "rows": [
+    {
+      "criterion": "Purpose",
+      "values": {
+        "istio": "An open source service mesh that layers onto existing applications for security, traffic management and observability, working with Kubernetes and VM workloads (Istio docs).",
+        "linkerd": "A service mesh for Kubernetes offering debugging, observability, reliability and security without code changes (Linkerd docs)."
+      }
+    },
+    {
+      "criterion": "Architecture",
+      "values": {
+        "istio": "A control plane (istiod) configures the data plane, which is Envoy sidecars or, in ambient mode, per-node ztunnel proxies with optional Envoy waypoint proxies (Istio docs).",
+        "linkerd": "A control plane in its own namespace plus ultralight sidecar micro-proxies injected into pods; from 2.20 the proxy is a native sidecar by default (Linkerd docs)."
+      }
+    },
+    {
+      "criterion": "Language",
+      "values": {
+        "istio": "Control plane in Go (not verified here); the Envoy data plane is C++ and the ambient ztunnel is written in Rust per the Istio docs.",
+        "linkerd": "The data-plane proxy, linkerd2-proxy, is written in Rust; the control plane and CLI live in the Go linkerd2 repository (not verified from a fetched page)."
+      }
+    },
+    {
+      "criterion": "Performance considerations",
+      "values": {
+        "istio": "Sidecar mode adds a proxy per pod; ambient mode moves L4 work to a per-node proxy. Resource cost and latency depend on mode and configuration; none is measured here.",
+        "linkerd": "Positions its proxy as purpose-built for the mesh and lightweight; claims are the project's own, and none is measured here."
+      }
+    },
+    {
+      "criterion": "Complexity",
+      "values": {
+        "istio": "A broad feature set with several modes (sidecar, ambient, proxyless) and many configuration resources, which gives choice and more to learn.",
+        "linkerd": "A narrower scope with a smaller set of features and an install-and-inject model; the docs list HTTP, HTTP/2, gRPC and TCP proxying, retries, timeouts and automatic mTLS."
+      }
+    },
+    {
+      "criterion": "Ecosystem",
+      "values": {
+        "istio": "CNCF graduated project (July 12, 2023 per CNCF); the docs describe Prometheus and Grafana tasks for visualizing mesh metrics and Envoy-based extensibility.",
+        "linkerd": "CNCF graduated project (July 28, 2021 per CNCF); exports Prometheus metrics and ships its own CLI."
+      }
+    },
+    {
+      "criterion": "Deployment",
+      "values": {
+        "istio": "Install with istioctl or Helm; supports multicluster and external control plane setups, per the docs navigation.",
+        "linkerd": "Install with the CLI or Helm; since February 2024 the open source project no longer provides stable release artifacts, and vendors such as Buoyant supply them (Linkerd releases page)."
+      }
+    },
+    {
+      "criterion": "Scalability",
+      "values": {
+        "istio": "Documents multicluster installation and mixing data-plane modes; behaviour at large scale depends on configuration and was not measured here.",
+        "linkerd": "Runs one micro-proxy per injected pod, so proxy count follows pod count; multicluster support and large-scale behaviour were not verified here."
+      }
+    },
+    {
+      "criterion": "Maintenance",
+      "values": {
+        "istio": "Active; istio.io announces Istio 1.32.1 as available and describes ambient mode as generally available.",
+        "linkerd": "Active; the releases page says Linkerd 2.20 was announced on June 23, 2026, with edge releases from the project."
+      }
+    },
+    {
+      "criterion": "Licensing",
+      "values": {
+        "istio": "Apache License 2.0 (repository LICENSE file).",
+        "linkerd": "Apache License 2.0 for the source (repository LICENSE and Linkerd docs); stable binaries come from vendors under their own terms."
+      }
+    },
+    {
+      "criterion": "Use cases",
+      "values": {
+        "istio": "Organisations that want rich L7 routing, policy, VM support or both sidecar and sidecar-less data planes in one mesh.",
+        "linkerd": "Teams that want a smaller Kubernetes-only mesh focused on mTLS, metrics and reliability features."
+      }
+    }
+  ],
+  "choose": {
+    "istio": [
+      "You need a broad feature set, including VM workloads or a sidecar-less ambient mode",
+      "You want to use Envoy extensibility such as WebAssembly or Lua in waypoints",
+      "You are comfortable operating several configuration resources and modes"
+    ],
+    "linkerd": [
+      "You want a smaller, Kubernetes-focused mesh built around a Rust micro-proxy",
+      "Core needs are automatic mTLS, metrics, retries and load balancing",
+      "You are willing to use edge releases or a vendor distribution for stable artifacts"
+    ]
+  },
+  "balance_note": "This comparison does not rank the two on resource use or latency; no independent measurement was fetched. Features and release channels change quickly in both projects, and whether a service mesh is needed at all is a separate question this page does not answer.",
+  "sources": [
+    {
+      "title": "What is Istio?",
+      "url": "https://istio.io/latest/docs/overview/what-is-istio/",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Istio architecture",
+      "url": "https://istio.io/latest/docs/ops/deployment/architecture/",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Istio ambient mode overview",
+      "url": "https://istio.io/latest/docs/ambient/overview/",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Istio data plane modes",
+      "url": "https://istio.io/latest/docs/overview/dataplane-modes/",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Istio LICENSE file",
+      "url": "https://raw.githubusercontent.com/istio/istio/master/LICENSE",
+      "kind": "repository",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "CNCF: Istio project page",
+      "url": "https://www.cncf.io/projects/istio/",
+      "kind": "other",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Linkerd overview",
+      "url": "https://linkerd.io/2/overview/",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Linkerd architecture",
+      "url": "https://linkerd.io/2/reference/architecture/",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Linkerd releases and versions",
+      "url": "https://linkerd.io/releases/",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Linkerd repository README",
+      "url": "https://raw.githubusercontent.com/linkerd/linkerd2/main/README.md",
+      "kind": "repository",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "CNCF: Linkerd project page",
+      "url": "https://www.cncf.io/projects/linkerd/",
+      "kind": "other",
+      "accessed": "2026-12-02"
+    }
+  ],
+  "uncertain": [
+    "Control-plane implementation languages for Istio and Linkerd were not read from a fetched page (Go is assumed from the linkerd2 repository's Go badges and general knowledge).",
+    "Resource and latency differences between the meshes were not verified.",
+    "Whether Istio ambient mode is fully GA for every feature was not verified beyond the istio.io announcement."
+  ]
+}

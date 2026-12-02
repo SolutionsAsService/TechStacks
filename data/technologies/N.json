@@ -1,0 +1,2686 @@
+[
+ {
+  "slug": "raft",
+  "name": "Raft",
+  "summary": "Raft is a consensus algorithm for managing a replicated log across a cluster of servers, designed to be easier to understand than Paxos while giving an equivalent result.",
+  "category": "distributed",
+  "subcategory": "consensus algorithm (specification)",
+  "description": "Raft is a specification, not a program. It describes how a group of servers can agree on an ordered log of commands and apply that log to identical state machines, so that clients see one reliable state machine even when a minority of the servers fail. The paper splits the problem into leader election, log replication and safety, and uses a strong leader: log entries flow only from the leader to the followers. A cluster makes progress while a majority of its servers can talk to each other, so a five-server cluster tolerates two failures. Raft also defines how cluster membership changes (using overlapping majorities) and how logs are compacted with snapshots. Many databases, coordination services and brokers embed an implementation of Raft rather than the algorithm being something an application calls directly.",
+  "origin_history": "Raft was designed by Diego Ongaro and John Ousterhout at Stanford University and presented as 'In Search of an Understandable Consensus Algorithm' at the 2014 USENIX Annual Technical Conference, where it won the best paper award according to the USENIX page. The paper's stated motivation is that Paxos is hard to understand and a poor foundation for building practical systems; it reports a user study with 43 students in which Raft was easier to learn. The raft.github.io site collects the paper, a visualization and a list of implementations.",
+  "core_concepts": [
+   {
+    "term": "Replicated log and state machine",
+    "explanation": "Every server holds a log of commands and a state machine that applies them in order; consensus is the agreement on the log contents, which keeps all state machines identical."
+   },
+   {
+    "term": "Terms and leader election",
+    "explanation": "Time is divided into numbered terms. A server that hears no heartbeat before a randomized election timeout becomes a candidate, increments the term and asks for votes; a majority of votes makes it leader for that term."
+   },
+   {
+    "term": "Log replication",
+    "explanation": "The leader appends client commands to its log and replicates them to followers with AppendEntries RPCs; an entry is committed once stored on a majority."
+   },
+   {
+    "term": "Safety",
+    "explanation": "The paper states properties such as Log Matching and State Machine Safety, enforced for example by only granting votes to candidates whose log is at least as up to date as the voter."
+   },
+   {
+    "term": "Membership changes and snapshots",
+    "explanation": "Raft changes the configuration through a joint-consensus phase using overlapping majorities, and compacts the log by snapshotting the state machine."
+   }
+  ],
+  "architecture": "Each server is in one of three roles: follower, candidate or leader. Followers are passive and respond to RPCs from leaders and candidates; there is at most one leader per term. The paper describes two core RPCs, RequestVote (used in elections) and AppendEntries (used for replication and heartbeats), plus a snapshot transfer mechanism. Persistent state on every server consists of the current term, the vote cast in that term and the log; volatile state tracks the commit index and the last applied index. The algorithm is independent of transport, storage engine and the state machine being replicated.",
+  "how_it_works": "A leader sends periodic AppendEntries heartbeats to keep followers from timing out. When a client command arrives, the leader appends it to its own log and sends it to followers; once a majority has stored it the leader marks it committed, applies it to its state machine and replies to the client, and followers learn the commit index from later AppendEntries messages. If a leader fails, followers' election timers expire at different, randomized moments, so usually one server becomes a candidate first, wins a majority and takes over. A candidate's RequestVote includes the index and term of its last log entry, and voters refuse candidates whose logs are behind theirs, which preserves committed entries across leader changes.",
+  "applications": [
+   "Replicating the metadata or key-value state of a database or coordination service",
+   "Replicated, highly available queues in message brokers",
+   "Cluster-wide configuration and leader election in orchestration systems",
+   "Teaching and verifying consensus (the paper and its visualization are widely used for that purpose)"
+  ],
+  "advantages": [
+   "Decomposed into leader election, replication and safety, which makes the algorithm easier to reason about than Paxos according to the paper",
+   "Tolerates the failure of a minority of servers while remaining consistent",
+   "Strong leader simplifies the flow of log entries and the client interface",
+   "Reference implementations and many production implementations exist, so teams rarely write it from scratch"
+  ],
+  "limitations": [
+   "Crash-fault tolerant only: it does not tolerate Byzantine (malicious or arbitrarily faulty) servers",
+   "All writes and, for linearizable reads, reads pass through a single leader, which limits throughput and concentrates load",
+   "Stops making progress when a majority is unavailable, by design",
+   "Correct implementation is still subtle (persistence ordering, timers, membership changes); the paper is a specification, not a library"
+  ],
+  "ecosystem": "Raft is implemented in libraries and embedded in systems across languages; the raft.github.io site keeps a list of implementations. In the registry, etcd, Consul, CockroachDB and RabbitMQ quorum queues each document using Raft for replication, and Kafka's KRaft mode is a Raft-based controller quorum (not re-verified this session). Visualizations such as the 'Secret Lives of Data' guide are a community teaching convention.",
+  "alternatives": [],
+  "example_code": {
+   "language": "text",
+   "caption": "RequestVote RPC fields as listed in Figure 2 of the Raft paper (arguments sent by a candidate and results returned by the receiver).",
+   "code": "RequestVote RPC\nArguments:\n  term           candidate's term\n  candidateId    candidate requesting vote\n  lastLogIndex   index of candidate's last log entry\n  lastLogTerm    term of candidate's last log entry\nResults:\n  term           currentTerm, for candidate to update itself\n  voteGranted    true means candidate received vote"
+  },
+  "configuration_example": null,
+  "learning_resources": [
+   {
+    "title": "Raft project page and implementation list",
+    "url": "https://raft.github.io/"
+   },
+   {
+    "title": "In Search of an Understandable Consensus Algorithm (extended version)",
+    "url": "https://raft.github.io/raft.pdf"
+   },
+   {
+    "title": "USENIX ATC 2014 paper page",
+    "url": "https://www.usenix.org/conference/atc14/technical-sessions/presentation/ongaro"
+   }
+  ],
+  "meta": {
+   "first_release": "2014",
+   "maintenance_status": "standard-stable",
+   "license": "Not applicable: an algorithm described in a paper; each implementation carries its own license",
+   "primary_language": null,
+   "official_url": "https://raft.github.io/",
+   "documentation_url": "https://raft.github.io/raft.pdf",
+   "repository_url": null,
+   "deployment_models": [
+    "embedded library inside a distributed service"
+   ]
+  },
+  "versions": [],
+  "as_of": "2026-12-02",
+  "sources": [
+   {
+    "title": "Raft Consensus Algorithm (project page)",
+    "url": "https://raft.github.io/",
+    "kind": "official",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "In Search of an Understandable Consensus Algorithm (extended version)",
+    "url": "https://raft.github.io/raft.pdf",
+    "kind": "paper",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "USENIX ATC 2014 presentation page",
+    "url": "https://www.usenix.org/conference/atc14/technical-sessions/presentation/ongaro",
+    "kind": "paper",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Raft (algorithm), Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Raft_(algorithm)",
+    "kind": "wikipedia",
+    "accessed": "2026-12-02"
+   }
+  ],
+  "uncertain": [
+   "Kafka's KRaft mode being Raft-based was not verified this session and is only mentioned as unverified.",
+   "The exact first-publication date within 2014 was not checked; the USENIX ATC 2014 conference page lists June 17-20, 2014 for the event."
+  ]
+ },
+ {
+  "slug": "amqp",
+  "name": "AMQP",
+  "summary": "AMQP, the Advanced Message Queuing Protocol, is an open binary wire-level protocol for reliable business messaging; version 1.0 is an OASIS standard and ISO/IEC 19464.",
+  "category": "distributed",
+  "subcategory": "messaging protocol (standard)",
+  "description": "AMQP defines how two peers exchange messages over a network connection: a type system and encoding, a transport layer with frames, links and flow control, a messaging layer describing the message format and delivery states, a transactions layer and security layers (TLS and SASL). Version 1.0, standardized by OASIS in 2012, deliberately specifies the wire behaviour between peers and says little about the internal model of a broker, so it can be used with brokers, routers and direct peer-to-peer links. The older AMQP 0-9-1 is a significantly different protocol that defines exchanges, queues and bindings in the protocol itself; RabbitMQ was originally built around it. Because the protocol is binary and typed, messages can be exchanged between clients written in different languages without agreeing on a text format.",
+  "origin_history": "According to Wikipedia, AMQP originated in 2003 with John O'Hara at JPMorgan Chase in London; a working group of financial and technology firms later joined, with iMatix writing the first broker and protocol documents. Earlier versions were published as 0-8 (June 2006), 0-9 (December 2006), 0-10 (February 2008) and 0-9-1 (November 2008). The OASIS AMQP 1.0 specification was approved as an OASIS Standard on 29 October 2012 and was later designated ISO/IEC 19464.",
+  "core_concepts": [
+   {
+    "term": "Layered architecture",
+    "explanation": "The 1.0 specification is organised in parts: types, transport, messaging, transactions and security, each a layer built on the one below."
+   },
+   {
+    "term": "Connection, session, link",
+    "explanation": "A TCP connection carries sessions, and sessions carry unidirectional links between a sender and a receiver; flow control is applied at the session and link level."
+   },
+   {
+    "term": "Protocol header",
+    "explanation": "Each peer starts a connection by sending an 8-octet header: the ASCII letters AMQP, a protocol id, then major, minor and revision numbers."
+   },
+   {
+    "term": "Delivery states and settlement",
+    "explanation": "The messaging layer defines delivery states (for example accepted or rejected) and settlement, which together let applications implement at-most-once, at-least-once or exactly-once style behaviours."
+   },
+   {
+    "term": "Security layers",
+    "explanation": "TLS and SASL are defined as security layers that wrap or precede the AMQP connection."
+   }
+  ],
+  "architecture": "AMQP 1.0 describes peers, not a broker topology. A container (a client or server process) opens a connection, optionally negotiates a security layer, begins sessions and attaches links that carry transfer frames with message payloads. Node semantics (queues, topics, exchanges) are left to the implementation and are conveyed through link addresses and capabilities. AMQP 0-9-1, in contrast, builds the broker model into the protocol: publishers send to exchanges, bindings route to queues, and consumers read from queues.",
+  "how_it_works": "After the TCP connection is established, the client immediately sends its protocol header and the server answers with its own, which settles the version. The peers exchange an open frame, begin sessions and attach links. The sender then issues transfer frames carrying message data, constrained by the credit the receiver has granted on the link, and the receiver reports the outcome of each delivery with disposition frames. Closing a link, session and connection is done by corresponding detach, end and close frames. Values in the message are encoded with the AMQP type system so that numbers, strings, lists and maps keep their types across languages.",
+  "applications": [
+   "Reliable asynchronous messaging between services, including across vendors",
+   "Integration with brokers such as RabbitMQ (which lists AMQP 1.0 as a core protocol since 4.0)",
+   "Financial and enterprise messaging, the setting it was designed for",
+   "Request/response and queue-based workloads over a standard binary protocol"
+  ],
+  "advantages": [
+   "Open standard (OASIS, ISO/IEC 19464) with several independent implementations",
+   "Typed binary encoding is compact and language-neutral",
+   "Specifies delivery states and flow control, so reliability behaviour is defined rather than left to each client",
+   "Fewer broker-model assumptions in 1.0 means more brokers and routers can support it"
+  ],
+  "limitations": [
+   "AMQP 1.0 and AMQP 0-9-1 are very different protocols; the same name hides incompatible wire formats",
+   "1.0 is more complex than 0-9-1 and has fewer client libraries, as RabbitMQ documents",
+   "Features such as routing and queue semantics are not standardized in 1.0, so behaviour varies between brokers",
+   "Not suited to lightweight constrained devices where MQTT is often chosen"
+  ],
+  "ecosystem": "Implementations include RabbitMQ (AMQP 0-9-1 and 1.0), Apache Qpid and others named on the OASIS and Wikipedia pages; client libraries exist for many languages. Version 0-9-1 client libraries and tutorials are a de facto convention in the RabbitMQ community.",
+  "alternatives": [
+   "mqtt"
+  ],
+  "example_code": {
+   "language": "text",
+   "caption": "The 8-octet AMQP 1.0 protocol header a peer sends first, as defined in the transport specification: 'AMQP', protocol id 0, then major, minor, revision.",
+   "code": "41 4D 51 50 00 01 00 00\n'A' 'M' 'Q' 'P'  id=0  major=1  minor=0  revision=0"
+  },
+  "configuration_example": null,
+  "learning_resources": [
+   {
+    "title": "OASIS AMQP 1.0 specification overview",
+    "url": "https://docs.oasis-open.org/amqp/core/v1.0/os/amqp-core-overview-v1.0-os.html"
+   },
+   {
+    "title": "RabbitMQ: supported protocols",
+    "url": "https://www.rabbitmq.com/docs/protocols"
+   },
+   {
+    "title": "AMQP.org",
+    "url": "https://www.amqp.org/"
+   }
+  ],
+  "meta": {
+   "first_release": "2006",
+   "maintenance_status": "standard-stable",
+   "license": "Specification text copyrighted by OASIS (OASIS Standard); implementations carry their own licenses",
+   "primary_language": null,
+   "official_url": "https://www.amqp.org/",
+   "documentation_url": "https://docs.oasis-open.org/amqp/core/v1.0/os/amqp-core-overview-v1.0-os.html",
+   "repository_url": null,
+   "deployment_models": [
+    "wire protocol between a client and a broker or peer"
+   ]
+  },
+  "versions": [
+   {
+    "version": "1.0",
+    "released": "2012-10-29",
+    "note": "OASIS Standard date printed on the AMQP 1.0 Part 0 overview"
+   }
+  ],
+  "as_of": "2026-12-02",
+  "sources": [
+   {
+    "title": "OASIS AMQP 1.0 Part 0: Overview",
+    "url": "https://docs.oasis-open.org/amqp/core/v1.0/os/amqp-core-overview-v1.0-os.html",
+    "kind": "standard",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "OASIS AMQP 1.0 Part 2: Transport",
+    "url": "https://docs.oasis-open.org/amqp/core/v1.0/os/amqp-core-transport-v1.0-os.html",
+    "kind": "standard",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "RabbitMQ: protocols",
+    "url": "https://www.rabbitmq.com/docs/protocols",
+    "kind": "official",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Advanced Message Queuing Protocol, Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Advanced_Message_Queuing_Protocol",
+    "kind": "wikipedia",
+    "accessed": "2026-12-02"
+   }
+  ],
+  "uncertain": [
+   "first_release uses 2006 (publication of 0-8) although Wikipedia dates the origin of the work to 2003.",
+   "Default TCP port numbers were not verified this session and are not stated."
+  ]
+ },
+ {
+  "slug": "hadoop",
+  "name": "Apache Hadoop",
+  "summary": "Apache Hadoop is an open-source Java framework for distributed storage (HDFS), resource management (YARN) and batch processing (MapReduce) of large data sets across clusters of commodity machines.",
+  "category": "distributed",
+  "subcategory": "distributed storage and batch processing framework",
+  "description": "Hadoop is a software library, developed by the Apache Software Foundation, for processing large data sets across clusters using simple programming models. It is built around a distributed file system, HDFS, which stores each file as replicated blocks across many DataNodes under the coordination of a NameNode; a resource manager, YARN, which schedules containers for applications on the cluster; and MapReduce, a batch programming model that moves computation to the machines holding the data. The project's own description stresses that failure handling is done in the software layer rather than relying on hardware reliability. Many other systems, including Apache Spark, can read from HDFS and run on YARN, so Hadoop is often present as the storage and scheduling substrate even when MapReduce itself is not used.",
+  "origin_history": "Hadoop was created by Doug Cutting and Mike Cafarella; Wikipedia gives 1 April 2006 as the first release and says its MapReduce and HDFS components were inspired by Google papers on MapReduce and the Google File System. The project is maintained by the Apache Software Foundation. The Hadoop home page lists release lines 3.5, 3.4, 3.3 and 2.10, with release 3.5.0 announced on 2 April 2026 as the first stable release of the 3.5 line.",
+  "core_concepts": [
+   {
+    "term": "HDFS",
+    "explanation": "A distributed file system with a single NameNode that manages the namespace and many DataNodes that store replicated blocks; files are write-once except for appends and truncates."
+   },
+   {
+    "term": "Replication factor and blocks",
+    "explanation": "Each file is a sequence of blocks; block size and replication factor are configurable per file, and the placement policy spreads replicas across racks."
+   },
+   {
+    "term": "YARN",
+    "explanation": "The resource management layer: a ResourceManager and per-node NodeManagers allocate containers to applications."
+   },
+   {
+    "term": "MapReduce",
+    "explanation": "A programming model in which map tasks process input splits locally and reduce tasks aggregate the shuffled output."
+   },
+   {
+    "term": "Hadoop Common",
+    "explanation": "The shared libraries and utilities used by the other modules."
+   }
+  ],
+  "architecture": "A Hadoop cluster has a master/slave layout in HDFS: one NameNode holds file system metadata and regulates client access, while DataNodes, usually one per machine, serve read and write requests for blocks and report to the NameNode. YARN adds a ResourceManager for cluster-wide scheduling and NodeManagers that launch and monitor containers. MapReduce jobs run as YARN applications. High availability for the NameNode can be configured with a Quorum Journal Manager, and automatic failover uses a ZooKeeper quorum plus a failover controller process.",
+  "how_it_works": "A client writing a file asks the NameNode where to place blocks, then streams data to a pipeline of DataNodes, each of which forwards the block to the next replica. Reading reverses this: the client gets block locations from the NameNode and fetches data directly from DataNodes. For a MapReduce job, YARN starts an application master and containers close to the data; map tasks write intermediate output, the framework shuffles it by key to reduce tasks, and the results are written back to HDFS. Failed tasks or lost DataNodes are handled by rerunning tasks and re-replicating blocks.",
+  "applications": [
+   "Storing very large files on commodity hardware with replication",
+   "Batch ETL and log processing with MapReduce",
+   "Providing the file system and scheduler for other engines such as Spark",
+   "Data-lake style archival storage inside an organization"
+  ],
+  "advantages": [
+   "Mature storage and scheduling layers that many other data tools integrate with",
+   "Fault tolerance through block replication and task retry",
+   "Scales storage and processing by adding machines",
+   "Open source under the Apache License 2.0"
+  ],
+  "limitations": [
+   "MapReduce is a batch model with disk-based intermediate data, which is slow for iterative or interactive workloads",
+   "HDFS is not POSIX compliant and is optimized for large write-once files, not many small files or random updates",
+   "Operating a cluster (NameNode high availability, tuning, upgrades) is a substantial task",
+   "A single NameNode manages each namespace, so metadata scale and availability depend on its configuration (high availability and federation are provided to address this)"
+  ],
+  "ecosystem": "The Hadoop family historically included Apache projects such as Hive, HBase and Oozie, and Spark can run on YARN and read HDFS. Object stores such as Amazon S3 are reachable through Hadoop's file system connectors, and the docs describe launching YARN applications in Docker containers. The release page lists the 3.5, 3.4, 3.3 and 2.10 lines.",
+  "alternatives": [
+   "spark",
+   "minio"
+  ],
+  "example_code": {
+   "language": "bash",
+   "caption": "Single-node pseudo-distributed run from the Hadoop docs: create HDFS directories, load input, run the bundled grep example, read the output.",
+   "code": "bin/hdfs dfs -mkdir /user\nbin/hdfs dfs -mkdir /user/<username>\nbin/hdfs dfs -mkdir input\nbin/hdfs dfs -put etc/hadoop/*.xml input\nbin/hadoop jar share/hadoop/mapreduce/hadoop-mapreduce-examples-3.3.5.jar grep input output 'dfs[a-z.]+'\nbin/hdfs dfs -cat output/*"
+  },
+  "configuration_example": {
+   "file": "etc/hadoop/core-site.xml",
+   "language": "xml",
+   "caption": "Pseudo-distributed configuration from the Hadoop single-node setup guide: the default file system is HDFS on localhost.",
+   "code": "<configuration>\n  <property>\n    <name>fs.defaultFS</name>\n    <value>hdfs://localhost:9000</value>\n  </property>\n</configuration>"
+  },
+  "learning_resources": [
+   {
+    "title": "Apache Hadoop",
+    "url": "https://hadoop.apache.org/"
+   },
+   {
+    "title": "HDFS architecture",
+    "url": "https://hadoop.apache.org/docs/stable/hadoop-project-dist/hadoop-hdfs/HdfsDesign.html"
+   },
+   {
+    "title": "Single node setup",
+    "url": "https://hadoop.apache.org/docs/stable/hadoop-project-dist/hadoop-common/SingleCluster.html"
+   }
+  ],
+  "meta": {
+   "first_release": "2006-04-01",
+   "maintenance_status": "active",
+   "license": "Apache-2.0",
+   "primary_language": "Java",
+   "official_url": "https://hadoop.apache.org/",
+   "documentation_url": "https://hadoop.apache.org/docs/stable/",
+   "repository_url": "https://github.com/apache/hadoop",
+   "deployment_models": [
+    "self-managed cluster",
+    "single-node pseudo-distributed",
+    "managed cloud service (provider-specific)"
+   ]
+  },
+  "versions": [
+   {
+    "version": "3.5.0",
+    "released": "2026-04-02",
+    "note": "First stable release of the 3.5 line, from the Hadoop home page news"
+   },
+   {
+    "version": "3.4.3",
+    "released": "2026-02-24",
+    "note": "Release on the 3.4 line, from the Hadoop home page news"
+   }
+  ],
+  "as_of": "2026-12-02",
+  "sources": [
+   {
+    "title": "Apache Hadoop home page",
+    "url": "https://hadoop.apache.org/",
+    "kind": "official",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "HDFS Architecture",
+    "url": "https://hadoop.apache.org/docs/stable/hadoop-project-dist/hadoop-hdfs/HdfsDesign.html",
+    "kind": "official",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Hadoop single node setup",
+    "url": "https://hadoop.apache.org/docs/stable/hadoop-project-dist/hadoop-common/SingleCluster.html",
+    "kind": "official",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "HDFS High Availability with QJM",
+    "url": "https://hadoop.apache.org/docs/stable/hadoop-project-dist/hadoop-hdfs/HDFSHighAvailabilityWithQJM.html",
+    "kind": "official",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Apache Hadoop, Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Apache_Hadoop",
+    "kind": "wikipedia",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Hadoop LICENSE.txt",
+    "url": "https://raw.githubusercontent.com/apache/hadoop/trunk/LICENSE.txt",
+    "kind": "repository",
+    "accessed": "2026-12-02"
+   }
+  ],
+  "uncertain": [
+   "The 'stable' documentation pages fetched were versioned 3.3.5, so the example jar name reflects 3.3.5 rather than the 3.5 line.",
+   "YARN and MapReduce internals are described from the documentation navigation and general structure; their individual pages were not read in detail."
+  ]
+ },
+ {
+  "slug": "spark",
+  "name": "Apache Spark",
+  "summary": "Apache Spark is a multi-language engine for large-scale data processing that runs batch, SQL, streaming and machine learning workloads on a single machine or a cluster.",
+  "category": "distributed",
+  "subcategory": "distributed data processing engine",
+  "description": "Spark is an analytics engine written mostly in Scala with APIs in Scala, Java, Python, R and SQL. An application's driver program creates a SparkContext (or a SparkSession) which connects to a cluster manager (Spark's own standalone manager, YARN or Kubernetes), acquires executors on worker nodes and sends them tasks. Its foundation is the resilient distributed dataset (RDD), a read-only partitioned collection, on top of which sit the DataFrame and SQL APIs, Structured Streaming, the MLlib machine learning library and GraphX. Because Spark keeps intermediate data in memory where possible and plans whole execution graphs, it is commonly used where MapReduce-style multi-pass jobs would be slow. Spark does not include a storage system; it reads from sources such as HDFS, object stores and Kafka.",
+  "origin_history": "Spark was started by Matei Zaharia at UC Berkeley's AMPLab in 2009 and open sourced in 2010 under a BSD license, according to Wikipedia. The codebase was donated to the Apache Software Foundation in 2013, switching to the Apache License 2.0, and it became a top-level Apache project in February 2014. The Spark downloads page lists release 4.3.0 on 30 October 2026, alongside maintenance releases in the 4.2, 4.1 and 3.5 lines.",
+  "core_concepts": [
+   {
+    "term": "Driver and executors",
+    "explanation": "The driver runs the main program and plans work; executors are processes on worker nodes that run tasks and cache data for one application."
+   },
+   {
+    "term": "Cluster manager",
+    "explanation": "Spark is agnostic to the cluster manager: standalone, YARN and Kubernetes are documented ways to acquire executors."
+   },
+   {
+    "term": "RDD, DataFrame and Dataset",
+    "explanation": "The RDD is the low-level distributed collection; DataFrames and SQL give a structured, optimizable API on top of it."
+   },
+   {
+    "term": "Structured Streaming",
+    "explanation": "Treats a stream as an unbounded table and executes queries incrementally over it."
+   },
+   {
+    "term": "MLlib",
+    "explanation": "Spark's built-in machine learning library of algorithms and pipeline tools."
+   }
+  ],
+  "architecture": "Each Spark application gets its own executor processes, which stay up for the application's whole run and execute tasks in multiple threads; this isolates applications from each other but means data cannot be shared between applications without writing it to external storage. The driver must be reachable by its executors, which connect back to it. A job is split into stages and tasks according to the data partitions and shuffles in the execution plan, and tasks are scheduled on executors by the driver.",
+  "how_it_works": "When a program runs an action such as show or write, Spark builds a logical plan from the DataFrame and SQL operations, optimizes it, and turns it into a directed acyclic graph of stages. Narrow transformations stay within a partition; wide ones need a shuffle across the network between stages. The driver hands tasks to executors, which read partitions from the data source, compute, and either return results to the driver or write them out. Lost partitions are recomputed from lineage information, which is how RDDs provide fault tolerance.",
+  "applications": [
+   "Large-scale ETL and batch analytics",
+   "SQL analytics over data lakes and warehouses",
+   "Streaming pipelines with Structured Streaming, including from Kafka",
+   "Training and applying machine learning models with MLlib or pandas-style APIs on Spark"
+  ],
+  "advantages": [
+   "One engine for batch, SQL, streaming and machine learning workloads",
+   "APIs in several languages, including Python (PySpark) and SQL",
+   "Runs on several cluster managers and locally for development",
+   "Lineage-based recovery of lost partitions"
+  ],
+  "limitations": [
+   "Distributed execution adds overhead, so small data is often faster in a single-process tool",
+   "Shuffles, skew and memory tuning are common operational difficulties",
+   "Applications cannot share data without external storage, as the cluster overview notes",
+   "JVM-based, so Python workloads cross a language boundary and need compatible Java and Python versions"
+  ],
+  "ecosystem": "Spark runs on Java 17, 21 and 25, Scala 2.13, Python 3.11 or later and R 4.0 or later (R support is marked deprecated in the docs for 4.3.0). PySpark is distributed on PyPI, official Docker images exist, and the Kafka source and sink are documented in the Structured Streaming guide. Third-party projects are listed on the Spark site.",
+  "alternatives": [
+   "hadoop",
+   "ray"
+  ],
+  "example_code": {
+   "language": "python",
+   "caption": "A DataFrame query in PySpark, based on the example on the Spark home page (assumes a SparkSession and a logs.json file).",
+   "code": "from pyspark.sql import SparkSession\n\nspark = SparkSession.builder.appName('example').getOrCreate()\n\ndf = spark.read.json('logs.json')\ndf.where('age > 21').select('name.first').show()\n\nspark.stop()"
+  },
+  "configuration_example": {
+   "file": "shell",
+   "language": "bash",
+   "caption": "spark-submit pattern from the Spark docs: run SparkPi locally on 8 cores (the --master URL selects the cluster manager).",
+   "code": "./bin/spark-submit \\\n  --class org.apache.spark.examples.SparkPi \\\n  --master \"local[8]\" \\\n  /path/to/examples.jar \\\n  100"
+  },
+  "learning_resources": [
+   {
+    "title": "Apache Spark",
+    "url": "https://spark.apache.org/"
+   },
+   {
+    "title": "Cluster mode overview",
+    "url": "https://spark.apache.org/docs/latest/cluster-overview.html"
+   },
+   {
+    "title": "Submitting applications",
+    "url": "https://spark.apache.org/docs/latest/submitting-applications.html"
+   }
+  ],
+  "meta": {
+   "first_release": "2010",
+   "maintenance_status": "active",
+   "license": "Apache-2.0",
+   "primary_language": "Scala",
+   "official_url": "https://spark.apache.org/",
+   "documentation_url": "https://spark.apache.org/docs/latest/",
+   "repository_url": "https://github.com/apache/spark",
+   "deployment_models": [
+    "local mode",
+    "standalone cluster",
+    "YARN",
+    "Kubernetes",
+    "managed cloud service (provider-specific)"
+   ]
+  },
+  "versions": [
+   {
+    "version": "4.3.0",
+    "released": "2026-10-30",
+    "note": "Latest release on the Spark downloads page; the same version is on PyPI as pyspark"
+   }
+  ],
+  "as_of": "2026-12-02",
+  "sources": [
+   {
+    "title": "Apache Spark home page",
+    "url": "https://spark.apache.org/",
+    "kind": "official",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Spark downloads",
+    "url": "https://spark.apache.org/downloads.html",
+    "kind": "official",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Cluster Mode Overview",
+    "url": "https://spark.apache.org/docs/latest/cluster-overview.html",
+    "kind": "official",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Spark Overview (4.3.0)",
+    "url": "https://spark.apache.org/docs/latest/",
+    "kind": "official",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Submitting Applications",
+    "url": "https://spark.apache.org/docs/latest/submitting-applications.html",
+    "kind": "official",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Apache Spark, Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Apache_Spark",
+    "kind": "wikipedia",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "PyPI: pyspark",
+    "url": "https://pypi.org/pypi/pyspark/json",
+    "kind": "other",
+    "accessed": "2026-12-02"
+   }
+  ],
+  "uncertain": [
+   "first_release is the 2010 open-sourcing date from Wikipedia; Wikipedia's infobox lists 26 May 2014 as the first Apache release.",
+   "Written-in-Scala is from Wikipedia's infobox, not the repository."
+  ]
+ },
+ {
+  "slug": "llama-cpp",
+  "name": "llama.cpp",
+  "summary": "llama.cpp is an open-source C/C++ library and set of tools for running large language model inference with minimal setup on a wide range of hardware, built on the ggml tensor library.",
+  "category": "ai",
+  "subcategory": "LLM inference engine",
+  "description": "llama.cpp performs inference for large language models, including Meta's Llama family and many other architectures, from a C/C++ code base with few dependencies. It is built on the ggml library and uses the GGUF file format for model weights, including quantized weights that reduce memory use so models fit on consumer hardware. The repository ships a command-line tool, an OpenAI-compatible HTTP server and a small web chat interface, and the core library can be embedded in other programs; many local-LLM tools build on it. It targets CPUs and a long list of accelerators, and it is typically used to run models locally or on modest servers rather than to serve very large batch workloads. Models are commonly pulled directly from Hugging Face by repository name.",
+  "origin_history": "Georgi Gerganov started llama.cpp in March 2023 as an implementation of Llama inference in plain C/C++ with no dependencies, according to Wikipedia, after earlier work on the GGML tensor library (begun in September 2022) and whisper.cpp. The project's license file reads MIT, copyright 2023-2026 The ggml authors. Wikipedia reports that the ggml.ai team joined Hugging Face on 20 February 2026, and the repository README links to a v1.0.0 announcement.",
+  "core_concepts": [
+   {
+    "term": "ggml",
+    "explanation": "The general-purpose tensor library llama.cpp is built on, which provides the compute graph and backends."
+   },
+   {
+    "term": "GGUF",
+    "explanation": "The binary file format used to store model weights and metadata for llama.cpp, including quantized tensors."
+   },
+   {
+    "term": "Quantization",
+    "explanation": "Storing weights at lower precision (for example 4-bit) to reduce memory and bandwidth at some cost in accuracy."
+   },
+   {
+    "term": "Backends",
+    "explanation": "Hardware targets such as CPU instruction sets, Metal, CUDA, HIP, Vulkan and SYCL through which tensor operations run."
+   },
+   {
+    "term": "Server and CLI",
+    "explanation": "The README describes a command-line chat tool and an OpenAI-compatible API server shipped with the project."
+   }
+  ],
+  "architecture": "The repository contains the llama library (the C API for loading models and running inference), the ggml tensor library and a set of tools: a CLI, a completion tool and a server. Computation is expressed as ggml graphs and executed by whichever backends are compiled in; the README lists the libraries used by the server (such as cpp-httplib and nlohmann/json). Models in GGUF format carry their own tokenizer and hyperparameters, so one runtime can load many architectures.",
+  "how_it_works": "At load time the tool reads the GGUF file, maps the tensors into memory and builds the model graph. For each request it tokenizes the prompt, evaluates it to fill the key/value cache, then repeatedly runs the model for one token at a time, samples the next token and appends it. Layers can be split between CPU and GPU so models larger than GPU memory still run. The server wraps this loop behind an OpenAI-compatible HTTP API and manages concurrent requests and cache slots.",
+  "applications": [
+   "Running LLMs locally on laptops, desktops and phones",
+   "Embedding inference in applications through the C API",
+   "Serving an OpenAI-compatible endpoint on small servers",
+   "Foundation for local-LLM tools such as Ollama and LM Studio, per Wikipedia"
+  ],
+  "advantages": [
+   "Minimal setup and few dependencies; one project covers many hardware backends",
+   "Quantized GGUF models reduce memory needs on modest hardware",
+   "MIT license permits broad use",
+   "Large and active contributor community"
+  ],
+  "limitations": [
+   "Interfaces and file formats evolve quickly, so command names and options change between releases (the current README uses a different CLI shape than earlier ones)",
+   "Not primarily designed for high-throughput multi-tenant batch serving, where dedicated serving engines are used",
+   "Quantization trades accuracy for size and the effect varies by model",
+   "Performance depends heavily on the chosen backend and build flags"
+  ],
+  "ecosystem": "Models are published on Hugging Face in GGUF form and can be fetched by repository name. Community projects such as Ollama and LM Studio embed llama.cpp, per Wikipedia. Language bindings and wrappers exist but were not enumerated here. Docker images and pre-built binaries are offered on the releases page.",
+  "alternatives": [
+   "vllm",
+   "ollama",
+   "onnxruntime"
+  ],
+  "example_code": {
+   "language": "bash",
+   "caption": "Quick start from the llama.cpp README: download a model from Hugging Face and chat, or start an OpenAI-compatible server.",
+   "code": "# Download and run a model directly from Hugging Face\nllama cli -hf ggml-org/Qwen3.5-0.8B-GGUF\n\n# Launch OpenAI-compatible API server\nllama serve -hf ggml-org/Qwen3.5-0.8B-GGUF"
+  },
+  "configuration_example": null,
+  "learning_resources": [
+   {
+    "title": "llama.cpp repository README",
+    "url": "https://raw.githubusercontent.com/ggml-org/llama.cpp/master/README.md"
+   },
+   {
+    "title": "llama.app",
+    "url": "https://llama.app"
+   }
+  ],
+  "meta": {
+   "first_release": "2023-03-10",
+   "maintenance_status": "active",
+   "license": "MIT",
+   "primary_language": "C++",
+   "official_url": "https://llama.app",
+   "documentation_url": "https://raw.githubusercontent.com/ggml-org/llama.cpp/master/README.md",
+   "repository_url": "https://github.com/ggml-org/llama.cpp",
+   "deployment_models": [
+    "local binary",
+    "Docker container",
+    "server process"
+   ]
+  },
+  "versions": [],
+  "as_of": "2026-12-02",
+  "sources": [
+   {
+    "title": "llama.cpp README",
+    "url": "https://raw.githubusercontent.com/ggml-org/llama.cpp/master/README.md",
+    "kind": "repository",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "llama.cpp LICENSE",
+    "url": "https://raw.githubusercontent.com/ggml-org/llama.cpp/master/LICENSE",
+    "kind": "repository",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "llama.cpp, Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Llama.cpp",
+    "kind": "wikipedia",
+    "accessed": "2026-12-02"
+   }
+  ],
+  "uncertain": [
+   "Current version not verified: Wikipedia lists 1.1.0 (26 November 2026) but no registry or release page was read.",
+   "Primary language C++ comes from Wikipedia ('Written in C++, C'); the README says C/C++."
+  ]
+ },
+ {
+  "slug": "onnxruntime",
+  "name": "ONNX Runtime",
+  "summary": "ONNX Runtime is a cross-platform engine for running machine learning models in the ONNX format on CPUs, GPUs and other accelerators through pluggable execution providers.",
+  "category": "ai",
+  "subcategory": "model inference runtime",
+  "description": "ONNX Runtime executes models stored in the Open Neural Network Exchange (ONNX) format. A model trained in a framework such as PyTorch or TensorFlow is exported to ONNX, then loaded into an inference session that can run on many languages (Python, C++, C, C#, Java, JavaScript and others, per its docs) and many platforms including Linux, Windows, macOS, iOS, Android and web browsers. Hardware acceleration is handled by execution providers: the documentation lists NVIDIA CUDA and TensorRT, Intel OpenVINO and oneDNN, Windows DirectML, Qualcomm QNN, Android NNAPI, Apple CoreML, AMD ROCm and MIGraphX, WebGPU and several community-maintained providers. The runtime also covers on-device training and large-model training scenarios according to its documentation navigation.",
+  "origin_history": "ONNX Runtime was developed by Microsoft and is published on PyPI and GitHub (microsoft/onnxruntime); its Python package metadata describes it as a runtime accelerator for machine learning models. The earliest upload of the onnxruntime package to PyPI is dated 21 September 2018, and the package lists version 1.32.0 uploaded on 13 November 2026. The ONNX format itself was announced in September 2017 by Facebook and Microsoft, according to Wikipedia. Details of the project's own announcement history were not checked.",
+  "core_concepts": [
+   {
+    "term": "ONNX model",
+    "explanation": "A serialized computation graph with operators and weights in the open ONNX format, produced by exporters in many frameworks."
+   },
+   {
+    "term": "InferenceSession",
+    "explanation": "The object that loads a model and executes it with given inputs."
+   },
+   {
+    "term": "Execution provider",
+    "explanation": "A pluggable backend that runs supported parts of the graph on specific hardware; unsupported parts fall back to other providers such as the CPU."
+   },
+   {
+    "term": "Graph optimization",
+    "explanation": "Transformations applied at load time that fuse or simplify operators before execution."
+   },
+   {
+    "term": "Language bindings",
+    "explanation": "APIs for Python, C++, C, C#, Java, JavaScript and other languages over the same core."
+   }
+  ],
+  "architecture": "A session loads the ONNX graph, applies optimizations, partitions the graph among the execution providers it was configured with, and holds the resulting execution plan. The core is cross-platform native code with language bindings layered on top; ONNX Runtime Web and the mobile packages target browsers and phones. Providers are registered in priority order so that, for example, a CUDA provider takes the nodes it supports and the CPU provider handles the rest.",
+  "how_it_works": "The application exports a trained model to ONNX, creates an InferenceSession pointing to the file (optionally listing execution providers), then calls run with a dictionary of input arrays and gets output arrays back. During session creation the runtime validates the graph, optimizes it and assigns nodes to providers. At run time input tensors are copied to the device a provider needs, kernels execute, and outputs are returned. The same model file can be reused from different languages and platforms without retraining.",
+  "applications": [
+   "Serving trained models in production services without the training framework installed",
+   "Running models in browsers and on mobile or edge devices",
+   "Accelerating inference on GPUs or NPUs through vendor providers",
+   "Deploying models exported from PyTorch, TensorFlow or scikit-learn"
+  ],
+  "advantages": [
+   "One model format and runtime across many languages and platforms",
+   "Many execution providers for different hardware vendors",
+   "Models from several training frameworks can be exported to ONNX",
+   "MIT license (as declared in the package metadata)"
+  ],
+  "limitations": [
+   "Models must be exportable to ONNX; unusual operators or dynamic control flow can fail to export or convert",
+   "Operator coverage differs between execution providers, so some graphs partly fall back to the CPU",
+   "Only one of the onnxruntime CPU and GPU Python packages should be installed at a time, per the install docs",
+   "The runtime is for executing a model, not for authoring or training new architectures"
+  ],
+  "ecosystem": "The docs include tutorials for PyTorch, TensorFlow, scikit-learn and Hugging Face models, plus guides for mobile, web and the C# API. Converters such as tf2onnx and skl2onnx are mentioned in the install guide, and PyTorch has built-in ONNX export. Package names are onnxruntime (CPU) and onnxruntime-gpu.",
+  "alternatives": [
+   "llama-cpp",
+   "pytorch",
+   "tensorflow"
+  ],
+  "example_code": {
+   "language": "python",
+   "caption": "Create an inference session and run a model, following the ONNX Runtime Python quickstart (the input name and data come from your model).",
+   "code": "import onnxruntime as ort\nimport numpy as np\n\nsess = ort.InferenceSession('model.onnx')\nx = np.zeros((1, 1, 28, 28), dtype=np.float32)\noutputs = sess.run(None, {'input': x})\nprint(outputs[0].shape)"
+  },
+  "configuration_example": {
+   "file": "inference session options",
+   "language": "python",
+   "caption": "Selecting the CUDA execution provider when creating a session, as shown in the CUDA provider docs.",
+   "code": "import onnxruntime\n\nsession = onnxruntime.InferenceSession(\n    'model.onnx',\n    providers=['CUDAExecutionProvider'],\n)"
+  },
+  "learning_resources": [
+   {
+    "title": "ONNX Runtime",
+    "url": "https://onnxruntime.ai/"
+   },
+   {
+    "title": "Get started with Python",
+    "url": "https://onnxruntime.ai/docs/get-started/with-python.html"
+   },
+   {
+    "title": "Execution providers",
+    "url": "https://onnxruntime.ai/docs/execution-providers/"
+   }
+  ],
+  "meta": {
+   "first_release": "2018",
+   "maintenance_status": "active",
+   "license": "MIT (as declared in the PyPI package metadata)",
+   "primary_language": "C++",
+   "official_url": "https://onnxruntime.ai/",
+   "documentation_url": "https://onnxruntime.ai/docs/",
+   "repository_url": "https://github.com/microsoft/onnxruntime",
+   "deployment_models": [
+    "library inside an application",
+    "server process",
+    "browser (ONNX Runtime Web)",
+    "mobile app"
+   ]
+  },
+  "versions": [
+   {
+    "version": "1.32.0",
+    "released": "2026-11-13",
+    "note": "Latest version of onnxruntime on PyPI at the time of reading"
+   }
+  ],
+  "as_of": "2026-12-02",
+  "sources": [
+   {
+    "title": "ONNX Runtime home page",
+    "url": "https://onnxruntime.ai/",
+    "kind": "official",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Execution providers",
+    "url": "https://onnxruntime.ai/docs/execution-providers/",
+    "kind": "official",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "CUDA execution provider",
+    "url": "https://onnxruntime.ai/docs/execution-providers/CUDA-ExecutionProvider.html",
+    "kind": "official",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Get started with Python",
+    "url": "https://onnxruntime.ai/docs/get-started/with-python.html",
+    "kind": "official",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "PyPI: onnxruntime",
+    "url": "https://pypi.org/pypi/onnxruntime/json",
+    "kind": "other",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "ONNX, Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/ONNX",
+    "kind": "wikipedia",
+    "accessed": "2026-12-02"
+   }
+  ],
+  "uncertain": [
+   "The GitHub repository could not be fetched (raw.githubusercontent.com returned 404), so license and first release come from PyPI metadata and the earliest PyPI upload; the actual first public release may be earlier or later in 2018.",
+   "Primary language C++ is not confirmed from a fetched source; it is inferred from the C++ API and build docs.",
+   "The example's input shape is illustrative."
+  ]
+ },
+ {
+  "slug": "hugging-face",
+  "name": "Hugging Face Transformers",
+  "summary": "Transformers is Hugging Face's open-source library of model definitions and pretrained-model tooling for text, vision, audio, video and multimodal tasks, used for both inference and training.",
+  "category": "ai",
+  "subcategory": "model definition library",
+  "description": "Transformers is described in its README as the model-definition framework for machine learning models across text, computer vision, audio, video and multimodal tasks. Each model is defined once, in PyTorch, and that definition is shared by inference and training code, and by other tools that build on it. The library provides a Pipeline class that bundles preprocessing, model execution and postprocessing for a task, a Trainer for training loops, and the ability to download model weights and configuration from the Hugging Face Hub. Because so many other projects reuse the definitions, the README lists integrations with fine-tuning libraries and with inference engines such as vLLM, SGLang and llama.cpp. The Python package is published on PyPI as transformers.",
+  "origin_history": "Hugging Face, the company behind the library, was founded in 2016 by Clement Delangue, Julien Chaumond and Thomas Wolf in New York, according to Wikipedia. The repository's LICENSE file carries a copyright line starting in 2018 and the Apache License 2.0. The PyPI project lists many releases, with version 5.25.1 uploaded on 2 December 2026; the README notes that code written for version 5 follows a migration guide, so the 5.x line changed some APIs. The earliest history of the library (under earlier package names) was not verified.",
+  "core_concepts": [
+   {
+    "term": "Model definition",
+    "explanation": "A model architecture implemented once in PyTorch and reused for inference, training and by third-party engines."
+   },
+   {
+    "term": "Pipeline",
+    "explanation": "A high-level class that runs preprocessing, the model and postprocessing for a task such as text generation."
+   },
+   {
+    "term": "Hugging Face Hub",
+    "explanation": "The hosted collection of models, datasets and files from which Transformers downloads pretrained weights by repository name."
+   },
+   {
+    "term": "Tokenizer",
+    "explanation": "The component that converts text to token ids and back; the PyPI metadata lists a separate tokenizers package as a dependency."
+   },
+   {
+    "term": "Trainer",
+    "explanation": "A training loop with support for mixed precision and torch.compile, per the README."
+   }
+  ],
+  "architecture": "The library is a Python package whose core dependencies per its PyPI metadata include huggingface-hub, tokenizers, safetensors and NumPy; PyTorch is declared as an optional extra (installed with transformers[torch]). Models, configuration and tokenizer classes follow a common structure so they can be loaded by name with from_pretrained style calls. The README describes mechanisms for registering custom attention functions or loading optimized kernels from the Hub without editing model code.",
+  "how_it_works": "A user names a model on the Hub; the library downloads its configuration, tokenizer files and weights, instantiates the PyTorch model and, for a Pipeline, wires in preprocessing and postprocessing. A call tokenizes the inputs, runs the model on the chosen device and decodes the output, for example into generated text. For serving, other engines can use a Transformers model definition as their backend, so a new architecture added to the library becomes available there as well.",
+  "applications": [
+   "Running pretrained models for text generation, classification, vision and speech tasks",
+   "Fine-tuning models on custom data with the Trainer or other libraries",
+   "Providing model definitions to inference engines such as vLLM and SGLang",
+   "Research prototypes that need many architectures behind one API"
+  ],
+  "advantages": [
+   "Large collection of architectures and pretrained weights behind a consistent API",
+   "Definitions are reused by training frameworks and inference engines",
+   "Apache-2.0 license",
+   "Active release cadence on PyPI"
+  ],
+  "limitations": [
+   "Version 5 introduced changes that require following a migration guide",
+   "General-purpose model code is not always the fastest way to serve a model; dedicated engines are used for throughput",
+   "Large models need substantial GPU memory and download size",
+   "Requires Python 3.11 or later per the PyPI metadata"
+  ],
+  "ecosystem": "The Hugging Face Hub hosts models and datasets; companion packages named in PyPI metadata include tokenizers, safetensors and huggingface-hub. The README lists integrations with Unsloth (fine-tuning), vLLM and SGLang (serving) and llama.cpp (local inference). The README also links documentation, a Trainer, PEFT and Pipeline guides.",
+  "alternatives": [],
+  "example_code": {
+   "language": "python",
+   "caption": "Text generation with a Pipeline, taken from the Transformers README quickstart.",
+   "code": "from transformers import pipeline\n\npipe = pipeline(task=\"text-generation\", model=\"Qwen/Qwen3-0.6B\")\nmessages = [\n    {\"role\": \"user\", \"content\": \"What's the secret to baking a really good cake? Answer in one sentence.\"},\n]\noutput = pipe(messages, tokenizer_encode_kwargs={\"enable_thinking\": False})\nprint(output[0][\"generated_text\"][-1][\"content\"])"
+  },
+  "configuration_example": {
+   "file": "shell",
+   "language": "bash",
+   "caption": "Installation with the PyTorch extra, as given in the README.",
+   "code": "uv pip install \"transformers[torch]\""
+  },
+  "learning_resources": [
+   {
+    "title": "Transformers documentation",
+    "url": "https://huggingface.co/docs/transformers/index"
+   },
+   {
+    "title": "Transformers README",
+    "url": "https://raw.githubusercontent.com/huggingface/transformers/main/README.md"
+   },
+   {
+    "title": "Hugging Face Hub models",
+    "url": "https://huggingface.co/models"
+   }
+  ],
+  "meta": {
+   "first_release": "2018",
+   "maintenance_status": "active",
+   "license": "Apache-2.0",
+   "primary_language": "Python",
+   "official_url": "https://huggingface.co/docs/transformers/index",
+   "documentation_url": "https://huggingface.co/docs/transformers/index",
+   "repository_url": "https://github.com/huggingface/transformers",
+   "deployment_models": [
+    "Python library",
+    "inside serving engines as a model backend"
+   ]
+  },
+  "versions": [
+   {
+    "version": "5.25.1",
+    "released": "2026-12-02",
+    "note": "Latest version of transformers on PyPI at the time of reading"
+   }
+  ],
+  "as_of": "2026-12-02",
+  "sources": [
+   {
+    "title": "Transformers README",
+    "url": "https://raw.githubusercontent.com/huggingface/transformers/main/README.md",
+    "kind": "repository",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Transformers LICENSE",
+    "url": "https://raw.githubusercontent.com/huggingface/transformers/main/LICENSE",
+    "kind": "repository",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "PyPI: transformers",
+    "url": "https://pypi.org/pypi/transformers/json",
+    "kind": "other",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Hugging Face, Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Hugging_Face",
+    "kind": "wikipedia",
+    "accessed": "2026-12-02"
+   }
+  ],
+  "uncertain": [
+   "first_release 2018 comes from the LICENSE copyright line ('2018-'), not a release record; PyPI shows earlier uploads under the same project name.",
+   "The registry slug hugging-face covers the Transformers library, not the whole Hugging Face platform."
+  ]
+ },
+ {
+  "slug": "kserve",
+  "name": "KServe",
+  "summary": "KServe is a Kubernetes-based platform for serving predictive and generative AI models, with custom resources such as InferenceService, multi-framework runtimes, autoscaling and canary rollouts.",
+  "category": "ai",
+  "subcategory": "model serving platform on Kubernetes",
+  "description": "KServe describes itself as a standardized distributed generative and predictive AI inference platform for scalable, multi-framework deployment on Kubernetes, and it is a CNCF incubating project. Users declare an InferenceService custom resource that names a model format and a storage location, and the KServe controller creates the serving pods, routing and autoscaling. Predictive serving supports frameworks such as TensorFlow, PyTorch, scikit-learn, XGBoost and ONNX, while the generative side supports Hugging Face models and optimized backends such as vLLM and llm-d. Installation options include a lightweight standard Kubernetes mode and a serverless mode that installs Knative, and ModelMesh can be added for high-density serving. KServe is also an add-on component of Kubeflow.",
+  "origin_history": "KServe was previously called KFServing, which began inside the Kubeflow project; a post titled 'KServe: The next generation of KFServing' is dated 27 September 2021 and Wikipedia's Kubeflow article records that KServe was previously known as KFServing. The PyPI package kserve has uploads from 4 September 2021, and version 0.21.0 was uploaded on 25 September 2026. The controller is written in Go, per the repository's Go badges, with a Python SDK.",
+  "core_concepts": [
+   {
+    "term": "InferenceService",
+    "explanation": "The custom resource describing a model to serve: predictor, optional transformer and explainer, and the model format and storage URI."
+   },
+   {
+    "term": "Serving runtimes",
+    "explanation": "Reusable definitions of containers that can serve particular model formats, such as Hugging Face or ONNX models."
+   },
+   {
+    "term": "Serverless vs standard deployment",
+    "explanation": "Knative-based serverless mode supports request-based autoscaling and scale to zero; the standard Kubernetes mode is lighter but without canary deployment and request-based scale to zero, per the README."
+   },
+   {
+    "term": "Predictor, transformer, explainer",
+    "explanation": "Components of a predictive service that handle inference, pre/postprocessing and explanations, with routing between them."
+   },
+   {
+    "term": "ModelMesh",
+    "explanation": "An optional mode for high-scale, high-density serving of many frequently changing models."
+   }
+  ],
+  "architecture": "KServe runs as a set of Kubernetes controllers and webhooks. When an InferenceService is created, the controller resolves a serving runtime, adds a storage initializer that fetches the model from the storageUri into the pod, and creates the Deployment and Service (or Knative Service in serverless mode). Traffic, canary splits and autoscaling are configured through the resource. The README notes that a missing storage initializer injection surfaces as errors reading /mnt/models.",
+  "how_it_works": "A user applies an InferenceService manifest with kubectl. The controller creates pods for the predictor, downloads the model, starts the runtime container and exposes an HTTP/gRPC endpoint. Requests reach the endpoint through the cluster's ingress or gateway, are routed to the predictor (and any transformer), and the response returns the same path. Autoscaling adjusts replicas according to request load or resource metrics, and canary rollouts shift a share of traffic to a new revision.",
+  "applications": [
+   "Serving trained models on Kubernetes with a declarative API",
+   "LLM serving with vLLM or Hugging Face runtimes behind OpenAI-style endpoints",
+   "Canary rollouts and autoscaling of model versions",
+   "Part of a Kubeflow-based MLOps platform"
+  ],
+  "advantages": [
+   "Declarative, Kubernetes-native model serving",
+   "Supports many model frameworks and Hugging Face models",
+   "Scale to zero and request-based autoscaling in serverless mode, per the README",
+   "CNCF incubating project under Apache-2.0"
+  ],
+  "limitations": [
+   "Requires a Kubernetes cluster and its operational expertise",
+   "Serverless mode adds Knative to the cluster; the lightweight mode lacks some features",
+   "GPU-backed LLM serving needs correct resource requests and node scheduling",
+   "Features and installation modes have evolved (including the rename from KFServing), so older guides can be out of date"
+  ],
+  "ecosystem": "KServe works with Kubeflow, Knative, Kubernetes ingress gateways and model storage back ends such as object storage and Hugging Face. The kserve Python package provides a model server SDK. Its runtime list and adopters are on the project website.",
+  "alternatives": [
+   "ray"
+  ],
+  "example_code": {
+   "language": "yaml",
+   "caption": "InferenceService serving a Hugging Face model, adapted from the KServe generative quickstart (requires KServe installed in the cluster).",
+   "code": "apiVersion: \"serving.kserve.io/v1beta1\"\nkind: \"InferenceService\"\nmetadata:\n  name: \"qwen-llm\"\n  namespace: kserve-test\nspec:\n  predictor:\n    model:\n      modelFormat:\n        name: huggingface\n      args:\n        - --model_name=qwen\n      storageUri: \"hf://Qwen/Qwen2.5-0.5B-Instruct\""
+  },
+  "configuration_example": null,
+  "learning_resources": [
+   {
+    "title": "KServe website",
+    "url": "https://kserve.github.io/website/"
+   },
+   {
+    "title": "KServe README",
+    "url": "https://raw.githubusercontent.com/kserve/kserve/master/README.md"
+   },
+   {
+    "title": "Generative inference quickstart",
+    "url": "https://kserve.github.io/website/docs/getting-started/genai-first-isvc"
+   }
+  ],
+  "meta": {
+   "first_release": "2021-09",
+   "maintenance_status": "active",
+   "license": "Apache-2.0",
+   "primary_language": "Go",
+   "official_url": "https://kserve.github.io/website/",
+   "documentation_url": "https://kserve.github.io/website/",
+   "repository_url": "https://github.com/kserve/kserve",
+   "deployment_models": [
+    "Kubernetes custom resource controllers",
+    "serverless (Knative) mode",
+    "standard Kubernetes mode"
+   ]
+  },
+  "versions": [
+   {
+    "version": "0.21.0",
+    "released": "2026-09-25",
+    "note": "Latest version of the kserve Python package on PyPI at the time of reading"
+   }
+  ],
+  "as_of": "2026-12-02",
+  "sources": [
+   {
+    "title": "KServe README",
+    "url": "https://raw.githubusercontent.com/kserve/kserve/master/README.md",
+    "kind": "repository",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "KServe LICENSE",
+    "url": "https://raw.githubusercontent.com/kserve/kserve/master/LICENSE",
+    "kind": "repository",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "KServe generative quickstart",
+    "url": "https://kserve.github.io/website/docs/getting-started/genai-first-isvc",
+    "kind": "official",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "PyPI: kserve",
+    "url": "https://pypi.org/pypi/kserve/json",
+    "kind": "other",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Kubeflow, Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Kubeflow",
+    "kind": "wikipedia",
+    "accessed": "2026-12-02"
+   }
+  ],
+  "uncertain": [
+   "first_release is the KServe rename (September 2021); the project existed earlier as KFServing and its first KFServing release date was not verified.",
+   "Primary language Go is inferred from the repository's Go badges, not from a language statistics page.",
+   "The quickstart's exact YAML (resources fields) was shortened in the example."
+  ]
+ },
+ {
+  "slug": "numpy",
+  "name": "NumPy",
+  "summary": "NumPy is the fundamental Python package for numerical computing: an n-dimensional array object plus fast vectorized operations, broadcasting, linear algebra and random number tools.",
+  "category": "ai",
+  "subcategory": "numerical array library",
+  "description": "NumPy provides the ndarray, an n-dimensional array of homogeneous data, together with a large library of functions that operate on whole arrays at once. Elements share a single data type and are stored compactly, and the operations are implemented in compiled C code, which is why array expressions such as c = a * b run at near-C speed from Python. NumPy's documentation highlights two ideas behind this: vectorization, the absence of explicit Python loops, and broadcasting, the rules for combining arrays of different shapes. Beyond arrays, the package covers shape manipulation, sorting, selection, I/O, discrete Fourier transforms, basic linear algebra, statistics and random simulation. Much of the Python scientific and machine learning stack uses NumPy arrays as its common data exchange format.",
+  "origin_history": "Wikipedia dates NumPy to 2006, created by Travis Oliphant and building on Numeric, which first appeared in 1995. It is a community project under NumFOCUS sponsorship, with PyPI listing Travis E. Oliphant et al. as author and BSD-3-Clause among the license expressions of the wheels. PyPI shows version 2.5.5 uploaded on 15 November 2026, supporting Python 3.12 through 3.15. The repository LICENSE file carries a copyright notice for NumPy developers from 2005 to 2026.",
+  "core_concepts": [
+   {
+    "term": "ndarray",
+    "explanation": "The core n-dimensional array type: homogeneous, strided view over memory, with a shape and a dtype."
+   },
+   {
+    "term": "Vectorization",
+    "explanation": "Expressing operations on whole arrays so the loop runs in optimized compiled code instead of Python."
+   },
+   {
+    "term": "Broadcasting",
+    "explanation": "Rules that let arrays of different shapes be combined elementwise without copying them to a common shape."
+   },
+   {
+    "term": "dtype",
+    "explanation": "The data type of array elements; arrays are fixed-type, with object arrays as an exception."
+   },
+   {
+    "term": "Universal functions",
+    "explanation": "Elementwise functions (ufuncs) that apply to whole arrays and support broadcasting."
+   }
+  ],
+  "architecture": "NumPy is a Python package with a compiled core written in C, per Wikipedia. The ndarray separates the raw data buffer from the view (shape, strides, dtype), so slicing returns views without copying. Operations call compiled loops, and NumPy operations release the global interpreter lock, allowing multithreaded use. A C API allows other libraries to interoperate with the array memory, which is how many libraries exchange data without copying.",
+  "how_it_works": "When Python evaluates an expression such as a * b on two ndarrays, NumPy resolves the result dtype, applies broadcasting to align the shapes and runs a compiled inner loop over the data, creating a new array for the result. Indexing with slices creates views over the same memory, while fancy indexing creates copies. Linear algebra routines delegate to optimized libraries. Interoperability protocols let other array libraries accept or produce NumPy arrays, and PyTorch's tutorials note that tensors and NumPy arrays can share the same memory.",
+  "applications": [
+   "Numerical and scientific computing in Python",
+   "Data preparation for machine learning pipelines",
+   "Image and signal processing arrays",
+   "The array foundation under pandas, SciPy and many other libraries"
+  ],
+  "advantages": [
+   "Compact typed arrays with C-speed elementwise operations",
+   "Concise array expressions through vectorization and broadcasting",
+   "Ubiquitous interchange format across the Python scientific ecosystem",
+   "Permissive BSD-style license"
+  ],
+  "limitations": [
+   "Arrays are fixed-size and homogeneous; growing them creates new arrays",
+   "Pure Python loops over arrays are slow, so code must be vectorized",
+   "CPU-only and mostly single-machine, with GPU or distributed workloads handled by other libraries",
+   "Large intermediate arrays in chained expressions can use a lot of memory"
+  ],
+  "ecosystem": "NumPy is the base of the scientific Python ecosystem, including SciPy, pandas, scikit-learn and Matplotlib. It is also the common input format for ONNX Runtime's Python API and bridges directly to PyTorch tensors. The numpy.org site hosts the user guide and release notes; wheels are published on PyPI for Python 3.12 to 3.15.",
+  "alternatives": [
+   "jax",
+   "pytorch"
+  ],
+  "example_code": {
+   "language": "python",
+   "caption": "Elementwise arithmetic and broadcasting with ndarrays.",
+   "code": "import numpy as np\n\na = np.array([[1, 2, 3], [4, 5, 6]])\nb = np.array([10, 20, 30])\n\nprint(a * 2)        # elementwise\nprint(a + b)        # b is broadcast across the rows\nprint(a.sum(axis=0))"
+  },
+  "configuration_example": null,
+  "learning_resources": [
+   {
+    "title": "NumPy documentation",
+    "url": "https://numpy.org/doc/"
+   },
+   {
+    "title": "What is NumPy?",
+    "url": "https://numpy.org/doc/stable/user/whatisnumpy.html"
+   },
+   {
+    "title": "NumPy release notes",
+    "url": "https://numpy.org/doc/stable/release"
+   }
+  ],
+  "meta": {
+   "first_release": "2006",
+   "maintenance_status": "active",
+   "license": "BSD-3-Clause (the wheels also carry 0BSD, MIT, Zlib and CC0-1.0 components, per PyPI)",
+   "primary_language": "Python and C",
+   "official_url": "https://numpy.org/",
+   "documentation_url": "https://numpy.org/doc/",
+   "repository_url": "https://github.com/numpy/numpy",
+   "deployment_models": [
+    "Python library installed with pip or conda"
+   ]
+  },
+  "versions": [
+   {
+    "version": "2.5.5",
+    "released": "2026-11-15",
+    "note": "Latest version of numpy on PyPI at the time of reading"
+   }
+  ],
+  "as_of": "2026-12-02",
+  "sources": [
+   {
+    "title": "PyPI: numpy",
+    "url": "https://pypi.org/pypi/numpy/json",
+    "kind": "other",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "What is NumPy?",
+    "url": "https://numpy.org/doc/stable/user/whatisnumpy.html",
+    "kind": "official",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "NumPy LICENSE",
+    "url": "https://raw.githubusercontent.com/numpy/numpy/main/LICENSE.txt",
+    "kind": "repository",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "NumPy, Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/NumPy",
+    "kind": "wikipedia",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "PyTorch tensors tutorial (NumPy bridge)",
+    "url": "https://docs.pytorch.org/tutorials/beginner/basics/tensorqs_tutorial.html",
+    "kind": "official",
+    "accessed": "2026-12-02"
+   }
+  ],
+  "uncertain": [
+   "first_release 2006 follows Wikipedia (NumPy as such); Numeric dates to 1995 and the first PyPI upload of numpy is 2006-12-02.",
+   "The registry places NumPy in the ai category; it is a general numerical library."
+  ]
+ },
+ {
+  "slug": "scala",
+  "name": "Scala",
+  "summary": "Scala is a statically typed language combining object-oriented and functional programming, designed by Martin Odersky at EPFL and usually compiled to run on the Java Virtual Machine.",
+  "category": "languages",
+  "subcategory": "programming language (JVM)",
+  "description": "Scala is a multi-paradigm language: like Java it is object-oriented with curly-brace syntax (Scala 3 added an optional indentation-based syntax), but it also treats functions as values and provides immutable collections, pattern matching, type inference and a rich static type system. Its main implementation compiles to Java bytecode and interoperates with Java libraries, and the Scala.js and Scala Native projects target JavaScript and native executables. The scala-lang.org site lists Scala 3.10.1 as the latest release and 3.9.0 as the latest LTS release. It is widely known as the implementation language of Apache Spark and for libraries such as Akka, though those are separate projects.",
+  "origin_history": "According to Wikipedia, Scala was designed by Martin Odersky at the Programming Methods Laboratory of EPFL in Lausanne, starting in 2001 as a follow-on to work on Funnel; it had an internal release in late 2003 and a public release on the JVM in early 2004 (the infobox gives 20 January 2004). Odersky previously worked on Generic Java and the javac compiler. Wikipedia lists Common Lisp, Eiffel, Erlang, Haskell, Java, OCaml, Scheme and Standard ML among its influences, and the license as Apache 2.0.",
+  "core_concepts": [
+   {
+    "term": "Object-oriented and functional",
+    "explanation": "Every value is an object, and functions are first-class values; classes, traits and objects coexist with case classes and immutable data."
+   },
+   {
+    "term": "Traits",
+    "explanation": "Units of reusable behaviour that classes can mix in, replacing Java interfaces with concrete members."
+   },
+   {
+    "term": "Pattern matching and case classes",
+    "explanation": "Deconstructing structured data by shape, commonly used with sealed hierarchies."
+   },
+   {
+    "term": "Type inference and generics",
+    "explanation": "Static typing with local type inference, variance annotations and, in Scala 3, features such as given instances and union types."
+   },
+   {
+    "term": "Multiple platforms",
+    "explanation": "The same language targets the JVM, JavaScript through Scala.js, and native code through Scala Native (experimental, per Wikipedia)."
+   }
+  ],
+  "architecture": "The reference compiler (scalac, now Scala 3's compiler) type-checks Scala source and emits JVM bytecode that runs on the Java Virtual Machine and uses the Java standard library and ecosystem directly. Scala.js is a separate backend that emits JavaScript, and Scala Native compiles to a native executable. Build tools such as sbt, and the Scala CLI installed by the Coursier-based 'cs setup' command, manage dependencies, compilation and execution.",
+  "how_it_works": "Source files are parsed and type-checked, with implicit and given resolution and inference filling in omitted types, then lowered to JVM bytecode (or JavaScript or native code for the other platforms). At run time Scala code runs on the JVM like any other bytecode, calling into Java libraries and being callable from them. Collections and standard library code are compiled with the language, and macros and inline metaprogramming are resolved at compile time.",
+  "applications": [
+   "Large-scale data processing (Apache Spark is written in Scala)",
+   "Backend services on the JVM",
+   "Compilers and language tooling",
+   "Full-stack applications with Scala.js on the frontend"
+  ],
+  "advantages": [
+   "Concise code with strong static typing and type inference",
+   "Direct interoperability with Java libraries on the JVM",
+   "Supports functional and object-oriented styles in one language",
+   "Can target JavaScript and native code as well as the JVM"
+  ],
+  "limitations": [
+   "Language and type system are large, and style differs widely between codebases",
+   "Compile times can be long for big projects and heavy type-level code",
+   "Binary compatibility across major versions (Scala 2 and 3) needs care in the library ecosystem",
+   "Smaller job market and community than Java or Kotlin"
+  ],
+  "ecosystem": "The Scala toolchain includes sbt, Scala CLI, Coursier and IDE support; scala-lang.org describes a Scala Toolkit of everyday libraries (files, processes, JSON, HTTP, testing) that work on JVM, JS and Native. Library discovery and documentation are linked from the site, and Scala.js is its own project at scala-js.org (version 1.23.0 shown on its site).",
+  "alternatives": [
+   "kotlin",
+   "java"
+  ],
+  "example_code": {
+   "language": "scala",
+   "caption": "Grouping an immutable list and iterating the result in Scala 3 syntax, adapted from the scala-lang.org front-page example.",
+   "code": "val fruits = List(\"apple\", \"banana\", \"avocado\", \"papaya\")\n\nval countsToFruits = fruits.groupBy(fruit => fruit.count(_ == 'a'))\n\nfor (count, group) <- countsToFruits do\n  println(s\"$count a's: ${group.mkString(\", \")}\")"
+  },
+  "configuration_example": null,
+  "learning_resources": [
+   {
+    "title": "The Scala programming language",
+    "url": "https://www.scala-lang.org/"
+   },
+   {
+    "title": "Install Scala",
+    "url": "https://www.scala-lang.org/download/"
+   },
+   {
+    "title": "Scala.js",
+    "url": "https://www.scala-js.org/"
+   }
+  ],
+  "meta": {
+   "first_release": "2004-01-20",
+   "maintenance_status": "active",
+   "license": "Apache-2.0 (per Wikipedia)",
+   "primary_language": "Scala",
+   "official_url": "https://www.scala-lang.org/",
+   "documentation_url": "https://docs.scala-lang.org/",
+   "repository_url": "https://github.com/scala/scala3",
+   "deployment_models": [
+    "JVM bytecode",
+    "JavaScript (Scala.js)",
+    "native executable (Scala Native, experimental)"
+   ]
+  },
+  "versions": [
+   {
+    "version": "3.10.1",
+    "released": "2026-11-11",
+    "note": "Latest release on scala-lang.org; release date from Wikipedia's infobox"
+   },
+   {
+    "version": "3.9.0",
+    "released": "2026",
+    "note": "Latest LTS release named on scala-lang.org; exact date not verified"
+   }
+  ],
+  "as_of": "2026-12-02",
+  "sources": [
+   {
+    "title": "Scala home page",
+    "url": "https://www.scala-lang.org/",
+    "kind": "official",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Install Scala",
+    "url": "https://www.scala-lang.org/download/",
+    "kind": "official",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Scala.js",
+    "url": "https://www.scala-js.org/",
+    "kind": "official",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Scala (programming language), Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Scala_(programming_language)",
+    "kind": "wikipedia",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Scala 3 LICENSE",
+    "url": "https://raw.githubusercontent.com/scala/scala3/main/LICENSE",
+    "kind": "repository",
+    "accessed": "2026-12-02"
+   }
+  ],
+  "uncertain": [
+   "The release date of 3.9.0 was not verified, only its LTS status on scala-lang.org; it is given with year only.",
+   "The Scala 3 repository URL is the compiler repository; the Scala 2 compiler is separate."
+  ]
+ },
+ {
+  "slug": "webassembly",
+  "name": "WebAssembly",
+  "summary": "WebAssembly (Wasm) is a binary instruction format for a stack-based virtual machine, designed as a portable, sandboxed compilation target for running programs in browsers and elsewhere.",
+  "category": "languages",
+  "subcategory": "binary instruction format (W3C specification)",
+  "description": "WebAssembly defines a compact binary code format, a matching text format, and the semantics of a memory-safe, sandboxed stack machine that executes it. It is a compilation target rather than a language people usually write by hand: compilers for languages such as C, C++ and Rust can emit .wasm modules that a host loads, validates and runs. The webassembly.org site stresses portability, a size- and load-time-efficient binary encoding, and integration with the web platform, where modules can call into and out of JavaScript. The standards are developed in a W3C Community Group and a W3C Working Group. Outside browsers, standalone runtimes such as Wasmtime execute Wasm together with WASI system interfaces and the Component Model, which is why it appears in server-side, edge and blockchain contract settings as well.",
+  "origin_history": "WebAssembly was announced in 2015 and first released in March 2017, when the design of the minimum viable product was declared finished, according to Wikipedia; it became a W3C recommendation on 5 December 2019. Wikipedia lists asm.js and PNaCl among the precursor technologies. The Core Specification is now maintained as a living standard: the 'Core 2' document fetched for this entry is a W3C Candidate Recommendation Draft dated 1 December 2026, and its status section says the Working Group intends to maintain it as a living standard.",
+  "core_concepts": [
+   {
+    "term": "Module",
+    "explanation": "A unit of compiled code in the binary format, with imports, exports, functions, memories, tables and globals."
+   },
+   {
+    "term": "Stack machine",
+    "explanation": "Instructions pop operands from and push results to an implicit operand stack; validation checks types statically."
+   },
+   {
+    "term": "Linear memory",
+    "explanation": "A resizable byte array the module can read and write; memory accesses are bounds-checked by the host so modules are sandboxed."
+   },
+   {
+    "term": "Imports and exports",
+    "explanation": "All interaction with the outside world goes through explicitly declared imports from the host and exports to it."
+   },
+   {
+    "term": "Text format (.wat)",
+    "explanation": "A human-readable S-expression format for writing, debugging and teaching Wasm; the binary format uses .wasm."
+   }
+  ],
+  "architecture": "The core specification defines the abstract syntax, validation rules, binary and text formats, and an execution semantics over a store of instances. Host environments embed the engine: web embeddings add a JavaScript API and Web API specifications, and standalone embeddings add interfaces such as WASI. A module cannot touch the host except through the functions the host imports into it, which is the basis of the sandbox described by the project.",
+  "how_it_works": "A toolchain compiles source code to a .wasm binary. The host decodes the binary, validates it (type-checking every function and the module structure), instantiates it by resolving imports and allocating memory and tables, and then calls its exported functions. In a browser, JavaScript instantiates modules through the WebAssembly API and passes values across the boundary. Execution may be interpreted or compiled ahead of time or just in time to native code, but the observable semantics are those of the specification.",
+  "applications": [
+   "Running compiled C, C++ or Rust code in web browsers",
+   "Sandboxed plugins and extension systems",
+   "Server-side and edge compute through standalone runtimes",
+   "Smart contract execution environments (for example CosmWasm contracts compile to Wasm)"
+  ],
+  "advantages": [
+   "Portable, compact binary format with a precise specification",
+   "Memory-safe sandbox by construction: modules only reach the host through declared imports",
+   "Language-neutral compilation target supported by many toolchains",
+   "Standardized in open W3C groups with engines from several implementers"
+  ],
+  "limitations": [
+   "Not a language with a rich standard library: access to the outside world needs host APIs such as the JavaScript API or WASI",
+   "Direct DOM access from Wasm goes through JavaScript glue",
+   "Debugging and tooling are less mature than for native or JavaScript code",
+   "The specification keeps evolving through proposals, so feature support varies between engines"
+  ],
+  "ecosystem": "Toolchains and runtimes referenced in the registry include Wasmtime (a standalone runtime by the Bytecode Alliance), Node.js (which documents WebAssembly and WASI support) and blockchain frameworks such as CosmWasm and Substrate-based chains, which use Wasm for contracts and runtimes. MDN hosts the developer reference documentation, per webassembly.org.",
+  "alternatives": [
+   "javascript"
+  ],
+  "example_code": {
+   "language": "wat",
+   "caption": "A minimal module in the WebAssembly text format that exports a function adding two 32-bit integers.",
+   "code": "(module\n  (func $add (param $a i32) (param $b i32) (result i32)\n    local.get $a\n    local.get $b\n    i32.add)\n  (export \"add\" (func $add)))"
+  },
+  "configuration_example": null,
+  "learning_resources": [
+   {
+    "title": "WebAssembly.org",
+    "url": "https://webassembly.org/"
+   },
+   {
+    "title": "WebAssembly Core Specification (W3C)",
+    "url": "https://www.w3.org/TR/wasm-core-2/"
+   },
+   {
+    "title": "Wasmtime documentation",
+    "url": "https://docs.wasmtime.dev/"
+   }
+  ],
+  "meta": {
+   "first_release": "2017-03",
+   "maintenance_status": "active",
+   "license": "W3C specification; engines and toolchains carry their own licenses (Wikipedia lists Apache 2.0 for the project, not verified here)",
+   "primary_language": null,
+   "official_url": "https://webassembly.org/",
+   "documentation_url": "https://www.w3.org/TR/wasm-core-2/",
+   "repository_url": null,
+   "deployment_models": [
+    "browser engine",
+    "standalone runtime",
+    "embedded in a host application"
+   ]
+  },
+  "versions": [
+   {
+    "version": "Core Specification 2 (Candidate Recommendation Draft)",
+    "released": "2026-12-01",
+    "note": "Date shown on the W3C Core Specification document read this session; the group maintains it as a living standard"
+   }
+  ],
+  "as_of": "2026-12-02",
+  "sources": [
+   {
+    "title": "WebAssembly.org",
+    "url": "https://webassembly.org/",
+    "kind": "official",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "WebAssembly Core Specification",
+    "url": "https://www.w3.org/TR/wasm-core-2/",
+    "kind": "specification",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Wasmtime documentation",
+    "url": "https://docs.wasmtime.dev/",
+    "kind": "official",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "WebAssembly, Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/WebAssembly",
+    "kind": "wikipedia",
+    "accessed": "2026-12-02"
+   }
+  ],
+  "uncertain": [
+   "The licenses of the specification text and reference interpreter were not checked; Wikipedia's infobox mentions Apache License 2.0.",
+   "The WAT snippet follows the standard text format but was not run through a toolchain this session."
+  ]
+ },
+ {
+  "slug": "json-rpc",
+  "name": "JSON-RPC",
+  "summary": "JSON-RPC is a stateless, light-weight remote procedure call protocol that encodes requests and responses as JSON objects and is independent of the transport that carries them.",
+  "category": "networking",
+  "subcategory": "remote procedure call protocol (specification)",
+  "description": "JSON-RPC defines a small set of JSON data structures and the rules for processing them: a Request object with a method name, optional parameters and an id, a Response object carrying either a result or an error, a Notification (a request without an id that expects no reply) and a Batch of several requests sent as an array. Version 2.0 requires the member jsonrpc with the exact string 2.0, which distinguishes it from the older 1.0. The specification says it is transport agnostic: the same messages can travel over sockets, HTTP or other message-passing channels within one process or across a network, and it defines no authentication or authorization. Because it is so small, many systems use it as the control interface of a service, for example Ethereum nodes expose a JSON-RPC API.",
+  "origin_history": "The JSON-RPC 1.0 specification dates from 2005 (Wikipedia gives 2005 for the original version; the jsonrpc.org copy is titled 'JSON-RPC 1.0 Specification (2005)'). A 1.1 working draft followed in 2006. The JSON-RPC 2.0 specification, by the JSON-RPC Working Group, lists an origin date of 2010-03-26 (based on a 2009-05-24 version) and was last updated on 2013-01-04.",
+  "core_concepts": [
+   {
+    "term": "Request object",
+    "explanation": "Contains jsonrpc \"2.0\", a method string, optional params (array or object) and an id that the server echoes in its response."
+   },
+   {
+    "term": "Response object",
+    "explanation": "Contains jsonrpc, either result or error (never both) and the id of the request it answers."
+   },
+   {
+    "term": "Notification",
+    "explanation": "A request without an id; the server must not reply to it."
+   },
+   {
+    "term": "Batch",
+    "explanation": "An array of request objects sent together; the server returns an array of responses."
+   },
+   {
+    "term": "Error object",
+    "explanation": "A code, a message and optional data, with reserved code ranges for protocol-level errors."
+   }
+  ],
+  "architecture": "The specification defines only the message layer. A client creates a Request object and sends it over any transport that can carry JSON; the server dispatches by method name, runs the procedure and returns a Response object. Parameters can be positional (an array) or named (an object). Because there is no transport binding in the specification, concerns such as connection handling, framing, authentication, ordering and timeouts are left to the transport and the implementation.",
+  "how_it_works": "For a call, the client picks a unique id, sends {\"jsonrpc\":\"2.0\",\"method\":...,\"params\":...,\"id\":...}, and matches the response by id; on failure the response has an error member instead of result. For a notification the client omits id and gets no answer, and for a batch it sends an array and receives an array containing responses for every request that had an id. Servers must reply with a defined error code for malformed JSON, invalid requests, unknown methods or invalid parameters.",
+  "applications": [
+   "Control and management APIs of services and daemons",
+   "Blockchain node APIs (for example Ethereum execution clients)",
+   "Editor and tool protocols that need a simple request/response message format",
+   "Lightweight RPC between components written in different languages"
+  ],
+  "advantages": [
+   "Very small specification that is easy to implement in any language",
+   "Human-readable text messages that can be debugged with curl or a terminal",
+   "Transport agnostic: the same messages work over HTTP, WebSocket or sockets",
+   "Supports notifications and batching"
+  ],
+  "limitations": [
+   "No built-in authentication, authorization, schema or service discovery; these must be added around it",
+   "JSON is text, so binary data and large numbers need conventions (the spec warns about fractional ids)",
+   "No streaming or subscription model in the core specification; those are provided by transports or extensions",
+   "Less strongly typed and less compact than schema-based RPC such as gRPC with Protocol Buffers"
+  ],
+  "ecosystem": "Client and server libraries exist in most languages and are listed on jsonrpc.org. Ethereum execution clients such as Geth serve JSON-RPC over HTTP (default port 8545), WebSocket and IPC, and ethereum.org documents the shared method set; Tendermint-family nodes also expose an RPC, which was not checked here.",
+  "alternatives": [
+   "grpc"
+  ],
+  "example_code": {
+   "language": "text",
+   "caption": "A JSON-RPC 2.0 call with positional parameters and its response, from the specification's examples.",
+   "code": "--> {\"jsonrpc\": \"2.0\", \"method\": \"subtract\", \"params\": [42, 23], \"id\": 1}\n<-- {\"jsonrpc\": \"2.0\", \"result\": 19, \"id\": 1}\n\n--> {\"jsonrpc\": \"2.0\", \"method\": \"update\", \"params\": [1,2,3,4,5]}"
+  },
+  "configuration_example": {
+   "file": "shell",
+   "language": "bash",
+   "caption": "Starting Geth with its HTTP JSON-RPC interface enabled, as in the Ethereum docs (served on http://localhost:8545).",
+   "code": "geth --http --dev console 2>> geth.log"
+  },
+  "learning_resources": [
+   {
+    "title": "JSON-RPC 2.0 Specification",
+    "url": "https://www.jsonrpc.org/specification"
+   },
+   {
+    "title": "JSON-RPC 1.0 Specification",
+    "url": "https://www.jsonrpc.org/specification_v1"
+   },
+   {
+    "title": "Ethereum JSON-RPC API",
+    "url": "https://ethereum.org/en/developers/docs/apis/json-rpc/"
+   }
+  ],
+  "meta": {
+   "first_release": "2005",
+   "maintenance_status": "standard-stable",
+   "license": "Not stated on the specification page; specification text only (implementations carry their own licenses)",
+   "primary_language": null,
+   "official_url": "https://www.jsonrpc.org/",
+   "documentation_url": "https://www.jsonrpc.org/specification",
+   "repository_url": null,
+   "deployment_models": [
+    "wire protocol over HTTP, WebSocket, sockets or other transports"
+   ]
+  },
+  "versions": [
+   {
+    "version": "2.0",
+    "released": "2013-01-04",
+    "note": "Date of the last update shown on the JSON-RPC 2.0 specification page; origin date 2010-03-26"
+   }
+  ],
+  "as_of": "2026-12-02",
+  "sources": [
+   {
+    "title": "JSON-RPC 2.0 Specification",
+    "url": "https://www.jsonrpc.org/specification",
+    "kind": "specification",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "JSON-RPC 1.0 Specification",
+    "url": "https://www.jsonrpc.org/specification_v1",
+    "kind": "specification",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "JSON-RPC, Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/JSON-RPC",
+    "kind": "wikipedia",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Ethereum JSON-RPC API",
+    "url": "https://ethereum.org/en/developers/docs/apis/json-rpc/",
+    "kind": "official",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Geth JSON-RPC server",
+    "url": "https://geth.ethereum.org/docs/interacting-with-geth/rpc",
+    "kind": "official",
+    "accessed": "2026-12-02"
+   }
+  ],
+  "uncertain": [
+   "No explicit license statement was found for the specification text.",
+   "The 2005 first-release year comes from Wikipedia and the archived 1.0 page title, not from a dated release record."
+  ]
+ },
+ {
+  "slug": "cosmwasm",
+  "name": "CosmWasm",
+  "summary": "CosmWasm is a smart contract framework for the Cosmos SDK: contracts, commonly written in Rust, are compiled to WebAssembly and executed by a sandboxed VM with defined entry points.",
+  "category": "distributed",
+  "subcategory": "smart contract platform (WebAssembly for Cosmos SDK chains)",
+  "description": "CosmWasm describes itself as WebAssembly smart contracts for the Cosmos SDK. A contract is a Wasm module with a small, fixed ABI: it exports allocate and deallocate for memory exchange with the host, and an instantiate entry point, and may also export execute, query, migrate, reply, sudo and the IBC entry points. The cosmwasm repository holds Rust crates for contract development (cosmwasm-std, cosmwasm-schema, cosmwasm-check) and for host environments (cosmwasm-vm, which uses the Wasmer engine and also handles gas metering and artifact caching). wasmd is the first implementation of a Cosmos zone with the x/wasm module enabled, and wasmvm provides Go bindings so Go-based chains can run the VM. Because contracts can implement IBC entry points, they can act as IBC applications.",
+  "origin_history": "The cosmwasm repository's Rust crates were first published on crates.io in 2019: cosmwasm-vm was created on 8 October 2019 according to the crates.io API, and cosmwasm-std on 8 May 2020; the current version 3.0.11 of both was published on 8 October 2026. The wasmd README says it hosts the first implementation of a Cosmos zone with Wasm smart contracts, forked from cosmos/gaia, and notes the contract-host interface has not changed in a breaking way since CosmWasm 1.0. The code is Apache-2.0 licensed.",
+  "core_concepts": [
+   {
+    "term": "Contract ABI",
+    "explanation": "The set of exports and imports a Wasm contract must provide: allocate, deallocate, instantiate and optional execute, query, migrate, reply, sudo and IBC handlers."
+   },
+   {
+    "term": "cosmwasm-std",
+    "explanation": "The Rust standard library for contracts, which supplies typed entry-point macros, storage and message types."
+   },
+   {
+    "term": "cosmwasm-vm",
+    "explanation": "The host-side crate that runs contracts with the Wasmer engine, with gas metering and caching of compiled artifacts."
+   },
+   {
+    "term": "Capabilities",
+    "explanation": "Optional features a contract can require through cargo features; the chain checks that its host supports them before accepting the code."
+   },
+   {
+    "term": "IBC entry points",
+    "explanation": "Contract exports such as ibc_channel_open and ibc_packet_receive that let a contract implement an IBC application."
+   }
+  ],
+  "architecture": "On a chain, the wasmd x/wasm module (a Cosmos SDK module) stores uploaded Wasm code, creates contract instances with their own storage and routes messages to them. Go-based chains use wasmvm, which wraps cosmwasm-vm through bindings. Contracts have no default access to the outside world: all state and chain interaction go through imports the host provides, and the host meters gas for every operation.",
+  "how_it_works": "A developer writes a contract in Rust with cosmwasm-std, compiles it to a Wasm module, checks it with cosmwasm-check and uploads it to a chain. When a transaction sends an execute message, the host loads the cached module, calls the exported function with environment, message info and message pointers in Wasm memory, meters gas, and then applies the response's messages and events to the chain. Queries run read-only entry points without a transaction. Sudo and IBC entry points are called by the chain rather than by user transactions.",
+  "applications": [
+   "Smart contracts on Cosmos SDK based chains",
+   "Contracts that act as IBC applications through the IBC entry points",
+   "Reusable contract libraries and standards on chains with the wasm module",
+   "Host-side embedding of contracts in Go or Rust chain software"
+  ],
+  "advantages": [
+   "Contracts compile to WebAssembly and run in a sandbox with metered gas",
+   "Stable contract-host interface since 1.0, per the wasmd README",
+   "Typed Rust SDK hides the raw pointer ABI",
+   "Fits the Cosmos SDK module and IBC model"
+  ],
+  "limitations": [
+   "Contracts must be Wasm modules with the CosmWasm ABI, so general Wasm programs are not directly deployable",
+   "Each chain decides which capabilities it supports, so contracts are not automatically portable across chains",
+   "Rust and Wasm tooling add a learning curve compared with higher-level contract languages",
+   "Deployed contracts are only upgradeable if designed with migrate entry points and an admin"
+  ],
+  "ecosystem": "The repository points to cw-plus as a library of example contracts and lists crates for development and hosting. wasmd is the reference chain module and wasmvm provides Go bindings. cosmwasm-std 3.x is on crates.io under Apache-2.0.",
+  "alternatives": [
+   "solidity"
+  ],
+  "example_code": {
+   "language": "rust",
+   "caption": "The raw Wasm exports a CosmWasm contract must provide, as listed in the cosmwasm README (cosmwasm-std generates them from typed entry points).",
+   "code": "extern \"C\" fn allocate(size: usize) -> u32;\nextern \"C\" fn deallocate(pointer: u32);\n\n// creates an initial state of a contract with a configuration sent in msg_ptr\nextern \"C\" fn instantiate(env_ptr: u32, info_ptr: u32, msg_ptr: u32) -> u32;\n\n// optional\nextern \"C\" fn execute(env_ptr: u32, info_ptr: u32, msg_ptr: u32) -> u32;\nextern \"C\" fn query(env_ptr: u32, msg_ptr: u32) -> u32;"
+  },
+  "configuration_example": null,
+  "learning_resources": [
+   {
+    "title": "CosmWasm repository README",
+    "url": "https://raw.githubusercontent.com/CosmWasm/cosmwasm/main/README.md"
+   },
+   {
+    "title": "wasmd README",
+    "url": "https://raw.githubusercontent.com/CosmWasm/wasmd/main/README.md"
+   },
+   {
+    "title": "CosmWasm website",
+    "url": "https://cosmwasm.com"
+   }
+  ],
+  "meta": {
+   "first_release": "2019",
+   "maintenance_status": "active",
+   "license": "Apache-2.0",
+   "primary_language": "Rust",
+   "official_url": "https://cosmwasm.com",
+   "documentation_url": "https://raw.githubusercontent.com/CosmWasm/cosmwasm/main/README.md",
+   "repository_url": "https://github.com/CosmWasm/cosmwasm",
+   "deployment_models": [
+    "contract inside a Cosmos SDK chain via x/wasm",
+    "Rust or Go host embedding"
+   ]
+  },
+  "versions": [
+   {
+    "version": "3.0.11",
+    "released": "2026-10-08",
+    "note": "Latest stable version of cosmwasm-std and cosmwasm-vm on crates.io at the time of reading"
+   }
+  ],
+  "as_of": "2026-12-02",
+  "sources": [
+   {
+    "title": "CosmWasm README",
+    "url": "https://raw.githubusercontent.com/CosmWasm/cosmwasm/main/README.md",
+    "kind": "repository",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "wasmd README",
+    "url": "https://raw.githubusercontent.com/CosmWasm/wasmd/main/README.md",
+    "kind": "repository",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "CosmWasm LICENSE",
+    "url": "https://raw.githubusercontent.com/CosmWasm/cosmwasm/main/LICENSE",
+    "kind": "repository",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "crates.io: cosmwasm-vm",
+    "url": "https://crates.io/api/v1/crates/cosmwasm-vm",
+    "kind": "other",
+    "accessed": "2026-12-02"
+   }
+  ],
+  "uncertain": [
+   "first_release 2019 is the creation date of the cosmwasm-vm crate on crates.io, not a documented announcement.",
+   "The Wasmer engine and gas metering come from the repository README; the CosmWasm website was not fetched."
+  ]
+ },
+ {
+  "slug": "polkadot",
+  "name": "Polkadot",
+  "summary": "Polkadot is a multi-chain blockchain network in which a relay chain provides shared security and parachains run their own state machines, built with the Polkadot SDK in Rust.",
+  "category": "distributed",
+  "subcategory": "multi-chain blockchain platform",
+  "description": "Polkadot is a decentralized, nominated proof-of-stake network designed to let independent blockchains interoperate. Its main chain, the relay chain, provides cryptoeconomic security to connected parachains, which are application-specific blockchains with their own rules; parachains get sovereignty, shared security and interoperability through a common message format called XCM, according to Wikipedia. The Polkadot SDK repository supplies the components for building on the network: Substrate (the blockchain framework), FRAME (the pallet-based runtime framework), Cumulus (parachain support) and XCM. The node binary is implemented in Rust on the Substrate framework, and chain runtimes are built to WebAssembly by the SDK's Wasm builder.",
+  "origin_history": "Wikipedia credits Gavin Wood, Robert Habermeier and Peter Czaban with creating Polkadot, with a white paper published in 2016 and an initial coin offering in October 2017; Web3 Foundation was established in 2017. The mainnet launched in May 2020 under proof-of-authority managed by the Web3 Foundation and moved to nominated proof-of-stake by June 2020; parachain functionality was introduced in December 2021. The Polkadot SDK repository, maintained by Parity Technologies, lists its workspace license as GPL-3.0-only and the polkadot crate's description as an implementation of a polkadot.com node based on Substrate.",
+  "core_concepts": [
+   {
+    "term": "Relay chain",
+    "explanation": "The central chain whose validators provide security for all connected parachains."
+   },
+   {
+    "term": "Parachain",
+    "explanation": "A blockchain with its own runtime that connects to the relay chain and shares its security."
+   },
+   {
+    "term": "Nominated proof of stake",
+    "explanation": "Token holders nominate validators that secure the network and produce blocks."
+   },
+   {
+    "term": "XCM",
+    "explanation": "The cross-consensus message format for communication between parachains and other chains."
+   },
+   {
+    "term": "Runtime in Wasm",
+    "explanation": "Chain logic compiled to WebAssembly so it can be executed by the node and upgraded without replacing the node binary (Substrate design)."
+   }
+  ],
+  "architecture": "The polkadot crate builds three binaries: the main node, plus execute-worker and prepare-worker processes used for validating parachain code in separate processes. It is built on Substrate for networking (libp2p), storage and consensus plumbing. Chain-specific logic is a runtime assembled from FRAME pallets and compiled to Wasm. Parachain developers use Cumulus to connect a Substrate-based chain to a relay chain. The README describes the SDK as Substrate, FRAME, Cumulus and XCM documented together.",
+  "how_it_works": "Parachain collators produce candidate blocks, and relay-chain validators check them and include them in the relay chain, so that parachain blocks inherit the relay chain's finality. Cross-chain messages are exchanged with XCM through protocols such as XCMP, per Wikipedia. Validators are selected by nomination, and the relay chain's runtime itself is a Wasm blob that the node executes, which is how upgrades are rolled out through governance rather than binary swaps in the Substrate model.",
+  "applications": [
+   "Building application-specific blockchains that connect to a shared-security network",
+   "Cross-chain messaging between parachains with XCM",
+   "Running validator and collator nodes",
+   "Developing runtimes with FRAME pallets"
+  ],
+  "advantages": [
+   "Shared security for connected chains instead of each bootstrapping its own validator set",
+   "Sovereign chains with custom runtimes in one interoperable framework",
+   "Rust SDK with documented crates and templates",
+   "Open-source SDK with a large body of reusable pallets"
+  ],
+  "limitations": [
+   "Building and operating a parachain involves the relay chain, collators and slot or coretime arrangements, which is more complex than deploying a contract",
+   "The node and runtime build chain needs Rust and Wasm toolchain setup",
+   "Parts of the SDK are GPL-3.0-licensed, which affects how code can be reused",
+   "Network and governance details have changed over time and need current documentation"
+  ],
+  "ecosystem": "The Polkadot SDK repository bundles Substrate, FRAME, Cumulus and XCM, with templates and API docs on the SDK documentation site, plus the Polkadot developer docs at docs.polkadot.com. The SDK uses libp2p for networking and a Wasm builder for runtimes; psvm is a tool to align SDK dependency versions.",
+  "alternatives": [
+   "cosmos-sdk",
+   "ethereum",
+   "solana"
+  ],
+  "example_code": {
+   "language": "toml",
+   "caption": "The three binaries built by the polkadot node crate, from its Cargo.toml in the Polkadot SDK: the node plus separate prepare and execute worker processes.",
+   "code": "[[bin]]\nname = \"polkadot\"\npath = \"src/main.rs\"\n\n[[bin]]\nname = \"polkadot-execute-worker\"\npath = \"src/bin/execute-worker.rs\"\n\n[[bin]]\nname = \"polkadot-prepare-worker\"\npath = \"src/bin/prepare-worker.rs\""
+  },
+  "configuration_example": null,
+  "learning_resources": [
+   {
+    "title": "Polkadot",
+    "url": "https://polkadot.com/"
+   },
+   {
+    "title": "Polkadot SDK README",
+    "url": "https://raw.githubusercontent.com/paritytech/polkadot-sdk/master/README.md"
+   },
+   {
+    "title": "Polkadot developer docs",
+    "url": "https://docs.polkadot.com/"
+   }
+  ],
+  "meta": {
+   "first_release": "2020-05-26",
+   "maintenance_status": "active",
+   "license": "GPL-3.0-only for the polkadot node crate and SDK workspace default (per Cargo.toml); other SDK crates declare their own licenses, not all checked",
+   "primary_language": "Rust",
+   "official_url": "https://polkadot.com/",
+   "documentation_url": "https://docs.polkadot.com/",
+   "repository_url": "https://github.com/paritytech/polkadot-sdk",
+   "deployment_models": [
+    "validator or collator node",
+    "parachain node",
+    "RPC node"
+   ]
+  },
+  "versions": [],
+  "as_of": "2026-12-02",
+  "sources": [
+   {
+    "title": "Polkadot SDK README",
+    "url": "https://raw.githubusercontent.com/paritytech/polkadot-sdk/master/README.md",
+    "kind": "repository",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "polkadot crate Cargo.toml",
+    "url": "https://raw.githubusercontent.com/paritytech/polkadot-sdk/master/polkadot/Cargo.toml",
+    "kind": "repository",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Polkadot SDK workspace Cargo.toml",
+    "url": "https://raw.githubusercontent.com/paritytech/polkadot-sdk/master/Cargo.toml",
+    "kind": "repository",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Polkadot, Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Polkadot_(cryptocurrency)",
+    "kind": "wikipedia",
+    "accessed": "2026-12-02"
+   }
+  ],
+  "uncertain": [
+   "first_release 2020-05-26 is the mainnet launch date from Wikipedia; the polkadot.com and docs.polkadot.com sites were not fetched.",
+   "The version of the node (6.0.0 in Cargo.toml) was not recorded as a release version.",
+   "How XCM and the relay chain operate today was taken from Wikipedia and may have changed."
+  ]
+ },
+ {
+  "slug": "tendermint",
+  "name": "Tendermint",
+  "summary": "Tendermint Core is a Byzantine fault tolerant consensus engine that replicates a state machine written in any language, connected through the ABCI interface; CometBFT is its maintained fork.",
+  "category": "distributed",
+  "subcategory": "BFT consensus engine (legacy Tendermint Core)",
+  "description": "Tendermint Core, per its README, is Byzantine Fault Tolerant middleware that takes a state transition machine written in any programming language and securely replicates it on many machines. The consensus engine handles networking and ordering of transactions, while the application, connected through the Application Blockchain Interface (ABCI), defines the rules. Its consensus algorithm is the one analysed in the paper 'The latest gossip on BFT consensus' by Buchman, Kwon and Milosevic, which includes safety and liveness proofs. The Cosmos SDK is the best-known framework built on it. Tendermint Core was later forked and renamed CometBFT, which describes itself as a fork of Tendermint Core implementing the Tendermint consensus algorithm, and new projects generally follow CometBFT.",
+  "origin_history": "Wikipedia says the Cosmos project was initiated in 2014 by Jae Kwon, who developed the Tendermint consensus algorithm, with Ethan Buchman joining in 2015. The README names the original whitepaper 'Tendermint: Consensus Without Mining' and states that Tendermint Core's development was led primarily by All in Bits, Inc., with the trademark owned by New Tendermint, LLC. In February 2023, per Wikipedia, the Tendermint Core consensus software was forked and renamed CometBFT. The Go module proxy lists v0.35.9 (20 July 2022) as the latest module version and v0.34.24 (22 November 2022) as the last 0.34 tag found.",
+  "core_concepts": [
+   {
+    "term": "BFT state machine replication",
+    "explanation": "Replicating a deterministic state machine across machines so that it keeps working when up to a fraction of nodes are faulty or malicious."
+   },
+   {
+    "term": "ABCI",
+    "explanation": "The interface between the consensus engine and the application that executes transactions and holds state."
+   },
+   {
+    "term": "Validators and voting rounds",
+    "explanation": "A set of validators proposes and votes on blocks in rounds; a block is committed with more than two thirds of voting power."
+   },
+   {
+    "term": "Instant finality",
+    "explanation": "Committed blocks are final; the protocol favors consistency over liveness when a third or more of validators are faulty (as described in the paper)."
+   },
+   {
+    "term": "Cosmos SDK",
+    "explanation": "A Go framework for building the application side on top of the engine."
+   }
+  ],
+  "architecture": "Tendermint runs as a node process (written in Go) that talks to the application over ABCI, either in-process or through a socket. It provides the peer-to-peer gossip layer, mempool, consensus state machine and an RPC server. The application implements the ABCI methods to validate transactions, execute blocks and report state. Messages and the ABCI interface use Protocol Buffers; the repository's go.mod lists gogo/protobuf and golang/protobuf.",
+  "how_it_works": "Transactions submitted to any node are gossiped into mempools. In each round a proposer builds a block and the validators go through prevote and precommit stages; a block is committed when more than two thirds of the voting power precommits. The node then passes the block's transactions to the application through ABCI to execute, and the application returns the resulting state hash. The quick-start in the docs runs the engine with an in-process key-value application (kvstore) and sends transactions through the RPC endpoint on port 26657.",
+  "applications": [
+   "Building application-specific blockchains with ABCI applications",
+   "Foundation of Cosmos SDK based chains (historically)",
+   "Educational study of BFT consensus",
+   "Applications listed in its README such as Cosmos Hub, Celestia and others"
+  ],
+  "advantages": [
+   "Byzantine fault tolerance with immediate finality",
+   "Language-agnostic application interface (ABCI)",
+   "Formal analysis in the published paper",
+   "Apache 2.0 license"
+  ],
+  "limitations": [
+   "Tendermint Core has no tagged releases on the Go module proxy after November 2022; active development moved to CometBFT",
+   "Needs more than two thirds of validators honest and online to make progress",
+   "Validator set size is limited by all-to-all gossip and voting traffic",
+   "Documentation and CLI flags changed between versions, so older guides do not match newer releases"
+  ],
+  "ecosystem": "The Cosmos SDK is listed in the README as a framework for building applications in Go, and the README names a Rust implementation (tendermint-rs) and ABCI Tower. CometBFT and the Cosmos SDK documentation are the current references; this entry covers the legacy name.",
+  "alternatives": [],
+  "example_code": {
+   "language": "bash",
+   "caption": "Quick start from the Tendermint docs (v0.34 era): initialise a node and run it with a built-in in-process key-value app, then submit a transaction through RPC.",
+   "code": "tendermint init\ntendermint node --proxy_app=kvstore\n\n# in another terminal\ncurl -s localhost:26657/status\ncurl -s 'localhost:26657/broadcast_tx_commit?tx=\"abcd\"'"
+  },
+  "configuration_example": null,
+  "learning_resources": [
+   {
+    "title": "Tendermint Core README",
+    "url": "https://raw.githubusercontent.com/tendermint/tendermint/master/README.md"
+   },
+   {
+    "title": "The latest gossip on BFT consensus",
+    "url": "https://arxiv.org/abs/1807.04938"
+   },
+   {
+    "title": "CometBFT (successor)",
+    "url": "https://raw.githubusercontent.com/cometbft/cometbft/main/README.md"
+   }
+  ],
+  "meta": {
+   "first_release": "2014",
+   "maintenance_status": "unknown",
+   "license": "Apache-2.0",
+   "primary_language": "Go",
+   "official_url": "https://tendermint.com/",
+   "documentation_url": "https://docs.tendermint.com/",
+   "repository_url": "https://github.com/tendermint/tendermint",
+   "deployment_models": [
+    "validator or full node process",
+    "in-process or socket-connected ABCI application"
+   ]
+  },
+  "versions": [
+   {
+    "version": "v0.35.9",
+    "released": "2022-07-20",
+    "note": "Latest version listed by the Go module proxy (@latest)"
+   },
+   {
+    "version": "v0.34.24",
+    "released": "2022-11-22",
+    "note": "Latest 0.34 tag found on the Go module proxy"
+   }
+  ],
+  "as_of": "2026-12-02",
+  "sources": [
+   {
+    "title": "Tendermint Core README",
+    "url": "https://raw.githubusercontent.com/tendermint/tendermint/master/README.md",
+    "kind": "repository",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Tendermint Core LICENSE",
+    "url": "https://raw.githubusercontent.com/tendermint/tendermint/master/LICENSE",
+    "kind": "repository",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "The latest gossip on BFT consensus (arXiv:1807.04938)",
+    "url": "https://arxiv.org/abs/1807.04938",
+    "kind": "paper",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Tendermint quick start (docs.tendermint.com)",
+    "url": "https://docs.tendermint.com/v0.34/introduction/quick-start.html",
+    "kind": "official",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Go module proxy: tendermint",
+    "url": "https://proxy.golang.org/github.com/tendermint/tendermint/@latest",
+    "kind": "other",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Cosmos (network), Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Cosmos_(network)",
+    "kind": "wikipedia",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "CometBFT README",
+    "url": "https://raw.githubusercontent.com/cometbft/cometbft/main/README.md",
+    "kind": "repository",
+    "accessed": "2026-12-02"
+   }
+  ],
+  "uncertain": [
+   "Maintenance status is left as unknown: no release after 2022-11-22 was found on the Go proxy, but the repository's archive status was not checked (github.com is not fetchable).",
+   "first_release 2014 is the start of the Cosmos/Tendermint project per Wikipedia, not a dated software release.",
+   "Round structure (prevote and precommit stages, the two-thirds threshold) and the limitation about validator set size are general knowledge of the Tendermint algorithm and were not re-read in the paper this session; the RPC port detail comes from the docs quick start; the master README shows Go 1.17 as the minimum, which may not apply to older tags."
+  ]
+ },
+ {
+  "slug": "kubo",
+  "name": "Kubo",
+  "summary": "Kubo, formerly go-ipfs, is the first and most widely used implementation of IPFS: a Go node that adds, stores and fetches content-addressed data over a peer-to-peer network.",
+  "category": "distributed",
+  "subcategory": "IPFS implementation (Go)",
+  "description": "Kubo is an IPFS node written in Go. According to its README it was the first IPFS implementation and, by a measurement it links to, the most widely used today. It takes an opinionated approach to content addressing (CIDs and DAGs), using UnixFS for files and directories, HTTP gateways for web browsers, and Bitswap and HTTP for verifiable data transfer. A running Kubo daemon participates in the network over LAN mDNS and the WAN Amino DHT, offers a command-line interface (ipfs), a web UI, an HTTP gateway for retrieving content, an HTTP RPC API to control the daemon, delegated routing, experimental FUSE mounts and content-blocking tools for operators. It depends on go-libp2p for networking according to its go.mod.",
+  "origin_history": "The IPFS design was described by Juan Benet in the arXiv paper 'IPFS - Content Addressed, Versioned, P2P File System' submitted on 14 July 2014. Kubo was previously named go-ipfs; the Go module proxy's earliest listed go-ipfs version, v0.2.2, is dated 27 February 2015, and the module proxy lists Kubo v0.43.2 on 24 November 2026. The repository license file states a move from MIT-only to a dual MIT/Apache-2.0 license, with contributions since 2019-05-06 under the dual license.",
+  "core_concepts": [
+   {
+    "term": "Content identifier (CID)",
+    "explanation": "A self-describing hash-based address of data, so content is verified by its identifier."
+   },
+   {
+    "term": "UnixFS and DAGs",
+    "explanation": "The data model for files and directories, built as a directed acyclic graph of content-addressed blocks."
+   },
+   {
+    "term": "Bitswap",
+    "explanation": "The block exchange protocol between peers; HTTP retrieval is also supported."
+   },
+   {
+    "term": "Amino DHT",
+    "explanation": "The distributed hash table used for WAN content and peer routing, alongside mDNS on the LAN."
+   },
+   {
+    "term": "HTTP gateway and RPC API",
+    "explanation": "Interfaces for web browsers to fetch content and for tools to control the daemon locally."
+   }
+  ],
+  "architecture": "Kubo is a single Go program that runs the node as a service. It includes the libp2p-based network stack, a blockstore and datastore for local data, the routing subsystem (DHT and delegated routing), the Bitswap exchange, an HTTP gateway and the RPC API served by default on localhost port 5001. Kubo runs on Linux, macOS and Windows and recommends at least 6 GB of RAM and two CPU cores, with more memory for large pinsets because of reproviding to the DHT.",
+  "how_it_works": "When data is added with ipfs add, Kubo chunks it, builds a DAG, stores the blocks locally and prints the CID. The node advertises (provides) the CIDs it holds to the DHT. When another node requests a CID, it looks up providers through routing, connects to them via libp2p and fetches blocks with Bitswap or HTTP, verifying each block against its hash. The gateway lets a browser fetch the same content over plain HTTP from a node.",
+  "applications": [
+   "Running an IPFS node to publish and retrieve content-addressed data",
+   "Hosting an HTTP gateway for IPFS content",
+   "Pinning and serving datasets or files",
+   "Local IPFS development and testing through the CLI and RPC API"
+  ],
+  "advantages": [
+   "Reference-style implementation with a documented CLI, RPC API and gateway",
+   "Content addressing makes retrieved data verifiable",
+   "Dual MIT/Apache-2.0 license",
+   "Docker images, packages and prebuilt binaries are provided"
+  ],
+  "limitations": [
+   "Resource-hungry for large pinsets: the README advises about 1 GiB of RAM per 20 million items for reproviding",
+   "Content stays available only while some node provides it; unpinned data can disappear",
+   "Public network performance depends on DHT lookups and peers",
+   "The RPC API must not be exposed beyond localhost without authorization"
+  ],
+  "ecosystem": "Kubo is the Go implementation; the README names Helia as a JavaScript implementation. It builds on go-libp2p, serves a WebUI, and integrates with IPFS Desktop and IPFS Companion. Detailed configuration is in docs/config.md in the repository.",
+  "alternatives": [],
+  "example_code": {
+   "language": "bash",
+   "caption": "Quick taste from the Kubo README: initialise, start the daemon, add and read back a file.",
+   "code": "ipfs init --profile=unixfs-v1-2025\nipfs daemon &\necho \"hello IPFS\" | ipfs add -q\n# prints the CID, then:\nipfs cat <CID>"
+  },
+  "configuration_example": {
+   "file": "config (Kubo repository directory)",
+   "language": "json",
+   "caption": "The Addresses.API setting and its documented default: the local RPC API listens on loopback port 5001.",
+   "code": "{\n  \"Addresses\": {\n    \"API\": \"/ip4/127.0.0.1/tcp/5001\"\n  }\n}"
+  },
+  "learning_resources": [
+   {
+    "title": "Kubo README",
+    "url": "https://raw.githubusercontent.com/ipfs/kubo/master/README.md"
+   },
+   {
+    "title": "Kubo configuration reference",
+    "url": "https://raw.githubusercontent.com/ipfs/kubo/master/docs/config.md"
+   },
+   {
+    "title": "IPFS documentation",
+    "url": "https://docs.ipfs.tech/"
+   }
+  ],
+  "meta": {
+   "first_release": "2015",
+   "maintenance_status": "active",
+   "license": "MIT and Apache-2.0 dual license (older contributions before 2019-05-06 are MIT-only unless noted)",
+   "primary_language": "Go",
+   "official_url": "https://docs.ipfs.tech/",
+   "documentation_url": "https://docs.ipfs.tech/reference/kubo/cli/",
+   "repository_url": "https://github.com/ipfs/kubo",
+   "deployment_models": [
+    "daemon process",
+    "Docker container",
+    "systemd or package-managed service"
+   ]
+  },
+  "versions": [
+   {
+    "version": "v0.43.2",
+    "released": "2026-11-24",
+    "note": "Latest version listed by the Go module proxy for github.com/ipfs/kubo"
+   }
+  ],
+  "as_of": "2026-12-02",
+  "sources": [
+   {
+    "title": "Kubo README",
+    "url": "https://raw.githubusercontent.com/ipfs/kubo/master/README.md",
+    "kind": "repository",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Kubo LICENSE",
+    "url": "https://raw.githubusercontent.com/ipfs/kubo/master/LICENSE",
+    "kind": "repository",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Kubo configuration reference",
+    "url": "https://raw.githubusercontent.com/ipfs/kubo/master/docs/config.md",
+    "kind": "repository",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Kubo go.mod",
+    "url": "https://raw.githubusercontent.com/ipfs/kubo/master/go.mod",
+    "kind": "repository",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Go module proxy: kubo",
+    "url": "https://proxy.golang.org/github.com/ipfs/kubo/@latest",
+    "kind": "other",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "IPFS - Content Addressed, Versioned, P2P File System",
+    "url": "https://arxiv.org/abs/1407.3561",
+    "kind": "paper",
+    "accessed": "2026-12-02"
+   }
+  ],
+  "uncertain": [
+   "first_release 2015 is the date of the earliest go-ipfs tag (v0.2.2) on the Go proxy; an earlier untagged release may exist.",
+   "The 'most widely used' claim is the README's own, citing a measurement site that was not fetched."
+  ]
+ },
+ {
+  "slug": "ibc",
+  "name": "Inter-Blockchain Communication",
+  "summary": "IBC is an open standard for sending authenticated packets between independent blockchains, where each chain verifies the other's state with a light client rather than trusting an intermediary.",
+  "category": "distributed",
+  "subcategory": "interoperability protocol (specification)",
+  "description": "The Inter-Blockchain Communication protocol is a set of specifications for connecting independent ledgers. The IBC repository describes it as a transport, authentication and ordering layer (IBC/TAO) plus application layers (IBC/APP) that define how packets are encoded and processed, with a command-line tool for deploying IBC onto a chain and running relayers. Each chain keeps an on-chain light client of its counterparty, so a packet's existence is proven to the receiving chain rather than vouched for by a third party. Applications such as fungible token transfer (ICS-20) and general message passing are built on the core. The reference implementation for Cosmos SDK chains is ibc-go, and the documentation says implementations also exist for EVM chains and Solana.",
+  "origin_history": "Wikipedia's Cosmos article says the Cosmos white paper of 2016 proposed a network of independent blockchains connected through IBC, and that the IBC protocol was introduced in 2021. The ICS-7 Tendermint client specification in the IBC repository is dated 2019-12-10, so the specifications predate the production launch. The IBC repository is now hosted under the lfdt-ibc organization, and its README describes it as the canonical home of the protocol specifications and implementations; the Interchain Standards live in its spec directory with draft IBC v2 documents.",
+  "core_concepts": [
+   {
+    "term": "Light client",
+    "explanation": "An on-chain verifier of the counterparty chain's consensus state, used to authenticate packets."
+   },
+   {
+    "term": "Connection and channel",
+    "explanation": "Core abstractions (ICS-3 and ICS-4) for establishing an authenticated link and ordered or unordered packet streams between modules."
+   },
+   {
+    "term": "Packet",
+    "explanation": "A data message with sequence number, ports, channels and timeouts, sent from one chain to another and acknowledged or timed out."
+   },
+   {
+    "term": "Relayer",
+    "explanation": "An off-chain process that carries packets and proofs between chains; it is not trusted for validity."
+   },
+   {
+    "term": "Application layer",
+    "explanation": "Standards such as ICS-20 fungible token transfer built on the core packet semantics."
+   }
+  ],
+  "architecture": "IBC is organized in three layers according to the docs: an application layer, a core layer (the router and store that authenticate and route packets), and a verification layer of light clients. The specification set is a collection of ICS documents covering client semantics, connections, channels and packets, host requirements and applications. Implementations include ibc-go (Go, as a Cosmos SDK module), and the project has additional implementations for other ecosystems, including Solidity contracts on EVM chains.",
+  "how_it_works": "Two chains each host a light client of the other and agree on a connection and a channel by a handshake carried by relayers. To send a packet, a module on chain A commits it in A's state; a relayer submits the packet and a proof of its commitment to chain B, which verifies the proof against its light client of A and delivers the packet to the destination module. B writes an acknowledgement that a relayer carries back to A, or, if the timeout passes, A can process a timeout using a proof of non-receipt.",
+  "applications": [
+   "Transferring tokens between Cosmos SDK chains with ICS-20",
+   "Cross-chain message passing between independent chains",
+   "Interoperability between Cosmos, EVM and other ledgers that can generate verifiable proofs",
+   "Building IBC applications as modules or CosmWasm contracts"
+  ],
+  "advantages": [
+   "Trust-minimized verification through light clients instead of a trusted bridge operator",
+   "Open specifications with several implementations",
+   "Modular layers: applications, core and verification clients",
+   "Used by many Cosmos SDK chains through ibc-go"
+  ],
+  "limitations": [
+   "Each chain must implement and maintain light clients and handshake logic, which is substantial engineering",
+   "Relayers are required for liveness and cost fees to run",
+   "Light clients for chains without succinct consensus proofs are harder, so other verification modes (attestations) have different trust assumptions",
+   "The specification is evolving (IBC v2 drafts), so versions and stages differ between documents"
+  ],
+  "ecosystem": "ibc-go is the Go module, built as a Cosmos SDK module; relayer software and the IBC CLI carry packets. The spec lists implementing repositories per ICS standard, and CosmWasm exposes IBC entry points to contracts. Documentation lives in the repository docs and at ibcprotocol.dev.",
+  "alternatives": [
+   "polkadot"
+  ],
+  "example_code": {
+   "language": "text",
+   "caption": "The ChannelEnd structure from ICS-4 (channel and packet semantics) in the IBC specification, written in the spec's pseudo-TypeScript.",
+   "code": "interface ChannelEnd {\n  state: ChannelState\n  ordering: ChannelOrder\n  counterpartyPortIdentifier: Identifier\n  counterpartyChannelIdentifier: Identifier\n  connectionHops: [Identifier]\n  version: string\n  upgradeSequence: uint64\n}"
+  },
+  "configuration_example": null,
+  "learning_resources": [
+   {
+    "title": "IBC repository (specifications)",
+    "url": "https://raw.githubusercontent.com/cosmos/ibc/main/README.md"
+   },
+   {
+    "title": "What is IBC?",
+    "url": "https://raw.githubusercontent.com/lfdt-ibc/ibc/main/docs/ibc/01-introduction/01-what-is-ibc.mdx"
+   },
+   {
+    "title": "ibc-go README",
+    "url": "https://raw.githubusercontent.com/cosmos/ibc-go/main/README.md"
+   }
+  ],
+  "meta": {
+   "first_release": "2019",
+   "maintenance_status": "active",
+   "license": "Apache-2.0",
+   "primary_language": null,
+   "official_url": "https://ibcprotocol.dev/",
+   "documentation_url": "https://raw.githubusercontent.com/lfdt-ibc/ibc/main/docs/ibc/01-introduction/01-what-is-ibc.mdx",
+   "repository_url": "https://github.com/cosmos/ibc",
+   "deployment_models": [
+    "on-chain modules or contracts plus off-chain relayers"
+   ]
+  },
+  "versions": [],
+  "as_of": "2026-12-02",
+  "sources": [
+   {
+    "title": "IBC repository README",
+    "url": "https://raw.githubusercontent.com/cosmos/ibc/main/README.md",
+    "kind": "repository",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "What is IBC?",
+    "url": "https://raw.githubusercontent.com/lfdt-ibc/ibc/main/docs/ibc/01-introduction/01-what-is-ibc.mdx",
+    "kind": "official",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "ICS-4 channel and packet semantics",
+    "url": "https://raw.githubusercontent.com/cosmos/ibc/main/spec/core/ics-004-channel-and-packet-semantics/README.md",
+    "kind": "specification",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "ICS-7 Tendermint client",
+    "url": "https://raw.githubusercontent.com/cosmos/ibc/main/spec/client/ics-007-tendermint-client/README.md",
+    "kind": "specification",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "ibc-go README",
+    "url": "https://raw.githubusercontent.com/cosmos/ibc-go/main/README.md",
+    "kind": "repository",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Cosmos (network), Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Cosmos_(network)",
+    "kind": "wikipedia",
+    "accessed": "2026-12-02"
+   }
+  ],
+  "uncertain": [
+   "first_release 2019 is the creation date of ICS-7 in the spec repository; Wikipedia says the protocol was introduced in 2021.",
+   "The docs' statements about production history and transaction volume were not used because they are promotional and unverified.",
+   "Specification staging (draft versus final) varies per ICS and was not summarized."
+  ]
+ },
+ {
+  "slug": "solc",
+  "name": "Solidity compiler (solc)",
+  "summary": "solc is the reference command-line compiler for Solidity: it compiles contracts to EVM bytecode and ABI and metadata output, with an optimizer and a standard JSON interface for tools.",
+  "category": "languages",
+  "subcategory": "smart contract compiler",
+  "description": "solc is the build target of the Solidity repository that compiles Solidity source to output for the Ethereum Virtual Machine. Its command-line interface can print the binary, the ABI, an abstract syntax tree, assembly and other outputs, can run an optimizer, and can read a JSON description of the compilation from standard input and write JSON to standard output (the standard-json interface), which the docs recommend for complex and automated use. A separate package, solcjs, is a JavaScript build produced from the same C++ source with Emscripten; it has fewer features and a different command line. The compiler is released as binaries, Docker images and Linux and macOS packages, and framework tools such as Hardhat and Foundry download or locate specific compiler versions for projects.",
+  "origin_history": "Solidity was proposed in August 2014 according to Wikipedia, designed by Gavin Wood and developed mainly by Christian Reitwiessner, Alex Beregszaszi and former Ethereum core contributors, and the project is now maintained by the Argot Collective (originally started and sponsored by the Ethereum Foundation, per the README). The compiler is licensed under GPL-3.0. The npm package solc shows 0.8.39 as latest, published on 19 November 2026; the solc package was created on npm on 28 September 2015. The develop branch's Changelog is working toward 0.9.0.",
+  "core_concepts": [
+   {
+    "term": "Input and output selection",
+    "explanation": "The compiler is asked for specific outputs (bytecode, ABI, metadata, AST) through command-line flags or the outputSelection setting of the standard JSON input."
+   },
+   {
+    "term": "Standard JSON interface",
+    "explanation": "A stable JSON-in, JSON-out interface used by build tools; it is the recommended interface for complex use."
+   },
+   {
+    "term": "Optimizer",
+    "explanation": "An optional pass, enabled with --optimize or the optimizer setting, that reduces bytecode size or gas."
+   },
+   {
+    "term": "EVM version",
+    "explanation": "A target setting (--evm-version) that must match the chain's supported EVM version."
+   },
+   {
+    "term": "solc and solcjs",
+    "explanation": "The native compiler and the Emscripten-built JavaScript variant that share a source base but not an interface."
+   }
+  ],
+  "architecture": "The compiler front end parses and type-checks Solidity, then generates EVM bytecode through either the legacy code generator or the IR-based pipeline through Yul. The C++ code base builds the solc executable, and the JavaScript package solc-js is generated from the same compiler source with Emscripten. Build tools wrap the compiler: they feed it sources and settings as standard JSON and read back bytecode, ABI and metadata.",
+  "how_it_works": "Given source files, solc parses them, resolves imports, performs type checking and analysis, and emits the requested outputs. With --standard-json it reads one JSON object from stdin with the sources, remappings and settings (optimizer, EVM version, output selection) and prints a JSON object with errors and the selected artifacts, so a tool can drive many compilations without parsing text output. Linking libraries is done at compile time through the libraries setting or later with solc --link.",
+  "applications": [
+   "Compiling Solidity contracts to deployable bytecode and ABI",
+   "Backend of frameworks such as Hardhat and Foundry",
+   "Producing metadata and source maps for verification and debugging",
+   "Static analysis outputs (AST, assembly, optimizer reports) for tooling"
+  ],
+  "advantages": [
+   "Reference implementation maintained alongside the language",
+   "Standard JSON interface suited to build tools and CI",
+   "Choice of optimizer and EVM version settings",
+   "Binaries, Docker images and packages for many platforms"
+  ],
+  "limitations": [
+   "Language and compiler versions change quickly with breaking changes (the project warns that it uses 0.x versions for this reason)",
+   "Compiler and EVM versions must match the target chain, or behaviour can be wrong or fail",
+   "solcjs is not command-line compatible with solc, so tools expecting solc can break",
+   "The optimizer and the IR pipeline can change gas and size results between versions"
+  ],
+  "ecosystem": "Hardhat automatically downloads the solc versions set in its config, and Foundry's configuration section documents solc-related settings such as remappings and allow_paths. The Solidity documentation notes that tools such as Geth expect solc's behaviour and do not work with solcjs. Docker images are published to ghcr.io under the argotorg organization.",
+  "alternatives": [],
+  "example_code": {
+   "language": "bash",
+   "caption": "Compile with optimization and print the binary, as shown in the Solidity docs (the second form writes several outputs to files).",
+   "code": "solc --optimize --bin sourceFile.sol\n\nsolc -o outputDirectory --bin --ast-compact-json --asm sourceFile.sol"
+  },
+  "configuration_example": {
+   "file": "standard JSON input (stdin)",
+   "language": "json",
+   "caption": "Skeleton of a standard JSON input with output selection, following the structure documented in the Solidity docs; contract source goes under sources.",
+   "code": "{\n  \"language\": \"Solidity\",\n  \"sources\": {\n    \"Hello.sol\": { \"content\": \"contract C {}\" }\n  },\n  \"settings\": {\n    \"optimizer\": { \"enabled\": true },\n    \"outputSelection\": { \"*\": { \"*\": [ \"abi\", \"evm.bytecode\" ] } }\n  }\n}"
+  },
+  "learning_resources": [
+   {
+    "title": "Solidity documentation",
+    "url": "https://docs.soliditylang.org/en/latest/"
+   },
+   {
+    "title": "Using the compiler",
+    "url": "https://docs.soliditylang.org/en/latest/using-the-compiler.html"
+   },
+   {
+    "title": "Installing the Solidity compiler",
+    "url": "https://docs.soliditylang.org/en/latest/installing-solidity.html"
+   }
+  ],
+  "meta": {
+   "first_release": "2015",
+   "maintenance_status": "active",
+   "license": "GPL-3.0",
+   "primary_language": "C++",
+   "official_url": "https://soliditylang.org/",
+   "documentation_url": "https://docs.soliditylang.org/en/latest/",
+   "repository_url": "https://github.com/ethereum/solidity",
+   "deployment_models": [
+    "command-line binary",
+    "Docker image",
+    "JavaScript package (solc-js)",
+    "called by build tools"
+   ]
+  },
+  "versions": [
+   {
+    "version": "0.8.39",
+    "released": "2026-11-19",
+    "note": "Latest version of the solc package on npm (the solc-js build) at the time of reading; the native compiler is versioned alongside"
+   }
+  ],
+  "as_of": "2026-12-02",
+  "sources": [
+   {
+    "title": "Solidity README",
+    "url": "https://raw.githubusercontent.com/ethereum/solidity/develop/README.md",
+    "kind": "repository",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Solidity LICENSE.txt",
+    "url": "https://raw.githubusercontent.com/ethereum/solidity/develop/LICENSE.txt",
+    "kind": "repository",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Using the Compiler",
+    "url": "https://docs.soliditylang.org/en/latest/using-the-compiler.html",
+    "kind": "official",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Installing the Solidity Compiler",
+    "url": "https://docs.soliditylang.org/en/latest/installing-solidity.html",
+    "kind": "official",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "npm registry: solc",
+    "url": "https://registry.npmjs.org/solc",
+    "kind": "other",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Solidity, Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Solidity",
+    "kind": "wikipedia",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "Hardhat: compile contracts",
+    "url": "https://hardhat.org/hardhat-runner/docs/guides/compile-contracts",
+    "kind": "official",
+    "accessed": "2026-12-02"
+   }
+  ],
+  "uncertain": [
+   "first_release 2015 follows the creation of the solc npm package; the language was proposed in August 2014 and the first compiler release date was not verified.",
+   "The native solc version number matching npm 0.8.39 was not read from a release page.",
+   "The JSON input skeleton was assembled from the documented fields, not copied from one example."
+  ]
+ },
+ {
+  "slug": "bittorrent",
+  "name": "BitTorrent",
+  "summary": "BitTorrent is a peer-to-peer protocol for distributing files in which downloaders also upload pieces to each other, coordinated by a tracker and a metainfo (.torrent) file.",
+  "category": "distributed",
+  "subcategory": "peer-to-peer file distribution protocol",
+  "description": "BitTorrent is a protocol for distributing files that identifies content through a metainfo file and uses the downloaders themselves as the source of bandwidth. The metainfo file is a bencoded dictionary that holds the tracker URL and an info dictionary with the file name, the piece length and the SHA-1 hash of every piece. A tracker (an HTTP service in the original design) tells peers about each other, and peers then exchange pieces over a symmetric peer wire protocol that runs on TCP or uTP. The standard is documented as a set of BitTorrent Enhancement Proposals (BEPs): BEP 3 is the core specification (status Final), and BEP 52 describes a draft version 2 with SHA-256 Merkle trees. The design lets a publisher serve very large numbers of downloaders with only a modest increase in load.",
+  "origin_history": "Wikipedia says programmer Bram Cohen designed the protocol in April 2001 and released the first available version on 2 July 2001. BEP 3, 'The BitTorrent Protocol Specification', lists Bram Cohen as author with status Final and a created date of 10-Jan-2008. BEP 52, the version 2 specification, is a Draft that documents the v2 wire protocol and torrent format with Merkle-tree hashes. The BitTorrent.org site hosts the specifications.",
+  "core_concepts": [
+   {
+    "term": "Metainfo (.torrent) file",
+    "explanation": "A bencoded dictionary with the tracker URL and the info dictionary describing the file name, piece length and per-piece SHA-1 hashes."
+   },
+   {
+    "term": "Pieces",
+    "explanation": "Files are divided into equal-sized pieces (the last may be shorter); each piece is hash-verified on arrival."
+   },
+   {
+    "term": "Tracker",
+    "explanation": "A server that responds to peer announce requests with a list of peers; BEP 3 describes HTTP GET requests with an info_hash."
+   },
+   {
+    "term": "Peer wire protocol",
+    "explanation": "A handshake followed by length-prefixed messages (choke, unchoke, interested, have, bitfield, request, piece and others) over TCP or uTP."
+   },
+   {
+    "term": "Choking",
+    "explanation": "Peers choose which neighbours to upload to, using a tit-for-tat-like policy that encourages uploading and avoids many simultaneous TCP connections."
+   }
+  ],
+  "architecture": "A BitTorrent distribution has the metainfo file served over ordinary web hosting, a tracker, an original seed that has the complete file and downloaders. The info hash (the SHA-1 of the bencoded info dictionary) identifies the swarm. The peer wire protocol is symmetric: both sides can request and send pieces. Version 2 (BEP 52) replaces the flat SHA-1 piece list with per-file Merkle trees.",
+  "how_it_works": "A downloader reads the metainfo file, computes the info hash and announces itself to the tracker, which returns peers. It opens connections, sends the handshake (a length byte of 19, the string 'BitTorrent protocol' and the info hash), exchanges bitfields describing which pieces each side holds, and sends interested/unchoke messages. It then requests pieces in an order chosen by the client, verifies each against the SHA-1 hash, announces pieces it finished with have messages, and uploads to peers according to the choking algorithm.",
+  "applications": [
+   "Distributing large files and software releases to many users",
+   "Peer-assisted delivery that reduces load on the original server",
+   "Content distribution in decentralized projects",
+   "Research and teaching about peer-to-peer systems"
+  ],
+  "advantages": [
+   "Capacity grows with the number of downloaders, since peers upload to each other",
+   "Hash-verified pieces make corrupted data detectable",
+   "Open, documented protocol with many independent clients",
+   "Works with ordinary web servers for the metainfo file"
+  ],
+  "limitations": [
+   "The classic design relies on a tracker (or extensions such as DHT) for peer discovery, so availability depends on those",
+   "Version 1 uses SHA-1 hashes, which is why a v2 specification with SHA-256 Merkle trees exists",
+   "Content is visible to other peers: participating reveals IP addresses to the swarm",
+   "Rare or unpopular content can become unavailable when seeds leave"
+  ],
+  "ecosystem": "Many independent clients and libraries implement BEP 3 and its extensions (tracker, UDP tracker, DHT and others are separate BEPs). The BEP list on bittorrent.org is the registry of extensions. IPFS's paper compares its block exchange to a BitTorrent swarm.",
+  "alternatives": [
+   "ipfs"
+  ],
+  "example_code": {
+   "language": "text",
+   "caption": "Bencoding examples from BEP 3: a list, a dictionary, and the start of a peer handshake (character 19 followed by the protocol string).",
+   "code": "l4:spam4:eggse             -> ['spam', 'eggs']\nd3:cow3:moo4:spam4:eggse   -> {'cow': 'moo', 'spam': 'eggs'}\n\nhandshake: <19>'BitTorrent protocol'<8 reserved bytes><20-byte info_hash><20-byte peer id>"
+  },
+  "configuration_example": null,
+  "learning_resources": [
+   {
+    "title": "BEP 3: The BitTorrent Protocol Specification",
+    "url": "https://www.bittorrent.org/beps/bep_0003.html"
+   },
+   {
+    "title": "BEP 52: BitTorrent Protocol Specification v2",
+    "url": "https://www.bittorrent.org/beps/bep_0052.html"
+   },
+   {
+    "title": "BitTorrent.org",
+    "url": "https://www.bittorrent.org/"
+   }
+  ],
+  "meta": {
+   "first_release": "2001-07-02",
+   "maintenance_status": "standard-stable",
+   "license": "Specification text; the BEPs do not state a software license here (implementations carry their own)",
+   "primary_language": null,
+   "official_url": "https://www.bittorrent.org/",
+   "documentation_url": "https://www.bittorrent.org/beps/bep_0003.html",
+   "repository_url": null,
+   "deployment_models": [
+    "peer-to-peer client",
+    "tracker service",
+    "library embedded in an application"
+   ]
+  },
+  "versions": [],
+  "as_of": "2026-12-02",
+  "sources": [
+   {
+    "title": "BEP 3: The BitTorrent Protocol Specification",
+    "url": "https://www.bittorrent.org/beps/bep_0003.html",
+    "kind": "specification",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "BEP 52: The BitTorrent Protocol Specification v2",
+    "url": "https://www.bittorrent.org/beps/bep_0052.html",
+    "kind": "specification",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "BitTorrent, Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/BitTorrent",
+    "kind": "wikipedia",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "IPFS - Content Addressed, Versioned, P2P File System",
+    "url": "https://arxiv.org/abs/1407.3561",
+    "kind": "paper",
+    "accessed": "2026-12-02"
+   }
+  ],
+  "uncertain": [
+   "The handshake layout beyond 'character nineteen followed by BitTorrent protocol' (8 reserved bytes, 20-byte hash, 20-byte peer id) was recalled from the specification's wording, not copied from a fetched excerpt.",
+   "BEP 3's license/copyright status was not checked.",
+   "DHT, UDP tracker and other extensions are separate BEPs that were not read."
+  ]
+ },
+ {
+  "slug": "mlflow-tracking",
+  "name": "MLflow Tracking",
+  "summary": "MLflow Tracking is the component of MLflow that logs parameters, metrics, code versions and output files for machine learning runs, and provides a UI and APIs to compare and search them.",
+  "category": "ai",
+  "subcategory": "experiment tracking component",
+  "description": "MLflow Tracking is an API and UI for recording and later visualizing what happened in machine learning runs. A run is one execution of data science code, such as a single python train.py, and stores metadata (parameters, metrics, start and end times) plus artifacts, the output files such as model weights and images; related runs are grouped into experiments. Logging is done through Python, REST, R and Java APIs, with functions like mlflow.start_run, mlflow.log_param and mlflow.log_metric. For anything beyond a single machine the architecture splits into a client SDK, a backend store (a relational database accessed through SQLAlchemy, SQLite by default) for metadata, an artifact store for large files such as models, and an optional tracking server that serves REST APIs and the UI.",
+  "origin_history": "MLflow was created at Databricks; its repository LICENSE.txt carries a 2018 Databricks copyright and the Apache License 2.0, and the mlflow package's first PyPI upload is dated 4 June 2018. Tracking was one of the original MLflow components, but only the current docs were read this session. The current docs describe MLflow 3 features such as logged models and metrics linked to model checkpoints and datasets, and PyPI lists mlflow 3.18.0, uploaded 3 November 2026.",
+  "core_concepts": [
+   {
+    "term": "Run",
+    "explanation": "A single execution of ML code with its parameters, metrics, timing metadata and artifacts."
+   },
+   {
+    "term": "Experiment",
+    "explanation": "A named group of runs and models for a task, created through the CLI, API or UI."
+   },
+   {
+    "term": "Backend store",
+    "explanation": "The database (or legacy file system) holding run metadata; relational databases are accessed through SQLAlchemy and SQLite is the default."
+   },
+   {
+    "term": "Artifact store",
+    "explanation": "Storage for large run outputs such as model weights, images and data files, often cheap object storage."
+   },
+   {
+    "term": "Tracking server",
+    "explanation": "A FastAPI server that exposes REST APIs for the backend and artifact stores and hosts the UI; optional for local use."
+   }
+  ],
+  "architecture": "The MLflow SDK is the client used by training code (Python, TypeScript, Java and R). Locally, the SDK can talk directly to a SQLite file and the local file system. For team use, a tracking server fronts a backend store and an artifact store: the docs list sqlite, postgresql, mysql and mssql through SQLAlchemy, with PostgreSQL selected by passing --backend-store-uri. The file-based mlruns backend is marked legacy and in maintenance mode.",
+  "how_it_works": "Training code opens a run with mlflow.start_run and calls logging functions; the SDK writes parameters and metrics to the backend store and uploads artifacts to the artifact store, directly or via the tracking server depending on the tracking URI. The UI (served by mlflow server, by default on port 5000) lists experiments and runs, supports searching by parameter or metric value, run comparison and artifact download. MLflow 3 adds search over logged models and links metrics to specific model checkpoints and datasets.",
+  "applications": [
+   "Recording and comparing hyperparameters and metrics across training runs",
+   "Storing model files and other artifacts from experiments",
+   "Team-wide experiment history on a shared tracking server",
+   "Searching for the best runs or logged models by metric"
+  ],
+  "advantages": [
+   "Simple logging API that works in a few lines of code",
+   "Pluggable backend and artifact storage including PostgreSQL and object stores",
+   "Built-in UI for browsing and comparing runs",
+   "Open source under Apache-2.0"
+  ],
+  "limitations": [
+   "Needs a database and artifact store plus a running server for team use, which must be operated and secured",
+   "File-based tracking is deprecated in the docs; teams on it must migrate to a database backend",
+   "Tracks what you log: it does not capture runs automatically unless auto logging is configured",
+   "Large artifact traffic can be heavy if it is proxied through the tracking server"
+  ],
+  "ecosystem": "MLflow Tracking sits inside the MLflow platform alongside models, datasets and deployment features and works with SQLAlchemy-supported databases and cloud object stores. The docs describe auto logging, a tracking server, system metrics and Kubernetes (Helm) deployment guides under Self-Hosting.",
+  "alternatives": [],
+  "example_code": {
+   "language": "python",
+   "caption": "Logging a parameter and a metric inside a run, from the MLflow Tracking docs.",
+   "code": "import mlflow\n\nwith mlflow.start_run():\n    mlflow.log_param(\"lr\", 0.001)\n    # your ML code ...\n    mlflow.log_metric(\"val_loss\", 0.35)"
+  },
+  "configuration_example": {
+   "file": "shell",
+   "language": "bash",
+   "caption": "Starting the tracking server UI on port 5000, and the documented way to choose a PostgreSQL backend store.",
+   "code": "mlflow server --port 5000\n\nmlflow server --backend-store-uri postgresql://... --port 5000"
+  },
+  "learning_resources": [
+   {
+    "title": "MLflow Tracking documentation",
+    "url": "https://mlflow.org/docs/latest/ml/tracking/"
+   },
+   {
+    "title": "Architecture overview",
+    "url": "https://mlflow.org/docs/latest/self-hosting/architecture/overview/"
+   },
+   {
+    "title": "Backend store",
+    "url": "https://mlflow.org/docs/latest/self-hosting/architecture/backend-store/"
+   }
+  ],
+  "meta": {
+   "first_release": "2018-06-04",
+   "maintenance_status": "active",
+   "license": "Apache-2.0 (Databricks copyright, per LICENSE.txt)",
+   "primary_language": "Python",
+   "official_url": "https://mlflow.org/",
+   "documentation_url": "https://mlflow.org/docs/latest/ml/tracking/",
+   "repository_url": "https://github.com/mlflow/mlflow",
+   "deployment_models": [
+    "local files or SQLite",
+    "tracking server with database and object store",
+    "Kubernetes (Helm)"
+   ]
+  },
+  "versions": [
+   {
+    "version": "3.18.0",
+    "released": "2026-11-03",
+    "note": "Latest version of the mlflow package on PyPI at the time of reading"
+   }
+  ],
+  "as_of": "2026-12-02",
+  "sources": [
+   {
+    "title": "MLflow Tracking docs",
+    "url": "https://mlflow.org/docs/latest/ml/tracking/",
+    "kind": "official",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "MLflow architecture overview",
+    "url": "https://mlflow.org/docs/latest/self-hosting/architecture/overview/",
+    "kind": "official",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "MLflow backend store",
+    "url": "https://mlflow.org/docs/latest/self-hosting/architecture/backend-store/",
+    "kind": "official",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "MLflow LICENSE.txt",
+    "url": "https://raw.githubusercontent.com/mlflow/mlflow/master/LICENSE.txt",
+    "kind": "repository",
+    "accessed": "2026-12-02"
+   },
+   {
+    "title": "PyPI: mlflow",
+    "url": "https://pypi.org/pypi/mlflow/json",
+    "kind": "other",
+    "accessed": "2026-12-02"
+   }
+  ],
+  "uncertain": [
+   "first_release is the first PyPI upload of the mlflow package, which also matches the MLflow record; whether Tracking shipped at that date was not verified.",
+   "The registry splits MLflow Tracking from MLflow; the package and license are shared with MLflow.",
+   "Which artifact stores are supported was not enumerated."
+  ]
+ }
+]

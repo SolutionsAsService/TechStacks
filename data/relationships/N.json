@@ -1,0 +1,929 @@
+[
+ {
+  "source": "raft",
+  "target": "etcd",
+  "type": "INTEGRATES_WITH",
+  "description": "etcd's home page says its data is properly distributed via the Raft protocol, so etcd is a widely used system that embeds Raft for replication.",
+  "requirement": "common-combination",
+  "evidence": "https://etcd.io/",
+  "confidence": "documented"
+ },
+ {
+  "source": "raft",
+  "target": "consul",
+  "type": "INTEGRATES_WITH",
+  "description": "Consul's consensus documentation describes the Raft protocol and its implementation in Consul, which uses it for its replicated server state.",
+  "requirement": "common-combination",
+  "evidence": "https://developer.hashicorp.com/consul/docs/concept/consensus",
+  "confidence": "verified"
+ },
+ {
+  "source": "raft",
+  "target": "rabbitmq",
+  "type": "INTEGRATES_WITH",
+  "description": "RabbitMQ quorum queues are replicated, durable queues based on the Raft consensus algorithm, with a leader and followers per queue.",
+  "requirement": "common-combination",
+  "evidence": "https://www.rabbitmq.com/docs/quorum-queues",
+  "confidence": "verified"
+ },
+ {
+  "source": "raft",
+  "target": "cockroachdb",
+  "type": "INTEGRATES_WITH",
+  "description": "CockroachDB's replication layer documentation describes Raft as the consensus protocol that keeps replicas of a range in agreement.",
+  "requirement": "common-combination",
+  "evidence": "https://www.cockroachlabs.com/docs/stable/architecture/replication-layer",
+  "confidence": "verified"
+ },
+ {
+  "source": "amqp",
+  "target": "rabbitmq",
+  "type": "INTEGRATES_WITH",
+  "description": "RabbitMQ supports AMQP 0-9-1 as its original core protocol and AMQP 1.0 as a core protocol since 4.0, and recommends 1.0 for new applications.",
+  "requirement": "common-combination",
+  "evidence": "https://www.rabbitmq.com/docs/protocols",
+  "confidence": "verified"
+ },
+ {
+  "source": "amqp",
+  "target": "tcp",
+  "type": "RUNS_ON",
+  "description": "The AMQP 1.0 transport specification describes peers in the roles of TCP client and TCP server exchanging a protocol header, so a connection is carried over TCP in the common case.",
+  "requirement": "common-combination",
+  "evidence": "https://docs.oasis-open.org/amqp/core/v1.0/os/amqp-core-transport-v1.0-os.html",
+  "confidence": "documented"
+ },
+ {
+  "source": "amqp",
+  "target": "tls",
+  "type": "INTEGRATES_WITH",
+  "description": "Part 5 of the AMQP 1.0 specification defines TLS and SASL security layers that can be established around an AMQP connection.",
+  "requirement": "optional",
+  "evidence": "https://docs.oasis-open.org/amqp/core/v1.0/os/amqp-core-security-v1.0-os.html",
+  "confidence": "verified"
+ },
+ {
+  "source": "amqp",
+  "target": "mqtt",
+  "type": "ALTERNATIVE_TO",
+  "description": "Wikipedia lists MQTT among comparable messaging protocols; both move messages through brokers, MQTT being a lightweight publish-subscribe protocol.",
+  "requirement": "conceptual",
+  "evidence": "https://en.wikipedia.org/wiki/Advanced_Message_Queuing_Protocol",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "hadoop",
+  "target": "java",
+  "type": "BUILT_WITH",
+  "description": "Hadoop is mostly written in Java with some native code in C and shell scripts, and runs on the Java virtual machine.",
+  "requirement": "required",
+  "evidence": "https://en.wikipedia.org/wiki/Apache_Hadoop",
+  "confidence": "documented"
+ },
+ {
+  "source": "hadoop",
+  "target": "spark",
+  "type": "INTEGRATES_WITH",
+  "description": "Spark can run on YARN and read from HDFS, and the Spark downloads are pre-packaged for popular Hadoop versions (a Hadoop-free build also exists).",
+  "requirement": "common-combination",
+  "evidence": "https://spark.apache.org/docs/latest/",
+  "confidence": "verified"
+ },
+ {
+  "source": "hadoop",
+  "target": "zookeeper",
+  "type": "INTEGRATES_WITH",
+  "description": "Automatic NameNode failover in HDFS high availability adds a ZooKeeper quorum and a ZKFailoverController process; it is only needed for automatic failover.",
+  "requirement": "optional",
+  "evidence": "https://hadoop.apache.org/docs/stable/hadoop-project-dist/hadoop-hdfs/HDFSHighAvailabilityWithQJM.html",
+  "confidence": "verified"
+ },
+ {
+  "source": "hadoop",
+  "target": "docker",
+  "type": "INTEGRATES_WITH",
+  "description": "YARN documents launching applications in Docker containers as an optional container runtime on NodeManagers.",
+  "requirement": "optional",
+  "evidence": "https://hadoop.apache.org/docs/stable/hadoop-yarn/hadoop-yarn-site/DockerContainers.html",
+  "confidence": "verified"
+ },
+ {
+  "source": "spark",
+  "target": "scala",
+  "type": "BUILT_WITH",
+  "description": "Wikipedia lists Scala as the language Spark is written in, and Spark's docs say Scala applications must use a compatible Scala version (2.13).",
+  "requirement": "required",
+  "evidence": "https://en.wikipedia.org/wiki/Apache_Spark",
+  "confidence": "documented"
+ },
+ {
+  "source": "spark",
+  "target": "java",
+  "type": "RUNS_ON",
+  "description": "Spark's overview states that it runs on Java 17, 21 and 25 and needs java on the PATH or JAVA_HOME set.",
+  "requirement": "required",
+  "evidence": "https://spark.apache.org/docs/latest/",
+  "confidence": "verified"
+ },
+ {
+  "source": "spark",
+  "target": "python",
+  "type": "INTEGRATES_WITH",
+  "description": "Spark provides a Python API (PySpark, installable from PyPI) and the overview lists Python 3.11 or later as a supported Python version.",
+  "requirement": "common-combination",
+  "evidence": "https://spark.apache.org/docs/latest/",
+  "confidence": "verified"
+ },
+ {
+  "source": "spark",
+  "target": "hadoop",
+  "type": "INTEGRATES_WITH",
+  "description": "Spark documents running on YARN, Hadoop's resource manager, and reading data from HDFS-compatible storage.",
+  "requirement": "common-combination",
+  "evidence": "https://spark.apache.org/docs/latest/running-on-yarn.html",
+  "confidence": "verified"
+ },
+ {
+  "source": "spark",
+  "target": "kubernetes",
+  "type": "DEPLOYS_TO",
+  "description": "Spark has a documented Kubernetes cluster manager mode in which driver and executors run as pods.",
+  "requirement": "optional",
+  "evidence": "https://spark.apache.org/docs/latest/running-on-kubernetes.html",
+  "confidence": "verified"
+ },
+ {
+  "source": "spark",
+  "target": "kafka",
+  "type": "INTEGRATES_WITH",
+  "description": "Structured Streaming has a documented Kafka integration for reading from and writing to Kafka topics (broker version 0.10.0 or higher).",
+  "requirement": "optional",
+  "evidence": "https://spark.apache.org/docs/latest/streaming/structured-streaming-kafka-integration.html",
+  "confidence": "verified"
+ },
+ {
+  "source": "llama-cpp",
+  "target": "cpp",
+  "type": "BUILT_WITH",
+  "description": "llama.cpp is an inference library written in C++ and C, started as a plain C/C++ implementation of Llama inference with no dependencies.",
+  "requirement": "required",
+  "evidence": "https://en.wikipedia.org/wiki/Llama.cpp",
+  "confidence": "documented"
+ },
+ {
+  "source": "llama-cpp",
+  "target": "cuda",
+  "type": "INTEGRATES_WITH",
+  "description": "Wikipedia lists CUDA among the hardware backends llama.cpp supports; it is optional and chosen at build time.",
+  "requirement": "optional",
+  "evidence": "https://en.wikipedia.org/wiki/Llama.cpp",
+  "confidence": "documented"
+ },
+ {
+  "source": "llama-cpp",
+  "target": "rocm",
+  "type": "INTEGRATES_WITH",
+  "description": "llama.cpp lists a HIP backend for AMD GPUs; HIP is the programming interface of the ROCm stack. The mapping to ROCm is a common-practice reading.",
+  "requirement": "optional",
+  "evidence": "https://en.wikipedia.org/wiki/Llama.cpp",
+  "confidence": "common-practice"
+ },
+ {
+  "source": "llama-cpp",
+  "target": "hugging-face",
+  "type": "INTEGRATES_WITH",
+  "description": "The llama.cpp quick start downloads and runs a GGUF model straight from Hugging Face with the -hf option; this is a Hub download, not a dependency on the Transformers library.",
+  "requirement": "optional",
+  "evidence": "https://raw.githubusercontent.com/ggml-org/llama.cpp/master/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "llama-cpp",
+  "target": "ollama",
+  "type": "INTEGRATES_WITH",
+  "description": "Wikipedia says llama.cpp is considered the core of most local LLM tools, including Ollama and LM Studio, which build on it.",
+  "requirement": "common-combination",
+  "evidence": "https://en.wikipedia.org/wiki/Llama.cpp",
+  "confidence": "documented"
+ },
+ {
+  "source": "llama-cpp",
+  "target": "vllm",
+  "type": "ALTERNATIVE_TO",
+  "description": "Both are LLM inference engines: the Transformers README presents vLLM for serving at scale and llama.cpp for running quantized models locally without Python.",
+  "requirement": "conceptual",
+  "evidence": "https://raw.githubusercontent.com/huggingface/transformers/main/README.md",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "onnxruntime",
+  "target": "onnx",
+  "type": "IMPLEMENTS",
+  "description": "The package metadata describes ONNX Runtime as a scoring engine for Open Neural Network Exchange (ONNX) models, which it loads and executes.",
+  "requirement": "required",
+  "evidence": "https://pypi.org/pypi/onnxruntime/json",
+  "confidence": "documented"
+ },
+ {
+  "source": "onnxruntime",
+  "target": "cuda",
+  "type": "INTEGRATES_WITH",
+  "description": "ONNX Runtime has a CUDA execution provider for NVIDIA GPUs, selected through the providers argument when creating a session.",
+  "requirement": "optional",
+  "evidence": "https://onnxruntime.ai/docs/execution-providers/CUDA-ExecutionProvider.html",
+  "confidence": "verified"
+ },
+ {
+  "source": "onnxruntime",
+  "target": "rocm",
+  "type": "INTEGRATES_WITH",
+  "description": "The execution provider list includes AMD ROCm, along with MIGraphX and Vitis AI, as optional hardware back ends.",
+  "requirement": "optional",
+  "evidence": "https://onnxruntime.ai/docs/execution-providers/",
+  "confidence": "verified"
+ },
+ {
+  "source": "onnxruntime",
+  "target": "pytorch",
+  "type": "INTEGRATES_WITH",
+  "description": "The Python quickstart shows exporting a PyTorch model to ONNX and running it in an InferenceSession; PyTorch has ONNX export built in.",
+  "requirement": "common-combination",
+  "evidence": "https://onnxruntime.ai/docs/get-started/with-python.html",
+  "confidence": "verified"
+ },
+ {
+  "source": "onnxruntime",
+  "target": "tensorflow",
+  "type": "INTEGRATES_WITH",
+  "description": "The install guide points to the tf2onnx converter for turning TensorFlow models into ONNX models that ONNX Runtime can run.",
+  "requirement": "common-combination",
+  "evidence": "https://onnxruntime.ai/docs/get-started/with-python.html",
+  "confidence": "documented"
+ },
+ {
+  "source": "onnxruntime",
+  "target": "numpy",
+  "type": "INTEGRATES_WITH",
+  "description": "The Python API examples pass NumPy arrays as inputs to InferenceSession.run and receive arrays as outputs.",
+  "requirement": "common-combination",
+  "evidence": "https://onnxruntime.ai/docs/get-started/with-python.html",
+  "confidence": "documented"
+ },
+ {
+  "source": "hugging-face",
+  "target": "pytorch",
+  "type": "DEPENDS_ON",
+  "description": "Transformers defines models in PyTorch, and PyTorch is declared as an optional extra (transformers[torch]) in the package metadata rather than a base requirement.",
+  "requirement": "optional",
+  "evidence": "https://pypi.org/pypi/transformers/json",
+  "confidence": "verified"
+ },
+ {
+  "source": "hugging-face",
+  "target": "numpy",
+  "type": "DEPENDS_ON",
+  "description": "The transformers package metadata lists numpy (1.17 or later) among its base requirements.",
+  "requirement": "required",
+  "evidence": "https://pypi.org/pypi/transformers/json",
+  "confidence": "verified"
+ },
+ {
+  "source": "hugging-face",
+  "target": "python",
+  "type": "BUILT_WITH",
+  "description": "Transformers is a Python package that requires Python 3.11 or later according to its PyPI metadata.",
+  "requirement": "required",
+  "evidence": "https://pypi.org/pypi/transformers/json",
+  "confidence": "verified"
+ },
+ {
+  "source": "hugging-face",
+  "target": "vllm",
+  "type": "INTEGRATES_WITH",
+  "description": "The README lists using a Transformers model as the backend for vLLM and SGLang, so new model definitions become available in those engines.",
+  "requirement": "optional",
+  "evidence": "https://raw.githubusercontent.com/huggingface/transformers/main/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "hugging-face",
+  "target": "llama-cpp",
+  "type": "INTEGRATES_WITH",
+  "description": "The README lists llama.cpp among the community tools that work with Transformers models, for running quantized models locally without Python.",
+  "requirement": "optional",
+  "evidence": "https://raw.githubusercontent.com/huggingface/transformers/main/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "hugging-face",
+  "target": "onnxruntime",
+  "type": "INTEGRATES_WITH",
+  "description": "The ONNX Runtime docs include an Accelerate Hugging Face tutorial for exporting and running Hugging Face models with ONNX Runtime.",
+  "requirement": "optional",
+  "evidence": "https://onnxruntime.ai/docs/",
+  "confidence": "common-practice"
+ },
+ {
+  "source": "kserve",
+  "target": "kubernetes",
+  "type": "DEPENDS_ON",
+  "description": "KServe is described as an inference platform for deployment on Kubernetes, installed as controllers and custom resources in a Kubernetes cluster.",
+  "requirement": "required",
+  "evidence": "https://raw.githubusercontent.com/kserve/kserve/master/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "kserve",
+  "target": "kubeflow",
+  "type": "INTEGRATES_WITH",
+  "description": "The README calls KServe an important add-on component of Kubeflow; it can also be installed standalone.",
+  "requirement": "common-combination",
+  "evidence": "https://raw.githubusercontent.com/kserve/kserve/master/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "kserve",
+  "target": "vllm",
+  "type": "INTEGRATES_WITH",
+  "description": "The generative AI features list vLLM (and llm-d) as optimized backends for serving LLMs.",
+  "requirement": "optional",
+  "evidence": "https://raw.githubusercontent.com/kserve/kserve/master/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "kserve",
+  "target": "hugging-face",
+  "type": "INTEGRATES_WITH",
+  "description": "KServe has a huggingface model format and storageUri scheme (hf://) for serving Hugging Face models in an InferenceService.",
+  "requirement": "optional",
+  "evidence": "https://kserve.github.io/website/docs/getting-started/genai-first-isvc",
+  "confidence": "verified"
+ },
+ {
+  "source": "kserve",
+  "target": "onnx",
+  "type": "COMPATIBLE_WITH",
+  "description": "The predictive features list multi-framework support including ONNX models.",
+  "requirement": "common-combination",
+  "evidence": "https://raw.githubusercontent.com/kserve/kserve/master/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "kserve",
+  "target": "pytorch",
+  "type": "COMPATIBLE_WITH",
+  "description": "The predictive features list multi-framework support including PyTorch models.",
+  "requirement": "common-combination",
+  "evidence": "https://raw.githubusercontent.com/kserve/kserve/master/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "kserve",
+  "target": "go",
+  "type": "BUILT_WITH",
+  "description": "The README carries Go package and Go Report Card badges, indicating the controllers are a Go code base (language inferred from badges).",
+  "requirement": "required",
+  "evidence": "https://raw.githubusercontent.com/kserve/kserve/master/README.md",
+  "confidence": "documented"
+ },
+ {
+  "source": "numpy",
+  "target": "python",
+  "type": "DEPENDS_ON",
+  "description": "NumPy is a Python package: its PyPI classifiers list Python 3 only (3.12 to 3.15 at the time of reading).",
+  "requirement": "required",
+  "evidence": "https://pypi.org/pypi/numpy/json",
+  "confidence": "verified"
+ },
+ {
+  "source": "numpy",
+  "target": "c",
+  "type": "BUILT_WITH",
+  "description": "NumPy's documentation says array operations run as pre-compiled C code behind the Python interface, and it offers a C API for interoperation.",
+  "requirement": "required",
+  "evidence": "https://numpy.org/doc/stable/user/whatisnumpy.html",
+  "confidence": "documented"
+ },
+ {
+  "source": "numpy",
+  "target": "pytorch",
+  "type": "INTEGRATES_WITH",
+  "description": "PyTorch tensors can be created from NumPy arrays with torch.from_numpy and can often share the same underlying memory.",
+  "requirement": "common-combination",
+  "evidence": "https://docs.pytorch.org/tutorials/beginner/basics/tensorqs_tutorial.html",
+  "confidence": "verified"
+ },
+ {
+  "source": "numpy",
+  "target": "jax",
+  "type": "ALTERNATIVE_TO",
+  "description": "JAX's jax.numpy module offers a NumPy-style array API that runs on accelerators; both are array-computing libraries, with different execution models.",
+  "requirement": "conceptual",
+  "evidence": "https://docs.jax.dev/en/latest/",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "scala",
+  "target": "java",
+  "type": "RUNS_ON",
+  "description": "The main Scala implementation targets the Java virtual machine, compiling to bytecode that interoperates with Java libraries.",
+  "requirement": "required",
+  "evidence": "https://en.wikipedia.org/wiki/Scala_(programming_language)",
+  "confidence": "documented"
+ },
+ {
+  "source": "scala",
+  "target": "java",
+  "type": "INSPIRED_BY",
+  "description": "Wikipedia lists Java among the languages that influenced Scala, which is object-oriented with curly-brace syntax like Java; Odersky previously worked on Generic Java and javac.",
+  "requirement": "historical",
+  "evidence": "https://en.wikipedia.org/wiki/Scala_(programming_language)",
+  "confidence": "documented"
+ },
+ {
+  "source": "scala",
+  "target": "javascript",
+  "type": "TRANSPILES_TO",
+  "description": "Scala.js is a compiler backend that turns Scala code into JavaScript for browsers, Node.js and serverless platforms.",
+  "requirement": "optional",
+  "evidence": "https://www.scala-js.org/",
+  "confidence": "verified"
+ },
+ {
+  "source": "scala",
+  "target": "kotlin",
+  "type": "ALTERNATIVE_TO",
+  "description": "Both are statically typed languages that run on the JVM with Java interoperability; Wikipedia lists Kotlin among the languages influenced by Scala.",
+  "requirement": "conceptual",
+  "evidence": "https://en.wikipedia.org/wiki/Scala_(programming_language)",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "scala",
+  "target": "haskell",
+  "type": "INSPIRED_BY",
+  "description": "Wikipedia's infobox lists Haskell among Scala's influences, alongside Erlang, OCaml, Standard ML and others (a lineage statement, not compatibility).",
+  "requirement": "historical",
+  "evidence": "https://en.wikipedia.org/wiki/Scala_(programming_language)",
+  "confidence": "documented"
+ },
+ {
+  "source": "scala",
+  "target": "erlang",
+  "type": "INSPIRED_BY",
+  "description": "Wikipedia's infobox lists Erlang among the languages that influenced Scala's design.",
+  "requirement": "historical",
+  "evidence": "https://en.wikipedia.org/wiki/Scala_(programming_language)",
+  "confidence": "documented"
+ },
+ {
+  "source": "webassembly",
+  "target": "javascript",
+  "type": "INTEGRATES_WITH",
+  "description": "WebAssembly modules can call into and out of the JavaScript context and use browser functionality through the same Web APIs, as the project overview states.",
+  "requirement": "common-combination",
+  "evidence": "https://webassembly.org/",
+  "confidence": "verified"
+ },
+ {
+  "source": "webassembly",
+  "target": "wasmtime",
+  "type": "RUNS_ON",
+  "description": "Wasmtime is a standalone runtime for WebAssembly, WASI and the Component Model, so Wasm modules can run outside browsers.",
+  "requirement": "optional",
+  "evidence": "https://docs.wasmtime.dev/",
+  "confidence": "verified"
+ },
+ {
+  "source": "webassembly",
+  "target": "nodejs",
+  "type": "RUNS_ON",
+  "description": "Node.js has a documented guide for running WebAssembly modules, so Wasm can execute in a server-side JavaScript runtime.",
+  "requirement": "optional",
+  "evidence": "https://nodejs.org/en/learn/getting-started/nodejs-with-webassembly",
+  "confidence": "documented"
+ },
+ {
+  "source": "webassembly",
+  "target": "substrate",
+  "type": "INTEGRATES_WITH",
+  "description": "The Polkadot SDK README describes a WASM builder that compiles full blockchain runtimes for Wasm targets.",
+  "requirement": "common-combination",
+  "evidence": "https://raw.githubusercontent.com/paritytech/polkadot-sdk/master/README.md",
+  "confidence": "documented"
+ },
+ {
+  "source": "json-rpc",
+  "target": "http",
+  "type": "INTEGRATES_WITH",
+  "description": "JSON-RPC is transport agnostic and the Ethereum docs state it can run over sockets, HTTP and other message-passing environments; HTTP is the most common carrier.",
+  "requirement": "common-combination",
+  "evidence": "https://ethereum.org/en/developers/docs/apis/json-rpc/",
+  "confidence": "documented"
+ },
+ {
+  "source": "json-rpc",
+  "target": "websocket",
+  "type": "INTEGRATES_WITH",
+  "description": "Geth serves JSON-RPC over HTTP, WebSocket and Unix domain sockets, so WebSocket is a documented carrier for JSON-RPC.",
+  "requirement": "common-combination",
+  "evidence": "https://geth.ethereum.org/docs/interacting-with-geth/rpc",
+  "confidence": "verified"
+ },
+ {
+  "source": "json-rpc",
+  "target": "ethereum",
+  "type": "INTEGRATES_WITH",
+  "description": "Ethereum execution clients expose a uniform set of JSON-RPC methods that applications use to read state and send transactions.",
+  "requirement": "common-combination",
+  "evidence": "https://ethereum.org/en/developers/docs/apis/json-rpc/",
+  "confidence": "verified"
+ },
+ {
+  "source": "json-rpc",
+  "target": "geth",
+  "type": "INTEGRATES_WITH",
+  "description": "Geth provides a JSON-RPC server enabled with flags such as --http, listening by default on port 8545.",
+  "requirement": "common-combination",
+  "evidence": "https://geth.ethereum.org/docs/interacting-with-geth/rpc",
+  "confidence": "verified"
+ },
+ {
+  "source": "json-rpc",
+  "target": "grpc",
+  "type": "ALTERNATIVE_TO",
+  "description": "Both are RPC mechanisms; JSON-RPC uses JSON text with no schema, while gRPC uses Protocol Buffers over HTTP/2 with generated clients.",
+  "requirement": "conceptual",
+  "evidence": "https://grpc.io/docs/what-is-grpc/introduction/",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "cosmwasm",
+  "target": "webassembly",
+  "type": "COMPILES_TO",
+  "description": "The README describes CosmWasm as WebAssembly smart contracts: a contract is a Wasm module with a fixed set of exports and imports.",
+  "requirement": "required",
+  "evidence": "https://raw.githubusercontent.com/CosmWasm/cosmwasm/main/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "cosmwasm",
+  "target": "rust",
+  "type": "BUILT_WITH",
+  "description": "The repository maintains Rust crates (cosmwasm-std, cosmwasm-vm and others) for writing and hosting contracts.",
+  "requirement": "required",
+  "evidence": "https://raw.githubusercontent.com/CosmWasm/cosmwasm/main/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "cosmwasm",
+  "target": "cosmos-sdk",
+  "type": "INTEGRATES_WITH",
+  "description": "wasmd is a Cosmos zone implementation that adds the x/wasm module to enable CosmWasm contracts on Cosmos SDK chains.",
+  "requirement": "common-combination",
+  "evidence": "https://raw.githubusercontent.com/CosmWasm/wasmd/main/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "cosmwasm",
+  "target": "ibc",
+  "type": "INTEGRATES_WITH",
+  "description": "Contracts can export IBC entry points such as ibc_channel_open and ibc_packet_receive to implement IBC applications.",
+  "requirement": "optional",
+  "evidence": "https://raw.githubusercontent.com/CosmWasm/cosmwasm/main/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "cosmwasm",
+  "target": "solidity",
+  "type": "ALTERNATIVE_TO",
+  "description": "Both are ways to write smart contracts: Solidity targets the EVM, while CosmWasm contracts are Wasm modules for Cosmos SDK chains.",
+  "requirement": "conceptual",
+  "evidence": "https://docs.soliditylang.org/en/latest/",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "polkadot",
+  "target": "substrate",
+  "type": "BUILT_WITH",
+  "description": "The polkadot crate describes itself as an implementation of a polkadot.com node in Rust based on the Substrate framework.",
+  "requirement": "required",
+  "evidence": "https://raw.githubusercontent.com/paritytech/polkadot-sdk/master/polkadot/Cargo.toml",
+  "confidence": "verified"
+ },
+ {
+  "source": "polkadot",
+  "target": "rust",
+  "type": "BUILT_WITH",
+  "description": "The node is a Rust crate in the Polkadot SDK workspace, built with Cargo.",
+  "requirement": "required",
+  "evidence": "https://raw.githubusercontent.com/paritytech/polkadot-sdk/master/polkadot/Cargo.toml",
+  "confidence": "verified"
+ },
+ {
+  "source": "polkadot",
+  "target": "libp2p",
+  "type": "DEPENDS_ON",
+  "description": "Substrate's sc-network crate, the networking layer the node builds on, depends on the libp2p crate.",
+  "requirement": "required",
+  "evidence": "https://raw.githubusercontent.com/paritytech/polkadot-sdk/master/substrate/client/network/Cargo.toml",
+  "confidence": "documented"
+ },
+ {
+  "source": "polkadot",
+  "target": "webassembly",
+  "type": "COMPILES_TO",
+  "description": "The SDK README documents building runtimes for WASM through a WASM builder, the form in which Substrate-based runtimes are executed.",
+  "requirement": "common-combination",
+  "evidence": "https://raw.githubusercontent.com/paritytech/polkadot-sdk/master/README.md",
+  "confidence": "documented"
+ },
+ {
+  "source": "polkadot",
+  "target": "cosmos-sdk",
+  "type": "ALTERNATIVE_TO",
+  "description": "Both offer a way to build interoperable application-specific blockchains (Polkadot with parachains and XCM, Cosmos with the SDK and IBC), with different security models.",
+  "requirement": "conceptual",
+  "evidence": "https://en.wikipedia.org/wiki/Polkadot_(cryptocurrency)",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "tendermint",
+  "target": "cosmos-sdk",
+  "type": "INTEGRATES_WITH",
+  "description": "The Tendermint README lists the Cosmos SDK as a framework for building applications in Go on top of the consensus engine, connected through ABCI.",
+  "requirement": "common-combination",
+  "evidence": "https://raw.githubusercontent.com/tendermint/tendermint/master/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "tendermint",
+  "target": "go",
+  "type": "BUILT_WITH",
+  "description": "The README states a Go version requirement (Go 1.17 or higher) for building Tendermint Core.",
+  "requirement": "required",
+  "evidence": "https://raw.githubusercontent.com/tendermint/tendermint/master/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "tendermint",
+  "target": "protobuf",
+  "type": "DEPENDS_ON",
+  "description": "Tendermint's go.mod requires gogo/protobuf and golang/protobuf, which it uses for ABCI and p2p message encoding.",
+  "requirement": "required",
+  "evidence": "https://raw.githubusercontent.com/tendermint/tendermint/master/go.mod",
+  "confidence": "verified"
+ },
+ {
+  "source": "tendermint",
+  "target": "raft",
+  "type": "ALTERNATIVE_TO",
+  "description": "Both replicate a state machine across machines; Tendermint tolerates Byzantine faults while Raft assumes crash faults only. A conceptual comparison, not a drop-in swap.",
+  "requirement": "conceptual",
+  "evidence": "https://raw.githubusercontent.com/tendermint/tendermint/master/README.md",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "kubo",
+  "target": "ipfs",
+  "type": "IMPLEMENTS",
+  "description": "The README says Kubo was the first IPFS implementation and is the one most widely used today.",
+  "requirement": "required",
+  "evidence": "https://raw.githubusercontent.com/ipfs/kubo/master/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "kubo",
+  "target": "go",
+  "type": "BUILT_WITH",
+  "description": "Kubo is titled an IPFS implementation in Go and its go.mod declares the module github.com/ipfs/kubo with a Go toolchain version.",
+  "requirement": "required",
+  "evidence": "https://raw.githubusercontent.com/ipfs/kubo/master/go.mod",
+  "confidence": "verified"
+ },
+ {
+  "source": "kubo",
+  "target": "libp2p",
+  "type": "DEPENDS_ON",
+  "description": "Kubo's go.mod requires github.com/libp2p/go-libp2p, the networking library it uses for peer connections.",
+  "requirement": "required",
+  "evidence": "https://raw.githubusercontent.com/ipfs/kubo/master/go.mod",
+  "confidence": "verified"
+ },
+ {
+  "source": "kubo",
+  "target": "http",
+  "type": "INTEGRATES_WITH",
+  "description": "Kubo offers an HTTP gateway for browsers and an HTTP RPC API for controlling the daemon, plus HTTP routing and trustless HTTP retrieval.",
+  "requirement": "common-combination",
+  "evidence": "https://raw.githubusercontent.com/ipfs/kubo/master/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "kubo",
+  "target": "docker",
+  "type": "DEPLOYS_TO",
+  "description": "The README lists Docker as one install option alongside prebuilt binaries, package managers and building from source.",
+  "requirement": "optional",
+  "evidence": "https://raw.githubusercontent.com/ipfs/kubo/master/README.md",
+  "confidence": "documented"
+ },
+ {
+  "source": "ibc",
+  "target": "cosmos-sdk",
+  "type": "INTEGRATES_WITH",
+  "description": "ibc-go, the Go implementation of IBC, is built as a Cosmos SDK module.",
+  "requirement": "common-combination",
+  "evidence": "https://raw.githubusercontent.com/cosmos/ibc-go/main/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "ibc",
+  "target": "cometbft",
+  "type": "INTEGRATES_WITH",
+  "description": "ICS-7 specifies a light client for chains using Tendermint consensus, which CometBFT implements, so IBC between such chains verifies each other's headers with it.",
+  "requirement": "common-combination",
+  "evidence": "https://raw.githubusercontent.com/cosmos/ibc/main/spec/client/ics-007-tendermint-client/README.md",
+  "confidence": "documented"
+ },
+ {
+  "source": "ibc",
+  "target": "protobuf",
+  "type": "INTEGRATES_WITH",
+  "description": "The IBC repository keeps canonical Protocol Buffers source files used across its services and implementations.",
+  "requirement": "common-combination",
+  "evidence": "https://raw.githubusercontent.com/cosmos/ibc/main/README.md",
+  "confidence": "documented"
+ },
+ {
+  "source": "ibc",
+  "target": "ethereum",
+  "type": "INTEGRATES_WITH",
+  "description": "The IBC docs state it connects ledgers including Ethereum and EVM-based frameworks, with Solidity contracts for the EVM side.",
+  "requirement": "optional",
+  "evidence": "https://raw.githubusercontent.com/lfdt-ibc/ibc/main/docs/ibc/01-introduction/01-what-is-ibc.mdx",
+  "confidence": "verified"
+ },
+ {
+  "source": "ibc",
+  "target": "solana",
+  "type": "INTEGRATES_WITH",
+  "description": "The IBC docs list implementations across Cosmos, EVM chains and Solana.",
+  "requirement": "optional",
+  "evidence": "https://raw.githubusercontent.com/lfdt-ibc/ibc/main/docs/ibc/01-introduction/01-what-is-ibc.mdx",
+  "confidence": "verified"
+ },
+ {
+  "source": "solc",
+  "target": "solidity",
+  "type": "IMPLEMENTS",
+  "description": "solc is the reference command-line compiler built from the Solidity repository; it compiles Solidity source to EVM output.",
+  "requirement": "required",
+  "evidence": "https://raw.githubusercontent.com/ethereum/solidity/develop/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "solc",
+  "target": "cpp",
+  "type": "BUILT_WITH",
+  "description": "The docs describe solc as the C++ compiler and solc-js as a JavaScript build derived from the same C++ source with Emscripten.",
+  "requirement": "required",
+  "evidence": "https://docs.soliditylang.org/en/latest/installing-solidity.html",
+  "confidence": "verified"
+ },
+ {
+  "source": "solc",
+  "target": "hardhat",
+  "type": "INTEGRATES_WITH",
+  "description": "Hardhat automatically downloads the solc versions set in its configuration and passes compiler settings in the standard JSON schema.",
+  "requirement": "common-combination",
+  "evidence": "https://hardhat.org/hardhat-runner/docs/guides/compile-contracts",
+  "confidence": "verified"
+ },
+ {
+  "source": "solc",
+  "target": "foundry",
+  "type": "INTEGRATES_WITH",
+  "description": "Foundry has a configuration section for the Solidity compiler, including options that are passed to solc such as allow_paths.",
+  "requirement": "common-combination",
+  "evidence": "https://book.getfoundry.sh/reference/config/solidity-compiler",
+  "confidence": "verified"
+ },
+ {
+  "source": "solc",
+  "target": "geth",
+  "type": "INTEGRATES_WITH",
+  "description": "The Solidity docs note that tools such as geth expecting solc's behaviour do not work with the solcjs variant.",
+  "requirement": "optional",
+  "evidence": "https://docs.soliditylang.org/en/latest/installing-solidity.html",
+  "confidence": "documented"
+ },
+ {
+  "source": "solc",
+  "target": "nodejs",
+  "type": "INTEGRATES_WITH",
+  "description": "solc-js, installed with npm, is a JavaScript build of the compiler for Node.js projects, with fewer features than native solc.",
+  "requirement": "optional",
+  "evidence": "https://docs.soliditylang.org/en/latest/installing-solidity.html",
+  "confidence": "verified"
+ },
+ {
+  "source": "solc",
+  "target": "docker",
+  "type": "DEPLOYS_TO",
+  "description": "Docker images of Solidity builds are published as the solc image on ghcr.io, with stable and nightly tags.",
+  "requirement": "optional",
+  "evidence": "https://docs.soliditylang.org/en/latest/installing-solidity.html",
+  "confidence": "verified"
+ },
+ {
+  "source": "bittorrent",
+  "target": "tcp",
+  "type": "RUNS_ON",
+  "description": "BEP 3 states the peer protocol operates over TCP or uTP.",
+  "requirement": "common-combination",
+  "evidence": "https://www.bittorrent.org/beps/bep_0003.html",
+  "confidence": "verified"
+ },
+ {
+  "source": "bittorrent",
+  "target": "udp",
+  "type": "INTEGRATES_WITH",
+  "description": "BEP 3 notes it is common to announce to trackers over a UDP tracker protocol, and uTP is an alternative to TCP for peer connections.",
+  "requirement": "optional",
+  "evidence": "https://www.bittorrent.org/beps/bep_0003.html",
+  "confidence": "documented"
+ },
+ {
+  "source": "bittorrent",
+  "target": "http",
+  "type": "DEPENDS_ON",
+  "description": "In BEP 3 the tracker is queried with HTTP GET requests and the metainfo file is distributed from an ordinary web server.",
+  "requirement": "required",
+  "evidence": "https://www.bittorrent.org/beps/bep_0003.html",
+  "confidence": "verified"
+ },
+ {
+  "source": "bittorrent",
+  "target": "ipfs",
+  "type": "ALTERNATIVE_TO",
+  "description": "The IPFS paper compares IPFS to a single BitTorrent swarm exchanging objects; both distribute content peer to peer, IPFS by content-addressed blocks.",
+  "requirement": "conceptual",
+  "evidence": "https://arxiv.org/abs/1407.3561",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "mlflow-tracking",
+  "target": "mlflow",
+  "type": "DEPENDS_ON",
+  "description": "Tracking is one component shipped in the mlflow package; its APIs and server are used through that package.",
+  "requirement": "required",
+  "evidence": "https://pypi.org/pypi/mlflow/json",
+  "confidence": "documented"
+ },
+ {
+  "source": "mlflow-tracking",
+  "target": "sqlalchemy",
+  "type": "DEPENDS_ON",
+  "description": "MLflow supports relational backend stores through SQLAlchemy, so SQLAlchemy is involved whenever a database backend is used.",
+  "requirement": "optional",
+  "evidence": "https://mlflow.org/docs/latest/self-hosting/architecture/overview/",
+  "confidence": "verified"
+ },
+ {
+  "source": "mlflow-tracking",
+  "target": "postgresql",
+  "type": "INTEGRATES_WITH",
+  "description": "PostgreSQL can be selected as the backend store by passing --backend-store-uri postgresql://... when starting the server.",
+  "requirement": "optional",
+  "evidence": "https://mlflow.org/docs/latest/self-hosting/architecture/backend-store/",
+  "confidence": "verified"
+ },
+ {
+  "source": "mlflow-tracking",
+  "target": "sqlite",
+  "type": "INTEGRATES_WITH",
+  "description": "SQLite is the default backend store; starting MLflow without one creates sqlite:///mlflow.db in the current directory.",
+  "requirement": "common-combination",
+  "evidence": "https://mlflow.org/docs/latest/self-hosting/architecture/backend-store/",
+  "confidence": "verified"
+ },
+ {
+  "source": "mlflow-tracking",
+  "target": "mysql",
+  "type": "INTEGRATES_WITH",
+  "description": "MySQL is one of the SQLAlchemy-supported databases (alongside sqlite, postgresql and mssql) usable as a backend store.",
+  "requirement": "optional",
+  "evidence": "https://mlflow.org/docs/latest/self-hosting/architecture/backend-store/",
+  "confidence": "verified"
+ },
+ {
+  "source": "mlflow-tracking",
+  "target": "python",
+  "type": "INTEGRATES_WITH",
+  "description": "MLflow Tracking provides Python, REST, R and Java APIs; the Python functions mlflow.start_run, log_param and log_metric are the main logging calls.",
+  "requirement": "common-combination",
+  "evidence": "https://mlflow.org/docs/latest/ml/tracking/",
+  "confidence": "verified"
+ }
+]

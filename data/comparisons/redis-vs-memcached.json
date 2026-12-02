@@ -1,0 +1,163 @@
+{
+  "slug": "redis-vs-memcached",
+  "title": "Redis vs Memcached",
+  "items": [
+    "redis",
+    "memcached"
+  ],
+  "summary": "Redis and Memcached are in-memory stores used for caching. Memcached is a simple multithreaded key-value cache; Redis adds data structures, persistence options and clustering, with a different licensing history.",
+  "as_of": "2026-12-02",
+  "rows": [
+    {
+      "criterion": "Purpose",
+      "values": {
+        "redis": "An in-memory data structure server used as a cache, database and message broker.",
+        "memcached": "A distributed memory object caching system, originally meant to speed up dynamic web applications by reducing database load."
+      }
+    },
+    {
+      "criterion": "Architecture",
+      "values": {
+        "redis": "A mostly single-threaded command loop with RDB snapshots or an append-only file for durability, replication and hash-slot Cluster (Redis docs).",
+        "memcached": "A multithreaded, event-based key-value store; servers are unaware of each other and clients choose the server for each key (Memcached docs)."
+      }
+    },
+    {
+      "criterion": "Language",
+      "values": {
+        "redis": "Written in C; clients use the RESP protocol and many language libraries exist.",
+        "memcached": "Written in C; it has a text protocol with meta commands, and a binary protocol is documented; libevent is a build dependency."
+      }
+    },
+    {
+      "criterion": "Performance considerations",
+      "values": {
+        "redis": "Low latency for simple commands, but a slow command blocks others on the main thread; results depend on command mix and persistence. No benchmark is claimed.",
+        "memcached": "Documented as O(1) commands built to be lock-friendly, with sub-millisecond queries on slow machines (Memcached docs, self-reported); no independent benchmark is claimed."
+      }
+    },
+    {
+      "criterion": "Complexity",
+      "values": {
+        "redis": "Many data types (strings, hashes, lists, sets, sorted sets, streams and more) plus persistence, eviction and clustering choices to configure.",
+        "memcached": "A deliberately small feature set: items are a key, expiry, flags and raw bytes; the server does not understand data structures, so values arrive pre-serialized."
+      }
+    },
+    {
+      "criterion": "Ecosystem",
+      "values": {
+        "redis": "Client libraries for many languages, Redis Cluster for sharding, and extra data types such as JSON, time series and vector sets listed in the docs.",
+        "memcached": "Client libraries for many languages, an optional built-in proxy, TLS support and flash (extstore) storage, per the Memcached documentation."
+      }
+    },
+    {
+      "criterion": "Deployment",
+      "values": {
+        "redis": "Self-hosted, in containers, or as a managed cloud service.",
+        "memcached": "Self-hosted from a source tarball or packages; built with ./configure and make, with optional TLS; often run as dedicated cache servers."
+      }
+    },
+    {
+      "criterion": "Scalability",
+      "values": {
+        "redis": "Replication plus Redis Cluster, which splits keys over 16384 hash slots across nodes; dataset size is bounded by memory.",
+        "memcached": "Scales by adding independent servers; there is no crosstalk, synchronization or replication, so the client decides where each key lives."
+      }
+    },
+    {
+      "criterion": "Maintenance",
+      "values": {
+        "redis": "Active; the unstable-branch version number is a placeholder, so the current release was not verified.",
+        "memcached": "Active; memcached.org lists 1.6.46 as the latest stable release, dated 2026-11-28."
+      }
+    },
+    {
+      "criterion": "Licensing",
+      "values": {
+        "redis": "Redis 8.0 and later: RSALv2, SSPLv1 or AGPLv3; 7.4.x to 7.8.x: RSALv2 or SSPLv1; 7.2.x and earlier: BSD-3-Clause (Redis README).",
+        "memcached": "BSD-style three-clause licence (Danga Interactive copyright in the LICENSE file)."
+      }
+    },
+    {
+      "criterion": "Use cases",
+      "values": {
+        "redis": "Caching with richer structures, session stores, queues, leaderboards, pub/sub and cases where data must survive a restart.",
+        "memcached": "A plain cache for database results or rendered fragments, where losing items is acceptable and expiry and LRU eviction are enough."
+      }
+    }
+  ],
+  "choose": {
+    "redis": [
+      "You need data structures beyond string values, such as hashes, sorted sets or streams",
+      "You want persistence, replication or a built-in clustering scheme",
+      "The Redis licence options are acceptable to your legal review"
+    ],
+    "memcached": [
+      "You only need a simple key-value cache and prefer a small feature set",
+      "You want a permissive BSD-style licence and a multithreaded server",
+      "You are comfortable with client-side server selection and no replication"
+    ]
+  },
+  "balance_note": "This comparison does not measure throughput or latency; both projects publish performance claims that depend on hardware, key sizes and client behaviour. It also does not cover Valkey, a Redis fork, and licence interpretation is a legal question for your situation.",
+  "sources": [
+    {
+      "title": "Redis README (licence mapping)",
+      "url": "https://raw.githubusercontent.com/redis/redis/unstable/README.md",
+      "kind": "repository",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Redis data types",
+      "url": "https://redis.io/docs/latest/develop/data-types/",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Redis persistence",
+      "url": "https://redis.io/docs/latest/operate/oss_and_stack/management/persistence/",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Redis Cluster scaling",
+      "url": "https://redis.io/docs/latest/operate/oss_and_stack/management/scaling/",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Memcached documentation overview",
+      "url": "https://docs.memcached.org/",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "About Memcached",
+      "url": "https://memcached.org/about",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Memcached downloads",
+      "url": "https://memcached.org/downloads",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Memcached README",
+      "url": "https://raw.githubusercontent.com/memcached/memcached/master/README.md",
+      "kind": "repository",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Memcached LICENSE file",
+      "url": "https://raw.githubusercontent.com/memcached/memcached/master/LICENSE",
+      "kind": "repository",
+      "accessed": "2026-12-02"
+    }
+  ],
+  "uncertain": [
+    "Current Redis release not verified (the unstable branch version is a placeholder).",
+    "Memcached performance statements are the project's own and unmeasured here.",
+    "Memcached's data-type and persistence limits are stated from its docs; Redis persistence was read only from its overview page."
+  ]
+}

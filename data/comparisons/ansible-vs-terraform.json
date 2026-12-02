@@ -1,0 +1,157 @@
+{
+  "slug": "ansible-vs-terraform",
+  "title": "Ansible vs Terraform",
+  "items": [
+    "ansible",
+    "terraform"
+  ],
+  "summary": "Ansible automates configuration and orchestration over SSH with YAML playbooks; Terraform declares infrastructure and tracks it in state. They overlap in provisioning and are often used together, but start from different models.",
+  "as_of": "2026-12-02",
+  "rows": [
+    {
+      "criterion": "Purpose",
+      "values": {
+        "ansible": "An agentless IT automation system for configuration management, application deployment, cloud provisioning and orchestration (Ansible README).",
+        "terraform": "An infrastructure as code tool that builds, changes and versions cloud and on-prem resources from declarative configuration (Terraform docs)."
+      }
+    },
+    {
+      "criterion": "Architecture",
+      "values": {
+        "ansible": "A control node reads inventory and playbooks and connects to managed nodes, by default over SSH; modules run on the targets and report results.",
+        "terraform": "Core reads configuration, builds a resource graph, compares it with state and calls provider plugins that talk to platform APIs."
+      }
+    },
+    {
+      "criterion": "Language",
+      "values": {
+        "ansible": "Playbooks are YAML, with Jinja2 templating; ansible-core is written in Python and modules can be written in any dynamic language.",
+        "terraform": "Declarative HCL configuration; Terraform itself is written in Go and providers are separate programs."
+      }
+    },
+    {
+      "criterion": "Performance considerations",
+      "values": {
+        "ansible": "Runs work on many hosts in parallel over SSH; run time depends on module count, connection setup and host count. No benchmark is claimed.",
+        "terraform": "Plans and applies in dependency order and runs independent operations in parallel; run time depends on provider API speed and resource count. No benchmark is claimed."
+      }
+    },
+    {
+      "criterion": "Complexity",
+      "values": {
+        "ansible": "Easy to start for simple tasks; large playbooks need roles, variables and attention to idempotence, since modules only change what differs from the desired state.",
+        "terraform": "Needs a plan and apply workflow, a state backend and providers; state handling (locking, drift, sensitive data in state) is the main operational concern."
+      }
+    },
+    {
+      "criterion": "Ecosystem",
+      "values": {
+        "ansible": "Roles and collections organise reusable content; modules cover operating systems, cloud platforms and network devices per the Ansible docs.",
+        "terraform": "The Terraform Registry hosts public providers and modules; thousands of providers exist per the Terraform docs."
+      }
+    },
+    {
+      "criterion": "Deployment",
+      "values": {
+        "ansible": "Command-line tool installed on a control node; runs without agents on managed hosts and can be self-hosted.",
+        "terraform": "Command-line tool with local or remote state backends; HashiCorp also offers hosted services."
+      }
+    },
+    {
+      "criterion": "Scalability",
+      "values": {
+        "ansible": "Scales by adding parallel connections and inventory groups; there is no persistent state to share between runs.",
+        "terraform": "Scales through modules, workspaces and remote state; large states slow plans, and shared state needs locking."
+      }
+    },
+    {
+      "criterion": "Maintenance",
+      "values": {
+        "ansible": "Active; PyPI lists ansible-core 2.22.1 as the latest release.",
+        "terraform": "Active; the technology record notes a 1.17.x release line, and the licence applies from version 1.6.0."
+      }
+    },
+    {
+      "criterion": "Licensing",
+      "values": {
+        "ansible": "GPL-3.0-or-later for ansible-core (COPYING file); the community package bundles collections under various licences that were not checked.",
+        "terraform": "Business Source License 1.1 for version 1.6.0 and later (IBM listed as licensor in the LICENSE file); earlier versions were MPL-2.0, and OpenTofu is a separate fork."
+      }
+    },
+    {
+      "criterion": "Use cases",
+      "values": {
+        "ansible": "Configuring servers, installing packages, deploying applications, rolling updates and ad-hoc tasks across hosts.",
+        "terraform": "Provisioning cloud networks, compute, storage and DNS, and tracking changes to them over time."
+      }
+    }
+  ],
+  "choose": {
+    "ansible": [
+      "You configure operating systems, packages and applications on existing hosts",
+      "You want agentless operation over SSH with no state file to manage",
+      "You need ad-hoc commands or rolling updates across inventory groups"
+    ],
+    "terraform": [
+      "You provision cloud resources and want a previewable plan before changes",
+      "You need state that maps configuration to real resources and detects drift",
+      "You prefer declarative resource definitions with a large provider registry"
+    ]
+  },
+  "balance_note": "The two tools overlap rather than substitute: Ansible can create cloud resources and Terraform can run commands, but their models differ (procedural tasks versus declarative state). This page does not measure speed, does not rule on which to adopt, and does not cover OpenTofu, which has its own comparison.",
+  "sources": [
+    {
+      "title": "Ansible README",
+      "url": "https://raw.githubusercontent.com/ansible/ansible/devel/README.md",
+      "kind": "repository",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Ansible COPYING file",
+      "url": "https://raw.githubusercontent.com/ansible/ansible/devel/COPYING",
+      "kind": "repository",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Ansible introduction",
+      "url": "https://docs.ansible.com/ansible/latest/getting_started/introduction.html",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Ansible inventory guide",
+      "url": "https://docs.ansible.com/ansible/latest/inventory_guide/intro_inventory.html",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "ansible-core on PyPI",
+      "url": "https://pypi.org/pypi/ansible-core/json",
+      "kind": "other",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Terraform introduction",
+      "url": "https://developer.hashicorp.com/terraform/intro",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Terraform state",
+      "url": "https://developer.hashicorp.com/terraform/language/state",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Terraform LICENSE file",
+      "url": "https://raw.githubusercontent.com/hashicorp/terraform/main/LICENSE",
+      "kind": "repository",
+      "accessed": "2026-12-02"
+    }
+  ],
+  "uncertain": [
+    "Terraform being written in Go, and Ansible modules running Python on targets, come from the technology records rather than a fetched page.",
+    "The Terraform current release number was not verified here.",
+    "State-locking and large-state claims are general practice, not quoted from a fetched page."
+  ]
+}
