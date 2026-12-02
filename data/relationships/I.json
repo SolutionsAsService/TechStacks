@@ -1,0 +1,758 @@
+[
+  {
+    "source": "git",
+    "target": "ssh",
+    "type": "INTEGRATES_WITH",
+    "description": "Git can exchange repositories with remotes over SSH as well as HTTPS; SSH is a common transport for pushing and fetching.",
+    "requirement": "optional",
+    "evidence": "https://en.wikipedia.org/wiki/Git",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "github",
+    "target": "git",
+    "type": "DEPENDS_ON",
+    "description": "GitHub is a hosting service for Git repositories; its pull requests and branches are built on Git history.",
+    "requirement": "required",
+    "evidence": "https://en.wikipedia.org/wiki/GitHub",
+    "confidence": "documented"
+  },
+  {
+    "source": "github",
+    "target": "gitlab",
+    "type": "ALTERNATIVE_TO",
+    "description": "Both are web platforms combining Git hosting, code review and CI; GitHub is hosted and proprietary, GitLab is open core and self-hostable.",
+    "requirement": "conceptual",
+    "evidence": "https://raw.githubusercontent.com/gitlabhq/gitlabhq/master/README.md",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "github",
+    "target": "forgejo",
+    "type": "ALTERNATIVE_TO",
+    "description": "Forgejo is a self-hostable, copyleft forge that offers a similar pull-request workflow to GitHub for teams that want to run their own.",
+    "requirement": "conceptual",
+    "evidence": "https://forgejo.org/2022-12-15-hello-forgejo/",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "gitlab",
+    "target": "git",
+    "type": "DEPENDS_ON",
+    "description": "GitLab manages Git repositories with access control, merge requests and CI as its core function.",
+    "requirement": "required",
+    "evidence": "https://raw.githubusercontent.com/gitlabhq/gitlabhq/master/README.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "gitlab",
+    "target": "postgresql",
+    "type": "DEPENDS_ON",
+    "description": "A self-managed GitLab uses a PostgreSQL database; the requirements page sizes it as a core component.",
+    "requirement": "required",
+    "evidence": "https://docs.gitlab.com/install/requirements/",
+    "confidence": "verified"
+  },
+  {
+    "source": "gitlab",
+    "target": "redis",
+    "type": "DEPENDS_ON",
+    "description": "Self-managed GitLab uses Redis or Valkey to hold user sessions and background job data per its requirements page.",
+    "requirement": "required",
+    "evidence": "https://docs.gitlab.com/install/requirements/",
+    "confidence": "verified"
+  },
+  {
+    "source": "gitlab",
+    "target": "rails",
+    "type": "BUILT_WITH",
+    "description": "GitLab was written in Ruby on Rails as a side project by its creator.",
+    "requirement": "required",
+    "evidence": "https://en.wikipedia.org/wiki/GitLab",
+    "confidence": "documented"
+  },
+  {
+    "source": "gitlab",
+    "target": "jenkins",
+    "type": "ALTERNATIVE_TO",
+    "description": "GitLab CI/CD and Jenkins both run build and deployment pipelines; GitLab embeds CI in the platform, Jenkins is a standalone server.",
+    "requirement": "conceptual",
+    "evidence": "https://www.jenkins.io/doc/",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "forgejo",
+    "target": "git",
+    "type": "DEPENDS_ON",
+    "description": "Forgejo is a code forge that provides Git hosting as its basic function.",
+    "requirement": "required",
+    "evidence": "https://codeberg.org/forgejo/forgejo/raw/branch/forgejo/README.md",
+    "confidence": "documented"
+  },
+  {
+    "source": "forgejo",
+    "target": "go",
+    "type": "BUILT_WITH",
+    "description": "Wikipedia lists Go as Forgejo's main programming language, alongside JavaScript for the front end.",
+    "requirement": "required",
+    "evidence": "https://en.wikipedia.org/wiki/Forgejo",
+    "confidence": "documented"
+  },
+  {
+    "source": "forgejo",
+    "target": "github-actions",
+    "type": "INTEGRATES_WITH",
+    "description": "Forgejo Actions uses workflow files similar in shape to GitHub Actions, though compatibility is partial.",
+    "requirement": "optional",
+    "evidence": "https://forgejo.org/docs/latest/",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "forgejo",
+    "target": "gitlab",
+    "type": "ALTERNATIVE_TO",
+    "description": "Forgejo and GitLab are both self-hostable Git forges with issues, review and CI; Forgejo is lighter and community-governed.",
+    "requirement": "conceptual",
+    "evidence": "https://forgejo.org/2022-12-15-hello-forgejo/",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "github-actions",
+    "target": "github",
+    "type": "DEPENDS_ON",
+    "description": "GitHub Actions is a feature of GitHub: workflows live in repositories and are run and displayed by the GitHub service.",
+    "requirement": "required",
+    "evidence": "https://docs.github.com/en/actions/get-started/understand-github-actions",
+    "confidence": "verified"
+  },
+  {
+    "source": "github-actions",
+    "target": "jenkins",
+    "type": "ALTERNATIVE_TO",
+    "description": "Both run CI/CD pipelines; Actions is a hosted feature configured in repository YAML, Jenkins is a self-hosted server with a plugin ecosystem.",
+    "requirement": "conceptual",
+    "evidence": "https://www.jenkins.io/doc/",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "github-actions",
+    "target": "trivy",
+    "type": "INTEGRATES_WITH",
+    "description": "Trivy documents a GitHub Actions tutorial, so image and config scans commonly run as workflow steps.",
+    "requirement": "optional",
+    "evidence": "https://trivy.dev/latest/docs/",
+    "confidence": "documented"
+  },
+  {
+    "source": "github-actions",
+    "target": "semgrep",
+    "type": "INTEGRATES_WITH",
+    "description": "Semgrep documents CI use, including running scans from GitHub Actions workflows on pull requests.",
+    "requirement": "optional",
+    "evidence": "https://semgrep.dev/docs/",
+    "confidence": "documented"
+  },
+  {
+    "source": "jenkins",
+    "target": "java",
+    "type": "BUILT_WITH",
+    "description": "The Jenkins README states that it is built with Java.",
+    "requirement": "required",
+    "evidence": "https://raw.githubusercontent.com/jenkinsci/jenkins/master/README.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "jenkins",
+    "target": "git",
+    "type": "INTEGRATES_WITH",
+    "description": "Jenkins jobs commonly check out source from Git repositories, typically through the Git plugin and webhooks.",
+    "requirement": "common-combination",
+    "evidence": "https://www.jenkins.io/doc/book/pipeline/",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "jenkins",
+    "target": "docker",
+    "type": "INTEGRATES_WITH",
+    "description": "Jenkins is distributed as official Docker images and pipelines frequently build or run steps in containers.",
+    "requirement": "optional",
+    "evidence": "https://raw.githubusercontent.com/jenkinsci/jenkins/master/README.md",
+    "confidence": "documented"
+  },
+  {
+    "source": "jenkins",
+    "target": "gitlab",
+    "type": "ALTERNATIVE_TO",
+    "description": "Jenkins and GitLab CI both automate build and delivery; Jenkins does so as a standalone, plugin-driven server.",
+    "requirement": "conceptual",
+    "evidence": "https://www.jenkins.io/doc/",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "argo-cd",
+    "target": "kubernetes",
+    "type": "DEPENDS_ON",
+    "description": "Argo CD is a GitOps continuous delivery tool for Kubernetes and runs inside a cluster to manage its resources.",
+    "requirement": "required",
+    "evidence": "https://raw.githubusercontent.com/argoproj/argo-cd/master/README.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "argo-cd",
+    "target": "git",
+    "type": "INTEGRATES_WITH",
+    "description": "Argo CD tracks application manifests in Git repositories as its usual source of truth (Helm and OCI sources also exist).",
+    "requirement": "common-combination",
+    "evidence": "https://raw.githubusercontent.com/argoproj/argo-cd/master/README.md",
+    "confidence": "documented"
+  },
+  {
+    "source": "argo-cd",
+    "target": "flux-cd",
+    "type": "ALTERNATIVE_TO",
+    "description": "Argo CD and Flux are the two main CNCF GitOps controllers for syncing Kubernetes from Git.",
+    "requirement": "conceptual",
+    "evidence": "https://www.cncf.io/projects/flux/",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "argo-cd",
+    "target": "keycloak",
+    "type": "INTEGRATES_WITH",
+    "description": "The Argo CD user-management documentation includes a guide for using Keycloak as the single sign-on provider.",
+    "requirement": "optional",
+    "evidence": "https://argo-cd.readthedocs.io/en/stable/",
+    "confidence": "documented"
+  },
+  {
+    "source": "argo-cd",
+    "target": "go",
+    "type": "BUILT_WITH",
+    "description": "Argo CD is published as a Go module, github.com/argoproj/argo-cd, on the Go module proxy.",
+    "requirement": "required",
+    "evidence": "https://proxy.golang.org/github.com/argoproj/argo-cd/@v/v0.1.0.info",
+    "confidence": "documented"
+  },
+  {
+    "source": "flux-cd",
+    "target": "kubernetes",
+    "type": "DEPENDS_ON",
+    "description": "Flux keeps Kubernetes clusters in sync with configuration sources and is built on the Kubernetes API extension system.",
+    "requirement": "required",
+    "evidence": "https://raw.githubusercontent.com/fluxcd/flux2/main/README.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "flux-cd",
+    "target": "git",
+    "type": "INTEGRATES_WITH",
+    "description": "Flux syncs clusters from Git repositories (and OCI artifacts) through its source controller.",
+    "requirement": "common-combination",
+    "evidence": "https://raw.githubusercontent.com/fluxcd/flux2/main/README.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "flux-cd",
+    "target": "prometheus",
+    "type": "INTEGRATES_WITH",
+    "description": "Flux v2 was built to integrate with Prometheus and other components of the Kubernetes ecosystem, per its README.",
+    "requirement": "optional",
+    "evidence": "https://raw.githubusercontent.com/fluxcd/flux2/main/README.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "flux-cd",
+    "target": "argo-cd",
+    "type": "ALTERNATIVE_TO",
+    "description": "Flux and Argo CD both implement GitOps delivery for Kubernetes; Flux is a toolkit of controllers, Argo CD ships a UI and API server.",
+    "requirement": "conceptual",
+    "evidence": "https://argo-cd.readthedocs.io/en/stable/operator-manual/architecture/",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "harbor",
+    "target": "trivy",
+    "type": "INTEGRATES_WITH",
+    "description": "Trivy has a Harbor scanner adapter and was announced as Harbor's default scanner from v2.0 onwards.",
+    "requirement": "optional",
+    "evidence": "https://www.aquasec.com/blog/trivy-open-source-vulnerability-scanner/",
+    "confidence": "documented"
+  },
+  {
+    "source": "harbor",
+    "target": "kubernetes",
+    "type": "INTEGRATES_WITH",
+    "description": "Harbor serves as a registry for cloud native environments such as orchestration platforms and offers a Helm chart for deploying it on Kubernetes.",
+    "requirement": "common-combination",
+    "evidence": "https://raw.githubusercontent.com/goharbor/harbor/main/README.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "harbor",
+    "target": "oidc",
+    "type": "INTEGRATES_WITH",
+    "description": "Harbor can verify users authenticated by an external OpenID Connect identity provider and offer single sign-on.",
+    "requirement": "optional",
+    "evidence": "https://raw.githubusercontent.com/goharbor/harbor/main/README.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "harbor",
+    "target": "docker",
+    "type": "COMPATIBLE_WITH",
+    "description": "Harbor extends the open source Docker Distribution registry, so Docker clients push and pull images with the standard registry protocol.",
+    "requirement": "common-combination",
+    "evidence": "https://raw.githubusercontent.com/goharbor/harbor/main/README.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "harbor",
+    "target": "go",
+    "type": "BUILT_WITH",
+    "description": "Harbor is a Go project, as shown by its Go Report Card badge and Go-based build.",
+    "requirement": "required",
+    "evidence": "https://raw.githubusercontent.com/goharbor/harbor/main/README.md",
+    "confidence": "documented"
+  },
+  {
+    "source": "prometheus",
+    "target": "grafana",
+    "type": "INTEGRATES_WITH",
+    "description": "Prometheus is commonly paired with Grafana, which queries it as a data source to build dashboards.",
+    "requirement": "common-combination",
+    "evidence": "https://en.wikipedia.org/wiki/Prometheus_(software)",
+    "confidence": "documented"
+  },
+  {
+    "source": "prometheus",
+    "target": "kubernetes",
+    "type": "INTEGRATES_WITH",
+    "description": "Prometheus discovers targets through service discovery plugins, including Kubernetes, rather than only static configuration.",
+    "requirement": "optional",
+    "evidence": "https://raw.githubusercontent.com/prometheus/prometheus/main/README.md",
+    "confidence": "documented"
+  },
+  {
+    "source": "prometheus",
+    "target": "go",
+    "type": "BUILT_WITH",
+    "description": "Prometheus is written in Go and its README documents installing it with go install.",
+    "requirement": "required",
+    "evidence": "https://raw.githubusercontent.com/prometheus/prometheus/main/README.md",
+    "confidence": "documented"
+  },
+  {
+    "source": "prometheus",
+    "target": "opentelemetry",
+    "type": "COMPATIBLE_WITH",
+    "description": "OpenTelemetry documents compatibility with Prometheus, including Prometheus client libraries and OTLP metrics export.",
+    "requirement": "optional",
+    "evidence": "https://opentelemetry.io/docs/what-is-opentelemetry/",
+    "confidence": "documented"
+  },
+  {
+    "source": "prometheus",
+    "target": "influxdb",
+    "type": "ALTERNATIVE_TO",
+    "description": "Both store time-series metrics; Prometheus pairs a pull-based collector with PromQL, InfluxDB is a general time-series database.",
+    "requirement": "conceptual",
+    "evidence": "https://prometheus.io/docs/introduction/overview/",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "grafana",
+    "target": "prometheus",
+    "type": "INTEGRATES_WITH",
+    "description": "Prometheus is one of the most common data sources Grafana queries for metrics dashboards.",
+    "requirement": "common-combination",
+    "evidence": "https://en.wikipedia.org/wiki/Grafana",
+    "confidence": "documented"
+  },
+  {
+    "source": "grafana",
+    "target": "loki",
+    "type": "INTEGRATES_WITH",
+    "description": "Grafana is the usual front end for Loki logs, with Loki one of the Grafana Labs backends often deployed with it.",
+    "requirement": "common-combination",
+    "evidence": "https://en.wikipedia.org/wiki/Grafana",
+    "confidence": "documented"
+  },
+  {
+    "source": "grafana",
+    "target": "sqlite",
+    "type": "STORES_DATA_IN",
+    "description": "Grafana keeps its own dashboards and users in a relational database, SQLite by default.",
+    "requirement": "optional",
+    "evidence": "https://en.wikipedia.org/wiki/Grafana",
+    "confidence": "documented"
+  },
+  {
+    "source": "grafana",
+    "target": "postgresql",
+    "type": "STORES_DATA_IN",
+    "description": "For shared deployments Grafana can store its configuration database in PostgreSQL (or MySQL) instead of SQLite.",
+    "requirement": "optional",
+    "evidence": "https://en.wikipedia.org/wiki/Grafana",
+    "confidence": "documented"
+  },
+  {
+    "source": "grafana",
+    "target": "jaeger",
+    "type": "INTEGRATES_WITH",
+    "description": "Grafana can visualise traces from Jaeger as a data source next to metrics and logs.",
+    "requirement": "optional",
+    "evidence": "https://www.jaegertracing.io/docs/latest/",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "loki",
+    "target": "prometheus",
+    "type": "INSPIRED_BY",
+    "description": "Loki describes itself as inspired by Prometheus and borrows its label-based model, applying it to logs.",
+    "requirement": "historical",
+    "evidence": "https://raw.githubusercontent.com/grafana/loki/main/README.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "loki",
+    "target": "grafana",
+    "type": "INTEGRATES_WITH",
+    "description": "Loki logs are normally queried and explored in Grafana, which provides the LogQL query UI.",
+    "requirement": "common-combination",
+    "evidence": "https://grafana.com/docs/loki/latest/get-started/overview/",
+    "confidence": "documented"
+  },
+  {
+    "source": "loki",
+    "target": "elasticsearch",
+    "type": "ALTERNATIVE_TO",
+    "description": "Both can aggregate and search logs; Loki indexes only labels while Elasticsearch builds a full-text index.",
+    "requirement": "conceptual",
+    "evidence": "https://raw.githubusercontent.com/grafana/loki/main/README.md",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "loki",
+    "target": "go",
+    "type": "BUILT_WITH",
+    "description": "Loki is published as a Go module (github.com/grafana/loki/v3) on the Go module proxy.",
+    "requirement": "required",
+    "evidence": "https://proxy.golang.org/github.com/grafana/loki/@v/v0.1.0.info",
+    "confidence": "documented"
+  },
+  {
+    "source": "opentelemetry",
+    "target": "jaeger",
+    "type": "INTEGRATES_WITH",
+    "description": "Jaeger v2 receives OTLP directly from OpenTelemetry SDKs and is built on OpenTelemetry Collector components.",
+    "requirement": "common-combination",
+    "evidence": "https://raw.githubusercontent.com/jaegertracing/jaeger/main/README.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "opentelemetry",
+    "target": "prometheus",
+    "type": "INTEGRATES_WITH",
+    "description": "OpenTelemetry documents compatibility with Prometheus and OpenMetrics and can export metrics to Prometheus-compatible systems.",
+    "requirement": "optional",
+    "evidence": "https://opentelemetry.io/docs/what-is-opentelemetry/",
+    "confidence": "documented"
+  },
+  {
+    "source": "opentelemetry",
+    "target": "grpc",
+    "type": "COMMUNICATES_WITH",
+    "description": "OTLP can be carried over gRPC (port 4317 by convention) as well as HTTP (port 4318) between SDKs, Collectors and backends.",
+    "requirement": "optional",
+    "evidence": "https://raw.githubusercontent.com/jaegertracing/jaeger/main/README.md",
+    "confidence": "documented"
+  },
+  {
+    "source": "jaeger",
+    "target": "opentelemetry",
+    "type": "DEPENDS_ON",
+    "description": "Jaeger v2 is assembled from OpenTelemetry Collector components and accepts OpenTelemetry (OTLP) trace data.",
+    "requirement": "required",
+    "evidence": "https://raw.githubusercontent.com/jaegertracing/jaeger/main/README.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "jaeger",
+    "target": "elasticsearch",
+    "type": "STORES_DATA_IN",
+    "description": "Jaeger's documentation lists Elasticsearch among supported storage backends for persisting traces.",
+    "requirement": "optional",
+    "evidence": "https://www.jaegertracing.io/docs/latest/",
+    "confidence": "documented"
+  },
+  {
+    "source": "jaeger",
+    "target": "cassandra",
+    "type": "STORES_DATA_IN",
+    "description": "Jaeger's documentation lists Cassandra among supported storage backends for persisting traces.",
+    "requirement": "optional",
+    "evidence": "https://www.jaegertracing.io/docs/latest/",
+    "confidence": "documented"
+  },
+  {
+    "source": "jaeger",
+    "target": "opensearch",
+    "type": "STORES_DATA_IN",
+    "description": "Jaeger's documentation lists OpenSearch among supported storage backends for persisting traces.",
+    "requirement": "optional",
+    "evidence": "https://www.jaegertracing.io/docs/latest/",
+    "confidence": "documented"
+  },
+  {
+    "source": "jaeger",
+    "target": "go",
+    "type": "BUILT_WITH",
+    "description": "Jaeger is published as a Go module on the Go module proxy and its repository is a Go project.",
+    "requirement": "required",
+    "evidence": "https://proxy.golang.org/github.com/jaegertracing/jaeger/@v/list",
+    "confidence": "documented"
+  },
+  {
+    "source": "sentry",
+    "target": "django",
+    "type": "BUILT_WITH",
+    "description": "Sentry began as a Django plugin and the project has Django origins per its own history of the product.",
+    "requirement": "historical",
+    "evidence": "https://blog.sentry.io/introducing-the-functional-source-license-freedom-without-free-riding/",
+    "confidence": "verified"
+  },
+  {
+    "source": "sentry",
+    "target": "docker",
+    "type": "RUNS_ON",
+    "description": "The self-hosted Sentry distribution uses Docker and Docker Compose with a bash-based install and upgrade script.",
+    "requirement": "required",
+    "evidence": "https://develop.sentry.dev/self-hosted/",
+    "confidence": "verified"
+  },
+  {
+    "source": "sentry",
+    "target": "github",
+    "type": "INTEGRATES_WITH",
+    "description": "Sentry's GitHub integration links suspect commits, stack traces and pull request comments to issues.",
+    "requirement": "optional",
+    "evidence": "https://docs.sentry.io/",
+    "confidence": "documented"
+  },
+  {
+    "source": "sentry",
+    "target": "jaeger",
+    "type": "ALTERNATIVE_TO",
+    "description": "Both offer tracing views for performance work; Jaeger focuses only on distributed traces while Sentry also centres on errors.",
+    "requirement": "conceptual",
+    "evidence": "https://docs.sentry.io/",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "oauth",
+    "target": "http",
+    "type": "DEPENDS_ON",
+    "description": "RFC 6749 defines authorization for access to an HTTP service and the exchanges use HTTP requests and redirects.",
+    "requirement": "required",
+    "evidence": "https://www.rfc-editor.org/rfc/rfc6749.txt",
+    "confidence": "verified"
+  },
+  {
+    "source": "oauth",
+    "target": "tls",
+    "type": "DEPENDS_ON",
+    "description": "RFC 6749 requires TLS on the authorization and token endpoints and for requests that carry credentials or tokens.",
+    "requirement": "required",
+    "evidence": "https://www.rfc-editor.org/rfc/rfc6749.txt",
+    "confidence": "verified"
+  },
+  {
+    "source": "oauth",
+    "target": "oidc",
+    "type": "INTEGRATES_WITH",
+    "description": "OpenID Connect builds an identity layer on top of OAuth 2.0 and is the standard way to add login to an OAuth deployment.",
+    "requirement": "common-combination",
+    "evidence": "https://openid.net/specs/openid-connect-core-1_0.html",
+    "confidence": "verified"
+  },
+  {
+    "source": "oidc",
+    "target": "oauth",
+    "type": "DEPENDS_ON",
+    "description": "OpenID Connect 1.0 is an identity layer on top of the OAuth 2.0 protocol and reuses its flows and endpoints.",
+    "requirement": "required",
+    "evidence": "https://openid.net/specs/openid-connect-core-1_0.html",
+    "confidence": "verified"
+  },
+  {
+    "source": "oidc",
+    "target": "http",
+    "type": "DEPENDS_ON",
+    "description": "OIDC messages are carried over HTTP requests and redirects inherited from OAuth 2.0 (and require TLS for endpoints).",
+    "requirement": "required",
+    "evidence": "https://openid.net/specs/openid-connect-core-1_0.html",
+    "confidence": "verified"
+  },
+  {
+    "source": "keycloak",
+    "target": "oidc",
+    "type": "IMPLEMENTS",
+    "description": "Keycloak's guides cover securing applications with OpenID Connect, and its server acts as an OpenID provider.",
+    "requirement": "required",
+    "evidence": "https://www.keycloak.org/guides",
+    "confidence": "verified"
+  },
+  {
+    "source": "keycloak",
+    "target": "oauth",
+    "type": "IMPLEMENTS",
+    "description": "Keycloak issues OAuth 2.0 access tokens as an authorization server for the applications registered as clients.",
+    "requirement": "required",
+    "evidence": "https://www.keycloak.org/documentation",
+    "confidence": "documented"
+  },
+  {
+    "source": "keycloak",
+    "target": "java",
+    "type": "BUILT_WITH",
+    "description": "Keycloak is a Java application, derived from the WildFly community, and published as Java artifacts on Maven Central.",
+    "requirement": "required",
+    "evidence": "https://repo.maven.apache.org/maven2/org/keycloak/keycloak-core/maven-metadata.xml",
+    "confidence": "documented"
+  },
+  {
+    "source": "keycloak",
+    "target": "postgresql",
+    "type": "STORES_DATA_IN",
+    "description": "Keycloak stores realm and user data in a relational database; PostgreSQL is a supported choice via the db option.",
+    "requirement": "optional",
+    "evidence": "https://www.keycloak.org/guides",
+    "confidence": "documented"
+  },
+  {
+    "source": "vault",
+    "target": "openbao",
+    "type": "ALTERNATIVE_TO",
+    "description": "OpenBao is a community fork of Vault with a similar model; it is under MPL 2.0 whereas Vault 1.15 or later uses the BSL.",
+    "requirement": "conceptual",
+    "evidence": "https://openbao.org/",
+    "confidence": "verified"
+  },
+  {
+    "source": "vault",
+    "target": "consul",
+    "type": "INTEGRATES_WITH",
+    "description": "Vault can use Consul as one of its storage backends, as its README states.",
+    "requirement": "optional",
+    "evidence": "https://raw.githubusercontent.com/hashicorp/vault/main/README.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "vault",
+    "target": "go",
+    "type": "BUILT_WITH",
+    "description": "Vault is a Go project that uses Go modules, per its README.",
+    "requirement": "required",
+    "evidence": "https://raw.githubusercontent.com/hashicorp/vault/main/README.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "openbao",
+    "target": "vault",
+    "type": "INSPIRED_BY",
+    "description": "OpenBao's website describes it as a fork of Vault; it keeps the same secret-management model and many of its concepts.",
+    "requirement": "historical",
+    "evidence": "https://openbao.org/",
+    "confidence": "verified"
+  },
+  {
+    "source": "openbao",
+    "target": "postgresql",
+    "type": "STORES_DATA_IN",
+    "description": "OpenBao can write to disk or PostgreSQL, among other backends, per its README.",
+    "requirement": "optional",
+    "evidence": "https://raw.githubusercontent.com/openbao/openbao/main/README.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "openbao",
+    "target": "go",
+    "type": "BUILT_WITH",
+    "description": "OpenBao is built with Go; the README gives go build and go run instructions.",
+    "requirement": "required",
+    "evidence": "https://raw.githubusercontent.com/openbao/openbao/main/README.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "trivy",
+    "target": "docker",
+    "type": "INTEGRATES_WITH",
+    "description": "Container images are one of Trivy's main scan targets, including images from Docker-compatible registries.",
+    "requirement": "common-combination",
+    "evidence": "https://raw.githubusercontent.com/aquasecurity/trivy/main/README.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "trivy",
+    "target": "kubernetes",
+    "type": "INTEGRATES_WITH",
+    "description": "Kubernetes is listed as a Trivy target, so cluster resources can be scanned for issues.",
+    "requirement": "optional",
+    "evidence": "https://raw.githubusercontent.com/aquasecurity/trivy/main/README.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "trivy",
+    "target": "terraform",
+    "type": "INTEGRATES_WITH",
+    "description": "Trivy's documentation includes Terraform scanning for misconfiguration findings in infrastructure code.",
+    "requirement": "optional",
+    "evidence": "https://trivy.dev/latest/docs/",
+    "confidence": "documented"
+  },
+  {
+    "source": "trivy",
+    "target": "go",
+    "type": "BUILT_WITH",
+    "description": "Trivy is published as a Go module, github.com/aquasecurity/trivy, with tagged versions on the Go module proxy.",
+    "requirement": "required",
+    "evidence": "https://proxy.golang.org/github.com/aquasecurity/trivy/@latest",
+    "confidence": "documented"
+  },
+  {
+    "source": "trivy",
+    "target": "semgrep",
+    "type": "ALTERNATIVE_TO",
+    "description": "Both are security scanners; Trivy mainly checks packages, images and config, Semgrep checks source code patterns, so they overlap only partly.",
+    "requirement": "conceptual",
+    "evidence": "https://raw.githubusercontent.com/aquasecurity/trivy/main/README.md",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "semgrep",
+    "target": "python",
+    "type": "BUILT_WITH",
+    "description": "Wikipedia lists OCaml for the core and Python for the Semgrep CLI wrapper.",
+    "requirement": "required",
+    "evidence": "https://en.wikipedia.org/wiki/Semgrep",
+    "confidence": "documented"
+  },
+  {
+    "source": "semgrep",
+    "target": "trivy",
+    "type": "ALTERNATIVE_TO",
+    "description": "Both appear in CI security checks; Semgrep covers custom code patterns while Trivy covers dependencies, images and secrets, so teams often use both.",
+    "requirement": "conceptual",
+    "evidence": "https://raw.githubusercontent.com/semgrep/semgrep/develop/README.md",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "semgrep",
+    "target": "gitlab",
+    "type": "INTEGRATES_WITH",
+    "description": "Semgrep documents running scans in CI systems such as GitLab CI and GitHub Actions.",
+    "requirement": "optional",
+    "evidence": "https://semgrep.dev/docs/",
+    "confidence": "documented"
+  }
+]

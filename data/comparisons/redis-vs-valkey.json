@@ -1,0 +1,133 @@
+{
+  "slug": "redis-vs-valkey",
+  "title": "Redis vs Valkey",
+  "items": [
+    "redis",
+    "valkey"
+  ],
+  "summary": "Redis and Valkey are in-memory key-value data stores. Valkey was forked from Redis 7.2.4 in 2024 under the Linux Foundation; the two now differ mainly in licence, governance and newer features.",
+  "as_of": "2026-12-02",
+  "rows": [
+    {
+      "criterion": "Purpose",
+      "values": {
+        "redis": "An in-memory data structure server used as a cache, database and message broker.",
+        "valkey": "An in-memory key-value store forked from Redis 7.2.4, intended to continue the BSD-licensed line under neutral governance."
+      }
+    },
+    {
+      "criterion": "Architecture",
+      "values": {
+        "redis": "A mostly single-threaded command-execution loop over an event-driven network layer, with background threads for some tasks; durability via RDB snapshots from a forked child and an append-only file.",
+        "valkey": "Inherited from Redis: event-driven server, in-memory data, RDB and append-only persistence, replication and hash-slot cluster mode. Later internal changes were not verified here."
+      }
+    },
+    {
+      "criterion": "Language",
+      "values": {
+        "redis": "Written in C; clients speak the RESP protocol, with a Lua scripting facility in the server.",
+        "valkey": "Written in C; speaks RESP and announces Redis OSS 7.2.4 compatibility to clients."
+      }
+    },
+    {
+      "criterion": "Performance considerations",
+      "values": {
+        "redis": "Very low latency for simple operations; slow commands block other clients on the main thread. Throughput depends on command mix, data size and persistence settings.",
+        "valkey": "Same memory-bound, in-memory profile as Redis; claims about independent I/O threading changes were not verified here, so measure on your workload."
+      }
+    },
+    {
+      "criterion": "Complexity",
+      "values": {
+        "redis": "Simple protocol and rich data structures; persistence, memory limits, eviction and clustering need operational care.",
+        "valkey": "Operationally similar to Redis 7.2, so existing Redis knowledge and tooling carry over; behaviour of newer Redis features does not."
+      }
+    },
+    {
+      "criterion": "Ecosystem",
+      "values": {
+        "redis": "Client libraries for most languages, Sentinel or Cluster for availability, many managed services, and Redis 8 bundles features that used to be modules.",
+        "valkey": "Redis client libraries work with it; the build provides redis-named symlinks unless disabled. Which cloud providers offer it as a managed service was not verified."
+      }
+    },
+    {
+      "criterion": "Deployment",
+      "values": {
+        "redis": "Self-hosted, in containers or as a managed cloud service.",
+        "valkey": "Self-hosted, in containers or as a managed cloud service."
+      }
+    },
+    {
+      "criterion": "Scalability",
+      "values": {
+        "redis": "Replication plus Redis Cluster shard keys over hash slots; dataset size is bounded by memory.",
+        "valkey": "Replication and cluster mode with hash slots as in Redis; also bounded by memory."
+      }
+    },
+    {
+      "criterion": "Maintenance",
+      "values": {
+        "redis": "Active; the repository branch reads 255.255.255 as a placeholder, so the current release number was not verified.",
+        "valkey": "Active; first released 2024-03-28 per Wikipedia, and the repository branch version is a placeholder, so the current release was not verified."
+      }
+    },
+    {
+      "criterion": "Licensing",
+      "values": {
+        "redis": "Redis 8.0 and later: choice of RSALv2, SSPLv1 or AGPLv3; 7.4.x to 7.8.x: RSALv2 or SSPLv1; 7.2.x and earlier: BSD-3-Clause (per the repository README).",
+        "valkey": "BSD-3-Clause (COPYING: Valkey contributors 2024-present and Redis Ltd. 2006-2020)."
+      }
+    },
+    {
+      "criterion": "Use cases",
+      "values": {
+        "redis": "Caching, session stores, queues and leaderboards, plus features that exist only in newer Redis releases.",
+        "valkey": "The same caching and data-structure workloads for teams that need a permissive licence or Redis-7.2-level compatibility."
+      }
+    }
+  ],
+  "choose": {
+    "redis": [
+      "You need features introduced in Redis releases after 7.2 or the bundled modules in Redis 8",
+      "You buy a commercial Redis product or rely on its vendor support",
+      "The licence options (including AGPLv3 or source-available terms) are acceptable to your legal review"
+    ],
+    "valkey": [
+      "You require a permissive BSD-3-Clause licence",
+      "You want neutral, foundation-hosted governance",
+      "Redis 7.2-level commands and client behaviour are sufficient"
+    ]
+  },
+  "balance_note": "This comparison does not measure performance of either project and does not rule on feature parity after the fork; compatibility diverges as each releases new versions. Licence interpretation for your situation is a legal question this page does not answer.",
+  "sources": [
+    {
+      "title": "Redis README (licence mapping)",
+      "url": "https://raw.githubusercontent.com/redis/redis/unstable/README.md",
+      "kind": "repository",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Valkey COPYING file",
+      "url": "https://raw.githubusercontent.com/valkey-io/valkey/unstable/COPYING",
+      "kind": "repository",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Valkey on Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Valkey",
+      "kind": "wikipedia",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Redis documentation",
+      "url": "https://redis.io/docs/latest/",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    }
+  ],
+  "uncertain": [
+    "The 2024 licence change and 2025 AGPLv3 addition dates are from Wikipedia and not cross-checked.",
+    "Whether Valkey changed I/O threading independently was not verified.",
+    "Current release numbers of both projects not verified."
+  ]
+}

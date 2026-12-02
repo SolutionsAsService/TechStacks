@@ -1,0 +1,2675 @@
+[
+  {
+    "slug": "git",
+    "name": "Git",
+    "category": "devops",
+    "summary": "Git is a distributed version control system that records snapshots of a project as a graph of content-addressed commits, so every clone holds the full history.",
+    "subcategory": "version control system",
+    "description": "Git tracks changes to a tree of files by storing immutable objects (blobs, trees, commits and tags) addressed by a hash of their content. Every working copy is a full repository containing the whole history, so commits, branches, diffs and merges work offline, and a remote is just another copy that changes are exchanged with. Branches are cheap movable pointers to commits, which makes branching and merging an everyday operation rather than a special event. Git is a command-line tool and a file format first; hosting products such as GitHub, GitLab and Forgejo are separate services built around it. It sits at the base of most modern software delivery: build systems, code review, CI and GitOps all take a Git revision as their input.",
+    "origin_history": "Linus Torvalds wrote the first version in April 2005 for Linux kernel development, and Wikipedia gives 7 April 2005 as the first release; Junio Hamano has led maintenance since. The project README describes it as originally written by Torvalds with help from other developers, and it is distributed under GPL version 2.",
+    "core_concepts": [
+      {
+        "term": "Commit",
+        "explanation": "An immutable snapshot of the tree plus metadata and pointers to its parent commits; together they form a directed acyclic graph."
+      },
+      {
+        "term": "Object database",
+        "explanation": "Content-addressed storage of blobs, trees, commits and tags, identified by a hash of their contents."
+      },
+      {
+        "term": "Branch and ref",
+        "explanation": "A ref is a named pointer to a commit; a branch is a ref that moves forward as new commits are made on it."
+      },
+      {
+        "term": "Index (staging area)",
+        "explanation": "A layer between the working tree and the next commit that lets you choose exactly which changes are recorded."
+      },
+      {
+        "term": "Remote",
+        "explanation": "A named reference to another repository from which commits are fetched and to which they are pushed."
+      }
+    ],
+    "architecture": "A repository is a .git directory holding the object database, refs, the index and configuration, next to a working tree. Porcelain commands such as commit, merge and rebase are built from plumbing commands that operate directly on objects and refs. Transport between repositories uses the Git protocol over SSH, HTTP(S) or the local filesystem, exchanging packfiles of the objects the other side lacks.",
+    "how_it_works": "When you commit, Git writes tree objects for the staged directory state and a commit object that names the tree and its parents, then moves the current branch ref. Objects start as loose zlib-compressed files and are later packed with delta compression. Fetch and push negotiate which commits each side has, then transfer only the missing objects. A merge finds a common ancestor and combines the two sets of changes; conflicts stop the merge and are left in the working tree for a person to resolve.",
+    "applications": [
+      "Source code history and collaboration",
+      "Release tagging and reproducible builds from a commit hash",
+      "Source of truth for GitOps and infrastructure-as-code",
+      "Versioning documentation, configuration and other text"
+    ],
+    "advantages": [
+      "Full local history makes most operations fast and available offline",
+      "Cheap branching supports many workflows",
+      "Content addressing makes corruption detectable",
+      "Open format with many hosts and tools around it"
+    ],
+    "limitations": [
+      "The command set is large and some commands are inconsistent, so it has a learning curve",
+      "Large binary files bloat history unless an extension such as Git LFS is used",
+      "Rewriting shared history (rebase, force push) can cause confusion for collaborators",
+      "Very large monorepos need extra features such as partial clone to stay fast"
+    ],
+    "ecosystem": "Git is the common client for GitHub, GitLab, Forgejo and many other hosts. Around it sit hook scripts, commit-message and branching conventions (for example trunk-based development or conventional commits), which are community conventions rather than part of Git, and tools that consume repositories such as CI systems and GitOps controllers.",
+    "alternatives": [],
+    "example_code": {
+      "language": "bash",
+      "caption": "Create a branch, commit, and push it to a remote.",
+      "code": "git switch -c fix-typo\ngit add README.md\ngit commit -m \"Fix typo in README\"\ngit push -u origin fix-typo\ngit log --oneline --graph -5"
+    },
+    "configuration_example": {
+      "file": "~/.gitconfig",
+      "language": "ini",
+      "caption": "A minimal user configuration.",
+      "code": "[user]\n\tname = Ada Example\n\temail = ada@example.com\n[init]\n\tdefaultBranch = main\n[pull]\n\trebase = false"
+    },
+    "learning_resources": [
+      {
+        "title": "Git: about",
+        "url": "https://git-scm.com/about"
+      },
+      {
+        "title": "Git documentation",
+        "url": "https://git-scm.com/doc"
+      }
+    ],
+    "meta": {
+      "first_release": "2005-04-07",
+      "maintenance_status": "active",
+      "license": "GPL-2.0-only (some parts under compatible licenses)",
+      "primary_language": "C",
+      "official_url": "https://git-scm.com/",
+      "documentation_url": "https://git-scm.com/doc",
+      "repository_url": null,
+      "deployment_models": [
+        "local CLI",
+        "self-hosted server",
+        "hosted service"
+      ]
+    },
+    "sources": [
+      {
+        "title": "Git README",
+        "url": "https://raw.githubusercontent.com/git/git/master/README.md",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Git COPYING",
+        "url": "https://raw.githubusercontent.com/git/git/master/COPYING",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Git on Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Git",
+        "kind": "wikipedia",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "About Git",
+        "url": "https://git-scm.com/about",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "Current version not verified; git-scm.com showed 2.56.1 on the access date but no release date was read.",
+      "Primary language (C) is taken from general knowledge of the project, not from a fetched page."
+    ],
+    "as_of": "2026-12-02",
+    "versions": []
+  },
+  {
+    "slug": "github",
+    "name": "GitHub",
+    "category": "devops",
+    "summary": "GitHub is a proprietary hosted platform for Git repositories that adds pull requests, issues, code review, package hosting and the GitHub Actions automation service.",
+    "subcategory": "code hosting platform",
+    "description": "GitHub is a web service that hosts Git repositories and wraps them in collaboration features: pull requests for review and merge, issue tracking, project boards, wikis, releases, access control and organisations. It also provides GitHub Actions for automation, a package registry, and security features such as dependency alerts. The service is proprietary and run by GitHub, Inc., a Microsoft subsidiary; the Git tool underneath is open source, but GitHub itself cannot be self-hosted as a free product (an Enterprise Server edition is sold separately). For many open source projects it is the default place where code, discussion and releases live, and its REST and GraphQL APIs and webhooks make it a common trigger for external CI and deployment systems.",
+    "origin_history": "Per Wikipedia, development began in October 2007 and the site launched in April 2008, created by Tom Preston-Werner, Chris Wanstrath, P. J. Hyett and Scott Chacon using Ruby on Rails. It grew into the largest host of Git repositories and is now owned by Microsoft; the acquisition is documented on Wikipedia but its details are not reproduced here.",
+    "core_concepts": [
+      {
+        "term": "Repository",
+        "explanation": "A Git repository plus its issues, pull requests, settings and permissions on the platform."
+      },
+      {
+        "term": "Pull request",
+        "explanation": "A proposal to merge one branch into another, with a diff, review comments, status checks and approval rules."
+      },
+      {
+        "term": "Fork",
+        "explanation": "A server-side copy of a repository under another account, used to propose changes without write access."
+      },
+      {
+        "term": "Organization and team",
+        "explanation": "Account groupings that carry repository permissions and policy for several people."
+      },
+      {
+        "term": "Webhook",
+        "explanation": "An HTTP callback GitHub sends when events such as a push or pull request happen, used to trigger outside systems."
+      }
+    ],
+    "architecture": "GitHub is a multi-tenant hosted service: Git repositories are stored and served over SSH and HTTPS, and a web application and APIs provide the collaboration layer on top. Automation runs on GitHub Actions runners, which can be hosted by GitHub or self-hosted. The internal architecture is not public, so only the externally visible interfaces (Git protocol, REST and GraphQL APIs, webhooks) are described here.",
+    "how_it_works": "A developer pushes commits to a branch over Git; GitHub stores them and emits events. Opening a pull request creates a reviewable comparison between branches, runs the configured checks and workflows, and enforces any branch protection rules before the merge button is enabled. Merging uses a merge commit, squash or rebase, which updates the target branch and can trigger further workflows, releases or deployments through webhooks and Actions.",
+    "applications": [
+      "Hosting and reviewing source code",
+      "Open source project collaboration and releases",
+      "CI/CD through GitHub Actions",
+      "Issue and project tracking next to the code"
+    ],
+    "advantages": [
+      "Very widely used, so contributors and tools already integrate with it",
+      "Integrated review, CI, packages and security tooling in one place",
+      "Mature APIs and webhooks"
+    ],
+    "limitations": [
+      "Proprietary hosted service, so it is a vendor dependency and not a self-hosted open source tool",
+      "Platform features, limits and pricing are set by the vendor and can change",
+      "Free self-hosting is not available; an Enterprise Server edition is a paid, separate product"
+    ],
+    "ecosystem": "A large marketplace of GitHub Apps and Actions, plus integrations with most CI, deployment and chat tools through webhooks. Branch naming, CODEOWNERS files and pull-request templates are common community conventions built on its features.",
+    "alternatives": [
+      "gitlab",
+      "forgejo"
+    ],
+    "example_code": {
+      "language": "bash",
+      "caption": "Open a pull request with the GitHub CLI after pushing a branch.",
+      "code": "git push -u origin fix-typo\ngh pr create --fill\ngh pr checks"
+    },
+    "configuration_example": {
+      "file": ".github/CODEOWNERS",
+      "language": "text",
+      "caption": "Request review from owners for matching paths.",
+      "code": "# Each line is a path pattern followed by owners\n*.md      @docs-team\n/infra/   @platform-team\n"
+    },
+    "learning_resources": [
+      {
+        "title": "GitHub Docs",
+        "url": "https://docs.github.com/en"
+      }
+    ],
+    "meta": {
+      "first_release": "2008-04",
+      "maintenance_status": "active",
+      "license": "Proprietary (hosted service)",
+      "primary_language": null,
+      "official_url": "https://github.com/",
+      "documentation_url": "https://docs.github.com/en",
+      "repository_url": null,
+      "deployment_models": [
+        "hosted service",
+        "self-hosted (Enterprise Server, paid)"
+      ]
+    },
+    "sources": [
+      {
+        "title": "GitHub on Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/GitHub",
+        "kind": "wikipedia",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "GitHub Docs",
+        "url": "https://docs.github.com/en",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "Exact launch date within April 2008 not verified; Wikipedia states April 2008.",
+      "Enterprise Server edition and Microsoft ownership are stated from general knowledge and the Wikipedia article, not from a fetched GitHub page; no details are relied on."
+    ],
+    "as_of": "2026-12-02",
+    "versions": []
+  },
+  {
+    "slug": "gitlab",
+    "name": "GitLab",
+    "category": "devops",
+    "summary": "GitLab is an open-core DevOps platform that combines Git hosting, merge requests, issue tracking and built-in CI/CD in one application, available hosted or self-managed.",
+    "subcategory": "code hosting and CI/CD platform",
+    "description": "GitLab bundles Git repository hosting with merge requests, an issue tracker, boards, a container and package registry, security scanning and a built-in CI/CD system configured by a .gitlab-ci.yml file in each repository. It can be used as the hosted service at gitlab.com or installed on your own servers. The product is open core: its README says most of the code is MIT-licensed while files under the ee directory are proprietary but source available, and there are three editions (Community, Enterprise and JiHu). CI jobs are run by separate GitLab Runner processes that can execute shell commands, containers or Kubernetes pods.",
+    "origin_history": "GitLab was created in 2011 by Dmytro Zaporozhets as a side project written in Ruby on Rails, according to Wikipedia. GitLab Inc. later built the Enterprise Edition on top of the open source Community Edition. The canonical source is hosted on GitLab.com.",
+    "core_concepts": [
+      {
+        "term": "Merge request",
+        "explanation": "GitLab's name for a pull request: a branch comparison with review, discussion, pipeline results and approval rules."
+      },
+      {
+        "term": "Pipeline",
+        "explanation": "A set of jobs organised into stages, defined in .gitlab-ci.yml and started by pushes, merge requests, schedules or the API."
+      },
+      {
+        "term": "Runner",
+        "explanation": "An agent that polls GitLab for jobs and runs them with an executor such as shell, Docker or Kubernetes."
+      },
+      {
+        "term": "Edition",
+        "explanation": "Community Edition under MIT; Enterprise Edition adds source-available proprietary features under ee/."
+      },
+      {
+        "term": "Group and project",
+        "explanation": "Namespaces for organising repositories and permissions; groups can nest."
+      }
+    ],
+    "architecture": "A self-managed GitLab is a Ruby on Rails application with supporting services (web server, background job workers, Gitaly for Git storage, PostgreSQL, Redis and others) packaged together in the Omnibus package or deployed with a Helm chart. Runners are separate agents that connect to the instance. The detailed component list varies by version and is documented by GitLab; only the broad shape is given here.",
+    "how_it_works": "A push or merge request event makes GitLab read the repository's .gitlab-ci.yml, build a pipeline of stages and jobs, and queue them. Runners poll for jobs matching their tags, pull the code, run the script, and upload logs and artifacts back to the instance. Results appear on the merge request, where approval rules and required pipelines can gate the merge.",
+    "applications": [
+      "Single-application source hosting plus CI/CD",
+      "Self-managed code platform for teams that cannot use a hosted service",
+      "Container and package registry alongside the code",
+      "DevSecOps pipelines with built-in scanning stages"
+    ],
+    "advantages": [
+      "CI/CD, registry and issue tracking are integrated with the repository",
+      "Can be self-hosted, with the Community Edition under MIT",
+      "CI configuration lives in the repository as YAML"
+    ],
+    "limitations": [
+      "Open core: some features are only in the proprietary Enterprise Edition",
+      "A self-managed instance is a large application with notable resource and upgrade requirements",
+      "Pipeline syntax is GitLab-specific and not portable to other CI systems"
+    ],
+    "ecosystem": "GitLab Runner executes jobs; CI/CD templates and components share reusable pipeline pieces; Helm chart and Omnibus packages are the supported install routes. Many teams also use GitLab with external tools such as Terraform or Kubernetes through its integrations.",
+    "alternatives": [
+      "github",
+      "forgejo",
+      "jenkins"
+    ],
+    "example_code": {
+      "language": "yaml",
+      "caption": "A two-stage GitLab CI pipeline.",
+      "code": "stages: [test, build]\n\ntest:\n  stage: test\n  image: node:22\n  script:\n    - npm ci\n    - npm test\n\nbuild:\n  stage: build\n  image: node:22\n  script:\n    - npm run build\n  artifacts:\n    paths: [dist/]"
+    },
+    "configuration_example": {
+      "file": "/etc/gitlab/gitlab.rb",
+      "language": "ruby",
+      "caption": "Omnibus setting for the external URL.",
+      "code": "external_url 'https://gitlab.example.com'\n# then apply with: sudo gitlab-ctl reconfigure"
+    },
+    "learning_resources": [
+      {
+        "title": "GitLab documentation",
+        "url": "https://docs.gitlab.com/"
+      },
+      {
+        "title": "GitLab CI/CD YAML reference",
+        "url": "https://docs.gitlab.com/ci/yaml/"
+      }
+    ],
+    "meta": {
+      "first_release": "2011",
+      "maintenance_status": "active",
+      "license": "MIT Expat (Community Edition); ee/ directory under a proprietary source-available license",
+      "primary_language": "Ruby",
+      "official_url": "https://about.gitlab.com/",
+      "documentation_url": "https://docs.gitlab.com/",
+      "repository_url": "https://gitlab.com/gitlab-org/gitlab",
+      "deployment_models": [
+        "hosted service",
+        "self-managed"
+      ]
+    },
+    "sources": [
+      {
+        "title": "GitLab README (gitlabhq mirror)",
+        "url": "https://raw.githubusercontent.com/gitlabhq/gitlabhq/master/README.md",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "GitLab LICENSE",
+        "url": "https://raw.githubusercontent.com/gitlabhq/gitlabhq/master/LICENSE",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "GitLab on Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/GitLab",
+        "kind": "wikipedia",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "GitLab documentation",
+        "url": "https://docs.gitlab.com/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "Current version not verified.",
+      "The list of internal services in a self-managed install is from general knowledge and not read from a fetched page."
+    ],
+    "as_of": "2026-12-02",
+    "versions": []
+  },
+  {
+    "slug": "forgejo",
+    "name": "Forgejo",
+    "category": "devops",
+    "summary": "Forgejo is a community-governed, self-hostable Git forge with repositories, issues, pull requests and CI via Forgejo Actions, created in 2022 as a fork of Gitea.",
+    "subcategory": "self-hosted git forge",
+    "description": "Forgejo is software for running your own Git hosting service: repositories, issues, pull requests, wikis, kanban boards, releases and a package registry, in a single lightweight application that its README says runs on machines as small as a Raspberry Pi. It also offers CI/CD through Forgejo Actions, with jobs executed by a separate forgejo-runner. The project describes itself as community-driven free software, and its code is licensed GPL version 3 or later since v9.0; earlier versions were MIT. Codeberg e.V. is the non-profit custodian of its domain names and trademarks and uses it for the Codeberg.org service.",
+    "origin_history": "The Forgejo project announced itself on 15 December 2022, started by former Gitea maintainers and FOSS community members in reaction to the formation of a for-profit company, Gitea Ltd, that took control of Gitea. It began as a drop-in replacement for Gitea. Wikipedia reports that it later made a full break (a hard fork) after Gitea 1.21 in February 2024.",
+    "core_concepts": [
+      {
+        "term": "Forge",
+        "explanation": "A service combining Git hosting with issues, review and release management."
+      },
+      {
+        "term": "Forgejo Actions",
+        "explanation": "A CI/CD feature with workflow files similar in shape to GitHub Actions, executed by forgejo-runner."
+      },
+      {
+        "term": "Runner",
+        "explanation": "A separate process that registers with the instance and executes workflow jobs."
+      },
+      {
+        "term": "Custodian",
+        "explanation": "Codeberg e.V., the non-profit that owns the project's domains and trademarks."
+      },
+      {
+        "term": "Federation",
+        "explanation": "A stated project direction toward forge-to-forge collaboration; the degree of implementation is not asserted here."
+      }
+    ],
+    "architecture": "Forgejo is a single application (written in Go, as its Gitea heritage suggests) that serves the web UI, API and Git over SSH and HTTP, backed by a database (SQLite, MySQL or PostgreSQL) and a repository directory on disk. CI jobs run in forgejo-runner, a separate binary. This makes a small deployment a single binary or container plus a database.",
+    "how_it_works": "A push to a repository is stored on disk and recorded in the database. For repositories that define workflows, the instance queues jobs and a registered runner picks them up, runs the steps (often in containers), and reports logs and status back, which appear on the pull request. Administrators configure the instance mainly in an app.ini file and through the admin UI or CLI.",
+    "applications": [
+      "Self-hosted Git hosting for teams and communities",
+      "Small-footprint forge on modest hardware",
+      "Hosting for projects that want community governance and a copyleft codebase",
+      "Lightweight CI with Forgejo Actions"
+    ],
+    "advantages": [
+      "Community-owned and copyleft licensed",
+      "Light enough for small servers",
+      "Familiar pull request and issue workflow",
+      "Workflow syntax is close to GitHub Actions"
+    ],
+    "limitations": [
+      "Smaller ecosystem and fewer integrations than GitHub or GitLab",
+      "Actions compatibility with GitHub Actions is partial, so some workflows need changes",
+      "Upgrading across major versions needs reading release notes, since the project has diverged from Gitea"
+    ],
+    "ecosystem": "forgejo-runner executes Actions; Codeberg.org is the largest public instance named by the project; Docker images and distribution packages are the usual install routes. Compatibility with Gitea tooling has decreased since the hard fork, so check before reusing Gitea-specific integrations.",
+    "alternatives": [
+      "gitlab",
+      "github"
+    ],
+    "example_code": {
+      "language": "bash",
+      "caption": "Create an administrator account from the command line.",
+      "code": "forgejo admin user create --admin \\\n  --username alice --email alice@example.com \\\n  --password \"change-me-now\" --must-change-password"
+    },
+    "configuration_example": {
+      "file": "custom/conf/app.ini",
+      "language": "ini",
+      "caption": "Minimal server and database settings.",
+      "code": "[server]\nDOMAIN   = git.example.com\nROOT_URL = https://git.example.com/\n\n[database]\nDB_TYPE = sqlite3\nPATH    = /var/lib/forgejo/data/forgejo.db"
+    },
+    "learning_resources": [
+      {
+        "title": "Forgejo documentation",
+        "url": "https://forgejo.org/docs/latest/"
+      },
+      {
+        "title": "Hello Forgejo announcement",
+        "url": "https://forgejo.org/2022-12-15-hello-forgejo/"
+      }
+    ],
+    "meta": {
+      "first_release": "2022-12-15",
+      "maintenance_status": "active",
+      "license": "GPL-3.0-or-later (from v9.0; earlier versions MIT)",
+      "primary_language": "Go",
+      "official_url": "https://forgejo.org/",
+      "documentation_url": "https://forgejo.org/docs/latest/",
+      "repository_url": "https://codeberg.org/forgejo/forgejo",
+      "deployment_models": [
+        "self-hosted",
+        "hosted service (e.g. Codeberg)"
+      ]
+    },
+    "versions": [
+      {
+        "version": "17.0.2",
+        "released": "2026-11-18",
+        "note": "Latest release tag returned by the Codeberg releases API on 2026-12-02."
+      }
+    ],
+    "sources": [
+      {
+        "title": "Forgejo README",
+        "url": "https://codeberg.org/forgejo/forgejo/raw/branch/forgejo/README.md",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Forgejo LICENSE",
+        "url": "https://codeberg.org/forgejo/forgejo/raw/branch/forgejo/LICENSE",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Beyond coding. We forge. (announcement)",
+        "url": "https://forgejo.org/2022-12-15-hello-forgejo/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Forgejo on Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Forgejo",
+        "kind": "wikipedia",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "Primary language Go and the app.ini keys shown are taken from the Gitea lineage and general knowledge, not read from a fetched Forgejo file.",
+      "The hard-fork date after Gitea 1.21 comes from Wikipedia only."
+    ],
+    "as_of": "2026-12-02"
+  },
+  {
+    "slug": "github-actions",
+    "name": "GitHub Actions",
+    "category": "devops",
+    "summary": "GitHub Actions is the CI/CD and automation service built into GitHub, running YAML-defined workflows on hosted or self-hosted runners in response to repository events.",
+    "subcategory": "CI/CD service",
+    "description": "GitHub Actions lets a repository define workflows as YAML files under .github/workflows. A workflow is triggered by events such as a push, a pull request, a schedule or a manual dispatch, and consists of jobs made of steps; each job runs on a runner, which is either a virtual machine provided by GitHub or a machine you host yourself. Steps either run shell commands or call reusable actions, which are packaged units of automation published in repositories and referenced by name and version. It is a hosted feature of GitHub rather than a standalone product, so workflows are tied to that platform.",
+    "origin_history": "Per Wikipedia, Actions was announced at GitHub Universe in October 2018 and became generally available on 13 November 2019. It is developed by GitHub and ships as part of the GitHub service.",
+    "core_concepts": [
+      {
+        "term": "Workflow",
+        "explanation": "A YAML file describing automation, with triggers, jobs and permissions."
+      },
+      {
+        "term": "Job",
+        "explanation": "A group of steps that run on the same runner; jobs run in parallel unless one declares that it needs another."
+      },
+      {
+        "term": "Step",
+        "explanation": "A single command or action invocation inside a job."
+      },
+      {
+        "term": "Action",
+        "explanation": "A reusable unit referenced with uses, for example actions/checkout."
+      },
+      {
+        "term": "Runner",
+        "explanation": "The machine that executes a job: GitHub-hosted or self-hosted."
+      }
+    ],
+    "architecture": "Workflow definitions live in the repository and are read by the GitHub service, which schedules jobs onto runners. Each runner runs a listener application that long-polls for work, executes steps in a clean environment (a fresh VM for hosted runners), and streams logs and status back. Secrets, variables and an automatically issued token are provided to jobs by the platform.",
+    "how_it_works": "When an event matching a workflow's on: block occurs, GitHub creates a workflow run, evaluates job dependencies and matrix expansion, and assigns each job to a runner with matching labels. The runner checks out code if the workflow asks, runs steps in order, and reports success or failure; a failing required check can block merging via branch protection. Jobs can upload artifacts and caches that later jobs or runs reuse.",
+    "applications": [
+      "Build and test on every pull request",
+      "Release and package publishing",
+      "Deployments triggered by merges or tags",
+      "Repository automation such as labelling and scheduled maintenance"
+    ],
+    "advantages": [
+      "Tight integration with pull requests, checks and secrets",
+      "Large catalogue of shared actions",
+      "No separate CI server to run when using hosted runners"
+    ],
+    "limitations": [
+      "Workflows are specific to GitHub and not portable to other CI systems",
+      "Third-party actions are code you must trust and pin to a version or commit",
+      "Hosted runner minutes and features are governed by plan and usage limits set by the vendor"
+    ],
+    "ecosystem": "Actions are published in public repositories and found through the GitHub Marketplace; self-hosted runners and runner-controller projects allow running on your own infrastructure or Kubernetes. Pinning actions by commit SHA is a widely recommended community convention.",
+    "alternatives": [
+      "gitlab",
+      "jenkins"
+    ],
+    "example_code": {
+      "language": "yaml",
+      "caption": "A workflow that tests on every push and pull request.",
+      "code": "name: ci\non: [push, pull_request]\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-node@v4\n        with:\n          node-version: 22\n      - run: npm ci\n      - run: npm test"
+    },
+    "configuration_example": null,
+    "learning_resources": [
+      {
+        "title": "Understanding GitHub Actions",
+        "url": "https://docs.github.com/en/actions/get-started/understand-github-actions"
+      },
+      {
+        "title": "Workflow syntax reference",
+        "url": "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax"
+      }
+    ],
+    "meta": {
+      "first_release": "2019-11-13",
+      "maintenance_status": "active",
+      "license": "Proprietary (hosted service)",
+      "primary_language": null,
+      "official_url": "https://github.com/features/actions",
+      "documentation_url": "https://docs.github.com/en/actions",
+      "repository_url": null,
+      "deployment_models": [
+        "hosted service",
+        "self-hosted runners"
+      ]
+    },
+    "sources": [
+      {
+        "title": "Understanding GitHub Actions",
+        "url": "https://docs.github.com/en/actions/get-started/understand-github-actions",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "GitHub on Wikipedia (GitHub Actions section)",
+        "url": "https://en.wikipedia.org/wiki/GitHub",
+        "kind": "wikipedia",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Workflow syntax reference",
+        "url": "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "The runner architecture description is from general knowledge; the fetched docs page was only read for its overview.",
+      "Action versions in the example (v4) are illustrative and not verified as current."
+    ],
+    "as_of": "2026-12-02",
+    "versions": []
+  },
+  {
+    "slug": "jenkins",
+    "name": "Jenkins",
+    "category": "devops",
+    "summary": "Jenkins is an open source automation server, written in Java, that runs build, test and deployment jobs defined in the UI or as Pipeline code, extended by a large plugin system.",
+    "subcategory": "CI/CD server",
+    "description": "Jenkins is a self-hosted automation server. A controller schedules jobs and serves the web UI, and agents (nodes) execute the work. Modern use centres on Pipeline: a Jenkinsfile checked into the repository, written in a Groovy-based declarative or scripted syntax, describes stages and steps. Functionality beyond the core, from source control integrations to cloud agents, comes from plugins. Because it is a general automation server, it is used for CI, CD and many scheduled tasks, and it can drive almost any toolchain at the cost of maintaining the server, its plugins and its agents. The project is released under the MIT License.",
+    "origin_history": "Kohsuke Kawaguchi created the project originally as Hudson, which won a Duke's Choice Award at JavaOne in 2008. After a dispute with Oracle over stewardship and the trademarked name in late 2010 and early 2011, the community renamed the project Jenkins; Wikipedia lists the first Jenkins release (1.396) as 2 February 2011. Wikipedia adds that Jenkins reached graduated status in its hosting foundation in August 2020.",
+    "core_concepts": [
+      {
+        "term": "Controller and agent",
+        "explanation": "The controller holds configuration and schedules builds; agents run them, so builds can be spread over machines."
+      },
+      {
+        "term": "Pipeline",
+        "explanation": "A job defined as code in a Jenkinsfile, with stages and steps."
+      },
+      {
+        "term": "Plugin",
+        "explanation": "An installable extension; most integrations are plugins and need their own updates."
+      },
+      {
+        "term": "Job / build",
+        "explanation": "A configured task and each execution of it, with logs and artifacts."
+      },
+      {
+        "term": "Jenkins Configuration as Code",
+        "explanation": "A plugin that describes controller settings in YAML so a server can be reproduced."
+      }
+    ],
+    "architecture": "Jenkins is a Java web application running on a servlet container (it ships with its own embedded one) that stores configuration and build records as files in a home directory. Agents connect to the controller over SSH or a JNLP/WebSocket-based remote protocol, and can be static machines or created on demand by cloud and container plugins.",
+    "how_it_works": "A trigger (SCM change, webhook, schedule, or manual) queues a build. The controller picks an agent whose labels satisfy the job, sends the Pipeline steps to it, and records output and results. Declarative Pipeline wraps stages and options in a fixed structure; scripted Pipeline allows more Groovy. Artifacts and test reports are stored with the build and displayed in the UI.",
+    "applications": [
+      "Continuous integration for many languages and toolchains",
+      "Scheduled and release automation",
+      "Deployment pipelines that call external tools",
+      "Build farms with many agents"
+    ],
+    "advantages": [
+      "Very flexible and tool-agnostic",
+      "Huge plugin catalogue",
+      "Self-hosted with MIT-licensed core",
+      "Pipeline as code in the repository"
+    ],
+    "limitations": [
+      "The server, its plugins and agents must be maintained and secured by you",
+      "Plugin sprawl creates upgrade and compatibility work",
+      "Controller state lives on disk, so scaling and high availability need deliberate design",
+      "Groovy-based Pipeline syntax has a learning curve and sandbox restrictions"
+    ],
+    "ecosystem": "Plugins are distributed through the Jenkins update centre; the Pipeline and Blue Ocean-era plugins, Configuration as Code, and Kubernetes agent plugins are widely used. Long-term-support and weekly release lines are published; as of access, the update centre listed 2.580.3 as stable and 2.593 as current.",
+    "alternatives": [
+      "gitlab",
+      "github-actions",
+      "argo-cd"
+    ],
+    "example_code": {
+      "language": "groovy",
+      "caption": "A declarative Jenkinsfile with build and test stages.",
+      "code": "pipeline {\n  agent any\n  stages {\n    stage('Build') {\n      steps { sh 'make build' }\n    }\n    stage('Test') {\n      steps { sh 'make test' }\n    }\n  }\n}"
+    },
+    "configuration_example": {
+      "file": "jenkins.yaml",
+      "language": "yaml",
+      "caption": "Jenkins Configuration as Code: a minimal controller setup.",
+      "code": "jenkins:\n  systemMessage: \"Managed by configuration as code\"\n  numExecutors: 0\n"
+    },
+    "learning_resources": [
+      {
+        "title": "Jenkins documentation",
+        "url": "https://www.jenkins.io/doc/"
+      },
+      {
+        "title": "Pipeline book chapter",
+        "url": "https://www.jenkins.io/doc/book/pipeline/"
+      }
+    ],
+    "meta": {
+      "first_release": "2011-02-02",
+      "maintenance_status": "active",
+      "license": "MIT",
+      "primary_language": "Java",
+      "official_url": "https://www.jenkins.io/",
+      "documentation_url": "https://www.jenkins.io/doc/",
+      "repository_url": "https://github.com/jenkinsci/jenkins",
+      "deployment_models": [
+        "self-hosted",
+        "containerised"
+      ]
+    },
+    "sources": [
+      {
+        "title": "Jenkins README",
+        "url": "https://raw.githubusercontent.com/jenkinsci/jenkins/master/README.md",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Jenkins LICENSE",
+        "url": "https://raw.githubusercontent.com/jenkinsci/jenkins/master/LICENSE.txt",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Jenkins on Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Jenkins_(software)",
+        "kind": "wikipedia",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Jenkins documentation",
+        "url": "https://www.jenkins.io/doc/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "first_release is the first release named Jenkins; the earlier Hudson history predates it and its first release date was not verified.",
+      "Version numbers: the update centre files showed 2.580.3 (stable) and 2.593 (current) but no release dates were read, so versions[] is empty.",
+      "Agent protocol details are from general knowledge."
+    ],
+    "as_of": "2026-12-02",
+    "versions": []
+  },
+  {
+    "slug": "argo-cd",
+    "name": "Argo CD",
+    "category": "devops",
+    "summary": "Argo CD is a declarative GitOps continuous-delivery controller for Kubernetes that keeps cluster state in sync with manifests stored in Git.",
+    "subcategory": "GitOps controller",
+    "description": "Argo CD runs inside a Kubernetes cluster and continuously compares the live state of applications with a desired state described in Git repositories (plain manifests, Helm charts, Kustomize or other tools). An Application custom resource names a source repository, a path and a destination cluster and namespace. When the two differ, Argo CD reports the application as out of sync and, if automated sync is enabled, applies the difference. It has an API server with a web UI and CLI, supports multiple clusters from one control plane, single sign-on and role-based access control. It is part of the Argo project, which graduated in the CNCF.",
+    "origin_history": "The Go module proxy lists v0.1.0 of argo-cd on 2018-03-12, which is the earliest tagged release found. The project is part of the Argo family under the Cloud Native Computing Foundation, which accepted Argo at incubating level on 26 March 2020 and graduated it on 6 December 2022, per the CNCF project page.",
+    "core_concepts": [
+      {
+        "term": "Application",
+        "explanation": "A custom resource that maps a source in Git (repo, revision, path) to a destination cluster and namespace."
+      },
+      {
+        "term": "Sync",
+        "explanation": "Applying the desired manifests to the cluster; can be manual or automated, with options for pruning and self-heal."
+      },
+      {
+        "term": "Health and sync status",
+        "explanation": "Two separate assessments: whether live resources match Git, and whether they are running correctly."
+      },
+      {
+        "term": "Project (AppProject)",
+        "explanation": "A grouping that restricts which repositories, clusters and namespaces applications may use."
+      },
+      {
+        "term": "ApplicationSet",
+        "explanation": "A controller feature that generates many Applications from templates and generators."
+      }
+    ],
+    "architecture": "The architecture documentation names three main components: an API server (gRPC/REST, consumed by the UI, CLI and CI systems), a repository server that clones Git repositories and renders manifests, and an application controller that watches live cluster state and compares it with the rendered desired state. State is held in Kubernetes resources and a Redis cache.",
+    "how_it_works": "The repository server fetches and renders manifests for each Application's source. The application controller compares those with the live resources in the target cluster and records the sync and health status. A sync applies the desired manifests with kubectl-style server-side logic; with automated sync, a new commit (detected by polling or a webhook) triggers it, and self-heal reverts manual changes to the cluster.",
+    "applications": [
+      "GitOps delivery of workloads to one or many Kubernetes clusters",
+      "Environment promotion by changing a Git revision",
+      "Auditing drift between Git and cluster state",
+      "Platform teams offering self-service deployment"
+    ],
+    "advantages": [
+      "Git becomes the source of truth with a visible diff against the live cluster",
+      "Multi-cluster management from one control plane",
+      "Supports Helm, Kustomize and plain YAML sources",
+      "Rich UI for status and rollbacks"
+    ],
+    "limitations": [
+      "Kubernetes-only",
+      "Secrets cannot be stored as plain manifests in Git and need a separate solution",
+      "The control plane itself must be operated and made highly available at scale",
+      "Poorly structured repositories and sync waves become hard to manage"
+    ],
+    "ecosystem": "Companion Argo projects include Argo Workflows, Argo Rollouts and Argo Events; the Argo CD Image Updater and ApplicationSet cover automation. Helm, Kustomize and external secret operators are common combinations. Flux is the other widely used GitOps tool.",
+    "alternatives": [
+      "flux-cd"
+    ],
+    "example_code": {
+      "language": "yaml",
+      "caption": "An Application that syncs a Kustomize/manifest path automatically.",
+      "code": "apiVersion: argoproj.io/v1alpha1\nkind: Application\nmetadata:\n  name: guestbook\n  namespace: argocd\nspec:\n  project: default\n  source:\n    repoURL: https://git.example.com/org/deploy.git\n    targetRevision: main\n    path: apps/guestbook\n  destination:\n    server: https://kubernetes.default.svc\n    namespace: guestbook\n  syncPolicy:\n    automated: {prune: true, selfHeal: true}"
+    },
+    "configuration_example": {
+      "file": "argocd-cm.yaml",
+      "language": "yaml",
+      "caption": "Set how often Argo CD polls Git (argocd-cm ConfigMap).",
+      "code": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: argocd-cm\n  namespace: argocd\ndata:\n  timeout.reconciliation: 180s"
+    },
+    "learning_resources": [
+      {
+        "title": "Argo CD documentation",
+        "url": "https://argo-cd.readthedocs.io/en/stable/"
+      },
+      {
+        "title": "Argo CD architectural overview",
+        "url": "https://argo-cd.readthedocs.io/en/stable/operator-manual/architecture/"
+      }
+    ],
+    "meta": {
+      "first_release": "2018-03-12",
+      "maintenance_status": "active",
+      "license": "Apache-2.0",
+      "primary_language": "Go",
+      "official_url": "https://argoproj.github.io/cd/",
+      "documentation_url": "https://argo-cd.readthedocs.io/en/stable/",
+      "repository_url": "https://github.com/argoproj/argo-cd",
+      "deployment_models": [
+        "in-cluster controller",
+        "Kubernetes"
+      ]
+    },
+    "versions": [
+      {
+        "version": "v3.6.3",
+        "released": "2026-11-24",
+        "note": "Latest module version returned by the Go module proxy on 2026-12-02."
+      }
+    ],
+    "sources": [
+      {
+        "title": "Argo CD README",
+        "url": "https://raw.githubusercontent.com/argoproj/argo-cd/master/README.md",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Argo CD LICENSE",
+        "url": "https://raw.githubusercontent.com/argoproj/argo-cd/master/LICENSE",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Architectural overview",
+        "url": "https://argo-cd.readthedocs.io/en/stable/operator-manual/architecture/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Argo on the CNCF project page",
+        "url": "https://www.cncf.io/projects/argo/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "first_release is the earliest tag in the Go module proxy; the true first public release could be earlier.",
+      "The Redis cache detail is from general knowledge.",
+      "The v1alpha1 apiVersion and the example are standard but were not re-read from a fetched page."
+    ],
+    "as_of": "2026-12-02"
+  },
+  {
+    "slug": "flux-cd",
+    "name": "Flux",
+    "category": "devops",
+    "summary": "Flux is a CNCF graduated set of Kubernetes controllers, the GitOps Toolkit, that keep clusters in sync with Git repositories and OCI artifacts and automate configuration updates.",
+    "subcategory": "GitOps toolkit",
+    "description": "Flux version 2 is built from composable controllers that run in a cluster and use Kubernetes custom resources. The source controller fetches Git repositories, OCI artifacts, Helm repositories and buckets; the Kustomize controller applies manifests from a source; the Helm controller manages Helm releases; notification and image-automation controllers cover alerts and updating image tags in Git. Its README describes it as keeping Kubernetes clusters in sync with sources of configuration and automating updates when there is new code to deploy. It supports multi-tenancy and many repositories, and is graduated at the CNCF.",
+    "origin_history": "Flux v2 (\"flux2\") is the rewrite built on the GitOps Toolkit; the Go module proxy lists flux2 v0.1.0 on 2020-10-01. The CNCF page says Flux was accepted on 15 July 2019, moved to incubating on 12 March 2021 and graduated on 30 November 2022. The older v1 line predates it and its history was not verified here.",
+    "core_concepts": [
+      {
+        "term": "GitOps Toolkit",
+        "explanation": "The set of specialised controllers and APIs from which Flux is assembled."
+      },
+      {
+        "term": "Source",
+        "explanation": "A custom resource such as GitRepository or OCIRepository describing where configuration comes from."
+      },
+      {
+        "term": "Kustomization",
+        "explanation": "A resource telling the Kustomize controller which path of a source to apply and how often."
+      },
+      {
+        "term": "HelmRelease",
+        "explanation": "A resource for managing a Helm chart release declaratively."
+      },
+      {
+        "term": "Bootstrap",
+        "explanation": "Installing Flux into a cluster and committing its own manifests to Git so it manages itself."
+      }
+    ],
+    "architecture": "Flux is not one binary: each controller is a separate deployment watching its own custom resources and communicating by updating resource status, with the source controller serving fetched artifacts to the others. The flux CLI installs the controllers and generates manifests, but the cluster state is driven by the controllers, not the CLI.",
+    "how_it_works": "The source controller polls or receives webhooks for a Git repository or OCI artifact and produces a versioned artifact. A Kustomization or HelmRelease referencing that source is reconciled: the controller renders the manifests, compares them with the cluster, applies differences and records health. Because reconciliation is continuous, manual drift is reverted and changes in Git roll out on the next interval.",
+    "applications": [
+      "GitOps delivery to Kubernetes clusters",
+      "Fleet management with one repo per environment or tenant",
+      "Automated image updates committed back to Git",
+      "Delivering Helm releases declaratively"
+    ],
+    "advantages": [
+      "Modular controllers that use native Kubernetes APIs",
+      "Multi-tenancy support",
+      "Can manage its own installation via bootstrap",
+      "Works with Git, OCI and Helm sources"
+    ],
+    "limitations": [
+      "Kubernetes-only",
+      "No built-in full UI; dashboards are separate projects",
+      "The multiple-controller model has more custom resources to learn",
+      "Secrets management requires an additional approach such as SOPS or an operator"
+    ],
+    "ecosystem": "The flux CLI, Terraform and Helm integrations, SOPS for encrypted secrets, and Weave GitOps-style UIs from third parties. Argo CD is the other major GitOps tool; some teams run Flux with Prometheus alerts through its notification controller.",
+    "alternatives": [
+      "argo-cd"
+    ],
+    "example_code": {
+      "language": "yaml",
+      "caption": "A GitRepository source and a Kustomization that applies it.",
+      "code": "apiVersion: source.toolkit.fluxcd.io/v1\nkind: GitRepository\nmetadata: {name: app, namespace: flux-system}\nspec:\n  interval: 1m\n  url: https://git.example.com/org/deploy.git\n  ref: {branch: main}\n---\napiVersion: kustomize.toolkit.fluxcd.io/v1\nkind: Kustomization\nmetadata: {name: app, namespace: flux-system}\nspec:\n  interval: 10m\n  path: ./apps/app\n  prune: true\n  sourceRef: {kind: GitRepository, name: app}"
+    },
+    "configuration_example": {
+      "file": "shell",
+      "language": "bash",
+      "caption": "Install Flux and point it at a repository path.",
+      "code": "flux bootstrap github \\\n  --owner=my-org --repository=fleet \\\n  --branch=main --path=clusters/prod"
+    },
+    "learning_resources": [
+      {
+        "title": "Flux documentation",
+        "url": "https://fluxcd.io/flux/"
+      }
+    ],
+    "meta": {
+      "first_release": "2020-10-01",
+      "maintenance_status": "active",
+      "license": "Apache-2.0",
+      "primary_language": "Go",
+      "official_url": "https://fluxcd.io/",
+      "documentation_url": "https://fluxcd.io/flux/",
+      "repository_url": "https://github.com/fluxcd/flux2",
+      "deployment_models": [
+        "in-cluster controllers",
+        "Kubernetes"
+      ]
+    },
+    "versions": [
+      {
+        "version": "v2.10.1",
+        "released": "2026-11-20",
+        "note": "Latest flux2 module version returned by the Go module proxy on 2026-12-02."
+      }
+    ],
+    "sources": [
+      {
+        "title": "Flux README",
+        "url": "https://raw.githubusercontent.com/fluxcd/flux2/main/README.md",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Flux LICENSE",
+        "url": "https://raw.githubusercontent.com/fluxcd/flux2/main/LICENSE",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Flux on the CNCF project page",
+        "url": "https://www.cncf.io/projects/flux/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Flux documentation",
+        "url": "https://fluxcd.io/flux/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "first_release is the first tag of flux2 in the Go proxy; Flux v1 predates it and was not researched.",
+      "The roles of individual controllers beyond source and Kustomize controllers are from general knowledge plus the docs index."
+    ],
+    "as_of": "2026-12-02"
+  },
+  {
+    "slug": "harbor",
+    "name": "Harbor",
+    "category": "devops",
+    "summary": "Harbor is a CNCF graduated open source registry for container images and Helm charts that adds access control, vulnerability scanning, signing and replication on top of the OCI registry.",
+    "subcategory": "container registry",
+    "description": "Harbor is a self-hosted registry that stores and distributes container images and Helm charts. Its README says it extends the open source Docker Distribution with the features organisations usually need: role-based access control through projects, user management with LDAP/AD and OIDC integration, image replication between registries, vulnerability scanning, content signing and an audit log. Because it sits next to the build and runtime environment it can reduce image pull latency and gives teams a place to set policies, such as blocking vulnerable images from being pulled. Harbor is a CNCF project; it was accepted in July 2018 and graduated in June 2020 per the CNCF page.",
+    "origin_history": "The project changelog's earliest entry is v0.1.0, dated 2016-03-11, described as the initial release with role-based access control, LDAP/AD integration, a GUI, auditing and a REST API. Harbor joined the CNCF sandbox on 31 July 2018 according to the CNCF page, moved to incubating on 14 November 2018, and graduated on 15 June 2020.",
+    "core_concepts": [
+      {
+        "term": "Project",
+        "explanation": "A namespace within Harbor that groups repositories and carries access rules and policies."
+      },
+      {
+        "term": "Replication",
+        "explanation": "Rules that push or pull images between Harbor and other registries."
+      },
+      {
+        "term": "Scanner integration",
+        "explanation": "A pluggable interface for vulnerability scanners; Trivy has been the default scanner since Harbor v2.0, per Aqua."
+      },
+      {
+        "term": "Robot account",
+        "explanation": "A non-human credential with scoped permissions for CI systems."
+      },
+      {
+        "term": "Retention and garbage collection",
+        "explanation": "Policies and jobs that delete old tags and reclaim storage."
+      }
+    ],
+    "architecture": "Harbor is a set of services (core API and UI, registry, job service, database and cache, optional scanner adapters) deployed together with Docker Compose from an installer or with a Helm chart on Kubernetes. Image data is stored on a filesystem or an object store configured for the registry component.",
+    "how_it_works": "Clients such as docker or containerd talk the OCI distribution protocol to Harbor; Harbor authenticates the user, checks project permissions and policies, and stores the layers in its backing storage. Pushes can trigger scans, replication jobs and webhooks. Policies such as \"prevent vulnerable images from running\" are enforced at pull time against the latest scan result.",
+    "applications": [
+      "Private registry for an organisation",
+      "Mirroring and replicating images between regions or clouds",
+      "Gating deployments on vulnerability scan results",
+      "Pull-through caching of public registries"
+    ],
+    "advantages": [
+      "Combines registry, RBAC, scanning and replication in one product",
+      "Integrates with LDAP and OIDC identity providers",
+      "Open source under Apache 2.0, hosted by the CNCF"
+    ],
+    "limitations": [
+      "Another stateful service to operate, back up and upgrade",
+      "Needs object storage or a large volume for large image sets",
+      "Scanning quality depends on the scanner and its vulnerability database"
+    ],
+    "ecosystem": "Trivy is the default scanner; Helm, Cosign/Notation-style signing, and OIDC identity providers such as Keycloak are common integrations. Cloud-provider managed registries are the main alternative to self-hosting.",
+    "alternatives": [],
+    "example_code": {
+      "language": "bash",
+      "caption": "Tag and push an image to a Harbor project.",
+      "code": "docker login harbor.example.com\ndocker tag nginx:1.27 harbor.example.com/library/nginx:1.27\ndocker push harbor.example.com/library/nginx:1.27"
+    },
+    "configuration_example": {
+      "file": "harbor.yml",
+      "language": "yaml",
+      "caption": "Core installer settings.",
+      "code": "hostname: harbor.example.com\nhttp:\n  port: 80\nhttps:\n  port: 443\n  certificate: /etc/ssl/harbor.crt\n  private_key: /etc/ssl/harbor.key\nharbor_admin_password: change-me\ndata_volume: /data"
+    },
+    "learning_resources": [
+      {
+        "title": "Harbor documentation",
+        "url": "https://goharbor.io/docs/"
+      }
+    ],
+    "meta": {
+      "first_release": "2016-03-11",
+      "maintenance_status": "active",
+      "license": "Apache-2.0",
+      "primary_language": "Go",
+      "official_url": "https://goharbor.io/",
+      "documentation_url": "https://goharbor.io/docs/",
+      "repository_url": "https://github.com/goharbor/harbor",
+      "deployment_models": [
+        "self-hosted (Docker Compose)",
+        "Kubernetes (Helm)"
+      ]
+    },
+    "sources": [
+      {
+        "title": "Harbor README",
+        "url": "https://raw.githubusercontent.com/goharbor/harbor/main/README.md",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Harbor LICENSE",
+        "url": "https://raw.githubusercontent.com/goharbor/harbor/main/LICENSE",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Harbor CHANGELOG",
+        "url": "https://raw.githubusercontent.com/goharbor/harbor/main/CHANGELOG.md",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Harbor on the CNCF project page",
+        "url": "https://www.cncf.io/projects/harbor/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Trivy Image Vulnerability Scanner Now Under Apache 2.0 License",
+        "url": "https://www.aquasec.com/blog/trivy-open-source-vulnerability-scanner/",
+        "kind": "other",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "Current version not verified.",
+      "The internal service list and harbor.yml keys are from general knowledge of the installer.",
+      "Whether Trivy is still the default scanner today is not re-verified; the Aqua source is from 2020."
+    ],
+    "as_of": "2026-12-02",
+    "versions": []
+  },
+  {
+    "slug": "prometheus",
+    "name": "Prometheus",
+    "category": "devops",
+    "summary": "Prometheus is a CNCF graduated monitoring system and time-series database that scrapes metrics over HTTP, stores them with labels, and evaluates rules and alerts using the PromQL query language.",
+    "subcategory": "metrics monitoring system",
+    "description": "Prometheus collects numeric time series from configured targets at regular intervals, stores them in a local time-series database, and lets you query and alert on them. Its data model identifies a series by a metric name plus a set of key/value labels, which makes it natural to slice data by service, instance or region. The PromQL language selects and aggregates those series, and alerting rules defined in PromQL are sent to a separate Alertmanager that handles grouping, silencing and routing to receivers. Collection is mostly a pull model: Prometheus fetches /metrics endpoints exposed by applications or by exporters that translate other systems' metrics; short-lived jobs can push to an intermediary gateway. Single server nodes are autonomous and do not depend on distributed storage.",
+    "origin_history": "Prometheus was developed at SoundCloud starting in 2012 and publicly announced in January 2015, according to Wikipedia. The CNCF page records that it was accepted on 9 May 2016 at incubating level and graduated on 9 August 2018. The earliest entry in the project changelog is version 0.4.0 dated 2014-04-17.",
+    "core_concepts": [
+      {
+        "term": "Metric and labels",
+        "explanation": "A time series is identified by a metric name and a set of label pairs; every distinct label combination is a separate series."
+      },
+      {
+        "term": "Scrape",
+        "explanation": "Prometheus pulls samples from a target's HTTP endpoint on an interval."
+      },
+      {
+        "term": "PromQL",
+        "explanation": "The query language for selecting, aggregating and computing over series, used in dashboards and alert rules."
+      },
+      {
+        "term": "Exporter",
+        "explanation": "A process that exposes metrics for a system that does not expose them natively."
+      },
+      {
+        "term": "Alertmanager",
+        "explanation": "A separate component that deduplicates, groups and routes alerts fired by Prometheus rules."
+      }
+    ],
+    "architecture": "The core is a single Prometheus server containing the scraper, a local time-series database and the rule engine, with service discovery to find targets. Around it sit the Alertmanager, exporters, client libraries and an optional Pushgateway. Long-term or horizontally scaled storage is not built in; remote write and read APIs let it hand data to other systems.",
+    "how_it_works": "On each interval the server fetches the text exposition format from every target, attaches target labels, and appends the samples to the on-disk database. Recording rules precompute expensive queries and alerting rules evaluate expressions periodically; when a condition holds for the configured duration the alert is sent to Alertmanager. Queries are served by the HTTP API, which Grafana and other tools call.",
+    "applications": [
+      "Infrastructure and service metrics monitoring",
+      "Alerting on service-level indicators",
+      "Kubernetes monitoring via service discovery",
+      "Feeding dashboards in Grafana"
+    ],
+    "advantages": [
+      "Multi-dimensional data model with a powerful query language",
+      "Simple operation: single binary, local storage, no distributed dependencies",
+      "Dynamic target discovery",
+      "Large exporter and client library ecosystem"
+    ],
+    "limitations": [
+      "Local storage is not a long-term store; scaling and retention need remote storage systems",
+      "Not designed for logs or traces, or for perfectly accurate event accounting",
+      "High-cardinality labels can exhaust memory",
+      "Pull-based collection can be awkward for short-lived or firewalled targets"
+    ],
+    "ecosystem": "Grafana for dashboards, Alertmanager for notification, node_exporter and many other exporters, and client libraries for common languages. OpenMetrics-style exposition is widely adopted, and OpenTelemetry offers compatibility paths. Thanos, Mimir and VictoriaMetrics-type systems provide long-term storage but are separate projects.",
+    "alternatives": [
+      "influxdb",
+      "opentelemetry"
+    ],
+    "example_code": {
+      "language": "promql",
+      "caption": "Per-job request rate over five minutes, and an error ratio.",
+      "code": "sum by (job) (rate(http_requests_total[5m]))\n\nsum(rate(http_requests_total{status=~\"5..\"}[5m]))\n  / sum(rate(http_requests_total[5m]))"
+    },
+    "configuration_example": {
+      "file": "prometheus.yml",
+      "language": "yaml",
+      "caption": "Scrape Prometheus itself and a node exporter.",
+      "code": "global:\n  scrape_interval: 15s\nscrape_configs:\n  - job_name: prometheus\n    static_configs:\n      - targets: ['localhost:9090']\n  - job_name: node\n    static_configs:\n      - targets: ['node1:9100']"
+    },
+    "learning_resources": [
+      {
+        "title": "Prometheus overview",
+        "url": "https://prometheus.io/docs/introduction/overview/"
+      },
+      {
+        "title": "Prometheus downloads",
+        "url": "https://prometheus.io/download/"
+      }
+    ],
+    "meta": {
+      "first_release": "2014-04-17",
+      "maintenance_status": "active",
+      "license": "Apache-2.0",
+      "primary_language": "Go",
+      "official_url": "https://prometheus.io/",
+      "documentation_url": "https://prometheus.io/docs/introduction/overview/",
+      "repository_url": "https://github.com/prometheus/prometheus",
+      "deployment_models": [
+        "self-hosted binary",
+        "container",
+        "Kubernetes"
+      ]
+    },
+    "sources": [
+      {
+        "title": "Prometheus README",
+        "url": "https://raw.githubusercontent.com/prometheus/prometheus/main/README.md",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Prometheus LICENSE",
+        "url": "https://raw.githubusercontent.com/prometheus/prometheus/main/LICENSE",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Prometheus overview",
+        "url": "https://prometheus.io/docs/introduction/overview/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Prometheus on Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Prometheus_(software)",
+        "kind": "wikipedia",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Prometheus on the CNCF project page",
+        "url": "https://www.cncf.io/projects/prometheus/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Prometheus CHANGELOG",
+        "url": "https://raw.githubusercontent.com/prometheus/prometheus/main/CHANGELOG.md",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "first_release is the earliest changelog entry (0.4.0, 2014-04-17); Wikipedia places development from 2012 and a public announcement in January 2015, so earlier tags may exist.",
+      "Current version not verified with a date (prometheus.io/download listed 3.16.0 and 3.13.5 but no dates were read)."
+    ],
+    "as_of": "2026-12-02",
+    "versions": []
+  },
+  {
+    "slug": "grafana",
+    "name": "Grafana",
+    "category": "devops",
+    "summary": "Grafana is an open source visualisation and alerting platform that queries many data sources and presents the results as dashboards, with metrics, logs and traces explorers.",
+    "subcategory": "dashboards and visualisation",
+    "description": "Grafana is a web application for querying, visualising and alerting on time-series and other data. It does not store the telemetry it shows: each panel runs a query against a configured data source such as Prometheus, Loki, a SQL database or a cloud monitoring service, and Grafana renders the result. It supports template variables for reusable dashboards, an Explore view for ad hoc queries, unified alerting, and many panel plugins. The core is licensed under AGPL-3.0-only, with some components under Apache-2.0 exceptions listed in the repository, and Grafana Labs also sells hosted and enterprise offerings.",
+    "origin_history": "Torkel Ödegaard released Grafana in January 2014 as an outgrowth of work on Graphite at Orbitz, per Wikipedia; its interface was originally based on Kibana 3. Grafana Labs was founded in 2014. On 20 April 2021 Grafana Labs announced that Grafana, Loki and Tempo would be relicensed from Apache 2.0 to AGPLv3.",
+    "core_concepts": [
+      {
+        "term": "Data source",
+        "explanation": "A connection to a backend (Prometheus, Loki, SQL and others) that Grafana queries at render time."
+      },
+      {
+        "term": "Dashboard and panel",
+        "explanation": "A dashboard is a collection of panels, each running queries and drawing a visualisation."
+      },
+      {
+        "term": "Variable",
+        "explanation": "A dashboard-level parameter, often a drop-down, that parameterises queries."
+      },
+      {
+        "term": "Alerting",
+        "explanation": "Rules evaluated against data sources that notify through contact points."
+      },
+      {
+        "term": "Provisioning",
+        "explanation": "Defining data sources and dashboards from files so an instance can be reproduced."
+      }
+    ],
+    "architecture": "Grafana is a Go backend with a TypeScript/React front end. It keeps its own configuration, dashboards and users in a relational database (SQLite by default; MySQL or PostgreSQL for shared deployments). Queries are executed by data source plugins, either from the backend or the browser, and results are returned to the front end.",
+    "how_it_works": "When a dashboard loads, each panel sends its query to the backend, which dispatches it to the data source plugin; the response is turned into data frames and visualised. The alerting engine evaluates saved queries on a schedule and routes notifications. Because Grafana stores no telemetry, retention and query performance are properties of the underlying data source.",
+    "applications": [
+      "Operational dashboards over Prometheus metrics",
+      "Exploring logs with Loki and traces with Jaeger or Tempo",
+      "Business and IoT time-series dashboards",
+      "Unified alerting across multiple data sources"
+    ],
+    "advantages": [
+      "One UI for many backends",
+      "Large plugin and dashboard ecosystem",
+      "Provisioning from files supports reproducible deployments"
+    ],
+    "limitations": [
+      "AGPL-3.0 has obligations for those who modify and offer it as a network service",
+      "Grafana depends on external data sources for storage and query speed",
+      "Heavy dashboards with many queries can load slowly or stress the backends",
+      "Some features are only in the paid enterprise or cloud editions"
+    ],
+    "ecosystem": "Prometheus, Loki and Tempo form the common \"LGTM\" family with Mimir, as described on Wikipedia; plugins add data sources, panels and apps. Dashboards are commonly shared as JSON, and Grafana Alloy and OpenTelemetry collectors feed it indirectly.",
+    "alternatives": [],
+    "example_code": {
+      "language": "bash",
+      "caption": "Run Grafana locally with Docker, then open http://localhost:3000.",
+      "code": "docker run -d --name grafana -p 3000:3000 grafana/grafana"
+    },
+    "configuration_example": {
+      "file": "provisioning/datasources/prometheus.yaml",
+      "language": "yaml",
+      "caption": "Provision a Prometheus data source.",
+      "code": "apiVersion: 1\ndatasources:\n  - name: Prometheus\n    type: prometheus\n    access: proxy\n    url: http://prometheus:9090\n    isDefault: true"
+    },
+    "learning_resources": [
+      {
+        "title": "Grafana fundamentals",
+        "url": "https://grafana.com/docs/grafana/latest/fundamentals/"
+      }
+    ],
+    "meta": {
+      "first_release": "2014-01",
+      "maintenance_status": "active",
+      "license": "AGPL-3.0-only (some Apache-2.0 exceptions)",
+      "primary_language": "Go",
+      "official_url": "https://grafana.com/oss/grafana/",
+      "documentation_url": "https://grafana.com/docs/grafana/latest/",
+      "repository_url": "https://github.com/grafana/grafana",
+      "deployment_models": [
+        "self-hosted",
+        "container",
+        "hosted (Grafana Cloud)"
+      ]
+    },
+    "sources": [
+      {
+        "title": "Grafana README",
+        "url": "https://raw.githubusercontent.com/grafana/grafana/main/README.md",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Grafana LICENSE",
+        "url": "https://raw.githubusercontent.com/grafana/grafana/main/LICENSE",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Grafana, Loki, and Tempo will be relicensed to AGPLv3",
+        "url": "https://grafana.com/blog/2021/04/20/grafana-loki-tempo-relicensing-to-agplv3/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Grafana on Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Grafana",
+        "kind": "wikipedia",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "Current version not verified.",
+      "Go backend and React front end are stated from general knowledge and not from a fetched page.",
+      "Plugin architecture details are general."
+    ],
+    "as_of": "2026-12-02",
+    "versions": []
+  },
+  {
+    "slug": "loki",
+    "name": "Grafana Loki",
+    "category": "devops",
+    "summary": "Grafana Loki is a horizontally scalable, multi-tenant log aggregation system that indexes only labels, not log contents, and is queried with LogQL.",
+    "subcategory": "log aggregation",
+    "description": "Loki stores logs as compressed chunks and keeps an index of labels for each log stream rather than a full-text index of the contents. This keeps storage and indexing cost low, and queries first select streams by label and then filter or parse the lines. It is designed to be horizontally scalable, highly available and multi-tenant, and is described in its documentation as inspired by Prometheus: it uses the same label idea and service-discovery-style collection, but handles logs and collects them via push through agents. Queries use LogQL, which can also compute metrics from log lines. It is distributed under AGPL-3.0-only, as is Grafana.",
+    "origin_history": "Grafana Labs announced Loki on its blog on 13 December 2018 as alpha software \"not to be used in production\"; the Go module proxy lists v0.1.0 on 2019-06-03. On 20 April 2021 the licence for Grafana, Loki and Tempo was changed from Apache 2.0 to AGPLv3. The project repository now states AGPL-3.0-only with Apache-2.0 exceptions.",
+    "core_concepts": [
+      {
+        "term": "Label",
+        "explanation": "A key/value pair attached to a log stream; labels (not contents) are indexed."
+      },
+      {
+        "term": "Stream",
+        "explanation": "All log lines sharing the same label set."
+      },
+      {
+        "term": "LogQL",
+        "explanation": "Query language that selects streams by labels, filters lines and can derive metrics."
+      },
+      {
+        "term": "Chunk",
+        "explanation": "A compressed block of log lines from one stream, stored in object storage or on disk."
+      },
+      {
+        "term": "Tenant",
+        "explanation": "An isolation unit; requests carry a tenant ID so one deployment can serve several teams."
+      }
+    ],
+    "architecture": "Loki runs as a single binary in several modes, from monolithic to microservices where components such as distributor, ingester, querier and compactor are scaled independently. Chunks and the index are written to object storage (or a filesystem for small setups). Agents such as Grafana Alloy or Promtail push logs in.",
+    "how_it_works": "A client pushes log lines with labels to a distributor, which hashes the stream and forwards it to ingesters. Ingesters build chunks in memory, flush them to long-term storage and write index entries. At query time, queriers use the label index to find the matching chunks, then read and filter them; parallelisation across queriers handles larger time ranges.",
+    "applications": [
+      "Centralised application and infrastructure logs",
+      "Correlating logs with metrics in Grafana",
+      "Kubernetes log collection",
+      "Deriving metrics from log lines"
+    ],
+    "advantages": [
+      "Low indexing cost since contents are not indexed",
+      "Works with object storage",
+      "Integrates with Grafana and Prometheus labels"
+    ],
+    "limitations": [
+      "Searches that cannot narrow by label scan more data and can be slow",
+      "High-cardinality labels are discouraged and hurt performance",
+      "Not a full-text search engine",
+      "AGPL-3.0 licensing obligations apply to modified, network-served versions"
+    ],
+    "ecosystem": "Grafana as the query front end, Alloy/Promtail and OpenTelemetry collectors as shippers, and Prometheus-style alert rules via the ruler. Part of the Loki/Grafana/Tempo/Mimir family from Grafana Labs.",
+    "alternatives": [
+      "elasticsearch",
+      "opensearch"
+    ],
+    "example_code": {
+      "language": "logql",
+      "caption": "Rate of lines containing \"error\" per app in production.",
+      "code": "sum by (app) (\n  rate({namespace=\"prod\"} |= \"error\" [5m])\n)"
+    },
+    "configuration_example": {
+      "file": "loki-config.yaml",
+      "language": "yaml",
+      "caption": "A small single-process configuration using the local filesystem.",
+      "code": "auth_enabled: false\nserver:\n  http_listen_port: 3100\ncommon:\n  path_prefix: /tmp/loki\n  replication_factor: 1\n  ring:\n    kvstore:\n      store: inmemory\n  storage:\n    filesystem:\n      chunks_directory: /tmp/loki/chunks\n      rules_directory: /tmp/loki/rules\nschema_config:\n  configs:\n    - from: \"2024-04-01\"\n      store: tsdb\n      object_store: filesystem\n      schema: v13\n      index:\n        prefix: index_\n        period: 24h"
+    },
+    "learning_resources": [
+      {
+        "title": "Loki overview",
+        "url": "https://grafana.com/docs/loki/latest/get-started/overview/"
+      },
+      {
+        "title": "Loki: Prometheus-inspired logging (2018)",
+        "url": "https://grafana.com/blog/2018/12/12/loki-prometheus-inspired-open-source-logging-for-cloud-natives/"
+      }
+    ],
+    "meta": {
+      "first_release": "2018-12",
+      "maintenance_status": "active",
+      "license": "AGPL-3.0-only (some Apache-2.0 exceptions)",
+      "primary_language": "Go",
+      "official_url": "https://grafana.com/oss/loki/",
+      "documentation_url": "https://grafana.com/docs/loki/latest/",
+      "repository_url": "https://github.com/grafana/loki",
+      "deployment_models": [
+        "self-hosted",
+        "Kubernetes (Helm)",
+        "hosted (Grafana Cloud)"
+      ]
+    },
+    "versions": [
+      {
+        "version": "v3.7.11",
+        "released": "2026-11-27",
+        "note": "Latest loki/v3 module version returned by the Go module proxy on 2026-12-02."
+      }
+    ],
+    "sources": [
+      {
+        "title": "Loki README",
+        "url": "https://raw.githubusercontent.com/grafana/loki/main/README.md",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Loki LICENSE",
+        "url": "https://raw.githubusercontent.com/grafana/loki/main/LICENSE",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Loki overview",
+        "url": "https://grafana.com/docs/loki/latest/get-started/overview/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Loki announcement blog (2018)",
+        "url": "https://grafana.com/blog/2018/12/12/loki-prometheus-inspired-open-source-logging-for-cloud-natives/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Grafana, Loki, and Tempo will be relicensed to AGPLv3",
+        "url": "https://grafana.com/blog/2021/04/20/grafana-loki-tempo-relicensing-to-agplv3/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "The schema_config and common block follow the usual single-node layout and were not validated against a running Loki.",
+      "Component list (distributor, ingester, querier, compactor) is from general knowledge of Loki."
+    ],
+    "as_of": "2026-12-02"
+  },
+  {
+    "slug": "opentelemetry",
+    "name": "OpenTelemetry",
+    "category": "devops",
+    "summary": "OpenTelemetry is a vendor-neutral CNCF project that defines APIs, SDKs, a data protocol (OTLP) and a Collector for generating and exporting traces, metrics and logs.",
+    "subcategory": "observability framework",
+    "description": "OpenTelemetry (OTel) standardises how applications produce telemetry. It consists of a specification, language-specific APIs and SDKs for instrumenting code, a wire protocol called OTLP, semantic conventions that name common attributes, and the OpenTelemetry Collector, a separate process that receives, processes and exports telemetry. It does not provide a storage backend or user interface; telemetry is sent to any compatible system such as Jaeger, Prometheus-compatible stores or commercial observability products. Its documentation describes it as the result of merging two earlier projects, OpenTracing and OpenCensus, which both tried to standardise instrumentation.",
+    "origin_history": "The OpenTelemetry documentation says the project is the result of a merger between OpenTracing and OpenCensus. The CNCF page records OpenTelemetry as accepted on 7 May 2019, incubating from 26 August 2021 and graduated on 11 May 2026.",
+    "core_concepts": [
+      {
+        "term": "Signals",
+        "explanation": "Traces, metrics and logs are the main telemetry types the project covers."
+      },
+      {
+        "term": "API and SDK",
+        "explanation": "The API is what instrumented code calls; the SDK implements it and configures processing and export."
+      },
+      {
+        "term": "OTLP",
+        "explanation": "The OpenTelemetry protocol used to move telemetry between SDKs, Collectors and backends."
+      },
+      {
+        "term": "Collector",
+        "explanation": "A standalone pipeline of receivers, processors and exporters."
+      },
+      {
+        "term": "Semantic conventions",
+        "explanation": "Agreed attribute names, such as for HTTP or database calls, that make data comparable across systems."
+      }
+    ],
+    "architecture": "Telemetry is created in instrumented applications (manually or by auto-instrumentation libraries), processed by the SDK, and exported with OTLP either directly to a backend or to a Collector. A Collector pipeline can run as an agent next to the app or as a gateway, applying batching, filtering or sampling before fan-out to one or more backends.",
+    "how_it_works": "Code creates spans, records metrics or emits logs through the API; context propagation (such as W3C Trace Context headers) links spans across services into traces. The SDK batches the data and an exporter sends it via OTLP over gRPC or HTTP. The Collector receives it, runs processors, and exports to the chosen backends; backends store and visualise it, not OpenTelemetry itself.",
+    "applications": [
+      "Distributed tracing across microservices",
+      "Collecting metrics and logs through one pipeline",
+      "Avoiding lock-in to one observability vendor",
+      "Adding auto-instrumentation to existing services"
+    ],
+    "advantages": [
+      "Vendor-neutral standard with broad language and vendor support",
+      "One protocol and one Collector for several signal types",
+      "CNCF governance"
+    ],
+    "limitations": [
+      "It is a framework only: you still need backends for storage and analysis",
+      "Maturity differs by language and signal; some parts are still evolving",
+      "Configuring SDKs, sampling and Collector pipelines adds operational complexity",
+      "Instrumentation can add overhead if sampling is not tuned"
+    ],
+    "ecosystem": "Jaeger accepts OTLP and builds on parts of the Collector; Prometheus-compatible and OTLP-capable backends receive metrics; the Collector-contrib distribution ships many extra receivers and exporters. Language SDKs exist for most major languages.",
+    "alternatives": [],
+    "example_code": {
+      "language": "python",
+      "caption": "Create a span with the OpenTelemetry Python SDK and print it to the console.",
+      "code": "from opentelemetry import trace\nfrom opentelemetry.sdk.trace import TracerProvider\nfrom opentelemetry.sdk.trace.export import (\n    BatchSpanProcessor, ConsoleSpanExporter)\n\nprovider = TracerProvider()\nprovider.add_span_processor(BatchSpanProcessor(ConsoleSpanExporter()))\ntrace.set_tracer_provider(provider)\n\nwith trace.get_tracer(\"demo\").start_as_current_span(\"checkout\") as span:\n    span.set_attribute(\"order.items\", 3)"
+    },
+    "configuration_example": {
+      "file": "otel-collector.yaml",
+      "language": "yaml",
+      "caption": "A Collector pipeline: receive OTLP and print to the debug exporter.",
+      "code": "receivers:\n  otlp:\n    protocols:\n      grpc:\n      http:\nprocessors:\n  batch:\nexporters:\n  debug:\nservice:\n  pipelines:\n    traces:\n      receivers: [otlp]\n      processors: [batch]\n      exporters: [debug]"
+    },
+    "learning_resources": [
+      {
+        "title": "What is OpenTelemetry?",
+        "url": "https://opentelemetry.io/docs/what-is-opentelemetry/"
+      },
+      {
+        "title": "OpenTelemetry specification",
+        "url": "https://github.com/open-telemetry/opentelemetry-specification"
+      }
+    ],
+    "meta": {
+      "first_release": "2019-05",
+      "maintenance_status": "active",
+      "license": "Apache-2.0 (specification repository)",
+      "primary_language": null,
+      "official_url": "https://opentelemetry.io/",
+      "documentation_url": "https://opentelemetry.io/docs/",
+      "repository_url": "https://github.com/open-telemetry/opentelemetry-specification",
+      "deployment_models": [
+        "library in application",
+        "sidecar or agent Collector",
+        "gateway Collector"
+      ]
+    },
+    "sources": [
+      {
+        "title": "What is OpenTelemetry?",
+        "url": "https://opentelemetry.io/docs/what-is-opentelemetry/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "OpenTelemetry specification README",
+        "url": "https://raw.githubusercontent.com/open-telemetry/opentelemetry-specification/main/README.md",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "OpenTelemetry specification LICENSE",
+        "url": "https://raw.githubusercontent.com/open-telemetry/opentelemetry-specification/main/LICENSE",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "OpenTelemetry on the CNCF project page",
+        "url": "https://www.cncf.io/projects/opentelemetry/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "first_release is the CNCF acceptance month; the first public release of the specification or SDKs was not verified.",
+      "License is stated for the specification repository; individual SDKs and the Collector are separate repositories whose licenses were not read.",
+      "Specification and component versions not recorded (the docs site showed OTel 1.63.0 for the spec without a date).",
+      "Primary language is null because OpenTelemetry is a specification with SDKs in many languages."
+    ],
+    "as_of": "2026-12-02",
+    "versions": []
+  },
+  {
+    "slug": "jaeger",
+    "name": "Jaeger",
+    "category": "devops",
+    "summary": "Jaeger is a CNCF graduated distributed tracing platform, originally created at Uber, that collects, stores and visualises traces and accepts OpenTelemetry (OTLP) data.",
+    "subcategory": "distributed tracing",
+    "description": "Jaeger records the path of requests through a distributed system as traces made of spans, stores them, and offers a UI and API to search traces, inspect timing and view service dependencies. Jaeger v2 is built on the OpenTelemetry Collector framework, so it receives OTLP over gRPC (port 4317) and HTTP (port 4318) directly from OpenTelemetry SDKs, and its README says it keeps configuration compatible with the Collector. It can run as a single all-in-one process with in-memory storage for trying it out, or as separately scaled components with a persistent storage backend for production. It is hosted by the CNCF.",
+    "origin_history": "The jaegertracing.io documentation says Jaeger was released as open source by Uber Technologies in 2016 and donated to the CNCF; the CNCF page records acceptance on 13 September 2017 and graduation on 31 October 2019. The README announces that Jaeger v2 is out. The earliest changelog entry in the repository is v0.6.0 from August 2017, so the year 2016 comes from the documentation only.",
+    "core_concepts": [
+      {
+        "term": "Trace and span",
+        "explanation": "A trace is the whole journey of a request; spans are the timed operations within it."
+      },
+      {
+        "term": "Collector",
+        "explanation": "Receives spans, processes them and writes them to storage."
+      },
+      {
+        "term": "Query service and UI",
+        "explanation": "Reads traces from storage and serves search and visualisation."
+      },
+      {
+        "term": "Sampling",
+        "explanation": "Choosing which traces to keep, to control cost and volume."
+      },
+      {
+        "term": "Storage backend",
+        "explanation": "Where traces persist; Jaeger supports several backends rather than defining its own database."
+      }
+    ],
+    "architecture": "In v2 the system is a single binary assembled from OpenTelemetry Collector components plus Jaeger-specific extensions for storage and query. The all-in-one mode runs everything in one process with in-memory storage; production setups split ingestion and query and use a persistent store. The UI lives in a separate repository and talks to the query API.",
+    "how_it_works": "Instrumented services emit spans via OpenTelemetry SDKs over OTLP to the Jaeger collector. The collector pipeline batches and writes them to the configured storage. When a user searches in the UI, the query service reads matching traces from storage and rebuilds each trace tree, showing the timeline of spans across services.",
+    "applications": [
+      "Finding the slow service in a request path",
+      "Root-cause analysis of distributed failures",
+      "Service dependency graphs",
+      "Trace storage for OpenTelemetry-instrumented systems"
+    ],
+    "advantages": [
+      "Purpose-built tracing UI and query",
+      "Native OTLP ingestion",
+      "Multiple storage backends",
+      "CNCF graduated project"
+    ],
+    "limitations": [
+      "Traces only: no metrics or logs",
+      "Production use needs a storage backend that must be sized and operated",
+      "High-volume systems need sampling, which loses some traces",
+      "The v1 to v2 transition changes components and configuration"
+    ],
+    "ecosystem": "OpenTelemetry for instrumentation, Grafana for exploring traces alongside metrics and logs, and storage backends such as Cassandra and Elasticsearch/OpenSearch for persistence. Docker images such as jaegertracing/jaeger are the usual quick start.",
+    "alternatives": [
+      "opentelemetry"
+    ],
+    "example_code": {
+      "language": "bash",
+      "caption": "Run Jaeger v2 all-in-one and send OTLP to ports 4317/4318.",
+      "code": "docker run --rm --name jaeger \\\n  -p 16686:16686 -p 4317:4317 -p 4318:4318 \\\n  jaegertracing/jaeger:latest\n# UI: http://localhost:16686"
+    },
+    "configuration_example": null,
+    "learning_resources": [
+      {
+        "title": "Jaeger documentation",
+        "url": "https://www.jaegertracing.io/docs/latest/"
+      }
+    ],
+    "meta": {
+      "first_release": "2016",
+      "maintenance_status": "active",
+      "license": "Apache-2.0",
+      "primary_language": "Go",
+      "official_url": "https://www.jaegertracing.io/",
+      "documentation_url": "https://www.jaegertracing.io/docs/latest/",
+      "repository_url": "https://github.com/jaegertracing/jaeger",
+      "deployment_models": [
+        "all-in-one container",
+        "Kubernetes",
+        "self-hosted binaries"
+      ]
+    },
+    "sources": [
+      {
+        "title": "Jaeger README",
+        "url": "https://raw.githubusercontent.com/jaegertracing/jaeger/main/README.md",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Jaeger LICENSE",
+        "url": "https://raw.githubusercontent.com/jaegertracing/jaeger/main/LICENSE",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Jaeger documentation",
+        "url": "https://www.jaegertracing.io/docs/latest/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Jaeger on the CNCF project page",
+        "url": "https://www.cncf.io/projects/jaeger/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "first_release 2016 is the open-source year stated in the Jaeger docs; the exact first tag was not verified.",
+      "Current v2 version not verified (the Go module proxy only lists v1.x as latest because of module-path rules).",
+      "Storage backends named in the ecosystem section are from general knowledge."
+    ],
+    "as_of": "2026-12-02",
+    "versions": []
+  },
+  {
+    "slug": "sentry",
+    "name": "Sentry",
+    "category": "devops",
+    "summary": "Sentry is an application monitoring platform that captures errors, performance traces and session replays from SDKs, available as a hosted service and as source-available self-hosted software.",
+    "subcategory": "error and performance monitoring",
+    "description": "Sentry collects errors and exceptions from applications through SDKs for many languages and frameworks, groups them into issues, and adds context such as stack traces, release information and breadcrumbs. It also offers performance tracing, session replay, logs and uptime features. The product is offered as a hosted service and as a self-hosted installation, and the platform source is published under the Functional Source License (FSL-1.1-Apache-2.0). That is a source-available license, not an open source one: it permits any use other than a competing one, and each released version converts to the Apache License 2.0 on the second anniversary of its release.",
+    "origin_history": "Per the company's November 2023 blog post, Sentry started in 2008 as an unlicensed 71-line Django plugin, began being published under BSD-3 the following year, and ten years after that switched to the Business Source License. On 17 November 2023 Sentry announced it was relicensing Sentry and Codecov under a new Functional Source License it had written. The repository license file names the Licensor as Functional Software, Inc. dba Sentry.",
+    "core_concepts": [
+      {
+        "term": "Event and issue",
+        "explanation": "An event is one captured error or transaction; similar events are grouped into an issue."
+      },
+      {
+        "term": "DSN",
+        "explanation": "A project-specific URL an SDK uses to send events to Sentry."
+      },
+      {
+        "term": "Release",
+        "explanation": "A tagged version of your code, used to see which deploy introduced a problem."
+      },
+      {
+        "term": "Breadcrumbs",
+        "explanation": "A trail of actions leading up to an error, captured by the SDK."
+      },
+      {
+        "term": "Tracing",
+        "explanation": "Spans measuring operations across services to find slow or failing paths."
+      }
+    ],
+    "architecture": "SDKs inside applications batch events and send them over HTTPS to an ingest endpoint. The server side processes, groups and stores them, and serves the web UI and API. The self-hosted distribution runs this as a multi-container application with several data stores; the exact component list changes by version, so consult the self-hosted documentation.",
+    "how_it_works": "When code throws or reports an error, the SDK builds an event with the stack trace and context and sends it with the project DSN. The platform symbolicates and fingerprints the event to group it with similar ones, then notifies the configured integrations. Sampling controls how many performance transactions are sent, and source maps or debug files let minified or native code show readable traces.",
+    "applications": [
+      "Catching and triaging production errors",
+      "Tracking regressions by release",
+      "Performance tracing of web and mobile apps",
+      "Front-end session replay"
+    ],
+    "advantages": [
+      "SDKs for most languages and frameworks",
+      "Issue grouping and release tracking reduce noise",
+      "Self-hostable and source available"
+    ],
+    "limitations": [
+      "The license is source-available, not open source, and restricts competing commercial use",
+      "Self-hosting is a heavy multi-service deployment",
+      "Hosted usage is quota-priced and needs event sampling at scale",
+      "It complements, but does not replace, metrics and log systems"
+    ],
+    "ecosystem": "SDKs speak a documented protocol; many CI, chat and ticketing integrations exist. OpenTelemetry data can be sent to Sentry in some setups, and Sentry's self-hosted repository is the supported path for running it yourself.",
+    "alternatives": [
+      "opentelemetry",
+      "jaeger"
+    ],
+    "example_code": {
+      "language": "python",
+      "caption": "Initialise the Sentry Python SDK.",
+      "code": "import sentry_sdk\n\nsentry_sdk.init(\n    dsn=\"https://examplePublicKey@o0.ingest.sentry.io/0\",\n    traces_sample_rate=0.1,\n    release=\"my-app@1.4.2\",\n)"
+    },
+    "configuration_example": null,
+    "learning_resources": [
+      {
+        "title": "Sentry documentation",
+        "url": "https://docs.sentry.io/"
+      },
+      {
+        "title": "Introducing the Functional Source License",
+        "url": "https://blog.sentry.io/introducing-the-functional-source-license-freedom-without-free-riding/"
+      }
+    ],
+    "meta": {
+      "first_release": "2008",
+      "maintenance_status": "active",
+      "license": "FSL-1.1-Apache-2.0 (Functional Source License, converts to Apache-2.0 after two years)",
+      "primary_language": "Python",
+      "official_url": "https://sentry.io/",
+      "documentation_url": "https://docs.sentry.io/",
+      "repository_url": "https://github.com/getsentry/sentry",
+      "deployment_models": [
+        "hosted service",
+        "self-hosted (containers)"
+      ]
+    },
+    "sources": [
+      {
+        "title": "Sentry LICENSE.md",
+        "url": "https://raw.githubusercontent.com/getsentry/sentry/master/LICENSE.md",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Sentry README",
+        "url": "https://raw.githubusercontent.com/getsentry/sentry/master/README.md",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Introducing the Functional Source License",
+        "url": "https://blog.sentry.io/introducing-the-functional-source-license-freedom-without-free-riding/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Sentry documentation",
+        "url": "https://docs.sentry.io/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "Python as primary language (with Django origins) is from the Sentry blog and general knowledge; the repository language mix was not measured.",
+      "Current self-hosted component list and version not verified.",
+      "The SDK example uses a placeholder DSN."
+    ],
+    "as_of": "2026-12-02",
+    "versions": []
+  },
+  {
+    "slug": "oauth",
+    "name": "OAuth 2.0",
+    "category": "security",
+    "summary": "OAuth 2.0 is the IETF authorization framework (RFC 6749) that lets a client obtain limited access to an HTTP service on a user's behalf using access tokens instead of the user's password.",
+    "subcategory": "authorization framework (specification)",
+    "description": "OAuth 2.0 defines how a client application obtains an access token from an authorization server and uses it to call a resource server, without ever handling the resource owner's credentials. The framework defines four roles (resource owner, client, authorization server, resource server), several grant types for different client situations, and token endpoints, and leaves many choices to profiles and extensions. RFC 6750 specifies how bearer tokens are presented to APIs, and later RFCs add features such as PKCE (RFC 7636) for public clients. It is an authorization protocol, not an authentication protocol: it says what a client may access, not who the user is, which is the gap OpenID Connect fills on top of it.",
+    "origin_history": "The OAuth 2.0 Authorization Framework was published as RFC 6749 in October 2012 on the standards track, with D. Hardt as editor; it obsoletes RFC 5849 (OAuth 1.0). Wikipedia traces OAuth to a 2006 discussion of delegated access, OAuth Core 1.0 in October 2007 and the IETF standardisation work from 2008; OAuth 2.0 is not backward compatible with 1.0.",
+    "core_concepts": [
+      {
+        "term": "Roles",
+        "explanation": "Resource owner, client, authorization server and resource server are the four parties defined by the framework."
+      },
+      {
+        "term": "Authorization grant",
+        "explanation": "A credential representing the owner's authorization, such as an authorization code, exchanged for an access token."
+      },
+      {
+        "term": "Access token",
+        "explanation": "A string issued to a client that represents a scope, lifetime and other attributes of access; used with the resource server."
+      },
+      {
+        "term": "Refresh token",
+        "explanation": "A long-lived credential used to obtain new access tokens without involving the user again."
+      },
+      {
+        "term": "Scope",
+        "explanation": "A space-delimited set of permissions the client requests and the server may grant."
+      }
+    ],
+    "architecture": "The framework describes an interaction among a client, an authorization server (with authorization and token endpoints) and a resource server. For browser-based flows the client redirects the user agent to the authorization endpoint; the client then calls the token endpoint directly. It deliberately specifies little about the token format or how the resource server validates tokens, leaving those to other specifications and deployments.",
+    "how_it_works": "In the authorization code grant, the client sends the user's browser to the authorization server with its client ID, requested scopes, redirect URI and a state value. After the user authenticates and consents, the server redirects back with a short-lived code; the client posts that code to the token endpoint and receives an access token (and often a refresh token). The client sends the access token to the resource server, typically in an Authorization: Bearer header as defined by RFC 6750. For public clients, PKCE binds the code to a secret created by the client for this request.",
+    "applications": [
+      "Delegating API access to third-party applications",
+      "Protecting APIs with scoped bearer tokens",
+      "Single sign-on when combined with OpenID Connect",
+      "Machine-to-machine access with the client credentials grant"
+    ],
+    "advantages": [
+      "Avoids sharing user passwords with third-party clients",
+      "Scoped, revocable and time-limited access",
+      "Very widely implemented across libraries and providers",
+      "Extensible through additional RFCs"
+    ],
+    "limitations": [
+      "It is a framework with many options, so interoperability and security depend on the chosen profile",
+      "Bearer tokens are usable by anyone holding them, so leakage is serious",
+      "It provides authorization, not authentication; apps misusing it for login is a known pitfall",
+      "Several older flows (such as the implicit grant) are discouraged by later security guidance"
+    ],
+    "ecosystem": "OpenID Connect adds identity on top; RFC 6750 covers bearer tokens and RFC 7636 covers PKCE; identity providers such as Keycloak implement it as authorization servers. Client libraries exist for most languages. Exact current best-practice documents (security BCP, OAuth 2.1 drafts) were not read for this entry.",
+    "alternatives": [],
+    "example_code": {
+      "language": "http",
+      "caption": "Authorization code request with PKCE, then the token request.",
+      "code": "GET /authorize?response_type=code&client_id=app123\n  &redirect_uri=https%3A%2F%2Fapp.example%2Fcb\n  &scope=read&state=xyz\n  &code_challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM\n  &code_challenge_method=S256 HTTP/1.1\nHost: auth.example.com\n\nPOST /token HTTP/1.1\nHost: auth.example.com\nContent-Type: application/x-www-form-urlencoded\n\ngrant_type=authorization_code&code=SplxlOBeZQQYbYS6WxSbIA\n&redirect_uri=https%3A%2F%2Fapp.example%2Fcb\n&client_id=app123&code_verifier=dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk"
+    },
+    "configuration_example": null,
+    "learning_resources": [
+      {
+        "title": "RFC 6749: The OAuth 2.0 Authorization Framework",
+        "url": "https://www.rfc-editor.org/rfc/rfc6749.txt"
+      },
+      {
+        "title": "RFC 6750: Bearer Token Usage",
+        "url": "https://www.rfc-editor.org/rfc/rfc6750.txt"
+      },
+      {
+        "title": "RFC 7636: Proof Key for Code Exchange",
+        "url": "https://www.rfc-editor.org/rfc/rfc7636.txt"
+      }
+    ],
+    "meta": {
+      "first_release": "2012-10",
+      "maintenance_status": "standard-stable",
+      "license": "Specification (IETF RFC); no software license",
+      "primary_language": null,
+      "official_url": "https://www.rfc-editor.org/rfc/rfc6749",
+      "documentation_url": "https://www.rfc-editor.org/rfc/rfc6749",
+      "repository_url": null,
+      "deployment_models": [
+        "protocol specification"
+      ]
+    },
+    "sources": [
+      {
+        "title": "RFC 6749: The OAuth 2.0 Authorization Framework",
+        "url": "https://www.rfc-editor.org/rfc/rfc6749.txt",
+        "kind": "specification",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "RFC 6750: The OAuth 2.0 Authorization Framework: Bearer Token Usage",
+        "url": "https://www.rfc-editor.org/rfc/rfc6750.txt",
+        "kind": "specification",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "RFC 7636: Proof Key for Code Exchange by OAuth Public Clients",
+        "url": "https://www.rfc-editor.org/rfc/rfc7636.txt",
+        "kind": "specification",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "OAuth on Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/OAuth",
+        "kind": "wikipedia",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "RFC 6749 is a finished specification, but later RFCs and drafts (security best current practice, OAuth 2.1) extend it and were not reviewed.",
+      "The statement that the implicit grant is discouraged is from general knowledge of later security guidance."
+    ],
+    "as_of": "2026-12-02",
+    "versions": []
+  },
+  {
+    "slug": "oidc",
+    "name": "OpenID Connect",
+    "category": "security",
+    "summary": "OpenID Connect (OIDC) is an identity layer on top of OAuth 2.0 that lets clients verify a user's identity and obtain basic profile information via signed ID tokens.",
+    "subcategory": "authentication protocol (specification)",
+    "description": "OpenID Connect 1.0 is a specification from the OpenID Foundation that adds authentication to the OAuth 2.0 framework. A client that requests the openid scope receives, besides an access token, an ID token: a signed JSON Web Token containing claims such as the issuer, the subject identifier, the audience, the expiry and, where requested, authentication time and a nonce. The client validates the ID token to learn who authenticated, and can call a UserInfo endpoint for profile claims. Companion specifications cover discovery of provider metadata, dynamic client registration and session management, so a client can configure itself from a provider's issuer URL. OIDC is the usual basis of \"Sign in with\" buttons and enterprise single sign-on.",
+    "origin_history": "The OpenID Connect Core 1.0 specification was finalised in February 2014 by the OpenID Foundation, per Wikipedia; the version fetched for this entry is \"OpenID Connect Core 1.0 incorporating errata set 2\", dated 15 December 2023. It supersedes the earlier OpenID 2.0 protocol, which was a different, non-OAuth design.",
+    "core_concepts": [
+      {
+        "term": "ID token",
+        "explanation": "A signed JWT asserting the authentication event and the user's subject identifier to the client."
+      },
+      {
+        "term": "Claims and scopes",
+        "explanation": "Standard scopes such as profile and email request sets of claims about the user."
+      },
+      {
+        "term": "OpenID Provider and Relying Party",
+        "explanation": "The server that authenticates the user and the application that relies on it; the same parties as OAuth's authorization server and client."
+      },
+      {
+        "term": "UserInfo endpoint",
+        "explanation": "An OAuth-protected resource that returns claims about the authenticated user."
+      },
+      {
+        "term": "Discovery",
+        "explanation": "A well-known metadata document that tells clients a provider's endpoints and supported features."
+      }
+    ],
+    "architecture": "OIDC reuses the OAuth 2.0 roles and endpoints and adds the ID token, the openid scope, the UserInfo endpoint and a defined set of authentication flows (authorization code, implicit and hybrid). Provider metadata and key publishing (a JWKS URI) let a client verify tokens without prior out-of-band setup.",
+    "how_it_works": "A client starts an authorization request with scope=openid (plus others) and a nonce. The provider authenticates the user, then returns a code that the client exchanges at the token endpoint for an ID token and an access token. The client checks the ID token's signature using the provider's keys and verifies the issuer, audience, expiry and nonce. It then establishes its own session for the user, and may call UserInfo with the access token for further claims.",
+    "applications": [
+      "Single sign-on for web and mobile apps",
+      "Federated login with external identity providers",
+      "Enterprise identity and access management",
+      "Giving APIs and services a verified user identity"
+    ],
+    "advantages": [
+      "Standard way to add login to OAuth 2.0 deployments",
+      "Signed tokens can be verified without calling the provider on each request",
+      "Discovery and standard claims reduce per-provider integration code",
+      "Widely supported by providers and libraries"
+    ],
+    "limitations": [
+      "Correct validation of tokens, nonce and redirect URIs is easy to get wrong",
+      "It inherits OAuth 2.0's flexibility, so profiles and conformance matter",
+      "ID tokens carry personal data and need careful handling",
+      "Logout and session management across applications is more complex than login"
+    ],
+    "ecosystem": "Keycloak and many other providers implement it; client libraries exist for most languages; the OpenID Foundation runs a certification programme. It sits on JWT and OAuth 2.0 (RFC 6749).",
+    "alternatives": [],
+    "example_code": {
+      "language": "http",
+      "caption": "An OIDC authentication request (scope contains openid).",
+      "code": "GET /authorize?response_type=code\n  &client_id=app123\n  &redirect_uri=https%3A%2F%2Fapp.example%2Fcb\n  &scope=openid%20profile%20email\n  &state=af0ifjsldkj&nonce=n-0S6_WzA2Mj HTTP/1.1\nHost: server.example.com"
+    },
+    "configuration_example": null,
+    "learning_resources": [
+      {
+        "title": "OpenID Connect Core 1.0",
+        "url": "https://openid.net/specs/openid-connect-core-1_0.html"
+      },
+      {
+        "title": "How OpenID Connect works",
+        "url": "https://openid.net/developers/how-connect-works/"
+      }
+    ],
+    "meta": {
+      "first_release": "2014-02",
+      "maintenance_status": "standard-stable",
+      "license": "Specification (OpenID Foundation); no software license",
+      "primary_language": null,
+      "official_url": "https://openid.net/connect/",
+      "documentation_url": "https://openid.net/specs/openid-connect-core-1_0.html",
+      "repository_url": null,
+      "deployment_models": [
+        "protocol specification"
+      ]
+    },
+    "sources": [
+      {
+        "title": "OpenID Connect Core 1.0 incorporating errata set 2",
+        "url": "https://openid.net/specs/openid-connect-core-1_0.html",
+        "kind": "specification",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "How OpenID Connect works",
+        "url": "https://openid.net/developers/how-connect-works/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "OpenID on Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/OpenID",
+        "kind": "wikipedia",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "RFC 6749: The OAuth 2.0 Authorization Framework",
+        "url": "https://www.rfc-editor.org/rfc/rfc6749.txt",
+        "kind": "specification",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "Claims and validation steps beyond the abstract were described from general knowledge of the Core spec, not line-by-line from the text.",
+      "Discovery, Dynamic Registration and Session Management are separate specifications that were not fetched.",
+      "The first_release month (February 2014) rests on Wikipedia's citation of the spec notices."
+    ],
+    "as_of": "2026-12-02",
+    "versions": []
+  },
+  {
+    "slug": "keycloak",
+    "name": "Keycloak",
+    "category": "security",
+    "summary": "Keycloak is an open source identity and access management server, now a CNCF incubating project, that provides single sign-on, user federation and standards-based login via OpenID Connect and OAuth 2.0.",
+    "subcategory": "identity and access management",
+    "description": "Keycloak lets applications delegate authentication and user management to a central server instead of storing users and passwords themselves. Its README describes user federation, strong authentication, user management and fine-grained authorization. In practice it is deployed as an identity provider: applications are registered as clients in a realm, users log in through Keycloak's own pages, and the applications receive standard tokens. It implements OpenID Connect and OAuth 2.0 (and SAML 2.0, from general knowledge), can federate users from LDAP or Active Directory and broker external identity providers, and has an admin console and API. It is distributed under the Apache License 2.0.",
+    "origin_history": "Wikipedia states that Keycloak's first production release was in September 2014, listing 10 September 2014, with development having started about a year earlier, under Red Hat's stewardship as a WildFly community project. In April 2023 it was donated to the CNCF, which accepted it at the incubating level on 10 April 2023.",
+    "core_concepts": [
+      {
+        "term": "Realm",
+        "explanation": "An isolated space with its own users, clients, roles and settings."
+      },
+      {
+        "term": "Client",
+        "explanation": "An application or service registered with Keycloak that may request tokens."
+      },
+      {
+        "term": "Identity brokering",
+        "explanation": "Delegating login to external identity providers such as other OIDC or SAML providers."
+      },
+      {
+        "term": "User federation",
+        "explanation": "Reading users and credentials from an existing directory such as LDAP."
+      },
+      {
+        "term": "Roles and groups",
+        "explanation": "Ways to model permissions that appear in tokens or are evaluated by authorization services."
+      }
+    ],
+    "architecture": "Keycloak is a Java application server product. Its run-time stores realm, user and session data in a relational database and uses clustering with an embedded cache for sessions in multi-node setups. It exposes the standard protocol endpoints, an admin REST API and the admin console, and can be extended with Java-based providers (SPIs) and themes.",
+    "how_it_works": "An application redirects the user to Keycloak's authorization endpoint for a realm. Keycloak authenticates the user (password, MFA, a federated directory or a brokered provider), applies required actions and consent, and redirects back with a code. The application exchanges it for tokens signed with the realm's keys; applications and APIs validate those signatures using the realm's published keys and read roles and claims from them.",
+    "applications": [
+      "Single sign-on for internal and customer-facing apps",
+      "Centralising authentication for microservices and APIs",
+      "Federating corporate directories",
+      "Self-hosted alternative to a SaaS identity provider"
+    ],
+    "advantages": [
+      "Standards-based (OIDC/OAuth) and broadly interoperable",
+      "Self-hosted with Apache-2.0 licence and a vendor-neutral foundation",
+      "Includes login UI, MFA, federation and admin tooling"
+    ],
+    "limitations": [
+      "A security-critical service that you must run, patch and back up",
+      "Customising it deeply (themes, SPIs) adds upgrade burden",
+      "Clustering and database tuning are needed for high availability and scale",
+      "The feature surface is large and takes time to configure securely"
+    ],
+    "ecosystem": "Works with OIDC/OAuth client libraries in most languages, reverse proxies and API gateways that validate tokens, and Kubernetes via an operator. PostgreSQL and other relational databases are common for storage. Container images and the kc.sh command-line launcher are the usual way to run it.",
+    "alternatives": [],
+    "example_code": {
+      "language": "bash",
+      "caption": "Start Keycloak in development mode from an unpacked distribution.",
+      "code": "bin/kc.sh start-dev"
+    },
+    "configuration_example": {
+      "file": "conf/keycloak.conf",
+      "language": "ini",
+      "caption": "Production-style database and hostname settings.",
+      "code": "db=postgres\ndb-url=jdbc:postgresql://db.example.com/keycloak\ndb-username=keycloak\nhostname=sso.example.com"
+    },
+    "learning_resources": [
+      {
+        "title": "Keycloak documentation",
+        "url": "https://www.keycloak.org/documentation"
+      },
+      {
+        "title": "Keycloak guides",
+        "url": "https://www.keycloak.org/guides"
+      }
+    ],
+    "meta": {
+      "first_release": "2014-09-10",
+      "maintenance_status": "active",
+      "license": "Apache-2.0",
+      "primary_language": "Java",
+      "official_url": "https://www.keycloak.org/",
+      "documentation_url": "https://www.keycloak.org/documentation",
+      "repository_url": "https://github.com/keycloak/keycloak",
+      "deployment_models": [
+        "self-hosted",
+        "container",
+        "Kubernetes (operator)"
+      ]
+    },
+    "versions": [
+      {
+        "version": "26.8.2",
+        "released": "2026-11-05",
+        "note": "Latest release in Maven Central metadata for org.keycloak:keycloak-core, whose lastUpdated stamp is 2026-11-05."
+      }
+    ],
+    "sources": [
+      {
+        "title": "Keycloak README",
+        "url": "https://raw.githubusercontent.com/keycloak/keycloak/main/README.md",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Keycloak LICENSE",
+        "url": "https://raw.githubusercontent.com/keycloak/keycloak/main/LICENSE.txt",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Keycloak on Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Keycloak",
+        "kind": "wikipedia",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Keycloak on the CNCF project page",
+        "url": "https://www.cncf.io/projects/keycloak/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Keycloak documentation",
+        "url": "https://www.keycloak.org/documentation",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "SAML 2.0 support, database use, clustering internals and the SPI mechanism are from general knowledge and not read from fetched documentation.",
+      "The release date for 26.8.2 is the Maven metadata update time, not an official release announcement."
+    ],
+    "as_of": "2026-12-02"
+  },
+  {
+    "slug": "vault",
+    "name": "HashiCorp Vault",
+    "category": "security",
+    "summary": "Vault is a secrets management and encryption service that stores, generates and leases secrets behind authenticated, audited APIs; versions from 1.15 on are under the source-available Business Source License.",
+    "subcategory": "secrets management",
+    "description": "Vault is a server for securely accessing secrets such as API keys, passwords and certificates. Its README lists secure storage with encryption before data reaches storage, dynamic secrets generated on demand (for example database or cloud credentials) with automatic revocation, data encryption as a service, leasing and renewal, and revocation of whole trees of secrets. Access is controlled by authentication methods and path-based policies, and requests are recorded in audit logs. Licensing matters here: the LICENSE file in the main repository applies the Business Source License 1.1 to Vault version 1.15.0 or later, with IBM named as licensor; the BSL is source-available, not an OSI-approved open source license. OpenBao is a community fork that keeps an open source license.",
+    "origin_history": "The Go module proxy lists v0.1.0 of Vault on 2015-04-28, and the changelog's oldest entry is dated 28 April 2015. HashiCorp created and maintained it. The current LICENSE names the licensor as International Business Machines Corporation (IBM) and covers Vault 1.15.0 or later; the BSL Change License is MPL 2.0, with a change date four years after each version is published. The reason and timing of the license change are not covered by the files read, so they are not stated here.",
+    "core_concepts": [
+      {
+        "term": "Secrets engine",
+        "explanation": "A component that stores or generates secrets, such as key/value, database, PKI or transit engines."
+      },
+      {
+        "term": "Auth method",
+        "explanation": "A way for users and machines to authenticate and receive a token, such as tokens, AppRole or cloud identity."
+      },
+      {
+        "term": "Policy",
+        "explanation": "Path-based rules that say which operations a token may perform."
+      },
+      {
+        "term": "Lease",
+        "explanation": "Time-bound access to a secret; Vault revokes it at expiry."
+      },
+      {
+        "term": "Seal and unseal",
+        "explanation": "Vault starts sealed; its data is encrypted with a key that is protected by unseal keys or an auto-unseal mechanism."
+      }
+    ],
+    "architecture": "A Vault cluster has one active node serving requests and standby nodes that forward to it. Data is encrypted before it is written to a storage backend such as integrated Raft storage or other backends; the README notes Consul among the options. Clients talk to an HTTP API, usually through the vault CLI, agents or SDKs. Audit devices record requests and responses with sensitive values hashed.",
+    "how_it_works": "A client authenticates with an auth method and receives a token tied to policies. Reading a static secret returns stored data; requesting a dynamic secret makes Vault create a credential in the target system (for example a database user) with a lease. When the lease expires or is revoked Vault removes the credential. Everything written to storage is encrypted by Vault's barrier, so a leaked storage backend alone does not reveal secrets.",
+    "applications": [
+      "Central storage of application secrets and credentials",
+      "Issuing short-lived database and cloud credentials",
+      "Running an internal certificate authority (PKI)",
+      "Encryption as a service (transit engine)"
+    ],
+    "advantages": [
+      "Dynamic, leased secrets reduce long-lived credentials",
+      "Fine-grained policies and audit logging",
+      "Broad engine and auth method coverage",
+      "Mature, widely used tool"
+    ],
+    "limitations": [
+      "BSL 1.1 restricts offering it as a competing hosted or embedded product, so it is not open source for all uses",
+      "Operating it securely (unsealing, HA, backups) takes effort",
+      "It becomes critical infrastructure: an outage blocks dependents",
+      "Features may differ between the community and paid enterprise editions"
+    ],
+    "ecosystem": "SDKs and the vault CLI; Kubernetes integrations such as agent injection and CSI; Terraform and other provisioning tools; and Consul or integrated Raft storage. OpenBao is a separate fork. Exact current version was not verified.",
+    "alternatives": [
+      "openbao"
+    ],
+    "example_code": {
+      "language": "bash",
+      "caption": "Write and read a key/value secret.",
+      "code": "vault kv put -mount=secret app/db password=\"s3cr3t\"\nvault kv get -mount=secret app/db"
+    },
+    "configuration_example": {
+      "file": "vault.hcl",
+      "language": "hcl",
+      "caption": "A small server configuration with integrated Raft storage.",
+      "code": "storage \"raft\" {\n  path    = \"/opt/vault/data\"\n  node_id = \"node1\"\n}\n\nlistener \"tcp\" {\n  address       = \"0.0.0.0:8200\"\n  tls_cert_file = \"/etc/vault/tls.crt\"\n  tls_key_file  = \"/etc/vault/tls.key\"\n}\n\napi_addr     = \"https://vault.example.com:8200\"\ncluster_addr = \"https://vault.example.com:8201\""
+    },
+    "learning_resources": [
+      {
+        "title": "Vault documentation",
+        "url": "https://developer.hashicorp.com/vault/docs"
+      }
+    ],
+    "meta": {
+      "first_release": "2015-04-28",
+      "maintenance_status": "active",
+      "license": "Business Source License 1.1 (Vault 1.15.0 or later; converts to MPL 2.0 after four years); source-available",
+      "primary_language": "Go",
+      "official_url": "https://www.hashicorp.com/products/vault",
+      "documentation_url": "https://developer.hashicorp.com/vault/docs",
+      "repository_url": "https://github.com/hashicorp/vault",
+      "deployment_models": [
+        "self-managed server",
+        "container",
+        "Kubernetes",
+        "hosted (HCP Vault)"
+      ]
+    },
+    "sources": [
+      {
+        "title": "Vault LICENSE",
+        "url": "https://raw.githubusercontent.com/hashicorp/vault/main/LICENSE",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Vault README",
+        "url": "https://raw.githubusercontent.com/hashicorp/vault/main/README.md",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Vault changelog (v0)",
+        "url": "https://raw.githubusercontent.com/hashicorp/vault/main/CHANGELOG-v0.md",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Vault documentation",
+        "url": "https://developer.hashicorp.com/vault/docs",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "Licenses of Vault versions before 1.15.0 (understood to be MPL 2.0) were not read from a fetched file.",
+      "The date and rationale of the license change, and the current version, were not verified.",
+      "Standby forwarding, HA details and HCP Vault availability are from general knowledge.",
+      "HashiCorp Vault Wikipedia page was not found, so no secondary source was used."
+    ],
+    "as_of": "2026-12-02",
+    "versions": []
+  },
+  {
+    "slug": "openbao",
+    "name": "OpenBao",
+    "category": "security",
+    "summary": "OpenBao is an open source, community-governed secrets manager forked from Vault, hosted under the Linux Foundation's OpenSSF and licensed under the Mozilla Public License 2.0.",
+    "subcategory": "secrets management",
+    "description": "OpenBao manages, stores and distributes sensitive data such as secrets, certificates and keys. Its README states the community intends to provide the software under an OSI-approved open-source license with open governance, and the repository LICENSE is the Mozilla Public License 2.0 (with a HashiCorp copyright line inherited from the code it derives from). The website describes it as an open source, community-driven secrets manager and fork of Vault managed by the Linux Foundation's OpenSSF. Its feature list mirrors Vault's: encrypted secret storage, dynamic secrets with leases, data encryption, renewal and revocation. The command-line binary is called bao, and its changelog adds changes of its own, such as new transit key types and a Valkey database plugin.",
+    "origin_history": "The repository changelog's earliest entry is 2.0.0-alpha20240329, which suggests a first pre-release around 29 March 2024; the project's own stated version line starts at 2.0.0. The website calls it a fork of Vault and the README ties it to the Linux Foundation and OpenSSF working groups. The fork's precise announcement date and the licensing reasons are not covered by the sources read, so they are not stated.",
+    "core_concepts": [
+      {
+        "term": "Fork of Vault",
+        "explanation": "OpenBao derives from the Vault codebase and keeps compatible concepts such as secrets engines, auth methods and policies."
+      },
+      {
+        "term": "Secrets engine",
+        "explanation": "A plugin that stores or generates secrets, for example key/value, PKI or transit."
+      },
+      {
+        "term": "Auth method",
+        "explanation": "How clients prove identity and obtain a token."
+      },
+      {
+        "term": "Namespaces and policies",
+        "explanation": "Mechanisms for isolating tenants and limiting access; specific feature parity with Vault is not asserted here."
+      },
+      {
+        "term": "Open governance",
+        "explanation": "Decisions are made by a community under the OpenSSF working-group structure."
+      }
+    ],
+    "architecture": "OpenBao is a single Go server binary with the same broad architecture as Vault: an HTTP API, an encrypted storage barrier, pluggable storage backends (the README mentions disk and PostgreSQL) and pluggable engines and auth methods. Development builds can be started with bao server -dev. Because the project diverges from Vault, internals and API details should be checked against its own documentation.",
+    "how_it_works": "Clients authenticate to obtain a token bound to policies, then read or write secrets over the API. For dynamic secrets, OpenBao creates credentials in a target system with a lease and revokes them when the lease ends. All data is encrypted before it reaches storage, as the README says of storage generally, so raw storage access is not enough to read secrets.",
+    "applications": [
+      "Self-hosted secrets management without a source-available license",
+      "Dynamic credentials for databases and cloud services",
+      "Internal PKI and encryption as a service",
+      "Replacing Vault in environments that require an OSI-approved license"
+    ],
+    "advantages": [
+      "MPL 2.0 license with community governance under the Linux Foundation",
+      "Familiar Vault-style model and workflows",
+      "Independent roadmap with additional features recorded in its changelog"
+    ],
+    "limitations": [
+      "Younger project than Vault, with a smaller track record and ecosystem",
+      "Compatibility with Vault tooling and enterprise features is not guaranteed and must be checked per feature",
+      "It is critical infrastructure with the same operational burden as any secrets manager",
+      "Documentation and third-party integrations are less extensive"
+    ],
+    "ecosystem": "A bao CLI and API, container images, Helm charts and community integrations; many Vault clients and SDKs are reported to work but each should be verified. Exact tooling coverage was not checked here.",
+    "alternatives": [
+      "vault"
+    ],
+    "example_code": {
+      "language": "bash",
+      "caption": "Start a development server and store a secret.",
+      "code": "bao server -dev &\nexport BAO_ADDR=http://127.0.0.1:8200\nbao kv put -mount=secret app/db password=\"s3cr3t\"\nbao kv get -mount=secret app/db"
+    },
+    "configuration_example": null,
+    "learning_resources": [
+      {
+        "title": "OpenBao website",
+        "url": "https://openbao.org/"
+      },
+      {
+        "title": "OpenBao documentation",
+        "url": "https://openbao.org/docs/"
+      }
+    ],
+    "meta": {
+      "first_release": "2024-03",
+      "maintenance_status": "active",
+      "license": "MPL-2.0",
+      "primary_language": "Go",
+      "official_url": "https://openbao.org/",
+      "documentation_url": "https://openbao.org/docs/",
+      "repository_url": "https://github.com/openbao/openbao",
+      "deployment_models": [
+        "self-hosted server",
+        "container",
+        "Kubernetes"
+      ]
+    },
+    "sources": [
+      {
+        "title": "OpenBao README",
+        "url": "https://raw.githubusercontent.com/openbao/openbao/main/README.md",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "OpenBao LICENSE",
+        "url": "https://raw.githubusercontent.com/openbao/openbao/main/LICENSE",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "OpenBao CHANGELOG",
+        "url": "https://raw.githubusercontent.com/openbao/openbao/main/CHANGELOG.md",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "OpenBao website",
+        "url": "https://openbao.org/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "first_release is inferred from the 2.0.0-alpha20240329 tag name in the changelog.",
+      "The date and reasons for the fork were not verified.",
+      "Current version not verified (the Go module proxy only listed a pseudo-version).",
+      "BAO_ADDR as the environment variable name and the dev-mode default listener address follow Vault conventions and were not read from OpenBao docs; the bao binary name is from the README build instructions."
+    ],
+    "as_of": "2026-12-02",
+    "versions": []
+  },
+  {
+    "slug": "trivy",
+    "name": "Trivy",
+    "category": "security",
+    "summary": "Trivy is an Apache-2.0 security scanner from Aqua Security that finds vulnerabilities, misconfigurations, secrets and license issues in container images, filesystems, repositories and Kubernetes.",
+    "subcategory": "vulnerability and misconfiguration scanner",
+    "description": "Trivy is a command-line scanner that looks at targets and reports what its scanners find. Per its README, targets include container images, filesystems, remote Git repositories, virtual machine images and Kubernetes, and scanners cover OS packages and software dependencies (producing an SBOM), known vulnerabilities (CVEs), infrastructure-as-code misconfigurations, secrets and software licenses. It works from a vulnerability database it downloads and, for images, needs no daemon, which makes it easy to run in CI. Output can be tables, JSON or SARIF, and a non-zero exit code can fail a pipeline when findings exceed a threshold. It is developed by Aqua Security and released under Apache-2.0.",
+    "origin_history": "The Go module proxy lists v0.1.0 of Trivy on 2019-05-21. Aqua Security's blog of 23 March 2020 announced that Trivy's licence changed from AGPL to Apache 2.0 to ease integration, noting that it was one of the first scanners with a Harbor plug-in and would be Harbor's default scanner from v2.0 onwards.",
+    "core_concepts": [
+      {
+        "term": "Target and scanner",
+        "explanation": "A target is what is scanned (image, filesystem, repo); scanners are the kinds of issue looked for."
+      },
+      {
+        "term": "Vulnerability database",
+        "explanation": "A local copy of advisory data matched against package versions found in the target."
+      },
+      {
+        "term": "Misconfiguration scanning",
+        "explanation": "Policy checks over infrastructure-as-code such as Terraform, Kubernetes and Dockerfiles."
+      },
+      {
+        "term": "SBOM",
+        "explanation": "A software bill of materials listing the components found, which Trivy can generate."
+      },
+      {
+        "term": "Severity and exit code",
+        "explanation": "Findings are graded, and a threshold can turn them into a failing exit code for CI."
+      }
+    ],
+    "architecture": "Trivy is a single Go binary. It reads a target (unpacking image layers or walking files), analyses the packages and files it finds, then matches them against its vulnerability and policy data, which it fetches and caches locally. A client/server mode and Kubernetes operator exist for sharing the database, which this entry describes only briefly.",
+    "how_it_works": "For a container image Trivy pulls or reads the layers, detects the OS and installed packages and language dependency manifests, and compares versions against advisory data. For misconfigurations and secrets it applies rule sets to files. It then prints a report filtered by severity and can exit non-zero so a CI job fails on serious findings.",
+    "applications": [
+      "Scanning container images in CI before publishing",
+      "Checking Terraform and Kubernetes manifests for misconfigurations",
+      "Producing SBOMs",
+      "Scanning repositories and filesystems for secrets"
+    ],
+    "advantages": [
+      "One tool for several kinds of findings",
+      "Easy to run in CI with no server required",
+      "Open source under Apache-2.0",
+      "Integrated as a scanner by registries such as Harbor"
+    ],
+    "limitations": [
+      "Results depend on the quality and timeliness of its vulnerability data and package detection",
+      "False positives and unfixable findings need triage and ignore files",
+      "Static scanning does not detect runtime attacks",
+      "A first run needs network access to fetch the database"
+    ],
+    "ecosystem": "Harbor uses it as a scanner; GitHub Actions and GitLab CI integrations are common; reports in SARIF or JSON feed code scanning dashboards. Semgrep and similar SAST tools complement it by examining source code rather than packages.",
+    "alternatives": [
+      "semgrep"
+    ],
+    "example_code": {
+      "language": "bash",
+      "caption": "Scan an image for high and critical vulnerabilities; scan a repository directory with several scanners.",
+      "code": "trivy image --severity HIGH,CRITICAL alpine:3.20\ntrivy fs --scanners vuln,secret,misconfig myproject/"
+    },
+    "configuration_example": {
+      "file": "trivy.yaml",
+      "language": "yaml",
+      "caption": "Config file equivalent of common flags.",
+      "code": "severity:\n  - HIGH\n  - CRITICAL\nexit-code: 1\nscan:\n  scanners:\n    - vuln\n    - secret"
+    },
+    "learning_resources": [
+      {
+        "title": "Trivy documentation",
+        "url": "https://trivy.dev/latest/docs/"
+      },
+      {
+        "title": "Aqua: Trivy now under Apache 2.0",
+        "url": "https://www.aquasec.com/blog/trivy-open-source-vulnerability-scanner/"
+      }
+    ],
+    "meta": {
+      "first_release": "2019-05-21",
+      "maintenance_status": "active",
+      "license": "Apache-2.0 (previously AGPL, changed March 2020)",
+      "primary_language": "Go",
+      "official_url": "https://trivy.dev/",
+      "documentation_url": "https://trivy.dev/latest/docs/",
+      "repository_url": "https://github.com/aquasecurity/trivy",
+      "deployment_models": [
+        "CLI",
+        "CI step",
+        "Kubernetes operator",
+        "server mode"
+      ]
+    },
+    "versions": [
+      {
+        "version": "v0.77.0",
+        "released": "2026-12-01",
+        "note": "Latest version returned by the Go module proxy on 2026-12-02."
+      }
+    ],
+    "sources": [
+      {
+        "title": "Trivy README",
+        "url": "https://raw.githubusercontent.com/aquasecurity/trivy/main/README.md",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Trivy LICENSE",
+        "url": "https://raw.githubusercontent.com/aquasecurity/trivy/main/LICENSE",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Trivy Image Vulnerability Scanner Now Under Apache 2.0 License",
+        "url": "https://www.aquasec.com/blog/trivy-open-source-vulnerability-scanner/",
+        "kind": "other",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Trivy documentation",
+        "url": "https://trivy.dev/latest/docs/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "first_release is the date of the first module version v0.1.0 in the Go module proxy; the real first public release may differ.",
+      "Client/server mode, the Kubernetes operator, and the trivy.yaml option layout are from general knowledge and were not read from a fetched page.",
+      "Output formats named (table, JSON, SARIF) are from general knowledge."
+    ],
+    "as_of": "2026-12-02"
+  },
+  {
+    "slug": "semgrep",
+    "name": "Semgrep",
+    "category": "security",
+    "summary": "Semgrep is a static analysis tool that matches code patterns written to look like the target language, used for security scanning, bug finding and custom code policies.",
+    "subcategory": "static application security testing (SAST)",
+    "description": "Semgrep is semantic grep for code: a rule looks like the code you want to find, with metavariables and ellipses for the variable parts, and Semgrep matches it against the parsed structure of source files rather than their raw text. Rules are written in YAML. The open source command-line tool, Semgrep Community Edition, supports a large number of languages (its README lists more than thirty) and is released under LGPL-2.1; Semgrep, Inc. also sells a commercial platform whose proprietary rules and cross-file analysis are not part of the open source engine. The company's docs distinguish the Community Edition from the paid products, and community rule sets have their own license terms that should be read before reuse.",
+    "origin_history": "According to Wikipedia, Semgrep was based on sgrep, an open source part of Facebook's pfff library from 2009; the company r2c (now Semgrep, Inc.) forked sgrep and renamed it Semgrep in 2020, and Wikipedia lists an early release dated 2020-02-06. The PyPI project shows the latest release is 1.187.0 as of 2026-11-24.",
+    "core_concepts": [
+      {
+        "term": "Rule",
+        "explanation": "A YAML definition with an id, a message, languages, a severity and one or more patterns."
+      },
+      {
+        "term": "Pattern",
+        "explanation": "Code-like syntax with metavariables ($X) and ellipsis (...) that matches by structure."
+      },
+      {
+        "term": "Taint mode",
+        "explanation": "Rules that track data from sources to sinks; the extent available in the community edition differs from the paid product."
+      },
+      {
+        "term": "Registry",
+        "explanation": "A catalogue of community and commercial rules that can be selected with a config."
+      },
+      {
+        "term": "Autofix",
+        "explanation": "Rules can suggest replacement text for matches."
+      }
+    ],
+    "architecture": "The core engine is written in OCaml and the command line is a Python wrapper, per Wikipedia. Semgrep parses supported languages into a generic abstract syntax tree and matches rule patterns against it. Results are reported to the terminal or in formats such as JSON or SARIF. The commercial platform adds a hosted service, rule management and deeper analysis.",
+    "how_it_works": "A user selects rules (local YAML files or registry packs) and runs semgrep against a path. For each file the engine parses the code and evaluates every rule's patterns, including boolean combinations and constraints on metavariables, then reports matches with location and message. In CI the exit code or report can block a merge when high-severity findings appear.",
+    "applications": [
+      "Finding security issues in application source code",
+      "Enforcing house coding rules and banned API usage",
+      "Detecting patterns in migrations and refactors",
+      "CI checks on pull requests"
+    ],
+    "advantages": [
+      "Rules look like ordinary code, so teams can write their own",
+      "Fast enough for CI and works across many languages",
+      "Open source engine under LGPL-2.1"
+    ],
+    "limitations": [
+      "Pattern matching without full data-flow can miss issues or flag false positives",
+      "Advanced analysis and many curated rules are in the commercial product",
+      "Rule sets have separate license terms from the engine",
+      "Writing precise rules still needs practice"
+    ],
+    "ecosystem": "CI integrations, an editor extension, the online playground and the rule registry. Trivy covers dependencies and image scanning, and tools such as GitHub code scanning can consume its SARIF output. GitHub Actions and GitLab CI are the usual places it runs.",
+    "alternatives": [
+      "trivy"
+    ],
+    "example_code": {
+      "language": "yaml",
+      "caption": "A rule that flags print() calls in Python, run with: semgrep --config rule.yml .",
+      "code": "rules:\n  - id: no-print\n    languages: [python]\n    severity: WARNING\n    message: Use the logger instead of print().\n    pattern: print(...)"
+    },
+    "configuration_example": null,
+    "learning_resources": [
+      {
+        "title": "Semgrep documentation",
+        "url": "https://semgrep.dev/docs/"
+      },
+      {
+        "title": "Semgrep quickstart",
+        "url": "https://semgrep.dev/docs/getting-started/quickstart"
+      }
+    ],
+    "meta": {
+      "first_release": "2020",
+      "maintenance_status": "active",
+      "license": "LGPL-2.1 (engine); rule sets and commercial features have separate terms",
+      "primary_language": "OCaml",
+      "official_url": "https://semgrep.dev/",
+      "documentation_url": "https://semgrep.dev/docs/",
+      "repository_url": "https://github.com/semgrep/semgrep",
+      "deployment_models": [
+        "CLI",
+        "CI step",
+        "hosted platform (commercial)"
+      ]
+    },
+    "versions": [
+      {
+        "version": "1.187.0",
+        "released": "2026-11-24",
+        "note": "Latest release on PyPI (license metadata LGPL-2.1-or-later) as of 2026-12-02."
+      }
+    ],
+    "sources": [
+      {
+        "title": "Semgrep README",
+        "url": "https://raw.githubusercontent.com/semgrep/semgrep/develop/README.md",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Semgrep LICENSE",
+        "url": "https://raw.githubusercontent.com/semgrep/semgrep/develop/LICENSE",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Semgrep on Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Semgrep",
+        "kind": "wikipedia",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Semgrep on PyPI",
+        "url": "https://pypi.org/pypi/semgrep/json",
+        "kind": "other",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Semgrep documentation",
+        "url": "https://semgrep.dev/docs/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "first_release is the year the sgrep fork was renamed Semgrep per Wikipedia; the exact first release is not verified.",
+      "PyPI metadata said LGPL-2.1-or-later while the LICENSE file is LGPL-2.1; the repository file is followed.",
+      "Taint-mode scope and the Pro/Community split are from general knowledge and the docs index only."
+    ],
+    "as_of": "2026-12-02"
+  }
+]

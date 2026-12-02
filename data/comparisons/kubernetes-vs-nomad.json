@@ -1,0 +1,138 @@
+{
+  "slug": "kubernetes-vs-nomad",
+  "title": "Kubernetes vs Nomad",
+  "items": [
+    "kubernetes",
+    "nomad"
+  ],
+  "summary": "Kubernetes and Nomad both schedule workloads across clusters. Kubernetes is a large container-focused platform with many extension points; Nomad is a single-binary scheduler that also runs non-container workloads.",
+  "as_of": "2026-12-02",
+  "rows": [
+    {
+      "criterion": "Purpose",
+      "values": {
+        "kubernetes": "An open-source system for deploying, scaling and managing containerized applications across machines, hosted by the CNCF.",
+        "nomad": "A workload orchestrator that schedules containers, executables and virtual machines across clusters."
+      }
+    },
+    {
+      "criterion": "Architecture",
+      "values": {
+        "kubernetes": "A control plane (API server backed by etcd, scheduler, controller manager) and worker nodes with a kubelet, a CRI runtime and a network proxy; networking and storage come from CNI and CSI plugins.",
+        "nomad": "Servers form a Raft-replicated cluster that elects a leader; client agents run allocations through drivers. The same binary runs in server or client mode."
+      }
+    },
+    {
+      "criterion": "Language",
+      "values": {
+        "kubernetes": "Written in Go; workloads are declared as YAML objects applied through the API.",
+        "nomad": "Written in Go; jobs are declared in HCL (or JSON) with jobs, groups and tasks."
+      }
+    },
+    {
+      "criterion": "Performance considerations",
+      "values": {
+        "kubernetes": "Controllers converge declared and actual state continuously; cluster components add resource overhead, and limits depend on cluster design.",
+        "nomad": "Built-in consensus and one binary keep the footprint small; scale limits depend on deployment and were not benchmarked here."
+      }
+    },
+    {
+      "criterion": "Complexity",
+      "values": {
+        "kubernetes": "High conceptual and operational complexity for small teams; many components to secure and upgrade, and minor versions have a limited support window.",
+        "nomad": "Simple mental model, but service discovery and networking often use separate tools such as Consul, which is optional."
+      }
+    },
+    {
+      "criterion": "Ecosystem",
+      "values": {
+        "kubernetes": "kubectl, Helm and Kustomize (community conventions), etcd, managed offerings on major clouds and lightweight distributions such as K3s.",
+        "nomad": "Optional integration with Consul and Vault; community conventions use Traefik or Envoy for ingress; smaller set of third-party operators than Kubernetes."
+      }
+    },
+    {
+      "criterion": "Deployment",
+      "values": {
+        "kubernetes": "Self-hosted, managed cloud services or edge distributions.",
+        "nomad": "Self-hosted, on-premises or across multiple clouds; regions can be federated."
+      }
+    },
+    {
+      "criterion": "Scalability",
+      "values": {
+        "kubernetes": "Designed for clusters of many nodes with autoscaling through extension APIs; capacity depends on configuration.",
+        "nomad": "Servers scale through Raft replication and multi-region federation; sizing limits were not verified in this session."
+      }
+    },
+    {
+      "criterion": "Maintenance",
+      "values": {
+        "kubernetes": "Active: kubernetes.io/releases listed 1.37.3 (2026-11-25) as the latest patch of 1.37, with end of life 2027-10-28.",
+        "nomad": "Active: the repository CHANGELOG.md listed 2.1.1 (2026-10-29) as the latest Community Edition entry."
+      }
+    },
+    {
+      "criterion": "Licensing",
+      "values": {
+        "kubernetes": "Apache-2.0.",
+        "nomad": "BUSL-1.1 for versions 1.7.0 or later; source-available and not an open-source licence, with restrictions on competing hosted offerings."
+      }
+    },
+    {
+      "criterion": "Use cases",
+      "values": {
+        "kubernetes": "Containerized services at many scales that need a broad API ecosystem and portability across providers.",
+        "nomad": "Mixed fleets of containers and plain executables, or teams that want a smaller orchestrator and accept the BUSL terms."
+      }
+    }
+  ],
+  "choose": {
+    "kubernetes": [
+      "You want the widest ecosystem of operators, packages and managed services",
+      "Your platform needs a standard API many tools integrate with",
+      "You have, or can buy, the operational capacity for a larger system"
+    ],
+    "nomad": [
+      "You run non-container workloads such as binaries or virtual machines alongside containers",
+      "You want a single binary with built-in consensus",
+      "The Business Source License is acceptable for your use"
+    ]
+  },
+  "balance_note": "This comparison does not decide which scales further or is cheaper to run; both claims depend on workload and team skills. Licence suitability and vendor roadmaps are separate questions.",
+  "sources": [
+    {
+      "title": "Kubernetes overview",
+      "url": "https://kubernetes.io/docs/concepts/overview/",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Kubernetes releases",
+      "url": "https://kubernetes.io/releases/",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "What is Nomad",
+      "url": "https://developer.hashicorp.com/nomad/docs/what-is-nomad",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Nomad LICENSE",
+      "url": "https://raw.githubusercontent.com/hashicorp/nomad/main/LICENSE",
+      "kind": "repository",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Kubernetes LICENSE",
+      "url": "https://raw.githubusercontent.com/kubernetes/kubernetes/master/LICENSE",
+      "kind": "repository",
+      "accessed": "2026-12-02"
+    }
+  ],
+  "uncertain": [
+    "Kubernetes first_release is the Wikipedia announcement date.",
+    "Scale limits for either system were not verified."
+  ]
+}

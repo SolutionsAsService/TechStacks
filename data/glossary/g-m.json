@@ -127,9 +127,9 @@
     "accessed": "2026-12-02"
    },
    {
-    "title": "gRPC over HTTP/2 protocol",
-    "url": "https://github.com/grpc/grpc/blob/master/doc/PROTOCOL-HTTP2.md",
-    "kind": "repository",
+    "title": "gRPC: Core concepts, architecture and lifecycle",
+    "url": "https://grpc.io/docs/what-is-grpc/core-concepts/",
+    "kind": "official",
     "accessed": "2026-12-02"
    }
   ]

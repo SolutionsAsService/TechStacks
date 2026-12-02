@@ -1,0 +1,138 @@
+{
+  "slug": "docker-vs-podman",
+  "title": "Docker vs Podman",
+  "items": [
+    "docker",
+    "podman"
+  ],
+  "summary": "Docker and Podman both build and run OCI containers with similar command lines. Docker uses a long-running daemon; Podman starts containers without one and supports pods and Kubernetes YAML.",
+  "as_of": "2026-12-02",
+  "rows": [
+    {
+      "criterion": "Purpose",
+      "values": {
+        "docker": "A platform for building, distributing and running applications as containers, using the Docker Engine (Moby) and a command-line client.",
+        "podman": "A daemonless tool for managing OCI containers, pods, images and volumes on Linux, with a command line that mirrors Docker's."
+      }
+    },
+    {
+      "criterion": "Architecture",
+      "values": {
+        "docker": "Client-server: the CLI calls the daemon, which delegates execution to containerd and an OCI runtime such as runc; BuildKit performs builds.",
+        "podman": "A Go program using libpod, containers/storage and containers/image with an OCI runtime (crun or runc); a small conmon process watches each container, and no daemon must stay running."
+      }
+    },
+    {
+      "criterion": "Language",
+      "values": {
+        "docker": "Written in Go; images are described by a Dockerfile and multi-container apps by Compose YAML.",
+        "podman": "Written in Go; accepts Dockerfile/Containerfile builds and can generate or run Kubernetes-style YAML."
+      }
+    },
+    {
+      "criterion": "Performance considerations",
+      "values": {
+        "docker": "Containers share the host kernel, so start-up and overhead are low compared with virtual machines; Docker Desktop on macOS and Windows adds a VM layer.",
+        "podman": "Also shares the host kernel on Linux; on macOS and Windows a virtual machine is required. Rootless networking goes through a user-space helper whose cost depends on the workload."
+      }
+    },
+    {
+      "criterion": "Complexity",
+      "values": {
+        "docker": "One widely documented workflow; the classic daemon runs as a privileged root service unless rootless mode is configured.",
+        "podman": "No privileged daemon needed and CLI compatibility eases migration; tooling that depends on the Docker socket may need a compatibility socket, and rootless mode has limits such as low ports."
+      }
+    },
+    {
+      "criterion": "Ecosystem",
+      "values": {
+        "docker": "Docker Compose, BuildKit, Docker Hub and a very large library of images and guides; Docker Desktop is a commercial product with separate terms.",
+        "podman": "Buildah and Skopeo in the containers organisation, Podman Desktop, and a documented Nomad task driver as an optional combination."
+      }
+    },
+    {
+      "criterion": "Deployment",
+      "values": {
+        "docker": "Runs on Linux hosts and, through Docker Desktop, on macOS and Windows; images are also consumed by Kubernetes and other runtimes.",
+        "podman": "Runs natively on Linux and is used on RHEL and Fedora; on macOS and Windows it runs through a VM."
+      }
+    },
+    {
+      "criterion": "Scalability",
+      "values": {
+        "docker": "Single-host engine; multi-host orchestration is done with other tools such as Kubernetes or Nomad.",
+        "podman": "Single-host tool; pods and Kubernetes YAML ease a move to Kubernetes, but orchestration comes from other software."
+      }
+    },
+    {
+      "criterion": "Maintenance",
+      "values": {
+        "docker": "Active; a current Docker Engine version was not verified.",
+        "podman": "Active; current version not verified."
+      }
+    },
+    {
+      "criterion": "Licensing",
+      "values": {
+        "docker": "Apache-2.0 for the Moby / Docker Engine source; Docker Desktop and hosted services have separate terms.",
+        "podman": "Apache-2.0."
+      }
+    },
+    {
+      "criterion": "Use cases",
+      "values": {
+        "docker": "Local development, CI builds, and single-host deployments with the broadest tooling support.",
+        "podman": "Rootless or daemonless container use on Linux servers and workstations, and development close to Kubernetes pod definitions."
+      }
+    }
+  ],
+  "choose": {
+    "docker": [
+      "Your tools, CI templates or tutorials assume the Docker daemon and socket",
+      "You want Docker Desktop for macOS or Windows development",
+      "You want the most widely documented workflow"
+    ],
+    "podman": [
+      "You want containers without a long-running privileged daemon",
+      "You run on RHEL or Fedora where Podman is a native option",
+      "You want pods and Kubernetes YAML in the same tool"
+    ]
+  },
+  "balance_note": "This comparison does not rank them on security: rootless and daemonless operation reduce some risks, but both share the host kernel. It also does not cover Docker Desktop pricing or Podman Desktop features, which change.",
+  "sources": [
+    {
+      "title": "Docker overview",
+      "url": "https://docs.docker.com/get-started/docker-overview/",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Moby README",
+      "url": "https://raw.githubusercontent.com/moby/moby/master/README.md",
+      "kind": "repository",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Podman README",
+      "url": "https://raw.githubusercontent.com/containers/podman/main/README.md",
+      "kind": "repository",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Podman documentation",
+      "url": "https://docs.podman.io/en/latest/",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Docker (software) on Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Docker_(software)",
+      "kind": "wikipedia",
+      "accessed": "2026-12-02"
+    }
+  ],
+  "uncertain": [
+    "Current versions not verified for either project.",
+    "The Nomad Podman driver is a community-listed optional combination."
+  ]
+}

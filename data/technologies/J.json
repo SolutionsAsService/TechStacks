@@ -1,0 +1,2685 @@
+[
+  {
+    "slug": "kafka",
+    "name": "Apache Kafka",
+    "category": "distributed",
+    "subcategory": "distributed event streaming platform",
+    "summary": "Apache Kafka is a distributed, partitioned, replicated commit-log platform for publishing, storing and processing streams of events, written mostly in Java and Scala.",
+    "description": "Apache Kafka stores events in topics, each split into partitions that are append-only logs replicated across brokers. Producers append records to a partition, and consumers read them by offset, usually as part of a consumer group that divides the partitions among its members. Because the log is retained on disk for a configured time or size rather than deleted on read, many independent consumers can read the same data at their own pace and can replay history. This makes Kafka a common backbone for data pipelines, event-driven services and stream processing. The project README describes it as an open-source distributed event streaming platform. Kafka also ships Kafka Connect, a framework for moving data in and out of external systems, and Kafka Streams, a Java library for stream processing on top of the client APIs. It is a broker-centric system: it is not a database and not a task queue, although it is used alongside both.",
+    "origin_history": "Wikipedia credits LinkedIn as the author and gives January 2011 as the open-source release; the project is now developed by the Apache Software Foundation. The repository is licensed under the Apache License 2.0. Historically Kafka depended on Apache ZooKeeper for cluster metadata; later releases replaced that with a built-in Raft-based controller quorum called KRaft (the project documentation describes the KRaft mode; whether a given release still supports ZooKeeper should be checked in its release notes).",
+    "core_concepts": [
+      {
+        "term": "Topic and partition",
+        "explanation": "A topic is a named stream of records split into partitions; each partition is an ordered, append-only log and ordering is guaranteed only within one partition."
+      },
+      {
+        "term": "Offset",
+        "explanation": "A record's position within a partition. Consumers track their own offsets, which is what makes replay possible."
+      },
+      {
+        "term": "Consumer group",
+        "explanation": "A set of consumers that share a topic: each partition is assigned to one member of the group at a time."
+      },
+      {
+        "term": "Replication and ISR",
+        "explanation": "Each partition has a leader and follower replicas; the in-sync replica set determines which copies may be promoted after a failure."
+      },
+      {
+        "term": "Retention and compaction",
+        "explanation": "Logs are kept by time or size, or compacted to keep the latest record per key."
+      }
+    ],
+    "architecture": "A Kafka cluster is a set of brokers that each host a subset of partition replicas. Cluster metadata (topics, partition leaders, configuration) is managed by a controller quorum; older deployments used ZooKeeper for this, newer ones use the built-in KRaft quorum. Clients talk to brokers over a custom binary protocol on TCP, fetching metadata first and then connecting to the leader of each partition they use. Kafka Connect and Kafka Streams run as separate processes or embedded libraries that act as clients of the cluster.",
+    "how_it_works": "A producer chooses a partition (by key hash, round-robin or custom partitioner) and sends a batch to that partition's leader, which appends it to a segment file on disk and replicates it to followers. The producer's acks setting controls how many replicas must confirm. Consumers fetch batches starting at an offset, and commit offsets to an internal topic. Reads are mostly sequential disk and page-cache reads, which is why throughput is high. When a broker fails, the controller elects a new leader from the in-sync replicas and clients refresh metadata.",
+    "applications": [
+      "Event backbone between microservices",
+      "Log and metrics aggregation pipelines",
+      "Change-data-capture streams from databases (typically through Kafka Connect connectors)",
+      "Stream processing with Kafka Streams or an external engine"
+    ],
+    "advantages": [
+      "Durable, replayable log lets many consumers read independently",
+      "Horizontal scaling by adding partitions and brokers",
+      "Large ecosystem of connectors and client libraries",
+      "Strong ordering guarantee within a partition"
+    ],
+    "limitations": [
+      "Operating a cluster (partition counts, rebalancing, disk sizing) takes real expertise",
+      "Ordering is per partition only, so global ordering needs a single partition",
+      "Not a good fit for per-message routing or priority queues compared with a broker like RabbitMQ",
+      "Partition count is awkward to reduce and changes key-to-partition mapping when increased"
+    ],
+    "ecosystem": "Kafka Connect connectors, Kafka Streams, and many client libraries (the Java client is in the main project; other languages come from separate projects). Managed Kafka services and Kafka-protocol-compatible brokers such as Redpanda exist, which is a community convention rather than part of the Apache project.",
+    "alternatives": [
+      "redpanda",
+      "pulsar",
+      "rabbitmq",
+      "nats"
+    ],
+    "example_code": {
+      "language": "bash",
+      "caption": "Create a topic and send then read a few events with the scripts shipped in a Kafka distribution.",
+      "code": "bin/kafka-topics.sh --create --topic orders --partitions 3 \\\n  --bootstrap-server localhost:9092\nbin/kafka-console-producer.sh --topic orders --bootstrap-server localhost:9092\n# type a few lines, then in another shell:\nbin/kafka-console-consumer.sh --topic orders --from-beginning \\\n  --bootstrap-server localhost:9092"
+    },
+    "configuration_example": {
+      "file": "config/server.properties",
+      "language": "properties",
+      "caption": "Illustrative single-node KRaft broker and controller (adjust paths and listeners).",
+      "code": "process.roles=broker,controller\nnode.id=1\ncontroller.quorum.voters=1@localhost:9093\nlisteners=PLAINTEXT://:9092,CONTROLLER://:9093\ncontroller.listener.names=CONTROLLER\nlog.dirs=/var/lib/kafka/data"
+    },
+    "learning_resources": [
+      {
+        "title": "Apache Kafka documentation",
+        "url": "https://kafka.apache.org/documentation/"
+      },
+      {
+        "title": "Apache Kafka downloads and releases",
+        "url": "https://kafka.apache.org/community/downloads/"
+      }
+    ],
+    "meta": {
+      "first_release": "2011",
+      "maintenance_status": "active",
+      "license": "Apache-2.0",
+      "primary_language": "Java",
+      "official_url": "https://kafka.apache.org/",
+      "documentation_url": "https://kafka.apache.org/documentation/",
+      "repository_url": "https://github.com/apache/kafka",
+      "deployment_models": [
+        "self-hosted",
+        "containers",
+        "managed service"
+      ]
+    },
+    "sources": [
+      {
+        "title": "Apache Kafka README",
+        "url": "https://raw.githubusercontent.com/apache/kafka/trunk/README.md",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Apache Kafka LICENSE",
+        "url": "https://raw.githubusercontent.com/apache/kafka/trunk/LICENSE",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Apache Kafka downloads",
+        "url": "https://kafka.apache.org/community/downloads/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Wikipedia: Apache Kafka",
+        "url": "https://en.wikipedia.org/wiki/Apache_Kafka",
+        "kind": "wikipedia",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "Current release version not verified; the downloads page lists a 4.4 series and trunk is at 4.5.0-SNAPSHOT.",
+      "Which releases still support ZooKeeper mode versus KRaft only was not verified in this session.",
+      "first_release is the January 2011 open-source date given by Wikipedia."
+    ],
+    "as_of": "2026-12-02",
+    "versions": []
+  },
+  {
+    "slug": "redpanda",
+    "name": "Redpanda",
+    "category": "distributed",
+    "subcategory": "Kafka-compatible streaming platform",
+    "summary": "Redpanda is a C++ streaming data platform that speaks the Kafka API, built by Redpanda Data; its source is not open source, and its license has changed over time.",
+    "description": "Redpanda is a single-binary streaming broker written in C++ that implements the Apache Kafka wire protocol, so existing Kafka clients can talk to it. Each partition is replicated with the Raft consensus algorithm, and the product embeds its own metadata handling instead of relying on a separate coordination service. It is aimed at the same use cases as Kafka: event backbones, log aggregation and stream ingestion. Licensing matters here and has moved. The source repository's licenses folder contained a Business Source License 1.1 text (additional use grant barring use for a Streaming or Queuing Service, change license Apache 2.0 four years after each release). The repository README now says the repository is archived and read-only, and that Redpanda Community Edition is licensed under the Redpanda Community Edition License, which is a proprietary agreement, not an open-source license.",
+    "origin_history": "Redpanda is developed by Redpanda Data, Inc. The BSL text in the repository states the licensed work is copyright 2020 Redpanda Data, Inc., which is the basis for the first_release year used here; the exact first public release date was not verified. The repository was archived and its README now points to the Community Edition License (last updated November 5, 2026 per the license page), which among other terms sets a 50-core aggregate limit for the community license and excludes offering the software as a streaming or queuing service.",
+    "core_concepts": [
+      {
+        "term": "Kafka API compatibility",
+        "explanation": "Clients and tools written for Kafka connect to Redpanda using the same protocol, though exact feature coverage should be checked per version."
+      },
+      {
+        "term": "Raft replication",
+        "explanation": "Each partition is a Raft group, so leader election and replication use consensus rather than a separate controller protocol."
+      },
+      {
+        "term": "Thread-per-core design",
+        "explanation": "The broker is built so that each CPU core runs its own shard of work, avoiding cross-thread locking."
+      },
+      {
+        "term": "rpk",
+        "explanation": "Redpanda's command-line tool for cluster, topic and produce/consume operations."
+      }
+    ],
+    "architecture": "Redpanda runs as one process per node containing the Kafka-protocol server, the storage engine and the Raft implementation. Nodes form a cluster; topics are split into partitions, each replicated across nodes by Raft. Optional components, such as a schema registry and HTTP proxy, are part of the same distribution per the vendor's documentation; Redpanda Connect is a separate product line.",
+    "how_it_works": "A Kafka client sends produce requests to the partition leader; the leader appends to its log and replicates through Raft, acknowledging once a quorum has the entry. Fetch requests read from the leader's log. The implementation is built on the Seastar C++ framework, giving each core its own memory and I/O queues. These implementation details come from the vendor's public descriptions and were not verified against source in this session.",
+    "applications": [
+      "Kafka-protocol event streaming where a smaller operational footprint is wanted",
+      "Log and telemetry ingestion",
+      "Drop-in broker for applications that already use Kafka clients"
+    ],
+    "advantages": [
+      "Kafka client compatibility reduces migration cost",
+      "Single binary without a separate coordination service",
+      "Raft-based replication per partition"
+    ],
+    "limitations": [
+      "Not open source: the Community Edition License limits use to 50 cores in aggregate and bars offering it as a streaming service",
+      "The source repository is archived, so community contribution to that repository is closed",
+      "Kafka compatibility is a claim to test against the clients and features you rely on"
+    ],
+    "ecosystem": "Works with Kafka clients, Kafka Connect and Kafka tooling in general (community convention for Kafka-compatible brokers). Vendor-provided rpk CLI, Redpanda Console and Redpanda Connect exist; their feature lists change, so check the current documentation.",
+    "alternatives": [
+      "kafka",
+      "pulsar",
+      "nats",
+      "rabbitmq"
+    ],
+    "example_code": {
+      "language": "bash",
+      "caption": "Create a topic, produce and consume with rpk.",
+      "code": "rpk topic create orders -p 3\necho 'order-1' | rpk topic produce orders\nrpk topic consume orders --num 1"
+    },
+    "configuration_example": {
+      "file": "redpanda.yaml",
+      "language": "yaml",
+      "caption": "Minimal single-node broker configuration (illustrative).",
+      "code": "redpanda:\n  data_directory: /var/lib/redpanda/data\n  node_id: 0\n  kafka_api:\n    - address: 0.0.0.0\n      port: 9092\n  rpc_server:\n    address: 0.0.0.0\n    port: 33145"
+    },
+    "learning_resources": [
+      {
+        "title": "Redpanda documentation",
+        "url": "https://docs.redpanda.com/"
+      },
+      {
+        "title": "Redpanda Community Edition License",
+        "url": "https://www.redpanda.com/legal/redpanda-community-edition-license"
+      }
+    ],
+    "meta": {
+      "first_release": "2020",
+      "maintenance_status": "unknown",
+      "license": "Redpanda Community Edition License (proprietary; earlier source tree carried BSL 1.1)",
+      "primary_language": "C++",
+      "official_url": "https://www.redpanda.com/",
+      "documentation_url": "https://docs.redpanda.com/",
+      "repository_url": "https://github.com/redpanda-data/redpanda",
+      "deployment_models": [
+        "self-hosted",
+        "containers",
+        "managed service"
+      ]
+    },
+    "sources": [
+      {
+        "title": "Redpanda repository README (archived notice)",
+        "url": "https://raw.githubusercontent.com/redpanda-data/redpanda/dev/README.md",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Redpanda BSL 1.1 text in repository",
+        "url": "https://raw.githubusercontent.com/redpanda-data/redpanda/dev/licenses/bsl.md",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Redpanda Community Edition License",
+        "url": "https://www.redpanda.com/legal/redpanda-community-edition-license",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Redpanda documentation release notes",
+        "url": "https://docs.redpanda.com/streaming/current/reference/releases/redpanda/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "maintenance_status is unknown: the repository is archived, but the vendor documentation publishes release notes (26.3.x seen); the product is vendor-maintained, not community-maintained.",
+      "first_release year 2020 comes from the copyright line in the BSL text; the actual first public release was not verified.",
+      "Implementation details (Seastar, thread-per-core, bundled schema registry) come from vendor descriptions and were not checked in source.",
+      "Which earlier versions were BSL versus the current license was not traced version by version."
+    ],
+    "as_of": "2026-12-02",
+    "versions": []
+  },
+  {
+    "slug": "rabbitmq",
+    "name": "RabbitMQ",
+    "category": "distributed",
+    "subcategory": "message broker",
+    "summary": "RabbitMQ is an open-source message broker written in Erlang that routes messages through exchanges to queues, originally built around AMQP 0-9-1 and extended with other protocols.",
+    "description": "RabbitMQ accepts messages from producers, routes them through exchanges according to bindings, and holds them in queues until consumers acknowledge them. Because routing is a first-class concept, one broker can express direct, topic, fanout and header-based delivery patterns, work queues, and request-reply. It originally implemented AMQP 0-9-1 and, through plug-ins, supports other protocols such as MQTT and STOMP. Newer queue types add replication (quorum queues) and a log-like streams feature. RabbitMQ is typically chosen when a service needs flexible routing, per-message acknowledgement and delivery to competing consumers rather than a long-retained replayable log. It runs on the Erlang/OTP runtime, which provides its clustering and process model.",
+    "origin_history": "Wikipedia states RabbitMQ was originally developed by Rabbit Technologies, a joint venture of LShift and CohesiveFT, with an open-source launch press release in February 2007. It later passed to VMware and is now developed by Broadcom per Wikipedia. The repository's LICENSE file says the server and its tier 1 plugins are under MPL 2.0, with some files under Apache 2.0.",
+    "core_concepts": [
+      {
+        "term": "Exchange",
+        "explanation": "Receives messages from producers and routes them to queues by type (direct, topic, fanout, headers) and binding rules."
+      },
+      {
+        "term": "Queue",
+        "explanation": "Buffer that holds messages for consumers; classic, quorum and stream queue types differ in durability and replication."
+      },
+      {
+        "term": "Binding and routing key",
+        "explanation": "The rule linking an exchange to a queue, matched against the message's routing key."
+      },
+      {
+        "term": "Acknowledgement",
+        "explanation": "Consumers confirm processing so the broker can discard or redeliver the message."
+      },
+      {
+        "term": "Virtual host",
+        "explanation": "A namespace that separates exchanges, queues and permissions within one broker."
+      }
+    ],
+    "architecture": "A RabbitMQ node is an Erlang/OTP application; nodes can be joined into a cluster that shares metadata, while queue contents are replicated according to the queue type. Protocol support is provided by plug-ins on the same broker (AMQP 0-9-1 in core; MQTT, STOMP and others as plug-ins). A management plug-in provides an HTTP API and web UI.",
+    "how_it_works": "A client opens a connection and channel, declares exchanges and queues, and publishes a message with a routing key. The exchange evaluates its bindings and places copies into matching queues. A consumer subscribed to a queue receives messages up to a prefetch limit and sends acks; unacked messages from a dead consumer are requeued. Quorum queues replicate through a Raft-based protocol across nodes for durability; classic queues live on a single node unless mirrored by older mechanisms.",
+    "applications": [
+      "Work queues distributing jobs across workers",
+      "Request-reply and RPC patterns between services",
+      "Routing events by topic to many subscribers",
+      "Bridging protocols such as MQTT devices to back-end consumers"
+    ],
+    "advantages": [
+      "Rich routing model with exchanges and bindings",
+      "Per-message acknowledgements and flexible delivery patterns",
+      "Multiple protocols on one broker via plug-ins",
+      "Mature management UI and HTTP API"
+    ],
+    "limitations": [
+      "Not designed as a long-term replayable log; streams exist but are a separate feature",
+      "Throughput per queue is bounded compared with partitioned logs",
+      "Network partitions and cluster tuning need care",
+      "Dual MPL/Apache licensing of different files requires reading the repository's licence notes"
+    ],
+    "ecosystem": "Client libraries exist for most languages (pika for Python, the Java client, amqplib for Node.js, among others). Common companions are Prometheus for metrics and Kubernetes operators for deployment (community convention). Release series and support windows are listed on the project's release-information page.",
+    "alternatives": [
+      "kafka",
+      "nats",
+      "pulsar"
+    ],
+    "example_code": {
+      "language": "python",
+      "caption": "Publish a durable message with pika.",
+      "code": "import pika\n\nconn = pika.BlockingConnection(pika.ConnectionParameters('localhost'))\nch = conn.channel()\nch.queue_declare(queue='jobs', durable=True)\nch.basic_publish(exchange='', routing_key='jobs', body=b'resize image 42',\n                 properties=pika.BasicProperties(delivery_mode=2))\nconn.close()"
+    },
+    "configuration_example": {
+      "file": "rabbitmq.conf",
+      "language": "ini",
+      "caption": "Minimal listener and default-user settings (illustrative).",
+      "code": "listeners.tcp.default = 5672\nmanagement.tcp.port = 15672\ndefault_user = app\ndefault_pass = change-me"
+    },
+    "learning_resources": [
+      {
+        "title": "RabbitMQ documentation",
+        "url": "https://www.rabbitmq.com/docs"
+      },
+      {
+        "title": "RabbitMQ release information",
+        "url": "https://www.rabbitmq.com/release-information"
+      }
+    ],
+    "meta": {
+      "first_release": "2007",
+      "maintenance_status": "active",
+      "license": "MPL-2.0 (server and tier 1 plugins), some files Apache-2.0",
+      "primary_language": "Erlang",
+      "official_url": "https://www.rabbitmq.com/",
+      "documentation_url": "https://www.rabbitmq.com/docs",
+      "repository_url": "https://github.com/rabbitmq/rabbitmq-server",
+      "deployment_models": [
+        "self-hosted",
+        "containers",
+        "managed service"
+      ]
+    },
+    "sources": [
+      {
+        "title": "RabbitMQ LICENSE notice",
+        "url": "https://raw.githubusercontent.com/rabbitmq/rabbitmq-server/main/LICENSE",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "RabbitMQ release information",
+        "url": "https://www.rabbitmq.com/release-information",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Wikipedia: RabbitMQ",
+        "url": "https://en.wikipedia.org/wiki/RabbitMQ",
+        "kind": "wikipedia",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "RabbitMQ documentation",
+        "url": "https://www.rabbitmq.com/docs",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "Exact current patch version not verified; the release-information page lists a 4.4 series as newest.",
+      "first_release 2007 is from the Wikipedia article's reference to a February 2007 press release.",
+      "Behavior details of classic-queue mirroring versus quorum queues were not checked in this session."
+    ],
+    "as_of": "2026-12-02",
+    "versions": []
+  },
+  {
+    "slug": "nats",
+    "name": "NATS",
+    "category": "distributed",
+    "subcategory": "messaging system",
+    "summary": "NATS is a lightweight messaging system with subject-based publish/subscribe and request-reply, plus the JetStream layer for persistence, written in Go and part of the CNCF.",
+    "description": "NATS is a messaging system in which clients publish messages to subjects and other clients subscribe to subjects, with wildcards for matching hierarchies such as orders.*.created. The core server is small, written in Go, and by default delivers messages at most once with no persistence, which keeps latency low. For durability it adds JetStream, a built-in persistence layer with streams and consumers that supports replay and at-least-once delivery, along with key-value and object stores built on streams. Servers can be joined into clusters, and clusters can be linked into superclusters or leaf-node topologies to span regions. The nats-server README describes NATS as a communications system for digital systems, services and devices, and states that it is part of the Cloud Native Computing Foundation. Client libraries exist for over 40 languages according to the same README.",
+    "origin_history": "Wikipedia gives 2011 as the first release (via the Ruby client's early tag) and lists the CNCF as developer; the nats-server README confirms CNCF membership. The server repository is licensed under Apache 2.0. Details of the original author and company history were not verified in this session.",
+    "core_concepts": [
+      {
+        "term": "Subject",
+        "explanation": "A dot-separated name that messages are published to; subscriptions can use * and > wildcards."
+      },
+      {
+        "term": "Request-reply",
+        "explanation": "A built-in pattern where a requester publishes with a reply subject and a responder answers it."
+      },
+      {
+        "term": "Queue group",
+        "explanation": "Subscribers sharing a queue-group name split messages between them, giving load balancing."
+      },
+      {
+        "term": "JetStream",
+        "explanation": "The persistence engine: streams store messages, consumers track delivery and acknowledgement."
+      },
+      {
+        "term": "Leaf node and cluster",
+        "explanation": "Ways to connect servers: clusters for HA, leaf nodes and superclusters for topology across sites."
+      }
+    ],
+    "architecture": "A nats-server process accepts client connections over TCP (and optionally WebSocket or MQTT), maintains a subject-interest graph, and forwards messages to interested subscribers. Servers form full-mesh clusters; leaf nodes extend a cluster to remote sites. JetStream runs inside the same server and replicates streams between servers using a Raft-based protocol per stream.",
+    "how_it_works": "A publisher sends a message to a subject; the server looks up matching subscriptions and sends the message to each, choosing one member per queue group. Core NATS does not store messages, so a subscriber that is offline misses them. With JetStream, a stream captures messages from configured subjects to storage, and consumers pull or are pushed messages and acknowledge them; unacknowledged messages are redelivered according to consumer settings.",
+    "applications": [
+      "Low-latency service-to-service messaging and request-reply",
+      "Control-plane signalling and presence",
+      "Edge and IoT messaging with leaf nodes",
+      "Persistent event streams and work queues using JetStream"
+    ],
+    "advantages": [
+      "Small, simple server with low latency in core mode",
+      "Subject wildcards and request-reply are built in",
+      "One system covers ephemeral messaging and persistent streams",
+      "Many client languages"
+    ],
+    "limitations": [
+      "Core NATS has at-most-once delivery and no storage",
+      "JetStream is newer and less widely deployed than Kafka's log, so ecosystem tooling is thinner",
+      "No built-in global ordering across subjects",
+      "Operating multi-region topologies needs planning of clusters, leaf nodes and accounts"
+    ],
+    "ecosystem": "Client libraries in many languages, the nats CLI, and Synadia as a commercial steward (a community and vendor convention, not a project requirement). Frequently combined with Kubernetes deployments and observability exporters.",
+    "alternatives": [
+      "kafka",
+      "rabbitmq",
+      "pulsar",
+      "mqtt"
+    ],
+    "example_code": {
+      "language": "go",
+      "caption": "Subscribe and publish with the Go client.",
+      "code": "nc, _ := nats.Connect(nats.DefaultURL)\ndefer nc.Drain()\n\nnc.Subscribe(\"orders.*\", func(m *nats.Msg) {\n    fmt.Printf(\"%s: %s\\n\", m.Subject, m.Data)\n})\nnc.Publish(\"orders.created\", []byte(\"order-1\"))\ntime.Sleep(100 * time.Millisecond)"
+    },
+    "configuration_example": {
+      "file": "nats-server.conf",
+      "language": "conf",
+      "caption": "Enable JetStream and a client port (illustrative).",
+      "code": "port: 4222\nhttp: 8222\njetstream {\n  store_dir: /var/lib/nats\n}"
+    },
+    "learning_resources": [
+      {
+        "title": "NATS documentation",
+        "url": "https://docs.nats.io/"
+      },
+      {
+        "title": "NATS website",
+        "url": "https://nats.io"
+      }
+    ],
+    "meta": {
+      "first_release": "2011",
+      "maintenance_status": "active",
+      "license": "Apache-2.0",
+      "primary_language": "Go",
+      "official_url": "https://nats.io",
+      "documentation_url": "https://docs.nats.io/",
+      "repository_url": "https://github.com/nats-io/nats-server",
+      "deployment_models": [
+        "self-hosted",
+        "containers",
+        "managed service"
+      ]
+    },
+    "sources": [
+      {
+        "title": "nats-server README",
+        "url": "https://raw.githubusercontent.com/nats-io/nats-server/main/README.md",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "nats-server LICENSE",
+        "url": "https://raw.githubusercontent.com/nats-io/nats-server/main/LICENSE",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Wikipedia: NATS Messaging",
+        "url": "https://en.wikipedia.org/wiki/NATS_Messaging",
+        "kind": "wikipedia",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "NATS documentation",
+        "url": "https://docs.nats.io/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "Current version not verified.",
+      "first_release 2011 is Wikipedia's date based on an early client release tag, not necessarily the server's first release.",
+      "JetStream replication protocol details (Raft per stream) come from general knowledge of the docs and were not re-read this session."
+    ],
+    "as_of": "2026-12-02",
+    "versions": []
+  },
+  {
+    "slug": "pulsar",
+    "name": "Apache Pulsar",
+    "category": "distributed",
+    "subcategory": "distributed messaging and streaming platform",
+    "summary": "Apache Pulsar is a multi-tenant server-to-server messaging platform, originally developed at Yahoo, that separates stateless brokers from a bookie storage layer.",
+    "description": "Apache Pulsar is a messaging and streaming system whose documentation describes it as a multi-tenant, high-performance solution for server-to-server messaging, originally developed by Yahoo and now under the stewardship of the Apache Software Foundation. It supports both queue-like and log-like consumption through several subscription types on the same topic. Its design separates compute from storage: stateless brokers serve clients, while durable message data is kept by a separate storage tier (Apache BookKeeper bookies, per the architecture documentation). Topics live inside a tenant and namespace hierarchy, with policies such as retention and quotas set per namespace, and geo-replication between clusters is built in. Pulsar also provides Pulsar Functions for lightweight stream processing and Pulsar IO connectors.",
+    "origin_history": "The Pulsar overview documentation states it was originally developed by Yahoo and is under the stewardship of the Apache Software Foundation. The repository is Apache-2.0. The year of the first public or open-source release was not verified in this session; 2016 is commonly cited but is not confirmed here.",
+    "core_concepts": [
+      {
+        "term": "Tenant and namespace",
+        "explanation": "Topics are organized as tenant/namespace/topic, and policies are applied at the namespace level."
+      },
+      {
+        "term": "Subscription types",
+        "explanation": "Exclusive, shared, failover and key-shared subscriptions let one topic serve stream-style or queue-style consumers."
+      },
+      {
+        "term": "Broker and bookie separation",
+        "explanation": "Brokers are stateless request handlers; bookies store the ledgers that hold message data."
+      },
+      {
+        "term": "Geo-replication",
+        "explanation": "Messages can be replicated between clusters in different regions by configuration."
+      },
+      {
+        "term": "Pulsar Functions",
+        "explanation": "Lightweight compute that consumes from topics and publishes results."
+      }
+    ],
+    "architecture": "A Pulsar cluster has brokers, a storage layer of BookKeeper bookies, and a metadata store (ZooKeeper has been the traditional metadata store; alternatives exist per the docs). Clients connect to any broker through a service URL; the broker that owns a topic is found by lookup. Topic ownership can move between brokers without copying data because the data lives in the storage tier.",
+    "how_it_works": "A producer sends a message to the owning broker, which writes it to a BookKeeper ledger replicated across bookies and acknowledges when the write quorum is satisfied. Consumers attach with a subscription; the broker tracks the subscription's cursor and delivers messages, redelivering unacknowledged ones. Older data can be offloaded to tiered storage. The compute-storage split is documented design intent; operating details differ by version.",
+    "applications": [
+      "Multi-tenant messaging with per-namespace policies",
+      "Event streaming where queue and stream consumption mix on one topic",
+      "Geo-replicated messaging between data centers",
+      "Lightweight stream processing with Functions"
+    ],
+    "advantages": [
+      "Compute-storage separation allows scaling brokers and storage independently",
+      "Multiple subscription types on one topic",
+      "Built-in multi-tenancy and geo-replication",
+      "Apache-2.0 governance by the ASF"
+    ],
+    "limitations": [
+      "More components to run (brokers, bookies, metadata store) than a single-binary broker",
+      "Smaller ecosystem and community than Kafka",
+      "Operational tuning of BookKeeper requires expertise",
+      "Feature set varies by client language"
+    ],
+    "ecosystem": "Official clients for Java, Python, Go, C++, Node.js and others (language list not verified here); a Kafka-compatibility layer exists as a community project (not verified). Kubernetes Helm charts are a common deployment route.",
+    "alternatives": [
+      "kafka",
+      "rabbitmq",
+      "nats",
+      "redpanda"
+    ],
+    "example_code": {
+      "language": "python",
+      "caption": "Produce and consume with the pulsar-client Python package.",
+      "code": "import pulsar\n\nclient = pulsar.Client('pulsar://localhost:6650')\nproducer = client.create_producer('persistent://public/default/orders')\nproducer.send(b'order-1')\n\nconsumer = client.subscribe('persistent://public/default/orders', 'orders-sub')\nmsg = consumer.receive()\nprint(msg.data())\nconsumer.acknowledge(msg)\nclient.close()"
+    },
+    "configuration_example": null,
+    "learning_resources": [
+      {
+        "title": "Pulsar documentation",
+        "url": "https://pulsar.apache.org/docs/next/"
+      },
+      {
+        "title": "Pulsar overview",
+        "url": "https://pulsar.apache.org/docs/next/concepts-overview/"
+      }
+    ],
+    "meta": {
+      "first_release": "2016",
+      "maintenance_status": "active",
+      "license": "Apache-2.0",
+      "primary_language": "Java",
+      "official_url": "https://pulsar.apache.org",
+      "documentation_url": "https://pulsar.apache.org/docs/next/",
+      "repository_url": "https://github.com/apache/pulsar",
+      "deployment_models": [
+        "self-hosted",
+        "containers",
+        "managed service"
+      ]
+    },
+    "sources": [
+      {
+        "title": "Pulsar concepts overview",
+        "url": "https://pulsar.apache.org/docs/next/concepts-overview/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Pulsar LICENSE",
+        "url": "https://raw.githubusercontent.com/apache/pulsar/master/LICENSE",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "pulsar-client on PyPI",
+        "url": "https://pypi.org/pypi/pulsar-client/json",
+        "kind": "other",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "first_release 2016 is not verified against a fetched source.",
+      "Current server version not verified; the repository pom.xml showed 3.11.0-SNAPSHOT at fetch time, and pulsar-client 3.13.0 is on PyPI (client versioning differs).",
+      "BookKeeper dependency and metadata-store options are from general documentation knowledge and were not re-read in this session."
+    ],
+    "versions": [
+      {
+        "version": "3.13.0",
+        "released": "2026-07-02",
+        "note": "pulsar-client Python package on PyPI, not the broker release"
+      }
+    ],
+    "as_of": "2026-12-02"
+  },
+  {
+    "slug": "etcd",
+    "name": "etcd",
+    "category": "distributed",
+    "subcategory": "distributed key-value store",
+    "summary": "etcd is a distributed, strongly consistent key-value store written in Go that uses the Raft consensus algorithm, best known as Kubernetes' cluster data store.",
+    "description": "etcd is a distributed reliable key-value store for the most critical data of a distributed system, in the words of its README, with a gRPC API, automatic TLS support and Raft-based replication. It stores small pieces of configuration, coordination and metadata, and offers watches (streams of changes to a key or prefix), leases that expire keys, transactions and a multi-version keyspace. Because every write goes through the Raft leader and is committed by a quorum, it provides linearizable consistency at the cost of write throughput and capacity limits, so it is meant for control-plane data, not bulk storage. The project README notes it is frequently teamed with applications such as Kubernetes. It is written in Go and is a CNCF project (membership not re-verified here).",
+    "origin_history": "Wikipedia gives January 28, 2015 as the release date in its infobox, and the project originated at CoreOS (not verified here). The repository is licensed under the Apache License 2.0. Kubernetes' use of etcd as its backing store is well documented in Kubernetes documentation; it is named in the etcd README as a typical companion.",
+    "core_concepts": [
+      {
+        "term": "Raft consensus",
+        "explanation": "A leader replicates a log to followers and commits entries once a majority acknowledges them, giving a consistent replicated state machine."
+      },
+      {
+        "term": "Revision and MVCC",
+        "explanation": "Every write increments a global revision; old revisions can be read until compacted."
+      },
+      {
+        "term": "Watch",
+        "explanation": "A stream of events for changes to a key or key range, used for reacting to configuration changes."
+      },
+      {
+        "term": "Lease",
+        "explanation": "A time-to-live grant attached to keys; keys vanish when the lease expires, which supports leader election and liveness."
+      },
+      {
+        "term": "Transaction",
+        "explanation": "A compare-and-swap style conditional update across multiple keys."
+      }
+    ],
+    "architecture": "Each etcd member runs the Raft module, a write-ahead log and snapshots, and a backend store (bbolt) holding the keyspace, exposing a gRPC API. A cluster usually has an odd number of members (3 or 5) so a majority can survive failures. Clients may connect to any member; writes are forwarded to the leader. etcdctl is the reference command-line client.",
+    "how_it_works": "A write request reaches the leader, which appends it to its log, replicates it to followers and applies it once a quorum has persisted it; the result then becomes visible to reads and watchers. Linearizable reads require confirming leadership through Raft, while serializable reads can be served from a member's local state with weaker guarantees. Periodic compaction and defragmentation control storage growth.",
+    "applications": [
+      "Backing store for Kubernetes cluster state",
+      "Distributed locks and leader election",
+      "Service configuration and feature flags",
+      "Small-scale service registration"
+    ],
+    "advantages": [
+      "Strong consistency with well-understood Raft semantics",
+      "Watch and lease primitives for coordination",
+      "Simple gRPC API and etcdctl tool",
+      "Small footprint relative to full databases"
+    ],
+    "limitations": [
+      "Not for large datasets; storage size is deliberately limited",
+      "All writes funnel through one leader, bounding write throughput",
+      "Requires a healthy quorum and fast disks (fsync latency matters)",
+      "Cross-region clusters suffer from latency"
+    ],
+    "ecosystem": "Used by Kubernetes as its data store and by many other infrastructure tools. Client libraries exist for Go (official) and other languages. etcdctl, etcdutl and Prometheus metrics are the common operational toolkit; operators for Kubernetes are community projects.",
+    "alternatives": [
+      "zookeeper",
+      "consul"
+    ],
+    "example_code": {
+      "language": "bash",
+      "caption": "Basic key operations with etcdctl, including a lease.",
+      "code": "etcdctl put /config/feature-x on\netcdctl get /config/ --prefix\netcdctl lease grant 30\netcdctl put --lease=<lease-id> /locks/job1 worker-a\netcdctl watch /config/ --prefix"
+    },
+    "configuration_example": {
+      "file": "etcd flags",
+      "language": "bash",
+      "caption": "Starting one member of a three-member cluster (illustrative addresses).",
+      "code": "etcd --name n1 --data-dir /var/lib/etcd \\\n  --listen-peer-urls http://10.0.0.1:2380 \\\n  --listen-client-urls http://10.0.0.1:2379 \\\n  --advertise-client-urls http://10.0.0.1:2379 \\\n  --initial-advertise-peer-urls http://10.0.0.1:2380 \\\n  --initial-cluster n1=http://10.0.0.1:2380,n2=http://10.0.0.2:2380,n3=http://10.0.0.3:2380"
+    },
+    "learning_resources": [
+      {
+        "title": "etcd documentation",
+        "url": "https://etcd.io/docs/"
+      },
+      {
+        "title": "etcd website",
+        "url": "https://etcd.io"
+      }
+    ],
+    "meta": {
+      "first_release": "2015-01-28",
+      "maintenance_status": "active",
+      "license": "Apache-2.0",
+      "primary_language": "Go",
+      "official_url": "https://etcd.io",
+      "documentation_url": "https://etcd.io/docs/",
+      "repository_url": "https://github.com/etcd-io/etcd",
+      "deployment_models": [
+        "self-hosted",
+        "containers"
+      ]
+    },
+    "sources": [
+      {
+        "title": "etcd README",
+        "url": "https://raw.githubusercontent.com/etcd-io/etcd/main/README.md",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "etcd LICENSE",
+        "url": "https://raw.githubusercontent.com/etcd-io/etcd/main/LICENSE",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Wikipedia: Etcd",
+        "url": "https://en.wikipedia.org/wiki/Etcd",
+        "kind": "wikipedia",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "Current version not verified.",
+      "The 2015-01-28 date is Wikipedia's infobox 'released' date; earlier development releases may exist.",
+      "CoreOS origin, CNCF hosting and bbolt backend are from general knowledge and were not checked in fetched pages.",
+      "'Maintenance active' is inferred from the README and branch state; commit history was not queried."
+    ],
+    "as_of": "2026-12-02",
+    "versions": []
+  },
+  {
+    "slug": "consul",
+    "name": "Consul",
+    "category": "distributed",
+    "subcategory": "service discovery and service mesh",
+    "summary": "Consul is a service discovery, configuration and service-mesh tool from HashiCorp, now owned by IBM, whose recent versions are under the Business Source License 1.1.",
+    "description": "Consul provides a service catalog with health checking, a key-value store, DNS and HTTP interfaces for discovering services, and a service mesh that uses sidecar proxies for mutual TLS between services. Its README describes it as a distributed, highly available and datacenter-aware solution to connect and configure applications across dynamic infrastructure. Server agents form a Raft-replicated cluster, while client agents run on each node and report local service health; a gossip protocol spreads membership information. The licensing history is important: the repository's LICENSE file is the Business Source License 1.1 with IBM as licensor, covering Consul version 1.17.0 or later, with a change date four years after each version is published and a change license of MPL 2.0. The additional use grant permits production use except offering the software in a way that competes with the licensor's paid versions. This is source-available, not open source.",
+    "origin_history": "HashiCorp announced Consul in April 2014 (Wikipedia infobox date April 17, 2014). Earlier versions were under the Mozilla Public License 2.0; Wikipedia lists both MPL 2.0 and BUSL 1.1. The LICENSE file in the main branch names International Business Machines Corporation (IBM) as licensor with a 2024 copyright, reflecting HashiCorp's acquisition by IBM (the acquisition itself was not re-verified in a fetched page).",
+    "core_concepts": [
+      {
+        "term": "Service catalog",
+        "explanation": "A registry of services and their instances, queried through DNS or HTTP."
+      },
+      {
+        "term": "Health checks",
+        "explanation": "Agents run checks on services and nodes; unhealthy instances are removed from query results."
+      },
+      {
+        "term": "Agents (server and client)",
+        "explanation": "Servers hold replicated state through Raft; clients forward requests and run local checks."
+      },
+      {
+        "term": "Service mesh",
+        "explanation": "Sidecar proxies enforce mutual TLS and intentions (allow/deny rules) between services."
+      },
+      {
+        "term": "Key-value store",
+        "explanation": "A hierarchical store for configuration and coordination data."
+      }
+    ],
+    "architecture": "Consul runs as agents. A small set of server agents (typically three or five) participates in Raft consensus to hold the catalog and key-value data. Client agents run on every node, perform health checks and answer local queries, using a gossip protocol for membership and failure detection. Datacenters are federated for multi-datacenter operation, and the mesh data plane uses Envoy sidecar proxies by default per HashiCorp documentation (not re-read here).",
+    "how_it_works": "A service registers with its local agent, which advertises it to the servers. Consumers resolve service names through the DNS interface or the HTTP API, receiving only healthy instances. In mesh mode, sidecar proxies fetch certificates and authorization rules from Consul and establish mTLS connections to peer proxies. Changes in the catalog can be watched through blocking queries.",
+    "applications": [
+      "Service discovery in VM and container environments",
+      "Service-to-service mTLS through the mesh",
+      "Dynamic configuration through the key-value store",
+      "Multi-datacenter service connectivity"
+    ],
+    "advantages": [
+      "Integrated discovery, health checks, KV and mesh",
+      "DNS interface that works with unmodified clients",
+      "Multi-datacenter awareness"
+    ],
+    "limitations": [
+      "Recent versions are source-available (BUSL 1.1), not open source; competitive hosted offerings are restricted",
+      "Operating servers and gossip requires care at scale",
+      "Mesh adds sidecar overhead and complexity",
+      "Overlaps with Kubernetes-native discovery, so the value depends on environment"
+    ],
+    "ecosystem": "Often combined with Nomad and Vault from the same vendor (a vendor convention), with Envoy as the mesh proxy, and with Terraform for provisioning. Because of the licence change, community forks of older MPL versions may exist; none are verified here.",
+    "alternatives": [
+      "etcd",
+      "zookeeper",
+      "nomad"
+    ],
+    "example_code": {
+      "language": "bash",
+      "caption": "Store configuration in Consul's KV and look up a service through DNS.",
+      "code": "consul kv put config/db/host 10.0.0.5\nconsul kv get config/db/host\n# after registering a service named web:\ndig @127.0.0.1 -p 8600 web.service.consul SRV"
+    },
+    "configuration_example": {
+      "file": "web.hcl",
+      "language": "hcl",
+      "caption": "A service definition with an HTTP health check.",
+      "code": "service {\n  name = \"web\"\n  port = 8080\n  check {\n    http     = \"http://localhost:8080/health\"\n    interval = \"10s\"\n  }\n}"
+    },
+    "learning_resources": [
+      {
+        "title": "Consul documentation",
+        "url": "https://developer.hashicorp.com/consul/docs"
+      },
+      {
+        "title": "Consul website",
+        "url": "https://www.consul.io"
+      }
+    ],
+    "meta": {
+      "first_release": "2014-04-17",
+      "maintenance_status": "active",
+      "license": "BUSL-1.1 (Business Source License 1.1, licensor IBM) for versions 1.17.0 and later; change license MPL-2.0; earlier versions MPL-2.0",
+      "primary_language": "Go",
+      "official_url": "https://developer.hashicorp.com/consul",
+      "documentation_url": "https://developer.hashicorp.com/consul/docs",
+      "repository_url": "https://github.com/hashicorp/consul",
+      "deployment_models": [
+        "self-hosted",
+        "containers",
+        "managed service"
+      ]
+    },
+    "sources": [
+      {
+        "title": "Consul LICENSE (BUSL 1.1)",
+        "url": "https://raw.githubusercontent.com/hashicorp/consul/main/LICENSE",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Consul README",
+        "url": "https://raw.githubusercontent.com/hashicorp/consul/main/README.md",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Wikipedia: Consul (software)",
+        "url": "https://en.wikipedia.org/wiki/Consul_(software)",
+        "kind": "wikipedia",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "Current version not verified.",
+      "The IBM acquisition of HashiCorp is inferred from the LICENSE licensor line, not from a fetched announcement.",
+      "Default Envoy data plane and gossip implementation details are from general knowledge.",
+      "Maintenance is inferred from the repository's current LICENSE and README; release dates were not checked."
+    ],
+    "as_of": "2026-12-02",
+    "versions": []
+  },
+  {
+    "slug": "zookeeper",
+    "name": "Apache ZooKeeper",
+    "category": "distributed",
+    "subcategory": "coordination service",
+    "summary": "Apache ZooKeeper is a centralized coordination service that offers a hierarchical namespace of znodes with watches, used for configuration, naming, locks and leader election.",
+    "description": "ZooKeeper is an open-source server for highly reliable distributed coordination. It exposes a small file-system-like tree of nodes, called znodes, each holding a little data. Clients can create ephemeral znodes that disappear when their session ends, sequential znodes with monotonically increasing suffixes, and set watches that notify them of changes. From these primitives, applications build locks, barriers, leader election, group membership and configuration distribution. The service itself is replicated across an ensemble of servers using an atomic broadcast protocol (ZAB), and reads are served locally by each server, which makes them fast while writes go through the leader. ZooKeeper is deliberately small and not meant for bulk data.",
+    "origin_history": "Wikipedia notes ZooKeeper was a sub-project of Hadoop but is now an Apache top-level project, and that it was modelled after Google's Chubby lock service. The repository ships an Apache 2.0 license (LICENSE.txt). The first release year was not verified in a fetched source; the project site lists documentation back to 3.1.2 and the newest listed is 3.10.0.",
+    "core_concepts": [
+      {
+        "term": "Znode",
+        "explanation": "A node in the hierarchical namespace, holding small data and optionally children."
+      },
+      {
+        "term": "Ephemeral node",
+        "explanation": "A znode tied to a client session; it is deleted when the session ends, signalling client failure."
+      },
+      {
+        "term": "Watch",
+        "explanation": "A one-time trigger that notifies a client when a znode changes."
+      },
+      {
+        "term": "Ensemble and quorum",
+        "explanation": "A set of servers; the service is available while a majority is up."
+      },
+      {
+        "term": "ZAB",
+        "explanation": "ZooKeeper Atomic Broadcast, the replication protocol that orders updates."
+      }
+    ],
+    "architecture": "An ensemble of (usually three or five) servers holds an in-memory copy of the data tree backed by a transaction log and snapshots on disk. One server is elected leader and sequences all writes; followers serve reads and vote on proposals. Clients connect to one server over TCP and keep a session with a timeout, reconnecting elsewhere if that server fails.",
+    "how_it_works": "Write requests are forwarded to the leader, which assigns a transaction id (zxid), proposes it to followers, and commits once a majority has logged it. All servers apply committed transactions in the same order. A read is answered from the connected server's memory, so it may lag the leader unless the client issues a sync. Sessions are kept alive by heartbeats; when they expire, ephemeral znodes are removed and watchers are notified.",
+    "applications": [
+      "Leader election and distributed locks",
+      "Configuration distribution and naming",
+      "Cluster membership for systems that rely on it as an external coordinator (for example, older Kafka deployments)"
+    ],
+    "advantages": [
+      "Simple, well-studied coordination primitives",
+      "Fast reads from local memory",
+      "Long production history in the Hadoop-era ecosystem",
+      "Apache-2.0 licensed with ASF governance"
+    ],
+    "limitations": [
+      "Not suitable for large data; whole tree resides in memory",
+      "Write throughput limited by the single leader",
+      "Clients must correctly handle sessions, retries and watch semantics, which is a common source of bugs",
+      "Newer systems often prefer integrated consensus (such as Raft-based controllers) over an external ZooKeeper"
+    ],
+    "ecosystem": "Client libraries include the Java client in the project, plus higher-level libraries such as Apache Curator (Java) and kazoo (Python, on PyPI at 2.11.0). zkCli.sh is the bundled shell. Historically used by Kafka and Hadoop components; use in new systems has declined.",
+    "alternatives": [
+      "etcd",
+      "consul"
+    ],
+    "example_code": {
+      "language": "bash",
+      "caption": "Znode operations in the zkCli.sh shell.",
+      "code": "create /app \"\"\ncreate /app/config \"timeout=30\"\nget /app/config\ncreate -e -s /app/worker- host-a\nls /app\nget -w /app/config"
+    },
+    "configuration_example": {
+      "file": "conf/zoo.cfg",
+      "language": "properties",
+      "caption": "Three-server ensemble configuration (illustrative hosts).",
+      "code": "tickTime=2000\ninitLimit=10\nsyncLimit=5\ndataDir=/var/lib/zookeeper\nclientPort=2181\nserver.1=zk1:2888:3888\nserver.2=zk2:2888:3888\nserver.3=zk3:2888:3888"
+    },
+    "learning_resources": [
+      {
+        "title": "ZooKeeper overview",
+        "url": "https://zookeeper.apache.org/doc/r3.9.4/zookeeperOver.html"
+      },
+      {
+        "title": "ZooKeeper project site",
+        "url": "https://zookeeper.apache.org/"
+      }
+    ],
+    "meta": {
+      "first_release": "2008",
+      "maintenance_status": "active",
+      "license": "Apache-2.0",
+      "primary_language": "Java",
+      "official_url": "https://zookeeper.apache.org/",
+      "documentation_url": "https://zookeeper.apache.org/doc/r3.9.4/zookeeperOver.html",
+      "repository_url": "https://github.com/apache/zookeeper",
+      "deployment_models": [
+        "self-hosted",
+        "containers"
+      ]
+    },
+    "sources": [
+      {
+        "title": "ZooKeeper LICENSE.txt",
+        "url": "https://raw.githubusercontent.com/apache/zookeeper/master/LICENSE.txt",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "ZooKeeper project site",
+        "url": "https://zookeeper.apache.org/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "ZooKeeper overview",
+        "url": "https://zookeeper.apache.org/doc/r3.9.4/zookeeperOver.html",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Wikipedia: Apache ZooKeeper",
+        "url": "https://en.wikipedia.org/wiki/Apache_ZooKeeper",
+        "kind": "wikipedia",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "kazoo on PyPI",
+        "url": "https://pypi.org/pypi/kazoo/json",
+        "kind": "other",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "first_release 2008 is not verified against a fetched source (listed releases begin at 3.1.2).",
+      "Current release: the site lists 3.10.0 documentation; release date not verified.",
+      "The ZAB name and local-read semantics are from the overview documentation as commonly stated, not quoted in this session."
+    ],
+    "as_of": "2026-12-02",
+    "versions": []
+  },
+  {
+    "slug": "temporal",
+    "name": "Temporal",
+    "category": "distributed",
+    "subcategory": "durable execution platform",
+    "summary": "Temporal is a durable execution platform: application logic written as ordinary code (workflows) survives crashes because the server records its progress and replays it.",
+    "description": "Temporal runs units of application logic called Workflows and the side-effecting Activities they call. The Temporal Service persists an event history for each workflow execution, and worker processes that you run execute the code. If a worker crashes or a deploy happens mid-execution, another worker replays the recorded history to rebuild the workflow's state and continues from where it stopped. Retries, timeouts, timers that last days, signals from outside and queries are part of the model, so long-running business processes can be written as straight-line code in a general-purpose language through SDKs (Go, Java, Python, TypeScript, .NET and others, per the project's documentation). The server is written in Go and is licensed under the MIT license according to its LICENSE file.",
+    "origin_history": "The README states that Temporal originated as a fork of Uber's Cadence and is developed by Temporal Technologies, a startup by the creators of Cadence. The LICENSE file is the MIT license with copyright to Temporal Technologies Inc. (2025) and Uber Technologies (2020). The first release year of the fork was not verified; 2019 is used with that caveat.",
+    "core_concepts": [
+      {
+        "term": "Workflow",
+        "explanation": "Deterministic code whose progress is recorded as an event history, so it can be replayed after a failure."
+      },
+      {
+        "term": "Activity",
+        "explanation": "A function that performs side effects (calls APIs, writes data); retried according to a policy."
+      },
+      {
+        "term": "Worker",
+        "explanation": "A process you run that polls a task queue and executes workflow and activity code."
+      },
+      {
+        "term": "Task queue",
+        "explanation": "A named queue through which the service hands work to workers."
+      },
+      {
+        "term": "Signal and query",
+        "explanation": "Ways to send data into or read state from a running workflow."
+      }
+    ],
+    "architecture": "The Temporal Service consists of frontend, history, matching and worker services that persist data to a database (such as Cassandra, MySQL or PostgreSQL, per documentation) and optionally Elasticsearch-like visibility storage. Application workers are separate processes using an SDK; they connect to the frontend over gRPC. Namespaces isolate tenants and applications.",
+    "how_it_works": "When a workflow starts, the history service records a start event and schedules a workflow task on a task queue. A worker picks it up, runs the workflow code until it blocks on an activity, timer or signal, and returns commands to the service. The service appends events and schedules activity tasks. After a failure, a worker replays the event history through the same code, which must therefore be deterministic, using recorded results instead of repeating side effects.",
+    "applications": [
+      "Long-running business processes such as order fulfilment",
+      "Sagas and compensation across microservices",
+      "Scheduled and recurring jobs with durable timers",
+      "Orchestrating data or ML pipelines with retries"
+    ],
+    "advantages": [
+      "Failure handling and retries come from the platform rather than hand-written state machines",
+      "Workflows are plain code in several languages",
+      "Complete event history is available for debugging",
+      "MIT-licensed server"
+    ],
+    "limitations": [
+      "Workflow code must be deterministic, which constrains how it is written and versioned",
+      "Running the service (database, services, visibility store) is a significant operation, though a hosted service exists",
+      "History size limits require patterns such as continue-as-new for very long workflows",
+      "Adds a new infrastructure dependency and learning curve"
+    ],
+    "ecosystem": "SDKs for Go, Java, Python, TypeScript and .NET (per documentation; the Python SDK is the temporalio package), the temporal CLI with a local dev server, Temporal Cloud as a hosted offering, and Web UI. A community convention is to deploy workers as ordinary services on Kubernetes.",
+    "alternatives": [
+      "kafka",
+      "rabbitmq"
+    ],
+    "example_code": {
+      "language": "python",
+      "caption": "A workflow that runs one activity (Python SDK).",
+      "code": "from datetime import timedelta\nfrom temporalio import activity, workflow\n\n@activity.defn\nasync def greet(name: str) -> str:\n    return f\"Hello, {name}\"\n\n@workflow.defn\nclass GreetWorkflow:\n    @workflow.run\n    async def run(self, name: str) -> str:\n        return await workflow.execute_activity(\n            greet, name, start_to_close_timeout=timedelta(seconds=10))"
+    },
+    "configuration_example": {
+      "file": "shell",
+      "language": "bash",
+      "caption": "Start the local development server with the Temporal CLI.",
+      "code": "temporal server start-dev"
+    },
+    "learning_resources": [
+      {
+        "title": "Temporal documentation",
+        "url": "https://docs.temporal.io/"
+      },
+      {
+        "title": "Temporal website",
+        "url": "https://temporal.io"
+      }
+    ],
+    "meta": {
+      "first_release": "2019",
+      "maintenance_status": "active",
+      "license": "MIT",
+      "primary_language": "Go",
+      "official_url": "https://temporal.io",
+      "documentation_url": "https://docs.temporal.io/",
+      "repository_url": "https://github.com/temporalio/temporal",
+      "deployment_models": [
+        "self-hosted",
+        "containers",
+        "managed service"
+      ]
+    },
+    "sources": [
+      {
+        "title": "Temporal server README",
+        "url": "https://raw.githubusercontent.com/temporalio/temporal/main/README.md",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Temporal server LICENSE",
+        "url": "https://raw.githubusercontent.com/temporalio/temporal/main/LICENSE",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Temporal documentation",
+        "url": "https://docs.temporal.io/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "first_release 2019 not verified against a fetched source.",
+      "Persistence backends, SDK language list and the temporal CLI command were not verified in this session.",
+      "Current version not verified."
+    ],
+    "as_of": "2026-12-02",
+    "versions": []
+  },
+  {
+    "slug": "protobuf",
+    "name": "Protocol Buffers",
+    "category": "distributed",
+    "subcategory": "serialization format and schema language",
+    "summary": "Protocol Buffers is Google's language-neutral mechanism for serializing structured data, defined in .proto files and compiled to code by protoc.",
+    "description": "Protocol Buffers (protobuf) is a schema-first binary serialization format. You describe messages in a .proto file, giving each field a type and a numeric tag, and the protocol compiler protoc generates classes for languages such as C++, Java, Python and Go. The encoded form is compact and can evolve: because fields are identified by number, new fields can be added and old ones retired without breaking readers that do not know them, provided the rules are followed. Protobuf is the default message format for gRPC, where services and their request and response types are declared in the same .proto file. The repository README describes it as Google's language-neutral, platform-neutral, extensible mechanism for serializing structured data. The code is under a BSD-style license.",
+    "origin_history": "Wikipedia says protobuf was used internally at Google from early 2001 and made public on 7 July 2008; PyPI's earliest protobuf upload (2.0.0beta) is dated 2008-07-10. The repository LICENSE is a three-clause BSD-style license with copyright by Google Inc. (2008).",
+    "core_concepts": [
+      {
+        "term": "Message and field number",
+        "explanation": "A message is a set of typed fields, each with a stable integer tag used on the wire."
+      },
+      {
+        "term": "protoc",
+        "explanation": "The compiler that turns .proto definitions into language-specific code."
+      },
+      {
+        "term": "Schema evolution",
+        "explanation": "Adding optional fields or reserving old tags keeps old and new software compatible."
+      },
+      {
+        "term": "Wire format",
+        "explanation": "Varints, length-delimited and fixed-width encodings keyed by field number and wire type."
+      },
+      {
+        "term": "Service definition",
+        "explanation": "The .proto language can declare RPC services, used by gRPC to generate stubs."
+      }
+    ],
+    "architecture": "Protobuf consists of the .proto language, the protoc compiler with plug-in generators for each target language, and per-language runtime libraries that encode and decode messages. The binary encoding is a sequence of (tag, wire type, value) records; there is also a canonical JSON mapping and a text format for debugging.",
+    "how_it_works": "protoc parses .proto files and emits source code containing message classes. At runtime, serialization walks the message's set fields, writes each field's tag and encoded value, and parsing reads them back, skipping unknown tags. Integers use variable-length encoding so small numbers take fewer bytes. Because the schema is not carried in the message, both sides need the same or compatible .proto definitions.",
+    "applications": [
+      "Message format for gRPC services",
+      "Compact storage or interchange of structured records",
+      "Event payloads on message brokers",
+      "Configuration and API schemas shared across languages"
+    ],
+    "advantages": [
+      "Compact and fast compared with text formats",
+      "Explicit schema with generated code in many languages",
+      "Designed for backward and forward compatibility",
+      "Strong tooling ecosystem"
+    ],
+    "limitations": [
+      "Binary payloads are not human-readable without tooling",
+      "Requires a code-generation step and schema distribution",
+      "Evolving schemas needs discipline (never reuse field numbers)",
+      "No built-in handling for very large messages; limits apply in implementations"
+    ],
+    "ecosystem": "Used by gRPC; build tools such as Buf (a community tool) provide linting and breaking-change detection. Runtime packages are published per language (for example protobuf on PyPI).",
+    "alternatives": [
+      "grpc"
+    ],
+    "example_code": {
+      "language": "protobuf",
+      "caption": "A message and a service in a .proto file, then compiling it.",
+      "code": "syntax = \"proto3\";\n\nmessage Order {\n  string id = 1;\n  int32 quantity = 2;\n  repeated string tags = 3;\n}\n\nservice Orders {\n  rpc Create(Order) returns (Order);\n}\n// protoc --python_out=. order.proto"
+    },
+    "configuration_example": {
+      "file": "shell",
+      "language": "bash",
+      "caption": "Generating Python code with protoc.",
+      "code": "protoc --python_out=gen --proto_path=. order.proto"
+    },
+    "learning_resources": [
+      {
+        "title": "Protocol Buffers documentation",
+        "url": "https://protobuf.dev/"
+      },
+      {
+        "title": "protobuf repository README",
+        "url": "https://raw.githubusercontent.com/protocolbuffers/protobuf/main/README.md"
+      }
+    ],
+    "meta": {
+      "first_release": "2008-07-07",
+      "maintenance_status": "active",
+      "license": "BSD-3-Clause (as written in the repository LICENSE)",
+      "primary_language": "C++",
+      "official_url": "https://protobuf.dev/",
+      "documentation_url": "https://protobuf.dev/",
+      "repository_url": "https://github.com/protocolbuffers/protobuf",
+      "deployment_models": [
+        "library"
+      ]
+    },
+    "sources": [
+      {
+        "title": "protobuf README",
+        "url": "https://raw.githubusercontent.com/protocolbuffers/protobuf/main/README.md",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "protobuf LICENSE",
+        "url": "https://raw.githubusercontent.com/protocolbuffers/protobuf/main/LICENSE",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Wikipedia: Protocol Buffers",
+        "url": "https://en.wikipedia.org/wiki/Protocol_Buffers",
+        "kind": "wikipedia",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "protobuf on PyPI",
+        "url": "https://pypi.org/pypi/protobuf/json",
+        "kind": "other",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "versions": [
+      {
+        "version": "7.36.2",
+        "released": "2026-09-17",
+        "note": "Python 'protobuf' runtime package on PyPI; other languages version separately"
+      }
+    ],
+    "uncertain": [
+      "Wire-format details are from general knowledge of the encoding specification, not re-read this session.",
+      "The LICENSE text was read as a 3-clause BSD style license; the SPDX id is the reader's classification."
+    ],
+    "as_of": "2026-12-02"
+  },
+  {
+    "slug": "pytorch",
+    "name": "PyTorch",
+    "category": "ai",
+    "subcategory": "deep learning framework",
+    "summary": "PyTorch is a Python deep-learning framework providing GPU-accelerated tensors and a tape-based automatic differentiation engine, governed by the PyTorch Foundation.",
+    "description": "PyTorch's README describes it as a Python package with two high-level features: tensor computation like NumPy with strong GPU acceleration, and deep neural networks built on a tape-based autograd system. Programs run eagerly: each operation executes immediately and the autograd engine records operations as they happen, so models can use ordinary Python control flow. Training code typically defines a torch.nn.Module, a loss and an optimizer, and runs forward, backward and step. For speed, torch.compile can capture models and generate fused kernels. PyTorch supports NVIDIA GPUs through CUDA and AMD GPUs through ROCm, as the README documents, plus CPU and other backends. It is one of the most widely used frameworks for ML research and increasingly for production.",
+    "origin_history": "Wikipedia lists the first release as September 2016, with Meta AI as developer and a BSD-3 licence; PyPI's earliest upload for the torch package is 1.0.0 on 2018-12-07, which is a packaging date, not the first release. The repository LICENSE is a BSD-style license with copyright lines from Facebook and several other institutions, and the PyPI metadata for the current wheel lists a composite expression including several third-party licences.",
+    "core_concepts": [
+      {
+        "term": "Tensor",
+        "explanation": "A multi-dimensional array with a dtype and a device (CPU or accelerator)."
+      },
+      {
+        "term": "Autograd",
+        "explanation": "Records operations on tensors that require gradients and computes derivatives with reverse-mode differentiation."
+      },
+      {
+        "term": "nn.Module",
+        "explanation": "A building block holding parameters and a forward method."
+      },
+      {
+        "term": "Optimizer",
+        "explanation": "An object that updates parameters from gradients (SGD, Adam and others)."
+      },
+      {
+        "term": "torch.compile",
+        "explanation": "A compiler path that captures Python model code and generates optimized kernels."
+      }
+    ],
+    "architecture": "The Python front end calls into a C++ core (ATen tensor library and the autograd engine). Operators dispatch by device and dtype to backend kernels: CUDA for NVIDIA, ROCm/HIP for AMD, and CPU implementations. Distributed training uses torch.distributed with communication backends such as NCCL on NVIDIA GPUs (as is conventional; not re-verified). Libraries such as torchvision and torchaudio are separate packages.",
+    "how_it_works": "Each tensor operation is dispatched immediately to a kernel; if inputs require grad, the engine records a node in a dynamic graph. Calling backward() walks that graph in reverse, accumulating gradients into parameters. An optimizer then updates the parameters. With torch.compile, the model is traced into a graph, optimized and lowered to generated kernels, trading startup time for runtime speed.",
+    "applications": [
+      "Research and prototyping of neural networks",
+      "Training and fine-tuning large models",
+      "Computer vision, NLP and speech models",
+      "Export to other runtimes, for example through ONNX"
+    ],
+    "advantages": [
+      "Eager, Pythonic execution that is easy to debug",
+      "Large ecosystem and pretrained model availability",
+      "Supports NVIDIA CUDA and AMD ROCm",
+      "Strong tooling for distributed training"
+    ],
+    "limitations": [
+      "Large binary downloads and dependency footprint",
+      "Eager mode can leave performance on the table without torch.compile or hand-tuned kernels",
+      "GPU memory management is the user's problem",
+      "Multiple licences in packaged wheels require review for redistribution"
+    ],
+    "ecosystem": "Hugging Face Transformers, torchvision, PyTorch Lightning and many others (community libraries). Models can be exported to ONNX. Governed by the PyTorch Foundation under the Linux Foundation (stated by third-party press cited on Wikipedia; not verified here).",
+    "alternatives": [
+      "tensorflow",
+      "jax"
+    ],
+    "example_code": {
+      "language": "python",
+      "caption": "A minimal training step.",
+      "code": "import torch\nfrom torch import nn\n\nmodel = nn.Linear(4, 1)\nopt = torch.optim.SGD(model.parameters(), lr=0.1)\nx, y = torch.randn(8, 4), torch.randn(8, 1)\n\nloss = nn.functional.mse_loss(model(x), y)\nloss.backward()\nopt.step()"
+    },
+    "configuration_example": null,
+    "learning_resources": [
+      {
+        "title": "PyTorch documentation",
+        "url": "https://pytorch.org/docs/stable/index.html"
+      },
+      {
+        "title": "PyTorch website",
+        "url": "https://pytorch.org"
+      }
+    ],
+    "meta": {
+      "first_release": "2016-09",
+      "maintenance_status": "active",
+      "license": "BSD-3-Clause-style (repository LICENSE; wheels bundle additional third-party licences)",
+      "primary_language": "Python",
+      "official_url": "https://pytorch.org",
+      "documentation_url": "https://pytorch.org/docs/stable/index.html",
+      "repository_url": "https://github.com/pytorch/pytorch",
+      "deployment_models": [
+        "library",
+        "self-hosted",
+        "containers"
+      ]
+    },
+    "sources": [
+      {
+        "title": "PyTorch README",
+        "url": "https://raw.githubusercontent.com/pytorch/pytorch/main/README.md",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "PyTorch LICENSE",
+        "url": "https://raw.githubusercontent.com/pytorch/pytorch/main/LICENSE",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "torch on PyPI",
+        "url": "https://pypi.org/pypi/torch/json",
+        "kind": "other",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Wikipedia: PyTorch",
+        "url": "https://en.wikipedia.org/wiki/PyTorch",
+        "kind": "wikipedia",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "versions": [
+      {
+        "version": "2.15.0",
+        "released": "2026-10-28",
+        "note": "Latest 'torch' release on PyPI at fetch time"
+      }
+    ],
+    "uncertain": [
+      "first_release September 2016 is Wikipedia's date (alpha release).",
+      "Foundation governance and NCCL usage are from general knowledge, not fetched pages."
+    ],
+    "as_of": "2026-12-02"
+  },
+  {
+    "slug": "tensorflow",
+    "name": "TensorFlow",
+    "category": "ai",
+    "subcategory": "machine learning platform",
+    "summary": "TensorFlow is Google's open-source machine-learning platform, with a Python API (including Keras), a graph compiler, and runtimes for servers, browsers and mobile devices.",
+    "description": "TensorFlow's README describes it as an end-to-end open source platform for machine learning. Models are built with the Keras API, run eagerly by default in TensorFlow 2, and can be traced into graphs with tf.function for optimization and deployment. The platform includes tf.data for input pipelines, SavedModel as the serialization format, TensorFlow Serving for model serving, TensorFlow Lite for mobile and embedded devices, and TensorFlow.js for the browser (as the documentation presents them). Computation is executed by a C++ runtime with kernels for CPU and accelerators, with XLA available as a compiler. TensorFlow is licensed under Apache 2.0.",
+    "origin_history": "Wikipedia gives November 9, 2015 as the first release, developed by the Google Brain team; the repository is Apache-2.0. The PyPI package's earliest upload is 0.12.0 on 2016-12-19, a packaging date, not the first release. TensorFlow 2 changed the default to eager execution and made Keras the main high-level API.",
+    "core_concepts": [
+      {
+        "term": "Tensor",
+        "explanation": "A typed multi-dimensional array flowing through operations."
+      },
+      {
+        "term": "Keras",
+        "explanation": "The high-level model-building API: layers, models, compile and fit."
+      },
+      {
+        "term": "tf.function",
+        "explanation": "Traces Python code into a graph for optimization."
+      },
+      {
+        "term": "SavedModel",
+        "explanation": "A serialized format containing a model's graph and weights for serving and conversion."
+      },
+      {
+        "term": "tf.data",
+        "explanation": "A pipeline API for loading and transforming training input."
+      }
+    ],
+    "architecture": "A Python front end sits over a C++ core runtime that executes operations as kernels on CPU or accelerators. Graphs produced by tf.function can be optimized and compiled (for example with XLA). Deployment targets are separate packages: TensorFlow Serving for servers, TensorFlow Lite for devices, TensorFlow.js for browsers.",
+    "how_it_works": "In eager mode, operations run immediately. When a function is wrapped with tf.function, TensorFlow traces it once per input signature into a graph, which the runtime optimizes and executes repeatedly. Gradients are computed with tf.GradientTape, which records operations for reverse-mode differentiation. Training with Keras wraps these steps in fit().",
+    "applications": [
+      "Training and serving image, text and tabular models",
+      "On-device inference with TensorFlow Lite",
+      "In-browser inference with TensorFlow.js",
+      "Production pipelines with TFX (a separate project)"
+    ],
+    "advantages": [
+      "End-to-end deployment story across server, mobile and web",
+      "Mature serialization (SavedModel)",
+      "Strong tooling such as TensorBoard",
+      "Apache-2.0 licence"
+    ],
+    "limitations": [
+      "Research mindshare has largely moved elsewhere, so new papers often ship PyTorch or JAX code (a community observation, not a measured claim)",
+      "API surface has changed significantly between 1.x and 2.x",
+      "Large installation size",
+      "GPU support depends on matching CUDA and cuDNN versions"
+    ],
+    "ecosystem": "Keras, TensorBoard, TensorFlow Serving, TFLite, TF.js, TFX, and many model hubs. Interchange with other runtimes is often via ONNX converters (community tools).",
+    "alternatives": [
+      "pytorch",
+      "jax"
+    ],
+    "example_code": {
+      "language": "python",
+      "caption": "A tiny Keras model.",
+      "code": "import numpy as np\nimport tensorflow as tf\n\nmodel = tf.keras.Sequential([tf.keras.Input(shape=(4,)), tf.keras.layers.Dense(1)])\nmodel.compile(optimizer='sgd', loss='mse')\nx, y = np.random.rand(32, 4), np.random.rand(32, 1)\nmodel.fit(x, y, epochs=2, verbose=0)"
+    },
+    "configuration_example": null,
+    "learning_resources": [
+      {
+        "title": "TensorFlow guide",
+        "url": "https://www.tensorflow.org/guide"
+      },
+      {
+        "title": "TensorFlow website",
+        "url": "https://www.tensorflow.org"
+      }
+    ],
+    "meta": {
+      "first_release": "2015-11-09",
+      "maintenance_status": "active",
+      "license": "Apache-2.0",
+      "primary_language": "C++",
+      "official_url": "https://www.tensorflow.org",
+      "documentation_url": "https://www.tensorflow.org/guide",
+      "repository_url": "https://github.com/tensorflow/tensorflow",
+      "deployment_models": [
+        "library",
+        "self-hosted",
+        "containers"
+      ]
+    },
+    "sources": [
+      {
+        "title": "TensorFlow README",
+        "url": "https://raw.githubusercontent.com/tensorflow/tensorflow/master/README.md",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "TensorFlow LICENSE",
+        "url": "https://raw.githubusercontent.com/tensorflow/tensorflow/master/LICENSE",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "tensorflow on PyPI",
+        "url": "https://pypi.org/pypi/tensorflow/json",
+        "kind": "other",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Wikipedia: TensorFlow",
+        "url": "https://en.wikipedia.org/wiki/TensorFlow",
+        "kind": "wikipedia",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "versions": [
+      {
+        "version": "2.22.0",
+        "released": "2026-11-30",
+        "note": "Latest 'tensorflow' release on PyPI at fetch time"
+      }
+    ],
+    "uncertain": [
+      "The list of deployment components (Serving, Lite, JS, TFX) is from general knowledge of the docs and not re-read.",
+      "Statements about research mindshare are community observations."
+    ],
+    "as_of": "2026-12-02"
+  },
+  {
+    "slug": "jax",
+    "name": "JAX",
+    "category": "ai",
+    "subcategory": "numerical computing and autodiff library",
+    "summary": "JAX is a Python library for accelerator-oriented array computation and program transformation, offering NumPy-style arrays plus grad, jit, vmap and XLA compilation.",
+    "description": "JAX's README describes it as a Python library for accelerator-oriented array computation and program transformation, designed for high-performance numerical computing and large-scale machine learning. Its central idea is composable function transformations over pure functions: grad differentiates, jit compiles through XLA for CPU, GPU and TPU, and vmap vectorizes a function across a batch dimension. Because the functions are transformed, JAX favours functional style: arrays are immutable and random numbers are generated from explicit keys. JAX itself provides arrays and transformations; neural-network layers and optimizers live in companion libraries from the community or Google, such as Flax and Optax (not verified here).",
+    "origin_history": "PyPI's earliest jax upload is version 0.0 on 2018-12-07, which is used as the first_release year; the project is developed by Google (Wikipedia lists Google as author) and the repository is Apache-2.0. The repository has moved to the jax-ml GitHub organisation.",
+    "core_concepts": [
+      {
+        "term": "grad",
+        "explanation": "Returns a function that computes the gradient of a scalar function, composable to higher orders."
+      },
+      {
+        "term": "jit",
+        "explanation": "Traces a function and compiles it with XLA for the target accelerator."
+      },
+      {
+        "term": "vmap",
+        "explanation": "Automatically vectorizes a function over a batch axis."
+      },
+      {
+        "term": "PRNG keys",
+        "explanation": "Randomness is explicit and functional: you split keys rather than use hidden global state."
+      },
+      {
+        "term": "Pytrees",
+        "explanation": "Nested containers of arrays that transformations map over."
+      }
+    ],
+    "architecture": "JAX has a NumPy-like front end (jax.numpy) built on a small set of primitives. Transformations rewrite traced programs (jaxprs) which are lowered to XLA (the OpenXLA compiler) and executed on CPU, GPU or TPU. Parallelism across devices is expressed with sharding and collective operations.",
+    "how_it_works": "When a jitted function is first called with arrays of a given shape and dtype, JAX traces it with abstract values to build a jaxpr, lowers that to XLA HLO, compiles it, and caches the executable. Later calls with the same signature reuse it. grad works by transforming the jaxpr with reverse- or forward-mode rules. Because tracing runs Python once, side effects and value-dependent control flow need JAX's structured primitives.",
+    "applications": [
+      "Research on new model architectures and training methods",
+      "Large-scale training on TPUs and GPUs",
+      "Scientific computing with automatic differentiation",
+      "Differentiable simulation"
+    ],
+    "advantages": [
+      "Composable transformations (grad of jit of vmap)",
+      "XLA compilation for multiple hardware targets",
+      "NumPy-compatible API lowers the learning curve",
+      "Functional style suits parallel code"
+    ],
+    "limitations": [
+      "Functional constraints (no in-place mutation, explicit RNG) surprise newcomers",
+      "Tracing and recompilation costs when shapes change",
+      "Fewer high-level batteries in the core library; relies on companion libraries",
+      "Debugging inside jit is harder than eager code"
+    ],
+    "ecosystem": "Companion libraries such as Flax, Optax and Orbax are common for neural networks, optimization and checkpointing (community convention). Runs on GPUs through CUDA or ROCm plugins and on TPUs.",
+    "alternatives": [
+      "pytorch",
+      "tensorflow"
+    ],
+    "example_code": {
+      "language": "python",
+      "caption": "Gradient of a function, compiled and vectorized.",
+      "code": "import jax\nimport jax.numpy as jnp\n\ndef loss(w, x):\n    return jnp.sum((x @ w) ** 2)\n\ngrad_loss = jax.jit(jax.grad(loss))\nbatched = jax.vmap(grad_loss, in_axes=(None, 0))\nprint(batched(jnp.ones(3), jnp.ones((5, 4, 3))).shape)"
+    },
+    "configuration_example": null,
+    "learning_resources": [
+      {
+        "title": "JAX documentation",
+        "url": "https://docs.jax.dev/en/latest/"
+      }
+    ],
+    "meta": {
+      "first_release": "2018",
+      "maintenance_status": "active",
+      "license": "Apache-2.0",
+      "primary_language": "Python",
+      "official_url": "https://docs.jax.dev/en/latest/",
+      "documentation_url": "https://docs.jax.dev/en/latest/",
+      "repository_url": "https://github.com/jax-ml/jax",
+      "deployment_models": [
+        "library"
+      ]
+    },
+    "sources": [
+      {
+        "title": "JAX README",
+        "url": "https://raw.githubusercontent.com/jax-ml/jax/main/README.md",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "JAX LICENSE",
+        "url": "https://raw.githubusercontent.com/jax-ml/jax/main/LICENSE",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "jax on PyPI",
+        "url": "https://pypi.org/pypi/jax/json",
+        "kind": "other",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "versions": [
+      {
+        "version": "0.12.1",
+        "released": "2026-11-18",
+        "note": "Latest 'jax' release on PyPI at fetch time"
+      }
+    ],
+    "uncertain": [
+      "first_release 2018 is the first PyPI upload date, not necessarily the first public source release.",
+      "Flax, Optax, Orbax and the CUDA/ROCm plugin arrangement are from general knowledge and were not fetched."
+    ],
+    "as_of": "2026-12-02"
+  },
+  {
+    "slug": "vllm",
+    "name": "vLLM",
+    "category": "ai",
+    "subcategory": "LLM inference and serving engine",
+    "summary": "vLLM is a library for fast, memory-efficient LLM inference and serving, known for PagedAttention and continuous batching, originally from UC Berkeley's Sky Computing Lab.",
+    "description": "vLLM is an inference engine for large language models. Its README describes it as a fast and easy-to-use library for LLM inference and serving, originally developed in the Sky Computing Lab at UC Berkeley and now maintained by a community of institutions and companies. The central problem it addresses is that the key-value cache of attention layers consumes a large and variable amount of GPU memory per request. vLLM manages that cache in fixed-size blocks, a technique called PagedAttention, and schedules requests with continuous batching so that new requests join a running batch instead of waiting for it to finish. It also lists quantization formats, optimized attention kernels, speculative decoding and an OpenAI-compatible API server. It runs on NVIDIA GPUs (CUDA) and, per the README's mention of CUDA/HIP graphs, AMD GPUs (HIP).",
+    "origin_history": "The README links the PagedAttention paper (arXiv 2309.06180) and the Berkeley origin. The first PyPI upload is 0.0.1 on 2023-06-19, which fits the June 2023 blog post linked from the README; the repository is Apache-2.0. Project governance and any foundation hosting were not verified.",
+    "core_concepts": [
+      {
+        "term": "PagedAttention",
+        "explanation": "Stores each sequence's key-value cache in non-contiguous fixed-size blocks, reducing fragmentation and enabling sharing."
+      },
+      {
+        "term": "Continuous batching",
+        "explanation": "Requests are added to and removed from the running batch at each decoding step."
+      },
+      {
+        "term": "Prefix caching",
+        "explanation": "Reuses cached key-value blocks for shared prompt prefixes."
+      },
+      {
+        "term": "Quantization",
+        "explanation": "Lower-precision weights (FP8, INT4 and others listed in the README) to cut memory and increase throughput."
+      },
+      {
+        "term": "OpenAI-compatible server",
+        "explanation": "An HTTP API mirroring OpenAI's chat and completion endpoints, so existing clients can connect."
+      }
+    ],
+    "architecture": "vLLM has a Python front end (an offline LLM class and an API server), a scheduler that manages request queues and KV-cache block allocation, and model executors that run the model on one or more GPUs with tensor or pipeline parallelism. Kernels come from several libraries, as the README lists (FlashAttention, FlashInfer, CUTLASS and others). It builds on PyTorch for model code.",
+    "how_it_works": "Incoming requests enter a queue. At each iteration the scheduler selects requests to run, allocates KV-cache blocks as sequences grow, and the executor performs a forward pass producing next tokens, which are streamed back. Finished sequences free their blocks immediately, so the batch refills continuously. If memory runs out, lower-priority sequences can be preempted and recomputed or swapped. Quantized and parallel execution modes change the executor but not this loop.",
+    "applications": [
+      "Serving open-weight LLMs behind an OpenAI-compatible API",
+      "Batch offline inference over large prompt sets",
+      "Research on serving and scheduling techniques"
+    ],
+    "advantages": [
+      "High throughput through paged KV cache and continuous batching",
+      "Wide model and quantization coverage per the README",
+      "Drop-in OpenAI-style API",
+      "Apache-2.0 licence"
+    ],
+    "limitations": [
+      "Needs GPUs (or other accelerators) and matching driver and CUDA/PyTorch versions",
+      "Rapidly changing release cadence (versions below 1.0 on PyPI at fetch time) means API and flags move",
+      "Not a training framework",
+      "Throughput gains depend on workload; no benchmark is claimed here"
+    ],
+    "ecosystem": "Commonly paired with PyTorch, Hugging Face model repositories, Ray for multi-node execution (optional) and Kubernetes. Hardware plugins beyond NVIDIA and AMD exist per the project; not enumerated here.",
+    "alternatives": [
+      "ollama",
+      "pytorch"
+    ],
+    "example_code": {
+      "language": "python",
+      "caption": "Offline generation with the LLM class (replace the model id).",
+      "code": "from vllm import LLM, SamplingParams\n\nllm = LLM(model=\"<hf-model-id>\")\nparams = SamplingParams(temperature=0.7, max_tokens=64)\nout = llm.generate([\"Explain Raft in one sentence.\"], params)\nprint(out[0].outputs[0].text)"
+    },
+    "configuration_example": {
+      "file": "shell",
+      "language": "bash",
+      "caption": "Start the OpenAI-compatible server (replace the model id).",
+      "code": "vllm serve <hf-model-id> --port 8000"
+    },
+    "learning_resources": [
+      {
+        "title": "vLLM documentation",
+        "url": "https://docs.vllm.ai/en/latest/"
+      },
+      {
+        "title": "PagedAttention paper (arXiv)",
+        "url": "https://arxiv.org/abs/2309.06180"
+      }
+    ],
+    "meta": {
+      "first_release": "2023",
+      "maintenance_status": "active",
+      "license": "Apache-2.0",
+      "primary_language": "Python",
+      "official_url": "https://docs.vllm.ai",
+      "documentation_url": "https://docs.vllm.ai/en/latest/",
+      "repository_url": "https://github.com/vllm-project/vllm",
+      "deployment_models": [
+        "library",
+        "self-hosted",
+        "containers"
+      ]
+    },
+    "sources": [
+      {
+        "title": "vLLM README",
+        "url": "https://raw.githubusercontent.com/vllm-project/vllm/main/README.md",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "vLLM LICENSE",
+        "url": "https://raw.githubusercontent.com/vllm-project/vllm/main/LICENSE",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "vllm on PyPI",
+        "url": "https://pypi.org/pypi/vllm/json",
+        "kind": "other",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "versions": [
+      {
+        "version": "0.34.0",
+        "released": "2026-11-16",
+        "note": "Latest 'vllm' release on PyPI at fetch time"
+      }
+    ],
+    "uncertain": [
+      "first_release 2023 comes from the earliest PyPI upload (2023-06-19).",
+      "The paper was not opened; only its link was read in the README.",
+      "Preemption behavior and the PyTorch dependency were not verified in source."
+    ],
+    "as_of": "2026-12-02"
+  },
+  {
+    "slug": "ollama",
+    "name": "Ollama",
+    "category": "ai",
+    "subcategory": "local LLM runner",
+    "summary": "Ollama is a tool for downloading and running large language models locally, exposing a command line and an HTTP API on port 11434.",
+    "description": "Ollama packages the work of fetching, configuring and running open-weight language models on a local machine or server. After installation, a command such as ollama run <model> downloads the model on first use and opens an interactive chat, while a background server listens on localhost:11434 and offers an HTTP API for chat and generation. A Modelfile lets users define a derived model with a base, parameters and a system prompt. The README's project list references llama.cpp, the C/C++ inference project, which is consistent with its design as a convenient layer for local inference, but the exact internal runtime stack was not verified. It is licensed under the MIT licence. The installer targets macOS, Windows and Linux per the README.",
+    "origin_history": "Wikipedia gives July 8, 2023 as the first release and lists Ollama Inc. and contributors as developers; the repository LICENSE is MIT with copyright to Ollama. The README also mentions cloud access to models, so not all use is local.",
+    "core_concepts": [
+      {
+        "term": "Model library",
+        "explanation": "Named models fetched from a registry and stored locally."
+      },
+      {
+        "term": "Modelfile",
+        "explanation": "A text recipe defining a model's base, parameters, template and system prompt."
+      },
+      {
+        "term": "Local server",
+        "explanation": "A daemon exposing an HTTP API on port 11434 for chat and generation."
+      },
+      {
+        "term": "Quantized weights",
+        "explanation": "Models are commonly distributed in quantized formats so they fit on consumer hardware."
+      }
+    ],
+    "architecture": "Ollama consists of a command-line client and a long-running server. The server manages a local model store, loads models into memory on request, runs inference on CPU or GPU, and exposes REST endpoints that the CLI and third-party applications use. The inference backend is not described here beyond the README's reference to llama.cpp.",
+    "how_it_works": "The CLI sends requests to the local server. On first use of a model, the server pulls its layers from a registry. When a request arrives, the server loads the model, applies the prompt template, generates tokens and streams them back as JSON lines. Models are kept in memory for a period and unloaded when idle to free resources.",
+    "applications": [
+      "Private local chat and coding assistants",
+      "Prototyping applications against a local LLM API",
+      "Offline experiments with open-weight models"
+    ],
+    "advantages": [
+      "Very simple install-and-run workflow",
+      "Local operation keeps data on the machine",
+      "MIT-licensed",
+      "HTTP API easy to integrate"
+    ],
+    "limitations": [
+      "Not built for high-concurrency production serving; engines like vLLM target that",
+      "Model quality and speed are limited by local hardware",
+      "Model licences vary and are separate from Ollama's MIT licence",
+      "Behaviors of the internal backend change between releases"
+    ],
+    "ecosystem": "A large set of community integrations (editors, chat UIs, frameworks) is listed in the README. Model files originate from many publishers; their own licences apply.",
+    "alternatives": [
+      "vllm"
+    ],
+    "example_code": {
+      "language": "bash",
+      "caption": "Chat from the CLI and via the HTTP API (replace the model name).",
+      "code": "ollama run <model>\ncurl http://localhost:11434/api/chat -d '{\n  \"model\": \"<model>\",\n  \"messages\": [{\"role\": \"user\", \"content\": \"Why is the sky blue?\"}]\n}'"
+    },
+    "configuration_example": {
+      "file": "Modelfile",
+      "language": "text",
+      "caption": "A Modelfile that derives a model with a system prompt (replace the base).",
+      "code": "FROM <base-model>\nPARAMETER temperature 0.3\nSYSTEM You are a concise assistant."
+    },
+    "learning_resources": [
+      {
+        "title": "Ollama website",
+        "url": "https://ollama.com"
+      },
+      {
+        "title": "Ollama README",
+        "url": "https://raw.githubusercontent.com/ollama/ollama/main/README.md"
+      }
+    ],
+    "meta": {
+      "first_release": "2023-07-08",
+      "maintenance_status": "active",
+      "license": "MIT",
+      "primary_language": "Go",
+      "official_url": "https://ollama.com",
+      "documentation_url": "https://docs.ollama.com/",
+      "repository_url": "https://github.com/ollama/ollama",
+      "deployment_models": [
+        "self-hosted",
+        "containers"
+      ]
+    },
+    "sources": [
+      {
+        "title": "Ollama README",
+        "url": "https://raw.githubusercontent.com/ollama/ollama/main/README.md",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Ollama LICENSE",
+        "url": "https://raw.githubusercontent.com/ollama/ollama/main/LICENSE",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Wikipedia: Ollama",
+        "url": "https://en.wikipedia.org/wiki/Ollama",
+        "kind": "wikipedia",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "Implementation language (Go) was not verified in a fetched file.",
+      "Relationship with llama.cpp is limited to the README's mention; internal runtime not verified.",
+      "Current version not verified."
+    ],
+    "as_of": "2026-12-02",
+    "versions": []
+  },
+  {
+    "slug": "ray",
+    "name": "Ray",
+    "category": "ai",
+    "subcategory": "distributed computing framework",
+    "summary": "Ray is an open-source framework for scaling Python and AI workloads, with a core of tasks, actors and objects and libraries for data, training, tuning, serving and reinforcement learning.",
+    "description": "Ray's README calls it a unified framework for scaling AI and Python applications, made of a core distributed runtime and a set of AI libraries. The core exposes three abstractions: tasks (stateless functions run on the cluster), actors (stateful worker processes) and objects (immutable values accessible across the cluster). Decorating a function with @ray.remote turns calls into futures that execute on any node, so a single-machine Python program can be scaled out with small changes. On the core sit libraries: Data for scalable datasets, Train for distributed training, Tune for hyperparameter search, RLlib for reinforcement learning and Serve for model serving. A dashboard and a distributed debugger are part of the project for monitoring.",
+    "origin_history": "PyPI's earliest ray upload is 0.1.1 on 2017-06-03; the repository is Apache-2.0 and the project originated in research at UC Berkeley (RISELab; origin from general knowledge, not verified in this session). The company Anyscale develops Ray commercially.",
+    "core_concepts": [
+      {
+        "term": "Task",
+        "explanation": "A remote function call returning an object reference immediately; execution is scheduled on any node."
+      },
+      {
+        "term": "Actor",
+        "explanation": "A stateful process whose methods are invoked remotely."
+      },
+      {
+        "term": "Object store",
+        "explanation": "Shared-memory store holding immutable objects that tasks pass by reference."
+      },
+      {
+        "term": "Placement group",
+        "explanation": "Reserves bundles of resources (CPUs, GPUs) across nodes for co-scheduling."
+      },
+      {
+        "term": "Ray libraries",
+        "explanation": "Data, Train, Tune, Serve and RLlib built on the core."
+      }
+    ],
+    "architecture": "A Ray cluster has a head node running cluster-level services and worker nodes, each running a raylet that schedules tasks locally and manages a shared-memory object store. Drivers and workers talk through the core runtime, which is implemented in C++ with Python and Java APIs. Clusters can be started on VMs or on Kubernetes (the KubeRay operator is a related project).",
+    "how_it_works": "Calling a remote function submits a task to the scheduler, which picks a node with free resources; the call returns an object reference. Results are stored in the node's object store and transferred between nodes when another task needs them. Actors pin state to one worker process. Failed tasks are retried according to configuration, and lineage can reconstruct lost objects.",
+    "applications": [
+      "Scaling Python workloads across a cluster",
+      "Distributed training and hyperparameter tuning",
+      "Model serving pipelines with Ray Serve",
+      "Reinforcement-learning workloads with RLlib"
+    ],
+    "advantages": [
+      "Small API to parallelize Python code",
+      "Libraries for the common ML workflow on one runtime",
+      "Fine-grained scheduling of CPU and GPU resources",
+      "Apache-2.0 licence"
+    ],
+    "limitations": [
+      "Cluster operations (autoscaling, upgrades, debugging remote failures) add complexity",
+      "Serialization and object-transfer overhead hurt very fine-grained tasks",
+      "Version compatibility between nodes must be managed",
+      "Overlaps with Spark, Dask and Kubernetes job frameworks, so fit varies"
+    ],
+    "ecosystem": "Used with PyTorch and TensorFlow for training, with vLLM for distributed LLM serving, and on Kubernetes through KubeRay (a separate project). Ecosystem integrations are listed in the Ray docs.",
+    "alternatives": [
+      "kubeflow",
+      "mlflow"
+    ],
+    "example_code": {
+      "language": "python",
+      "caption": "Parallelize a function with a Ray task.",
+      "code": "import ray\n\nray.init()\n\n@ray.remote\ndef square(x):\n    return x * x\n\nfutures = [square.remote(i) for i in range(4)]\nprint(ray.get(futures))"
+    },
+    "configuration_example": {
+      "file": "shell",
+      "language": "bash",
+      "caption": "Start a head node and join a worker (illustrative address).",
+      "code": "ray start --head --port=6379\nray start --address=<head-ip>:6379"
+    },
+    "learning_resources": [
+      {
+        "title": "Ray documentation",
+        "url": "https://docs.ray.io/en/latest/"
+      },
+      {
+        "title": "Ray website",
+        "url": "https://www.ray.io"
+      }
+    ],
+    "meta": {
+      "first_release": "2017",
+      "maintenance_status": "active",
+      "license": "Apache-2.0",
+      "primary_language": "Python",
+      "official_url": "https://www.ray.io",
+      "documentation_url": "https://docs.ray.io/en/latest/",
+      "repository_url": "https://github.com/ray-project/ray",
+      "deployment_models": [
+        "self-hosted",
+        "containers",
+        "managed service"
+      ]
+    },
+    "sources": [
+      {
+        "title": "Ray README",
+        "url": "https://raw.githubusercontent.com/ray-project/ray/master/README.md",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Ray LICENSE",
+        "url": "https://raw.githubusercontent.com/ray-project/ray/master/LICENSE",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "ray on PyPI",
+        "url": "https://pypi.org/pypi/ray/json",
+        "kind": "other",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "versions": [
+      {
+        "version": "2.60.1",
+        "released": "2026-11-23",
+        "note": "Latest 'ray' release on PyPI at fetch time"
+      }
+    ],
+    "uncertain": [
+      "first_release 2017 is the earliest PyPI upload.",
+      "Berkeley origin, the Anyscale connection, raylet structure and KubeRay were not verified in fetched pages."
+    ],
+    "as_of": "2026-12-02"
+  },
+  {
+    "slug": "mlflow",
+    "name": "MLflow",
+    "category": "ai",
+    "subcategory": "ML lifecycle and AI engineering platform",
+    "summary": "MLflow is an open-source platform for tracking experiments, packaging and registering models and, in recent releases, tracing and evaluating LLM applications.",
+    "description": "MLflow began as a tool for the machine-learning lifecycle and its current README calls it an open source AI engineering platform for agents, LLMs and ML models. The classic core is experiment tracking: code logs parameters, metrics and artifacts to a tracking server, and a web UI compares runs. A model registry stores versioned models with stages or aliases, and a model packaging format (MLflow Models) allows a model to be served or loaded through multiple flavors. The README also lists newer features for LLM and agent applications: tracing, evaluation, prompt management and an AI gateway. MLflow is licensed under Apache 2.0 with copyright held by Databricks.",
+    "origin_history": "PyPI's earliest mlflow upload is 0.0.1 on 2018-06-04. The repository's LICENSE.txt begins with a Databricks copyright (2018) followed by the Apache License 2.0 text. The README's download figure claims are the project's own and were not checked.",
+    "core_concepts": [
+      {
+        "term": "Run and experiment",
+        "explanation": "A run records params, metrics and artifacts; runs are grouped into experiments."
+      },
+      {
+        "term": "Tracking server",
+        "explanation": "A service backed by a database and artifact store that receives logged data and serves the UI."
+      },
+      {
+        "term": "Model registry",
+        "explanation": "Versioned model storage with aliases for deployment workflows."
+      },
+      {
+        "term": "MLflow Models",
+        "explanation": "A packaging convention with flavors (such as python_function) for loading and serving."
+      },
+      {
+        "term": "Tracing",
+        "explanation": "Records the steps of LLM or agent calls for debugging and evaluation."
+      }
+    ],
+    "architecture": "MLflow has a client library (Python and others) that logs to a tracking store, which can be local files or a SQL database behind a tracking server, and an artifact store such as a file system or object storage. The server exposes a REST API and a web UI. The model registry and tracing features use the same backend store.",
+    "how_it_works": "Code calls mlflow.start_run and logs parameters and metrics; with autologging, supported libraries log automatically. Data goes to the configured backend store and artifacts to the artifact location. The UI queries the store to list and compare runs. A registered model version can be loaded by URI or served with the mlflow CLI as a REST endpoint.",
+    "applications": [
+      "Tracking and comparing training experiments",
+      "Versioning and promoting models",
+      "Tracing and evaluating LLM applications",
+      "Packaging models for batch or REST serving"
+    ],
+    "advantages": [
+      "Framework-agnostic and easy to adopt incrementally",
+      "Self-hostable with simple backends",
+      "Apache-2.0 licence",
+      "Covers both classical ML and LLM workflows"
+    ],
+    "limitations": [
+      "The tracking server needs its own database and storage and access control",
+      "UI and scale limits appear with very many runs",
+      "Feature scope has grown, so documentation for older and newer APIs can diverge",
+      "Not an orchestrator: it does not schedule training jobs"
+    ],
+    "ecosystem": "Integrates with PyTorch, TensorFlow, scikit-learn and others through autologging, with cloud object stores for artifacts, and with Databricks as the main commercial host (a vendor relationship, not a requirement).",
+    "alternatives": [
+      "kubeflow"
+    ],
+    "example_code": {
+      "language": "python",
+      "caption": "Log a run.",
+      "code": "import mlflow\n\nmlflow.set_experiment(\"demo\")\nwith mlflow.start_run():\n    mlflow.log_param(\"lr\", 0.01)\n    mlflow.log_metric(\"loss\", 0.42)"
+    },
+    "configuration_example": {
+      "file": "shell",
+      "language": "bash",
+      "caption": "Run a local tracking server (illustrative store and port).",
+      "code": "mlflow server --backend-store-uri sqlite:///mlflow.db \\\n  --default-artifact-root ./mlartifacts --port 5000"
+    },
+    "learning_resources": [
+      {
+        "title": "MLflow documentation",
+        "url": "https://mlflow.org/docs/latest/"
+      },
+      {
+        "title": "MLflow website",
+        "url": "https://mlflow.org"
+      }
+    ],
+    "meta": {
+      "first_release": "2018-06-04",
+      "maintenance_status": "active",
+      "license": "Apache-2.0 (Databricks copyright, per LICENSE.txt)",
+      "primary_language": "Python",
+      "official_url": "https://mlflow.org",
+      "documentation_url": "https://mlflow.org/docs/latest/",
+      "repository_url": "https://github.com/mlflow/mlflow",
+      "deployment_models": [
+        "library",
+        "self-hosted",
+        "containers",
+        "managed service"
+      ]
+    },
+    "sources": [
+      {
+        "title": "MLflow README",
+        "url": "https://raw.githubusercontent.com/mlflow/mlflow/master/README.md",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "MLflow LICENSE.txt",
+        "url": "https://raw.githubusercontent.com/mlflow/mlflow/master/LICENSE.txt",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "mlflow on PyPI",
+        "url": "https://pypi.org/pypi/mlflow/json",
+        "kind": "other",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "versions": [
+      {
+        "version": "3.18.0",
+        "released": "2026-11-03",
+        "note": "Latest 'mlflow' release on PyPI at fetch time"
+      }
+    ],
+    "uncertain": [
+      "first_release is the earliest PyPI upload; no announcement page was fetched.",
+      "Command-line flags in the configuration example follow common usage and were not checked against current docs."
+    ],
+    "as_of": "2026-12-02"
+  },
+  {
+    "slug": "kubeflow",
+    "name": "Kubeflow",
+    "category": "ai",
+    "subcategory": "Kubernetes-native ML platform",
+    "summary": "Kubeflow is a community project of modular, Kubernetes-native components for AI and ML workloads such as pipelines, training, notebooks and serving.",
+    "description": "Kubeflow describes itself as a cloud native AI platform made of modular, open-source projects that form a Kubernetes-native stack for data and AI workloads. Rather than one program, it is an umbrella of sub-projects: Kubeflow Pipelines for defining and running workflows, a Training Operator and Trainer for distributed training jobs as Kubernetes resources, Katib for hyperparameter tuning, notebooks, a model registry and KServe for model serving (the exact current component list should be read from the project docs). Components can be installed separately or as a distribution. Everything runs on Kubernetes and uses its API objects, so teams that already operate Kubernetes can use their existing cluster management, RBAC and scheduling.",
+    "origin_history": "Wikipedia lists Google as author, Kubeflow contributors as developers, and April 5, 2018 as the date of version 0.1. The repository is licensed under Apache 2.0. The project is now a community effort with contributors from several companies per Wikipedia.",
+    "core_concepts": [
+      {
+        "term": "Pipelines",
+        "explanation": "A workflow of containerized steps compiled from Python (the kfp SDK) and run on the cluster."
+      },
+      {
+        "term": "Training operators",
+        "explanation": "Custom resources that run distributed training jobs for frameworks such as PyTorch and TensorFlow."
+      },
+      {
+        "term": "Katib",
+        "explanation": "Hyperparameter tuning and neural architecture search as a Kubernetes-native service."
+      },
+      {
+        "term": "Model serving",
+        "explanation": "Serving of trained models on Kubernetes, historically via KServe."
+      },
+      {
+        "term": "Kubernetes custom resources",
+        "explanation": "Components expose their work as CRDs managed by controllers."
+      }
+    ],
+    "architecture": "Kubeflow components are Kubernetes controllers, services and web apps deployed into a cluster, typically behind an ingress with an identity layer in full distributions. Each component has its own API and backing stores. Pipelines, for example, uses a backend service, a metadata store and an artifact store, and runs each step as a pod.",
+    "how_it_works": "A user writes a pipeline or training job definition and submits it to the cluster. A controller translates it into Kubernetes resources (pods, jobs), the scheduler places them on nodes, and logs, metadata and artifacts are recorded by the component. Upgrades and installs are handled with Kubernetes manifests or distribution tooling.",
+    "applications": [
+      "Running repeatable ML pipelines on Kubernetes",
+      "Distributed training jobs as Kubernetes resources",
+      "Shared notebook and experiment environments for teams",
+      "Hyperparameter tuning at cluster scale"
+    ],
+    "advantages": [
+      "Builds on Kubernetes primitives your platform team already runs",
+      "Modular: adopt only the components you need",
+      "Apache-2.0 licence",
+      "Supports multiple ML frameworks"
+    ],
+    "limitations": [
+      "Requires Kubernetes expertise and sizeable cluster resources",
+      "Full installation is complex and has many moving parts",
+      "Components evolve independently, so versions must be matched carefully",
+      "Less useful for a small team without a Kubernetes cluster"
+    ],
+    "ecosystem": "Works with PyTorch and TensorFlow jobs, MLflow for tracking (optional, community convention), Istio or other gateways in distributions, and cloud vendors' managed distributions. The kfp package is the pipeline SDK.",
+    "alternatives": [
+      "mlflow",
+      "ray"
+    ],
+    "example_code": {
+      "language": "python",
+      "caption": "A small pipeline with the kfp v2 SDK.",
+      "code": "from kfp import dsl, compiler\n\n@dsl.component\ndef add(a: int, b: int) -> int:\n    return a + b\n\n@dsl.pipeline(name=\"add-pipeline\")\ndef pipeline(x: int = 1, y: int = 2):\n    add(a=x, b=y)\n\ncompiler.Compiler().compile(pipeline, \"pipeline.yaml\")"
+    },
+    "configuration_example": null,
+    "learning_resources": [
+      {
+        "title": "Kubeflow documentation",
+        "url": "https://www.kubeflow.org/docs/"
+      },
+      {
+        "title": "Kubeflow website",
+        "url": "https://www.kubeflow.org"
+      }
+    ],
+    "meta": {
+      "first_release": "2018-04-05",
+      "maintenance_status": "active",
+      "license": "Apache-2.0",
+      "primary_language": "Go",
+      "official_url": "https://www.kubeflow.org",
+      "documentation_url": "https://www.kubeflow.org/docs/",
+      "repository_url": "https://github.com/kubeflow/kubeflow",
+      "deployment_models": [
+        "self-hosted",
+        "containers",
+        "managed service"
+      ]
+    },
+    "sources": [
+      {
+        "title": "Kubeflow README",
+        "url": "https://raw.githubusercontent.com/kubeflow/kubeflow/master/README.md",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Kubeflow LICENSE",
+        "url": "https://raw.githubusercontent.com/kubeflow/kubeflow/master/LICENSE",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Wikipedia: Kubeflow",
+        "url": "https://en.wikipedia.org/wiki/Kubeflow",
+        "kind": "wikipedia",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "The current component list (Trainer, Katib, KServe, registry) is from general knowledge; only the README's modular description was read.",
+      "Primary language varies by sub-project; Go is the main implementation language of the controllers but this was not verified.",
+      "Maintenance status is inferred from the README and PyPI activity of the kubeflow SDK package."
+    ],
+    "as_of": "2026-12-02",
+    "versions": []
+  },
+  {
+    "slug": "faiss",
+    "name": "FAISS",
+    "category": "ai",
+    "subcategory": "vector similarity search library",
+    "summary": "FAISS is a library from Meta for efficient similarity search and clustering of dense vectors, written in C++ with Python wrappers and optional GPU indexes.",
+    "description": "Faiss, in its README's words, is a library for efficient similarity search and clustering of dense vectors, containing algorithms that search in sets of vectors of any size, including ones that do not fit in RAM. It is built around index types: a flat index does exact search, while others (inverted files, product quantization, graph-based HNSW and combinations) trade accuracy, speed and memory. Vectors are compared by L2 distance or inner product. The library is written in C++ with Python wrappers and also provides GPU implementations that can replace CPU indexes. FAISS is a library, not a database: it does not provide a server, access control, transactions or persistence beyond reading and writing index files, which is why vector databases often use FAISS-like algorithms internally. It is MIT licensed.",
+    "origin_history": "Wikipedia lists Hervé Jégou, Matthijs Douze and Jeff Johnson as authors, Meta Platforms as developer, and 22 February 2017 as the release date; the repository LICENSE is MIT with a Facebook copyright. PyPI hosts faiss-cpu wheels beginning at 1.5.3 in 2019, but the README points to conda packages as the official route.",
+    "core_concepts": [
+      {
+        "term": "Index",
+        "explanation": "A data structure holding vectors and answering nearest-neighbour queries; the type determines the speed/accuracy trade-off."
+      },
+      {
+        "term": "Flat (exact) search",
+        "explanation": "Compares the query to every stored vector; exact, with cost linear in the collection size."
+      },
+      {
+        "term": "Inverted file (IVF)",
+        "explanation": "Clusters vectors and searches only the closest clusters, approximating results."
+      },
+      {
+        "term": "Product quantization",
+        "explanation": "Compresses vectors into short codes so billions of vectors fit in memory."
+      },
+      {
+        "term": "GPU index",
+        "explanation": "CUDA implementations of several indexes that can replace the CPU versions."
+      }
+    ],
+    "architecture": "The core is a C++ library with a set of index classes sharing a common interface (add, train, search). Python wrappers generated with SWIG expose these classes with NumPy arrays. GPU indexes use CUDA. Indexes can be serialized to disk and memory-mapped, and combined with preprocessing steps through a factory string that describes the pipeline.",
+    "how_it_works": "Some indexes require training on a sample to learn clusters or codebooks. Vectors are then added; at query time the index selects candidate vectors (all of them for flat, or a subset from the nearest clusters or graph neighbours), computes distances, and returns the k closest. Parameters such as the number of probed clusters set the balance between recall and latency. The README states that the GPU versions can be drop-in replacements for CPU indexes.",
+    "applications": [
+      "Semantic search over embeddings",
+      "Recommendation candidate retrieval",
+      "Deduplication and clustering of embedding vectors",
+      "Retrieval stage in retrieval-augmented generation pipelines"
+    ],
+    "advantages": [
+      "Wide range of index types for different memory and accuracy budgets",
+      "Scales to collections larger than RAM using compressed indexes",
+      "GPU acceleration available",
+      "MIT licence"
+    ],
+    "limitations": [
+      "It is a library: no server, replication, authentication or query language",
+      "Updating and deleting vectors is limited for some index types",
+      "Choosing and tuning an index needs knowledge of the trade-offs",
+      "GPU builds depend on matching CUDA versions"
+    ],
+    "ecosystem": "Often used through LangChain-style frameworks and as a building block in vector databases (community convention). Conda and PyPI packages are available; the README lists conda as the primary distribution.",
+    "alternatives": [
+      "qdrant",
+      "pgvector",
+      "elasticsearch"
+    ],
+    "example_code": {
+      "language": "python",
+      "caption": "Exact nearest-neighbour search on random vectors.",
+      "code": "import faiss\nimport numpy as np\n\nd = 64\nxb = np.random.rand(1000, d).astype('float32')\nindex = faiss.IndexFlatL2(d)\nindex.add(xb)\nD, I = index.search(xb[:3], 5)\nprint(I)"
+    },
+    "configuration_example": null,
+    "learning_resources": [
+      {
+        "title": "FAISS website",
+        "url": "https://faiss.ai"
+      },
+      {
+        "title": "FAISS README",
+        "url": "https://raw.githubusercontent.com/facebookresearch/faiss/main/README.md"
+      }
+    ],
+    "meta": {
+      "first_release": "2017-02-22",
+      "maintenance_status": "active",
+      "license": "MIT",
+      "primary_language": "C++",
+      "official_url": "https://faiss.ai",
+      "documentation_url": "https://faiss.ai",
+      "repository_url": "https://github.com/facebookresearch/faiss",
+      "deployment_models": [
+        "library"
+      ]
+    },
+    "sources": [
+      {
+        "title": "FAISS README",
+        "url": "https://raw.githubusercontent.com/facebookresearch/faiss/main/README.md",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "FAISS LICENSE",
+        "url": "https://raw.githubusercontent.com/facebookresearch/faiss/main/LICENSE",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Wikipedia: FAISS",
+        "url": "https://en.wikipedia.org/wiki/FAISS",
+        "kind": "wikipedia",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "faiss-cpu on PyPI",
+        "url": "https://pypi.org/pypi/faiss-cpu/json",
+        "kind": "other",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "versions": [
+      {
+        "version": "1.16.0",
+        "released": "2026-11-10",
+        "note": "Latest 'faiss-cpu' wheel version on PyPI at fetch time; the official README points to conda packages"
+      }
+    ],
+    "uncertain": [
+      "The 2017-02-22 date is from Wikipedia and may be the paper or announcement date.",
+      "SWIG-generated wrappers and index-factory details are from general knowledge and were not fetched.",
+      "Maintenance status is inferred from recent PyPI releases."
+    ],
+    "as_of": "2026-12-02"
+  },
+  {
+    "slug": "cuda",
+    "name": "CUDA",
+    "category": "ai",
+    "subcategory": "GPU computing platform",
+    "summary": "CUDA is NVIDIA's proprietary parallel computing platform and programming model for its GPUs, distributed as a toolkit under NVIDIA's end user license agreement.",
+    "description": "CUDA is NVIDIA's platform for general-purpose computing on its GPUs. Programmers write kernels in C++ (with extensions) that run on thousands of GPU threads, organized into blocks and a grid, and launch them from host code; the CUDA Toolkit provides the nvcc compiler, runtime and driver APIs, math and communication libraries (cuBLAS and others), and profiling and debugging tools. Most deep-learning frameworks, including PyTorch and TensorFlow, use CUDA through libraries such as cuBLAS and cuDNN to run on NVIDIA hardware. CUDA is not open source. The CUDA Toolkit End User License Agreement states that it applies to the CUDA Toolkit, the display driver, Nsight tools and documentation, and its software development kit license has a section for components under other licenses; CUDA Samples now live in a separate repository. Applications built with CUDA run only on NVIDIA GPUs.",
+    "origin_history": "Wikipedia gives February 16, 2007 as the first release date, lists Ian Buck and John Nickolls as authors and NVIDIA as developer, and marks the license as proprietary. The EULA page states it was last updated January 26, 2026, and the release notes at fetch time were for CUDA 13.5.",
+    "core_concepts": [
+      {
+        "term": "Kernel",
+        "explanation": "A function executed in parallel by many GPU threads, launched with a grid and block configuration."
+      },
+      {
+        "term": "Thread hierarchy",
+        "explanation": "Threads are grouped into blocks, blocks into a grid; threads in a block can synchronize and share memory."
+      },
+      {
+        "term": "Memory spaces",
+        "explanation": "Global, shared, constant and local memory with different scopes and speeds, plus host-device transfers."
+      },
+      {
+        "term": "Streams",
+        "explanation": "Ordered queues of work that allow overlap of copies and kernels."
+      },
+      {
+        "term": "PTX and compute capability",
+        "explanation": "PTX is NVIDIA's virtual instruction set; the compute capability identifies a GPU's architecture features."
+      }
+    ],
+    "architecture": "The stack has the display driver (kernel module and user-mode driver), the driver API, the runtime API built on it, the nvcc compiler toolchain (which emits PTX and device binaries), and libraries for math, deep learning and communication. Applications link against the runtime or driver API; the driver must be new enough for the toolkit version used.",
+    "how_it_works": "Host code allocates device memory, copies data to the GPU, launches a kernel specifying grid and block sizes, and copies results back, usually asynchronously through streams. The GPU's streaming multiprocessors schedule warps of threads; kernels hide memory latency by keeping many warps resident. Compiled code contains device binaries and/or PTX that the driver can JIT-compile for newer GPUs.",
+    "applications": [
+      "Training and inference of deep-learning models on NVIDIA GPUs",
+      "Scientific and HPC simulation",
+      "Image, video and signal processing",
+      "GPU-accelerated data processing and database operations"
+    ],
+    "advantages": [
+      "Mature toolchain, libraries and documentation",
+      "Deep integration with ML frameworks",
+      "Large installed base of NVIDIA GPUs",
+      "Detailed profiling tools"
+    ],
+    "limitations": [
+      "Proprietary: usable only under NVIDIA's EULA and only on NVIDIA GPUs",
+      "Driver and toolkit version matching causes frequent deployment issues",
+      "Code is not portable to other vendors without translation layers such as HIP or SYCL",
+      "Redistribution of toolkit parts is governed by the EULA's distribution terms"
+    ],
+    "ecosystem": "Libraries such as cuBLAS, cuDNN and NCCL (named in NVIDIA documentation; not enumerated from fetched pages here), frameworks like PyTorch and TensorFlow, and the open-source CUDA Samples repository. AMD's ROCm/HIP offers a comparable programming interface for AMD GPUs.",
+    "alternatives": [
+      "rocm"
+    ],
+    "example_code": {
+      "language": "cuda",
+      "caption": "Vector addition kernel and launch (error handling omitted for brevity).",
+      "code": "__global__ void add(const float* a, const float* b, float* c, int n) {\n  int i = blockIdx.x * blockDim.x + threadIdx.x;\n  if (i < n) c[i] = a[i] + b[i];\n}\n\n// host side, with d_a, d_b, d_c allocated by cudaMalloc:\nadd<<<(n + 255) / 256, 256>>>(d_a, d_b, d_c, n);\ncudaDeviceSynchronize();"
+    },
+    "configuration_example": {
+      "file": "shell",
+      "language": "bash",
+      "caption": "Compile a CUDA source file for a given architecture (replace the sm number).",
+      "code": "nvcc -O2 -arch=sm_80 add.cu -o add"
+    },
+    "learning_resources": [
+      {
+        "title": "CUDA Toolkit",
+        "url": "https://developer.nvidia.com/cuda-toolkit"
+      },
+      {
+        "title": "CUDA C++ Programming Guide",
+        "url": "https://docs.nvidia.com/cuda/cuda-c-programming-guide/index.html"
+      },
+      {
+        "title": "CUDA Toolkit EULA",
+        "url": "https://docs.nvidia.com/cuda/eula/index.html"
+      }
+    ],
+    "meta": {
+      "first_release": "2007-02-16",
+      "maintenance_status": "active",
+      "license": "Proprietary: NVIDIA Software License Agreement and CUDA Supplement (CUDA Toolkit EULA); some components under other licenses",
+      "primary_language": "C++",
+      "official_url": "https://developer.nvidia.com/cuda-toolkit",
+      "documentation_url": "https://docs.nvidia.com/cuda/",
+      "repository_url": null,
+      "deployment_models": [
+        "library",
+        "self-hosted"
+      ]
+    },
+    "sources": [
+      {
+        "title": "CUDA Toolkit EULA",
+        "url": "https://docs.nvidia.com/cuda/eula/index.html",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "CUDA Toolkit release notes",
+        "url": "https://docs.nvidia.com/cuda/cuda-toolkit-release-notes/index.html",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "CUDA C++ Programming Guide",
+        "url": "https://docs.nvidia.com/cuda/cuda-c-programming-guide/index.html",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Wikipedia: CUDA",
+        "url": "https://en.wikipedia.org/wiki/CUDA",
+        "kind": "wikipedia",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "The EULA's exact redistribution terms were only skimmed (section headings and the open-source clause); read it before redistributing toolkit parts.",
+      "Latest toolkit version: release notes for 13.5 were the current docs at fetch time; release date not verified.",
+      "Library names (cuBLAS, cuDNN, NCCL) and the PTX/JIT description are general knowledge."
+    ],
+    "versions": [],
+    "as_of": "2026-12-02"
+  },
+  {
+    "slug": "rocm",
+    "name": "ROCm",
+    "category": "ai",
+    "subcategory": "GPU computing platform",
+    "summary": "ROCm is AMD's software stack of drivers, compilers, runtimes and libraries for GPU computing, built around the HIP programming interface; its components carry individual licences, many of them open source.",
+    "description": "ROCm is AMD's stack for GPU programming, from low-level kernels to end-user applications. Its README calls it an open-source software stack of drivers, development tools and APIs, powered by HIP, a C++ runtime API and kernel language with an interface similar to NVIDIA's CUDA, and with support for OpenMP and OpenCL. The stack includes compilers, debuggers, profilers and math and communication libraries (such as rocBLAS, MIOpen and RCCL), and it integrates with machine-learning frameworks including PyTorch and TensorFlow. ROCm is a collection rather than one program, so there is no single licence. The ROCm documentation's licence page lists per-component licences and says licensing information for each package is installed under /opt/rocm/share/doc/<component>/. Two items, ROCprof Trace Decoder and AOCC CPU optimizations, are provided in binary form under a separate licence agreement. The umbrella repository's own LICENSE file is MIT.",
+    "origin_history": "Wikipedia gives November 14, 2016 as the release date and lists AMD as developer, with MIT as the licence. The ROCm/ROCm repository README now carries a warning that the repository will be deprecated soon and tells readers to use ROCm/TheRock for issues and discussions; the documentation at fetch time was for ROCm Core SDK 10.2.0.",
+    "core_concepts": [
+      {
+        "term": "HIP",
+        "explanation": "A C++ runtime API and kernel language for writing portable GPU code with a CUDA-like interface."
+      },
+      {
+        "term": "HIPIFY",
+        "explanation": "Tools that translate CUDA source to HIP."
+      },
+      {
+        "term": "Component libraries",
+        "explanation": "hipBLAS, rocBLAS, MIOpen, RCCL and others provide math, deep-learning and communication primitives."
+      },
+      {
+        "term": "Compatibility matrix",
+        "explanation": "AMD publishes which GPUs, operating systems and kernels each ROCm release supports."
+      },
+      {
+        "term": "Supported hardware",
+        "explanation": "Officially supported targets include Instinct (CDNA), Radeon (RDNA) and Radeon Pro GPUs, per the README."
+      }
+    ],
+    "architecture": "ROCm consists of the kernel-mode driver, the ROCr/HSA runtime, the HIP runtime and compilers (based on LLVM), and layers of libraries and tools on top, plus framework integrations. Components are released together as ROCm versions and installed under /opt/rocm on Linux. The GitHub umbrella repository coordinates documentation and manifests; individual components live in their own repositories.",
+    "how_it_works": "Source written in HIP is compiled with hipcc (an LLVM-based compiler driver) into device code for specific GPU architectures, and the HIP runtime launches kernels through the lower-level runtime and driver. On NVIDIA hardware, HIP can map to CUDA instead, which is why code can be portable. Frameworks such as PyTorch ship ROCm builds that call the ROCm libraries in place of CUDA libraries.",
+    "applications": [
+      "AI training and inference on AMD Instinct GPUs",
+      "HPC and scientific computing",
+      "Porting CUDA applications through HIP/HIPIFY"
+    ],
+    "advantages": [
+      "Largely open-source stack with a CUDA-like programming interface",
+      "Support in PyTorch, TensorFlow and JAX per AMD documentation",
+      "Portable HIP code can target multiple vendors"
+    ],
+    "limitations": [
+      "Supported GPU and OS list is narrower than CUDA's and defined by a compatibility matrix",
+      "Per-component licensing means you must check each package; some pieces are binary-only",
+      "Library and performance parity with CUDA varies by workload",
+      "The repository layout is changing (README announces deprecation of the umbrella repo in favour of TheRock)"
+    ],
+    "ecosystem": "Framework builds for PyTorch, TensorFlow and JAX, inference engines such as vLLM per the ROCm docs' install section, Docker images from AMD, and the HIP/HIPIFY porting tools. AMD documentation hosts the compatibility matrix.",
+    "alternatives": [
+      "cuda"
+    ],
+    "example_code": {
+      "language": "cpp",
+      "caption": "Vector addition kernel in HIP (error handling omitted).",
+      "code": "#include <hip/hip_runtime.h>\n\n__global__ void add(const float* a, const float* b, float* c, int n) {\n  int i = blockIdx.x * blockDim.x + threadIdx.x;\n  if (i < n) c[i] = a[i] + b[i];\n}\n// host: hipMalloc(&d_a, bytes); hipMemcpy(...);\n// add<<<(n + 255) / 256, 256>>>(d_a, d_b, d_c, n);"
+    },
+    "configuration_example": {
+      "file": "shell",
+      "language": "bash",
+      "caption": "Compile a HIP source file for a given GPU architecture (replace the gfx target).",
+      "code": "hipcc -O2 --offload-arch=gfx90a add.cpp -o add"
+    },
+    "learning_resources": [
+      {
+        "title": "ROCm documentation",
+        "url": "https://rocm.docs.amd.com/en/latest/"
+      },
+      {
+        "title": "ROCm licenses",
+        "url": "https://rocm.docs.amd.com/en/latest/about/license.html"
+      },
+      {
+        "title": "ROCm repository README",
+        "url": "https://raw.githubusercontent.com/ROCm/ROCm/develop/README.md"
+      }
+    ],
+    "meta": {
+      "first_release": "2016-11-14",
+      "maintenance_status": "active",
+      "license": "Per-component licences (see ROCm licences page); umbrella repository LICENSE is MIT; ROCprof Trace Decoder and AOCC CPU optimizations are binary-only under separate agreements",
+      "primary_language": "C++",
+      "official_url": "https://rocm.docs.amd.com/en/latest/",
+      "documentation_url": "https://rocm.docs.amd.com/en/latest/",
+      "repository_url": "https://github.com/ROCm/ROCm",
+      "deployment_models": [
+        "library",
+        "self-hosted",
+        "containers"
+      ]
+    },
+    "sources": [
+      {
+        "title": "ROCm README",
+        "url": "https://raw.githubusercontent.com/ROCm/ROCm/develop/README.md",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "ROCm LICENSE (umbrella repository)",
+        "url": "https://raw.githubusercontent.com/ROCm/ROCm/develop/LICENSE",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "ROCm licences page",
+        "url": "https://rocm.docs.amd.com/en/latest/about/license.html",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Wikipedia: ROCm",
+        "url": "https://en.wikipedia.org/wiki/ROCm",
+        "kind": "wikipedia",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "The per-component licence table was not read in full; only the package-licensing note and binary-only exceptions were verified.",
+      "Release date 2016-11-14 is Wikipedia's.",
+      "Library names beyond those in the README/docs index (rocBLAS, MIOpen, RCCL appear in the docs index) and the LLVM-based hipcc description are general knowledge.",
+      "hipcc flag --offload-arch is the common modern form but was not checked against the current docs."
+    ],
+    "as_of": "2026-12-02",
+    "versions": []
+  },
+  {
+    "slug": "onnx",
+    "name": "ONNX",
+    "category": "ai",
+    "subcategory": "model interchange format and specification",
+    "summary": "ONNX (Open Neural Network Exchange) is an open format and specification for machine-learning models: a computation-graph model, operator definitions and data types, with a reference Python package.",
+    "description": "ONNX is first a specification: it defines an extensible computation graph model, a set of built-in operators and standard data types, and a file format (protobuf-based) for storing a model as a graph with weights. The onnx repository contains that specification, a Python package for creating, loading, checking and transforming ONNX models, shape and type inference, and a version converter. ONNX is not itself an inference engine; running a model requires a runtime that implements the operators, such as ONNX Runtime (a separate project, onnxruntime.ai) or hardware vendors' runtimes. The README states that the current focus is on the capabilities needed for inferencing. Models are typically exported from frameworks such as PyTorch or TensorFlow and then run in a different environment, which is the interoperability the name refers to. The repository is under Apache 2.0.",
+    "origin_history": "PyPI's earliest onnx upload (0.1) is dated 2017-09-07, consistent with the project's 2017 launch (the Facebook and Microsoft origin is common knowledge but not verified in fetched sources here). The repository's SPDX header states Apache-2.0, and the README credits ONNX Project Contributors.",
+    "core_concepts": [
+      {
+        "term": "ModelProto and GraphProto",
+        "explanation": "The protobuf messages that hold a model: metadata, a graph of nodes, initializers (weights) and inputs/outputs."
+      },
+      {
+        "term": "Operator and opset",
+        "explanation": "Operators are versioned in operator sets; a model declares the opset versions it targets."
+      },
+      {
+        "term": "Intermediate representation (IR) version",
+        "explanation": "A separate version for the file-format structure itself."
+      },
+      {
+        "term": "Shape and type inference",
+        "explanation": "Utilities to compute tensor types and shapes through the graph."
+      },
+      {
+        "term": "Runtime",
+        "explanation": "A separate engine (such as ONNX Runtime) that executes ONNX models."
+      }
+    ],
+    "architecture": "ONNX defines the IR (graph, nodes, tensors, attributes), the operator catalogue with versioned sets, and the protobuf serialization. The repository provides C++ and Python implementations of checking, shape inference and conversion. Execution is outside the spec: runtimes load a model, optimize the graph and run each operator on hardware backends.",
+    "how_it_works": "A framework exporter traces or converts a model into an ONNX graph, mapping each framework operation to one or more ONNX operators and storing weights as initializers. The model file is then validated with the checker, optionally optimized or converted to another opset, and loaded by a runtime that selects kernels for the available hardware. Conversion can fail or change behaviour when an operation has no ONNX equivalent.",
+    "applications": [
+      "Moving a trained model between frameworks and runtimes",
+      "Deploying models on CPUs, GPUs and edge hardware through ONNX Runtime or vendor runtimes",
+      "Archiving a framework-independent model graph"
+    ],
+    "advantages": [
+      "Framework-neutral format with a public specification",
+      "Versioned operator sets give a compatibility story",
+      "Broad support across tools and hardware, per the README",
+      "Apache-2.0 licence"
+    ],
+    "limitations": [
+      "It is a format, not a runtime; you need a separate engine",
+      "Dynamic or custom operations in the source framework may not export cleanly",
+      "Operator coverage and numerical behaviour can differ between runtimes",
+      "Focus is inference, with limited training support"
+    ],
+    "ecosystem": "ONNX Runtime and many hardware vendor runtimes consume ONNX; PyTorch and TensorFlow have exporters (via torch.onnx or community converters such as tf2onnx); model zoos host ONNX models, for example the onnx-community organization on Hugging Face named in the README.",
+    "alternatives": [
+      "tensorflow",
+      "pytorch"
+    ],
+    "example_code": {
+      "language": "python",
+      "caption": "Load and validate an ONNX model, then run it with ONNX Runtime (a separate package).",
+      "code": "import onnx\nimport onnxruntime as ort\nimport numpy as np\n\nmodel = onnx.load(\"model.onnx\")\nonnx.checker.check_model(model)\n\nsess = ort.InferenceSession(\"model.onnx\")\nname = sess.get_inputs()[0].name\nprint(sess.run(None, {name: np.zeros((1, 3, 224, 224), np.float32)}))"
+    },
+    "configuration_example": null,
+    "learning_resources": [
+      {
+        "title": "ONNX documentation",
+        "url": "https://onnx.ai/onnx/intro/"
+      },
+      {
+        "title": "ONNX website",
+        "url": "https://onnx.ai"
+      },
+      {
+        "title": "ONNX Runtime documentation",
+        "url": "https://onnxruntime.ai/docs/"
+      }
+    ],
+    "meta": {
+      "first_release": "2017",
+      "maintenance_status": "active",
+      "license": "Apache-2.0",
+      "primary_language": "C++",
+      "official_url": "https://onnx.ai",
+      "documentation_url": "https://onnx.ai/onnx/intro/",
+      "repository_url": "https://github.com/onnx/onnx",
+      "deployment_models": [
+        "library"
+      ]
+    },
+    "sources": [
+      {
+        "title": "ONNX README",
+        "url": "https://raw.githubusercontent.com/onnx/onnx/main/README.md",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "ONNX LICENSE",
+        "url": "https://raw.githubusercontent.com/onnx/onnx/main/LICENSE",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "onnx on PyPI",
+        "url": "https://pypi.org/pypi/onnx/json",
+        "kind": "other",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "ONNX introduction",
+        "url": "https://onnx.ai/onnx/intro/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "versions": [
+      {
+        "version": "1.23.2",
+        "released": "2026-10-06",
+        "note": "Latest 'onnx' Python package on PyPI at fetch time"
+      }
+    ],
+    "uncertain": [
+      "first_release 2017 is the earliest PyPI upload (2017-09-07).",
+      "Facebook/Microsoft origin and any foundation hosting were not verified in fetched pages.",
+      "The example's input shape is a placeholder and must match the model.",
+      "Protobuf serialization and opset/IR version structure are general knowledge of the spec, not quoted from fetched text."
+    ],
+    "as_of": "2026-12-02"
+  }
+]

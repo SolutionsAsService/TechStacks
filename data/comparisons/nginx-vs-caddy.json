@@ -1,0 +1,138 @@
+{
+  "slug": "nginx-vs-caddy",
+  "title": "nginx vs Caddy",
+  "items": [
+    "nginx",
+    "caddy"
+  ],
+  "summary": "nginx and Caddy are both web servers and reverse proxies. nginx is an event-driven C server with a custom configuration language; Caddy is a Go server that obtains and renews TLS certificates automatically.",
+  "as_of": "2026-12-02",
+  "rows": [
+    {
+      "criterion": "Purpose",
+      "values": {
+        "nginx": "An HTTP server, reverse proxy, content cache, load balancer and TCP/UDP/mail proxy.",
+        "caddy": "An extensible web server and reverse proxy that provisions TLS certificates automatically and serves HTTP/1.1, HTTP/2 and HTTP/3 by default."
+      }
+    },
+    {
+      "criterion": "Architecture",
+      "values": {
+        "nginx": "A master process owns sockets and configuration and forks workers that each run an event loop; modules register handlers in request phases.",
+        "caddy": "A core loads a JSON config of apps (http, tls); the Caddyfile is one adapter that produces it. Everything is a module, and config can be replaced at run time through an API."
+      }
+    },
+    {
+      "criterion": "Language",
+      "values": {
+        "nginx": "Written in C; configured in nginx.conf with its own directive syntax, with the njs scripting module as an option.",
+        "caddy": "Written in Go; configured with a short Caddyfile or JSON, and extended by compiling in Go modules."
+      }
+    },
+    {
+      "criterion": "Performance considerations",
+      "values": {
+        "nginx": "Low per-connection memory from the event-driven worker model; reloads keep accepted connections. No benchmark figures are given here.",
+        "caddy": "Serves HTTP/3 by default; performance relative to nginx was not measured here and depends on workload and configuration."
+      }
+    },
+    {
+      "criterion": "Complexity",
+      "values": {
+        "nginx": "Configuration inheritance and `if` semantics can surprise; TLS certificates need a separate client or tool.",
+        "caddy": "Short default configuration and built-in certificate management; custom modules require building a binary, for example with xcaddy."
+      }
+    },
+    {
+      "criterion": "Ecosystem",
+      "values": {
+        "nginx": "Very widely deployed, with abundant documentation, distribution packages, official nginx.org packages and ingress controllers.",
+        "caddy": "Official docs, a module index and CertMagic; community knowledge is smaller than nginx's or Apache's."
+      }
+    },
+    {
+      "criterion": "Deployment",
+      "values": {
+        "nginx": "Self-hosted binary, distribution package, container image or Kubernetes ingress controller; `nginx -s reload` applies changes.",
+        "caddy": "Single binary, container image or distribution package; automatic HTTPS needs ports 80 and 443 reachable and is subject to CA rate limits."
+      }
+    },
+    {
+      "criterion": "Scalability",
+      "values": {
+        "nginx": "Load balancing across upstreams is built in; some features such as active health checks are in the commercial NGINX Plus product.",
+        "caddy": "Reverse proxying and load balancing are built in; fewer enterprise-style health-check dashboards than dedicated gateways."
+      }
+    },
+    {
+      "criterion": "Maintenance",
+      "values": {
+        "nginx": "Active: nginx.org lists mainline 1.31.10 (date from Wikipedia: 2026-11-23).",
+        "caddy": "Active: 2.11.9 per Wikipedia (2026-11-05), not checked against the releases page."
+      }
+    },
+    {
+      "criterion": "Licensing",
+      "values": {
+        "nginx": "BSD-2-Clause for open source nginx; NGINX Plus is proprietary.",
+        "caddy": "Apache-2.0."
+      }
+    },
+    {
+      "criterion": "Use cases",
+      "values": {
+        "nginx": "Front-line web serving, reverse proxying, caching and load balancing in established deployments.",
+        "caddy": "Small to medium sites and internal services that want HTTPS with minimal configuration, and setups using its run-time API."
+      }
+    }
+  ],
+  "choose": {
+    "nginx": [
+      "You rely on the large body of nginx configuration knowledge and tooling",
+      "You need its mail or stream proxying, or a commercial NGINX Plus option",
+      "Operators already use nginx.conf conventions"
+    ],
+    "caddy": [
+      "You want automatic certificate issuance and renewal without extra tools",
+      "You prefer a short readable configuration",
+      "You want to change configuration at run time through an API"
+    ]
+  },
+  "balance_note": "This comparison does not claim either handles more traffic; no benchmark was run or cited. Feature parity for specific modules, such as caching or authentication, must be checked per use case.",
+  "sources": [
+    {
+      "title": "nginx home page",
+      "url": "https://nginx.org/en/",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "nginx LICENSE",
+      "url": "https://raw.githubusercontent.com/nginx/nginx/master/LICENSE",
+      "kind": "repository",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Caddy Automatic HTTPS",
+      "url": "https://caddyserver.com/docs/automatic-https",
+      "kind": "official",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Caddy README",
+      "url": "https://raw.githubusercontent.com/caddyserver/caddy/master/README.md",
+      "kind": "repository",
+      "accessed": "2026-12-02"
+    },
+    {
+      "title": "Caddy LICENSE",
+      "url": "https://raw.githubusercontent.com/caddyserver/caddy/master/LICENSE",
+      "kind": "repository",
+      "accessed": "2026-12-02"
+    }
+  ],
+  "uncertain": [
+    "nginx first release and release dates are from Wikipedia.",
+    "Caddy current version comes from Wikipedia."
+  ]
+}
