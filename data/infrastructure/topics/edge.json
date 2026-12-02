@@ -7,11 +7,10 @@
     "cdn",
     "dns",
     "observability",
-    "multi-region"
+    "load-balancing"
   ],
   "technologies": [
     "cloudflare",
-    "wasmtime",
     "http3"
   ],
   "sources": [

@@ -104,8 +104,8 @@
           "Serve requests",
           "Expose a health endpoint"
         ],
-        "communication": "Same as instance A.",
-        "data_flow": "Same as instance A.",
+        "communication": "HTTP requests from the balancers; database connections to the current primary over TCP.",
+        "data_flow": "Handles requests like instance A and keeps no local state that other instances would need.",
         "depends_on": [
           "lb-active",
           "db-primary"

@@ -1,0 +1,92 @@
+[
+  {
+    "source": "astro",
+    "target": "vite",
+    "type": "DEPENDS_ON",
+    "description": "The astro npm package lists Vite as a dependency, and the v7 upgrade guide says Astro uses Vite as the development server and production bundler.",
+    "requirement": "required",
+    "evidence": "https://docs.astro.build/en/guides/upgrade-to/v7/",
+    "confidence": "verified"
+  },
+  {
+    "source": "astro",
+    "target": "nodejs",
+    "type": "RUNS_ON",
+    "description": "The astro CLI and build run on Node.js, and the package manifest sets a minimum Node.js engine version; Node.js is also an official on-demand rendering adapter target.",
+    "requirement": "required",
+    "evidence": "https://registry.npmjs.org/astro",
+    "confidence": "verified"
+  },
+  {
+    "source": "astro",
+    "target": "typescript",
+    "type": "COMPATIBLE_WITH",
+    "description": "Astro treats component code as TypeScript, can import .ts and .tsx files and ships tsconfig templates; TypeScript use is optional.",
+    "requirement": "optional",
+    "evidence": "https://docs.astro.build/en/guides/typescript/",
+    "confidence": "verified"
+  },
+  {
+    "source": "astro",
+    "target": "react",
+    "type": "INTEGRATES_WITH",
+    "description": "The official @astrojs/react integration lets React components render in Astro pages and be hydrated as islands with client directives.",
+    "requirement": "optional",
+    "evidence": "https://docs.astro.build/en/guides/framework-components/",
+    "confidence": "verified"
+  },
+  {
+    "source": "astro",
+    "target": "svelte",
+    "type": "INTEGRATES_WITH",
+    "description": "The official @astrojs/svelte integration lets Svelte components be used as static or hydrated islands inside Astro pages.",
+    "requirement": "optional",
+    "evidence": "https://docs.astro.build/en/guides/framework-components/",
+    "confidence": "verified"
+  },
+  {
+    "source": "astro",
+    "target": "vue",
+    "type": "INTEGRATES_WITH",
+    "description": "The official @astrojs/vue integration lets Vue components be used as static or hydrated islands inside Astro pages.",
+    "requirement": "optional",
+    "evidence": "https://docs.astro.build/en/guides/framework-components/",
+    "confidence": "verified"
+  },
+  {
+    "source": "astro",
+    "target": "solidjs",
+    "type": "INTEGRATES_WITH",
+    "description": "The official @astrojs/solid-js integration lets SolidJS components be used as static or hydrated islands inside Astro pages.",
+    "requirement": "optional",
+    "evidence": "https://docs.astro.build/en/guides/framework-components/",
+    "confidence": "verified"
+  },
+  {
+    "source": "astro",
+    "target": "vercel",
+    "type": "DEPLOYS_TO",
+    "description": "Astro maintains an official @astrojs/vercel adapter so a project with on-demand rendering can be deployed to Vercel.",
+    "requirement": "optional",
+    "evidence": "https://docs.astro.build/en/guides/on-demand-rendering/",
+    "confidence": "verified"
+  },
+  {
+    "source": "astro",
+    "target": "sveltekit",
+    "type": "ALTERNATIVE_TO",
+    "description": "Both are web frameworks that render pages on the server or at build time; Astro is content-first with selective hydration and not tied to one UI library, SvelteKit is built around Svelte.",
+    "requirement": "conceptual",
+    "evidence": "https://docs.astro.build/en/concepts/islands/",
+    "confidence": "conceptual"
+  },
+  {
+    "source": "astro",
+    "target": "tailwindcss",
+    "type": "INTEGRATES_WITH",
+    "description": "Astro's own blog announcement lists Tailwind among supported tools, and it is commonly paired with Astro for styling, though Astro does not require it.",
+    "requirement": "common-combination",
+    "evidence": "https://astro.build/blog/introducing-astro/",
+    "confidence": "documented"
+  }
+]

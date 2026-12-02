@@ -1,0 +1,178 @@
+[
+  {
+    "slug": "astro",
+    "name": "Astro",
+    "category": "frontend",
+    "subcategory": "content-focused web framework",
+    "summary": "A web framework for content-driven sites that renders pages to HTML on the server or at build time and adds client JavaScript only for components marked as interactive islands.",
+    "description": "Astro is a web framework and build tool for sites made mostly of content, such as blogs, documentation, marketing pages and shops. Pages are written as .astro components, a template syntax with a code fence for server-side logic, and by default every page is rendered to plain HTML at build time with no client-side JavaScript. Where interactivity is needed, a component written in a UI framework such as React, Svelte, Vue or Solid can be placed in the page and hydrated on its own, which Astro calls an island. Routes can also be rendered on demand by a server when an adapter for a runtime is installed. Astro includes content collections for typed Markdown and data, image handling, and TypeScript support. It sits between a static site generator and a full-stack application framework, and unlike SvelteKit or Next.js it is not tied to one UI library.",
+    "origin_history": "Astro was announced publicly in a beta release on 8 June 2021 in a post by Fred Schott and Nate Moore, described as a static site builder that ships less JavaScript and lets people bring their own UI framework. The npm package was first published in March 2021, and version 1.0.0 followed on 9 August 2022; later majors were 2.0.0 (January 2023), 3.0.0 (August 2023), 4.0.0 (December 2023) and 5.0.0 (December 2024), per the npm registry. The project's own documentation credits the term component island to Katie Sylor-Miller of Etsy in 2019, expanded by Jason Miller in 2020, and says Astro popularised it in a mainstream framework. The repository is MIT licensed under the withastro organisation.",
+    "core_concepts": [
+      {
+        "term": "Astro component",
+        "explanation": "A .astro file with a frontmatter code fence run on the server or at build time and an HTML-like template; it renders to static HTML with no client runtime."
+      },
+      {
+        "term": "Island",
+        "explanation": "An interactive UI component hydrated separately from the rest of an otherwise static page; a server island instead renders its dynamic content separately on the server."
+      },
+      {
+        "term": "Client directive",
+        "explanation": "An attribute such as client:load or client:visible on a framework component that decides when its JavaScript is sent to the browser and hydrated."
+      },
+      {
+        "term": "Content collection",
+        "explanation": "A typed set of Markdown, data or remotely loaded entries, defined with a schema, that can be queried and rendered from pages."
+      },
+      {
+        "term": "Adapter",
+        "explanation": "An integration that makes Astro output a script for a specific server runtime, required for on-demand rendering and for server islands."
+      },
+      {
+        "term": "Integration",
+        "explanation": "A package that extends Astro, for example a UI framework renderer, MDX support or an adapter; added with the astro add command."
+      }
+    ],
+    "architecture": "Astro is distributed as the astro npm package with a CLI. Its npm manifest lists Vite as a dependency, so Vite acts as the development server and production bundler, and the Astro compiler turns .astro files into JavaScript modules. A project is organised around src/pages, where files become routes, plus components, layouts and content collections. Output is either static files or a server entry produced by an adapter. UI framework support, MDX and adapters are separate packages in the @astrojs scope, added through the integrations API.",
+    "how_it_works": "At build time Astro walks the routes, runs each page's frontmatter code, renders the template and component tree to HTML strings and writes the result to files. Framework components render to static HTML on the server; for those given a client directive, Astro emits a placeholder plus a small script that loads the component's JavaScript at the requested moment (on load, when visible, on idle) and hydrates just that element. Routes that opt out of prerendering are rendered per request by the server code an adapter produces. Server islands add a deferred request for one component's HTML after the main page has been delivered.",
+    "applications": [
+      "Documentation sites and blogs built from Markdown or MDX content collections",
+      "Marketing and landing pages where most content is static",
+      "Sites mixing components from several UI frameworks during a migration",
+      "Content sites with some personalised or dynamic parts via on-demand rendering and server islands"
+    ],
+    "advantages": [
+      "Pages ship no client JavaScript unless a component opts in with a client directive",
+      "Works with several UI frameworks in one project, so teams can reuse existing components",
+      "Content collections give schema-checked, typed access to Markdown and other content",
+      "Static output can be hosted on any file host; adapters cover Node.js, Netlify, Vercel and Cloudflare"
+    ],
+    "limitations": [
+      "Built for content-first sites; highly interactive, app-like UIs fit it less naturally than a framework centred on client-side state",
+      "State sharing between separately hydrated islands needs extra mechanisms, since each island is its own root",
+      "Each island adds its UI framework runtime to the client when used, so mixing many frameworks increases payload",
+      "On-demand rendering and server islands need an adapter for a specific runtime, so portability depends on that adapter",
+      "The dev server does not type check; a separate astro check run is needed"
+    ],
+    "ecosystem": "Official integrations live in the @astrojs npm scope and cover React, Preact, Svelte, Vue, SolidJS and Alpine.js, MDX and Markdoc, and adapters for Node.js, Netlify, Vercel and Cloudflare. Because Astro builds on Vite, Vite and Rollup plugins can be installed (the docs have a recipe for it). A community integrations directory lists further packages. Project starters are created with npm create astro@latest. Using Tailwind CSS with Astro is a common combination rather than a requirement.",
+    "alternatives": [
+      "sveltekit",
+      "nextjs",
+      "nuxt",
+      "remix"
+    ],
+    "example_code": {
+      "language": "astro",
+      "caption": "An Astro page: server-side frontmatter, static HTML, and one React island hydrated when it becomes visible.",
+      "code": "---\nimport Layout from '../layouts/Layout.astro';\nimport Counter from '../components/Counter.jsx';\nconst title = 'Hello';\n---\n<Layout title={title}>\n  <h1>{title}</h1>\n  <p>This text is static HTML.</p>\n  <Counter client:visible />\n</Layout>"
+    },
+    "configuration_example": {
+      "file": "astro.config.mjs",
+      "language": "javascript",
+      "caption": "A minimal config that adds the React integration and the Node.js adapter for on-demand rendering.",
+      "code": "import { defineConfig } from 'astro/config';\nimport react from '@astrojs/react';\nimport node from '@astrojs/node';\n\nexport default defineConfig({\n  integrations: [react()],\n  adapter: node({ mode: 'standalone' }),\n});"
+    },
+    "learning_resources": [
+      {
+        "title": "Astro documentation",
+        "url": "https://docs.astro.build/"
+      },
+      {
+        "title": "Islands architecture",
+        "url": "https://docs.astro.build/en/concepts/islands/"
+      },
+      {
+        "title": "Front-end frameworks in Astro",
+        "url": "https://docs.astro.build/en/guides/framework-components/"
+      },
+      {
+        "title": "On-demand rendering",
+        "url": "https://docs.astro.build/en/guides/on-demand-rendering/"
+      }
+    ],
+    "meta": {
+      "first_release": "2021-03-12",
+      "maintenance_status": "active",
+      "license": "MIT",
+      "primary_language": "TypeScript",
+      "official_url": "https://astro.build/",
+      "documentation_url": "https://docs.astro.build/",
+      "repository_url": "https://github.com/withastro/astro",
+      "deployment_models": [
+        "static files on any host",
+        "server (Node.js adapter)",
+        "serverless or edge via Netlify, Vercel or Cloudflare adapters"
+      ]
+    },
+    "versions": [
+      {
+        "version": "7.4.14",
+        "released": "2026-12-01",
+        "note": "Latest dist-tag of the astro package on the npm registry on 2026-12-02; its manifest requires Node.js >=22.23.4."
+      }
+    ],
+    "as_of": "2026-12-02",
+    "sources": [
+      {
+        "title": "astro on the npm registry",
+        "url": "https://registry.npmjs.org/astro",
+        "kind": "other",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Astro repository README",
+        "url": "https://raw.githubusercontent.com/withastro/astro/main/README.md",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Astro repository LICENSE",
+        "url": "https://raw.githubusercontent.com/withastro/astro/main/LICENSE",
+        "kind": "repository",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Introducing Astro: Ship Less JavaScript",
+        "url": "https://astro.build/blog/introducing-astro/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Islands architecture",
+        "url": "https://docs.astro.build/en/concepts/islands/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Front-end frameworks",
+        "url": "https://docs.astro.build/en/guides/framework-components/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "On-demand rendering",
+        "url": "https://docs.astro.build/en/guides/on-demand-rendering/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "TypeScript",
+        "url": "https://docs.astro.build/en/guides/typescript/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      },
+      {
+        "title": "Upgrade to Astro v7",
+        "url": "https://docs.astro.build/en/guides/upgrade-to/v7/",
+        "kind": "official",
+        "accessed": "2026-12-02"
+      }
+    ],
+    "uncertain": [
+      "first_release uses the npm registry creation date of the astro package (2021-03-12); the public beta announcement was 2021-06-08",
+      "Primary implementation language is taken from the repository's TypeScript usage and the astro package being typed; not confirmed from a language breakdown",
+      "Performance claims are not stated: no benchmarks were fetched",
+      "Astro Wikipedia article could not be fetched (404 at the guessed titles)"
+    ]
+  }
+]
