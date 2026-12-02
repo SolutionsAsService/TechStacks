@@ -232,6 +232,68 @@
   <url><loc>https://techstacks.shadw.app/technologies/hardhat</loc></url>
   <url><loc>https://techstacks.shadw.app/technologies/ipfs</loc></url>
   <url><loc>https://techstacks.shadw.app/technologies/libp2p</loc></url>
+  <url><loc>https://techstacks.shadw.app/technologies/rhel</loc></url>
+  <url><loc>https://techstacks.shadw.app/technologies/almalinux</loc></url>
+  <url><loc>https://techstacks.shadw.app/technologies/centos-stream</loc></url>
+  <url><loc>https://techstacks.shadw.app/technologies/apparmor</loc></url>
+  <url><loc>https://techstacks.shadw.app/technologies/zsh</loc></url>
+  <url><loc>https://techstacks.shadw.app/technologies/nix</loc></url>
+  <url><loc>https://techstacks.shadw.app/technologies/wsl</loc></url>
+  <url><loc>https://techstacks.shadw.app/technologies/helm</loc></url>
+  <url><loc>https://techstacks.shadw.app/technologies/kustomize</loc></url>
+  <url><loc>https://techstacks.shadw.app/technologies/istio</loc></url>
+  <url><loc>https://techstacks.shadw.app/technologies/linkerd</loc></url>
+  <url><loc>https://techstacks.shadw.app/technologies/cilium</loc></url>
+  <url><loc>https://techstacks.shadw.app/technologies/opa</loc></url>
+  <url><loc>https://techstacks.shadw.app/technologies/sops</loc></url>
+  <url><loc>https://techstacks.shadw.app/technologies/cosign</loc></url>
+  <url><loc>https://techstacks.shadw.app/technologies/keepalived</loc></url>
+  <url><loc>https://techstacks.shadw.app/technologies/alertmanager</loc></url>
+  <url><loc>https://techstacks.shadw.app/technologies/tempo</loc></url>
+  <url><loc>https://techstacks.shadw.app/technologies/gitea</loc></url>
+  <url><loc>https://techstacks.shadw.app/technologies/tomcat</loc></url>
+  <url><loc>https://techstacks.shadw.app/technologies/jwt</loc></url>
+  <url><loc>https://techstacks.shadw.app/technologies/saml</loc></url>
+  <url><loc>https://techstacks.shadw.app/technologies/trpc</loc></url>
+  <url><loc>https://techstacks.shadw.app/technologies/prisma</loc></url>
+  <url><loc>https://techstacks.shadw.app/technologies/zod</loc></url>
+  <url><loc>https://techstacks.shadw.app/technologies/pinia</loc></url>
+  <url><loc>https://techstacks.shadw.app/technologies/sqlalchemy</loc></url>
+  <url><loc>https://techstacks.shadw.app/technologies/pydantic</loc></url>
+  <url><loc>https://techstacks.shadw.app/technologies/starlette</loc></url>
+  <url><loc>https://techstacks.shadw.app/technologies/alembic</loc></url>
+  <url><loc>https://techstacks.shadw.app/technologies/quarkus</loc></url>
+  <url><loc>https://techstacks.shadw.app/technologies/micronaut</loc></url>
+  <url><loc>https://techstacks.shadw.app/technologies/graalvm</loc></url>
+  <url><loc>https://techstacks.shadw.app/technologies/hibernate</loc></url>
+  <url><loc>https://techstacks.shadw.app/technologies/wordpress</loc></url>
+  <url><loc>https://techstacks.shadw.app/technologies/jekyll</loc></url>
+  <url><loc>https://techstacks.shadw.app/technologies/hugo</loc></url>
+  <url><loc>https://techstacks.shadw.app/technologies/netlify</loc></url>
+  <url><loc>https://techstacks.shadw.app/technologies/memcached</loc></url>
+  <url><loc>https://techstacks.shadw.app/technologies/tokio</loc></url>
+  <url><loc>https://techstacks.shadw.app/technologies/sqlx</loc></url>
+  <url><loc>https://techstacks.shadw.app/technologies/serde</loc></url>
+  <url><loc>https://techstacks.shadw.app/technologies/raft</loc></url>
+  <url><loc>https://techstacks.shadw.app/technologies/amqp</loc></url>
+  <url><loc>https://techstacks.shadw.app/technologies/hadoop</loc></url>
+  <url><loc>https://techstacks.shadw.app/technologies/spark</loc></url>
+  <url><loc>https://techstacks.shadw.app/technologies/llama-cpp</loc></url>
+  <url><loc>https://techstacks.shadw.app/technologies/onnxruntime</loc></url>
+  <url><loc>https://techstacks.shadw.app/technologies/hugging-face</loc></url>
+  <url><loc>https://techstacks.shadw.app/technologies/kserve</loc></url>
+  <url><loc>https://techstacks.shadw.app/technologies/numpy</loc></url>
+  <url><loc>https://techstacks.shadw.app/technologies/scala</loc></url>
+  <url><loc>https://techstacks.shadw.app/technologies/webassembly</loc></url>
+  <url><loc>https://techstacks.shadw.app/technologies/json-rpc</loc></url>
+  <url><loc>https://techstacks.shadw.app/technologies/cosmwasm</loc></url>
+  <url><loc>https://techstacks.shadw.app/technologies/polkadot</loc></url>
+  <url><loc>https://techstacks.shadw.app/technologies/tendermint</loc></url>
+  <url><loc>https://techstacks.shadw.app/technologies/kubo</loc></url>
+  <url><loc>https://techstacks.shadw.app/technologies/ibc</loc></url>
+  <url><loc>https://techstacks.shadw.app/technologies/solc</loc></url>
+  <url><loc>https://techstacks.shadw.app/technologies/bittorrent</loc></url>
+  <url><loc>https://techstacks.shadw.app/technologies/mlflow-tracking</loc></url>
   <url><loc>https://techstacks.shadw.app/stacks/ai-ml-infrastructure</loc></url>
   <url><loc>https://techstacks.shadw.app/stacks/aspnet</loc></url>
   <url><loc>https://techstacks.shadw.app/stacks/cloud-native-java</loc></url>
@@ -271,14 +333,20 @@
   <url><loc>https://techstacks.shadw.app/architectures/serverless</loc></url>
   <url><loc>https://techstacks.shadw.app/architectures/service-mesh</loc></url>
   <url><loc>https://techstacks.shadw.app/architectures/three-tier</loc></url>
+  <url><loc>https://techstacks.shadw.app/compare/ansible-vs-terraform</loc></url>
   <url><loc>https://techstacks.shadw.app/compare/docker-vs-podman</loc></url>
   <url><loc>https://techstacks.shadw.app/compare/go-vs-rust</loc></url>
+  <url><loc>https://techstacks.shadw.app/compare/http-vs-grpc</loc></url>
+  <url><loc>https://techstacks.shadw.app/compare/istio-vs-linkerd</loc></url>
+  <url><loc>https://techstacks.shadw.app/compare/jenkins-vs-github-actions</loc></url>
   <url><loc>https://techstacks.shadw.app/compare/kafka-vs-nats</loc></url>
   <url><loc>https://techstacks.shadw.app/compare/kubernetes-vs-nomad</loc></url>
   <url><loc>https://techstacks.shadw.app/compare/nginx-vs-caddy</loc></url>
   <url><loc>https://techstacks.shadw.app/compare/nodejs-vs-bun</loc></url>
   <url><loc>https://techstacks.shadw.app/compare/postgresql-vs-mongodb</loc></url>
+  <url><loc>https://techstacks.shadw.app/compare/postgresql-vs-mysql</loc></url>
   <url><loc>https://techstacks.shadw.app/compare/react-vs-svelte</loc></url>
+  <url><loc>https://techstacks.shadw.app/compare/redis-vs-memcached</loc></url>
   <url><loc>https://techstacks.shadw.app/compare/redis-vs-valkey</loc></url>
   <url><loc>https://techstacks.shadw.app/compare/sveltekit-vs-astro</loc></url>
   <url><loc>https://techstacks.shadw.app/compare/terraform-vs-opentofu</loc></url>
@@ -304,4 +372,12 @@
   <url><loc>https://techstacks.shadw.app/learn/database-internals</loc></url>
   <url><loc>https://techstacks.shadw.app/learn/security-engineering</loc></url>
   <url><loc>https://techstacks.shadw.app/learn/ai-infrastructure-basics</loc></url>
+  <url><loc>https://techstacks.shadw.app/learn/api-design</loc></url>
+  <url><loc>https://techstacks.shadw.app/learn/caching</loc></url>
+  <url><loc>https://techstacks.shadw.app/learn/message-queues</loc></url>
+  <url><loc>https://techstacks.shadw.app/learn/testing-strategies</loc></url>
+  <url><loc>https://techstacks.shadw.app/learn/observability-in-practice</loc></url>
+  <url><loc>https://techstacks.shadw.app/learn/web-security-basics</loc></url>
+  <url><loc>https://techstacks.shadw.app/learn/infrastructure-as-code</loc></url>
+  <url><loc>https://techstacks.shadw.app/learn/service-meshes-and-gateways</loc></url>
 </urlset>
