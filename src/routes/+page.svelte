@@ -47,12 +47,12 @@
     <div class="page grid items-center gap-x-10 gap-y-5 py-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:py-10">
       <div>
         <p class="mono-label m-0 mb-3">{c.technologies} technologies · {c.relationships} recorded relationships</p>
-        <h1 id="hero-h" class="text-[clamp(2.3rem,5.4vw,4.4rem)] leading-[1.02]">Every technology, <span class="text-accent">and how it connects.</span></h1>
+        <h1 id="hero-h" class="text-[clamp(2.3rem,5.4vw,4.4rem)] leading-[1.02]">Every technology, <span class="text-accent">and every connection.</span></h1>
         <p class="mt-4 max-w-xl text-[clamp(1.02rem,1.5vw,1.2rem)] leading-snug text-text2">A sourced reference to {c.technologies} technologies and {c.relationships} evidenced links. Read what a thing is, how it works, and where each claim came from. <a href="/about" class="text-accent underline underline-offset-4">How this was made, and what it leaves out</a>.</p>
         <p class="mt-5 mb-0 flex flex-wrap gap-3"><a href="#index" class="btn btn-primary">Browse all {c.technologies} technologies</a><a href="/map" class="btn">Explore the map</a></p>
       </div>
       <div>
-        <div class="panel rounded-lg p-2"><HeroGraph hero={data.hero} perCat={data.perCat} /></div>
+        <div class="panel rounded-lg p-2"><HeroGraph hero={data.hero} perCat={data.perCat} total={c.relationships} /></div>
         <ul class="m-0 mt-3 p-0 list-none grid grid-cols-2 gap-1.5 sm:grid-cols-3 lg:grid-cols-4" aria-label="Categories">
           {#each CATEGORIES as k}
             <li><a href="/technologies?category={k}" class="flex min-h-[44px] items-center gap-2 rounded-md border hair bg-panel px-2.5 text-[0.9375rem] no-underline" style="color: {colorOf(k)}"><CatIcon category={k} size={15} /><span class="truncate">{CAT[k].short}</span><span class="ml-auto text-text2 text-[13px]">{data.perCat[k]}</span></a></li>

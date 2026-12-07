@@ -68,12 +68,12 @@
   const TYPE_GROUPS: [string, RelType[]][] = [['Dependency', ['DEPENDS_ON', 'BUILT_WITH', 'RUNS_ON', 'COMPILES_TO', 'TRANSPILES_TO', 'BUNDLES_WITH']], ['Integration', ['INTEGRATES_WITH', 'COMMUNICATES_WITH', 'STORES_DATA_IN', 'DEPLOYS_TO', 'ORCHESTRATED_BY', 'MANAGED_BY']], ['Similarity and lineage', ['ALTERNATIVE_TO', 'EXTENDS', 'IMPLEMENTS', 'INSPIRED_BY', 'COMPATIBLE_WITH']]];
 </script>
 
-<Seo title="Technology map" description="An interactive map of how software technologies connect: typed relationships with evidence, progressive expansion, seven visualization modes and a list view for keyboard use." path="/map" />
+<Seo title="The connection map" description="An interactive map of how software technologies connect: typed relationships with evidence, progressive expansion, seven visualization modes and a list view for keyboard use." path="/map" />
 
 <main class="page py-6">
   <div class="flex flex-wrap items-end justify-between gap-3 mb-4">
-    <div><p class="mono-label m-0 mb-1">Signature feature</p><h1 class="text-[clamp(1.8rem,4vw,2.8rem)]">Technology map</h1></div>
-    <p class="m-0 max-w-xl text-text2 text-[0.9375rem]">Pick a mode and a technology. Double-click (or press Expand) to add the next ring of neighbours; nothing is loaded until you ask.</p>
+    <div><p class="mono-label m-0 mb-1">The connection map</p><h1 class="text-[clamp(1.8rem,4vw,2.8rem)]">How the technologies connect</h1></div>
+    <p class="m-0 max-w-xl text-text2 text-[0.9375rem]">Every line is a typed, evidenced relationship. Pick a mode and a technology, then expand ring by ring; nothing is loaded until you ask.</p>
   </div>
 
   <div class="grid gap-4 xl:grid-cols-[19rem_minmax(0,1fr)_22rem]">

@@ -68,7 +68,7 @@ writeFileSync('static/data/stacks.json', JSON.stringify(Object.fromEntries(stack
 // ---- hero layout: the most connected technologies of each category, clustered, positions fixed at build time --------
 const W = 1000, H = 520;
 const picks: string[] = [];
-for (const c of CATEGORIES) { const inCat = graph.nodes.filter((n) => n.category === c).sort((a, b) => b.degree - a.degree || a.slug.localeCompare(b.slug)).slice(0, 5); inCat.forEach((n) => picks.push(n.slug)); }
+for (const c of CATEGORIES) { const inCat = graph.nodes.filter((n) => n.category === c).sort((a, b) => b.degree - a.degree || a.slug.localeCompare(b.slug)).slice(0, 8); inCat.forEach((n) => picks.push(n.slug)); }
 const heroSet = new Set(picks);
 type HN = { slug: string; name: string; category: Category; x: number; y: number; fx?: number; fy?: number; index?: number };
 const centers = new Map<Category, [number, number]>();
