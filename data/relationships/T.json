@@ -1,0 +1,668 @@
+[
+ {
+  "source": "pulumi",
+  "target": "terraform",
+  "type": "ALTERNATIVE_TO",
+  "description": "Pulumi and Terraform are both declarative infrastructure-as-code tools; a Pulumi docs comparison page describes choosing between them and migrating Terraform projects to Pulumi.",
+  "requirement": "conceptual",
+  "evidence": "https://www.pulumi.com/docs/iac/comparisons/terraform/",
+  "confidence": "documented"
+ },
+ {
+  "source": "pulumi",
+  "target": "opentofu",
+  "type": "INTEGRATES_WITH",
+  "description": "The any-Terraform-provider documentation says Terraform or OpenTofu providers can be used directly in Pulumi programs; Pulumi HCL resolves providers from the OpenTofu registry.",
+  "requirement": "optional",
+  "evidence": "https://www.pulumi.com/docs/iac/concepts/providers/any-terraform-provider/",
+  "confidence": "verified"
+ },
+ {
+  "source": "pulumi",
+  "target": "kubernetes",
+  "type": "INTEGRATES_WITH",
+  "description": "Pulumi has a Kubernetes provider, an operator that represents stacks as API objects, and guides for converting Kubernetes YAML into Pulumi programs.",
+  "requirement": "common-combination",
+  "evidence": "https://www.pulumi.com/docs/integrations/clouds/kubernetes/",
+  "confidence": "verified"
+ },
+ {
+  "source": "pulumi",
+  "target": "argo-cd",
+  "type": "INTEGRATES_WITH",
+  "description": "Pulumi documents an Argo CD continuous-delivery setup in which the Pulumi Kubernetes Operator reconciles stacks from inside a cluster.",
+  "requirement": "optional",
+  "evidence": "https://www.pulumi.com/docs/iac/operations/continuous-delivery/argocd/",
+  "confidence": "verified"
+ },
+ {
+  "source": "pulumi",
+  "target": "cloudformation",
+  "type": "INTEGRATES_WITH",
+  "description": "The Pulumi comparison page says a program can read outputs from an existing CloudFormation stack and can manage CloudFormation stacks as resources.",
+  "requirement": "optional",
+  "evidence": "https://www.pulumi.com/docs/iac/comparisons/cloudformation/",
+  "confidence": "verified"
+ },
+ {
+  "source": "pulumi",
+  "target": "go",
+  "type": "BUILT_WITH",
+  "description": "The Pulumi repository contains a Go module for its SDK (sdk/go.mod), and Go is one of the documented languages for Pulumi programs.",
+  "requirement": "required",
+  "evidence": "https://raw.githubusercontent.com/pulumi/pulumi/master/sdk/go.mod",
+  "confidence": "verified"
+ },
+ {
+  "source": "pulumi",
+  "target": "aws",
+  "type": "INTEGRATES_WITH",
+  "description": "The Pulumi README lists AWS among its cloud targets, and the concepts guide uses an AWS EC2 security group and instance as its example program.",
+  "requirement": "common-combination",
+  "evidence": "https://raw.githubusercontent.com/pulumi/pulumi/master/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "cloudformation",
+  "target": "aws",
+  "type": "DEPENDS_ON",
+  "description": "CloudFormation is an AWS service that calls AWS resource APIs; the user guide says the caller needs IAM permissions for the resources a template declares.",
+  "requirement": "required",
+  "evidence": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/cloudformation-overview.html",
+  "confidence": "verified"
+ },
+ {
+  "source": "cloudformation",
+  "target": "terraform",
+  "type": "ALTERNATIVE_TO",
+  "description": "Both are declarative infrastructure-as-code tools for provisioning resources; Wikipedia lists Terraform in the CloudFormation article See also section.",
+  "requirement": "conceptual",
+  "evidence": "https://en.wikipedia.org/wiki/AWS_CloudFormation",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "cloudformation",
+  "target": "pulumi",
+  "type": "ALTERNATIVE_TO",
+  "description": "The Pulumi comparison page describes adopting Pulumi alongside or in place of AWS CloudFormation, including coexistence and migration paths.",
+  "requirement": "conceptual",
+  "evidence": "https://www.pulumi.com/docs/iac/comparisons/cloudformation/",
+  "confidence": "documented"
+ },
+ {
+  "source": "cloudformation",
+  "target": "bicep",
+  "type": "ALTERNATIVE_TO",
+  "description": "CloudFormation templates are AWS-specific IaC files and Bicep is an Azure-specific declarative language; both compile to or drive a cloud provider control plane.",
+  "requirement": "conceptual",
+  "evidence": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/overview",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "bicep",
+  "target": "azure",
+  "type": "DEPENDS_ON",
+  "description": "Bicep deploys Azure resources through Azure Resource Manager; Microsoft Learn describes it as a domain-specific language for Azure and says all state is stored in Azure.",
+  "requirement": "required",
+  "evidence": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/overview",
+  "confidence": "verified"
+ },
+ {
+  "source": "bicep",
+  "target": "csharp",
+  "type": "BUILT_WITH",
+  "description": "CONTRIBUTING.md describes a .NET solution built with dotnet, with most compiler code in Bicep.Core, a language server, and stepping through C# code while debugging.",
+  "requirement": "required",
+  "evidence": "https://raw.githubusercontent.com/Azure/bicep/main/CONTRIBUTING.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "bicep",
+  "target": "terraform",
+  "type": "ALTERNATIVE_TO",
+  "description": "The 2020 Azure DevOps Blog post about Project Bicep discusses Bicep alongside Terraform as approaches to infrastructure as code for Azure resources.",
+  "requirement": "conceptual",
+  "evidence": "https://devblogs.microsoft.com/devops/project-bicep-demo-at-ignite-2020-by-mark-russinovich/",
+  "confidence": "documented"
+ },
+ {
+  "source": "bicep",
+  "target": "cloudformation",
+  "type": "ALTERNATIVE_TO",
+  "description": "Bicep is an Azure-only declarative IaC language that compiles to ARM JSON, while CloudFormation templates describe AWS resources; they occupy the same cloud-specific IaC role.",
+  "requirement": "conceptual",
+  "evidence": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/overview",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "crossplane",
+  "target": "kubernetes",
+  "type": "DEPENDS_ON",
+  "description": "The install guide says Crossplane installs into an existing Kubernetes cluster, and the what-is page says it extends Kubernetes with custom resources.",
+  "requirement": "required",
+  "evidence": "https://docs.crossplane.io/latest/get-started/install/",
+  "confidence": "verified"
+ },
+ {
+  "source": "crossplane",
+  "target": "go",
+  "type": "BUILT_WITH",
+  "description": "The core repository go.mod declares the Go module github.com/crossplane/crossplane/v2 with a Go version requirement.",
+  "requirement": "required",
+  "evidence": "https://raw.githubusercontent.com/crossplane/crossplane/main/go.mod",
+  "confidence": "verified"
+ },
+ {
+  "source": "crossplane",
+  "target": "helm",
+  "type": "INTEGRATES_WITH",
+  "description": "The documented installation path adds the crossplane-stable Helm repository and installs the chart; building and installing from source is also documented.",
+  "requirement": "optional",
+  "evidence": "https://docs.crossplane.io/latest/get-started/install/",
+  "confidence": "verified"
+ },
+ {
+  "source": "crossplane",
+  "target": "argo-cd",
+  "type": "INTEGRATES_WITH",
+  "description": "The Crossplane documentation has a dedicated guide for configuring Crossplane with Argo CD in a GitOps workflow.",
+  "requirement": "optional",
+  "evidence": "https://docs.crossplane.io/latest/guides/crossplane-with-argo-cd/",
+  "confidence": "verified"
+ },
+ {
+  "source": "crossplane",
+  "target": "aws",
+  "type": "INTEGRATES_WITH",
+  "description": "The providers documentation lists Provider AWS among its examples and shows installing an AWS S3 provider package as a Provider object.",
+  "requirement": "optional",
+  "evidence": "https://docs.crossplane.io/latest/packages/providers/",
+  "confidence": "verified"
+ },
+ {
+  "source": "crossplane",
+  "target": "azure",
+  "type": "INTEGRATES_WITH",
+  "description": "Provider Azure is listed among the provider examples that let Crossplane provision infrastructure on an external service.",
+  "requirement": "optional",
+  "evidence": "https://docs.crossplane.io/latest/packages/providers/",
+  "confidence": "verified"
+ },
+ {
+  "source": "packer",
+  "target": "go",
+  "type": "BUILT_WITH",
+  "description": "The Packer repository go.mod declares the Go module github.com/hashicorp/packer and its Go dependencies.",
+  "requirement": "required",
+  "evidence": "https://raw.githubusercontent.com/hashicorp/packer/main/go.mod",
+  "confidence": "verified"
+ },
+ {
+  "source": "packer",
+  "target": "vagrant",
+  "type": "INTEGRATES_WITH",
+  "description": "The Packer README says the images it creates can easily be turned into Vagrant boxes.",
+  "requirement": "optional",
+  "evidence": "https://raw.githubusercontent.com/hashicorp/packer/main/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "packer",
+  "target": "terraform",
+  "type": "INTEGRATES_WITH",
+  "description": "The README points to HCP Packer tutorials for building an AWS machine image whose metadata is referenced from Terraform.",
+  "requirement": "optional",
+  "evidence": "https://raw.githubusercontent.com/hashicorp/packer/main/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "packer",
+  "target": "ansible",
+  "type": "INTEGRATES_WITH",
+  "description": "The official Ansible integration documents ansible and ansible-local provisioners that run playbooks inside the machine being built.",
+  "requirement": "optional",
+  "evidence": "https://developer.hashicorp.com/packer/integrations/hashicorp/ansible",
+  "confidence": "verified"
+ },
+ {
+  "source": "packer",
+  "target": "docker",
+  "type": "INTEGRATES_WITH",
+  "description": "The Docker plugin integration page documents managing Docker images from a Packer configuration as an external plugin.",
+  "requirement": "optional",
+  "evidence": "https://developer.hashicorp.com/packer/integrations/hashicorp/docker",
+  "confidence": "verified"
+ },
+ {
+  "source": "packer",
+  "target": "aws",
+  "type": "INTEGRATES_WITH",
+  "description": "The terminology guide uses the Amazon EC2 builder as its example builder and AMI IDs as its example artifact; the README links getting-started-with-AWS tutorials.",
+  "requirement": "common-combination",
+  "evidence": "https://developer.hashicorp.com/packer/docs/terminology",
+  "confidence": "verified"
+ },
+ {
+  "source": "vagrant",
+  "target": "ruby",
+  "type": "BUILT_WITH",
+  "description": "Wikipedia lists Vagrant as written in Ruby, and the Vagrantfile documentation says the syntax of Vagrantfiles is Ruby.",
+  "requirement": "required",
+  "evidence": "https://en.wikipedia.org/wiki/Vagrant_(software)",
+  "confidence": "documented"
+ },
+ {
+  "source": "vagrant",
+  "target": "docker",
+  "type": "INTEGRATES_WITH",
+  "description": "The providers documentation says Vagrant ships with support for VirtualBox, Hyper-V and Docker, and the README names Docker containers as a target.",
+  "requirement": "optional",
+  "evidence": "https://developer.hashicorp.com/vagrant/docs/providers",
+  "confidence": "verified"
+ },
+ {
+  "source": "vagrant",
+  "target": "lxc",
+  "type": "INTEGRATES_WITH",
+  "description": "The Vagrant README says managed development environments can run in containers such as Docker or raw LXC.",
+  "requirement": "optional",
+  "evidence": "https://raw.githubusercontent.com/hashicorp/vagrant/main/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "vagrant",
+  "target": "openstack",
+  "type": "INTEGRATES_WITH",
+  "description": "The README lists OpenStack among the targets for Vagrant-managed development environments and as a provider alternative to VirtualBox.",
+  "requirement": "optional",
+  "evidence": "https://raw.githubusercontent.com/hashicorp/vagrant/main/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "vagrant",
+  "target": "ansible",
+  "type": "INTEGRATES_WITH",
+  "description": "Wikipedia says Ansible has been available as a Vagrant provisioner since at least 2014, and provisioners run as part of vagrant up.",
+  "requirement": "optional",
+  "evidence": "https://en.wikipedia.org/wiki/Vagrant_(software)",
+  "confidence": "documented"
+ },
+ {
+  "source": "vagrant",
+  "target": "packer",
+  "type": "INTEGRATES_WITH",
+  "description": "The Packer README says machine images built by Packer can be turned into Vagrant boxes, which Vagrant then uses as its box format.",
+  "requirement": "optional",
+  "evidence": "https://raw.githubusercontent.com/hashicorp/packer/main/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "openstack",
+  "target": "python",
+  "type": "BUILT_WITH",
+  "description": "Wikipedia states Nova is written in Python and uses Python libraries such as Eventlet, Kombu and SQLAlchemy.",
+  "requirement": "required",
+  "evidence": "https://en.wikipedia.org/wiki/OpenStack",
+  "confidence": "documented"
+ },
+ {
+  "source": "openstack",
+  "target": "linux-kernel",
+  "type": "RUNS_ON",
+  "description": "Wikipedia says Nova runs as a set of daemons on top of existing Linux servers, and the Nova KVM guide configures kernel modules on compute hosts.",
+  "requirement": "required",
+  "evidence": "https://docs.openstack.org/nova/latest/admin/configuration/hypervisor-kvm.html",
+  "confidence": "documented"
+ },
+ {
+  "source": "openstack",
+  "target": "kvm",
+  "type": "INTEGRATES_WITH",
+  "description": "The Nova hypervisor guide states that KVM is configured as the default hypervisor for Compute and shows the libvirt driver configuration using virt_type = kvm.",
+  "requirement": "common-combination",
+  "evidence": "https://docs.openstack.org/nova/latest/admin/configuration/hypervisor-kvm.html",
+  "confidence": "verified"
+ },
+ {
+  "source": "openstack",
+  "target": "rabbitmq",
+  "type": "INTEGRATES_WITH",
+  "description": "Wikipedia notes that RabbitMQ is used by OpenStack services for message passing and should be monitored along with the services.",
+  "requirement": "common-combination",
+  "evidence": "https://en.wikipedia.org/wiki/OpenStack",
+  "confidence": "documented"
+ },
+ {
+  "source": "openstack",
+  "target": "kubernetes",
+  "type": "INTEGRATES_WITH",
+  "description": "Wikipedia says Magnum makes container orchestration engines such as Kubernetes available as first-class resources and uses Heat to orchestrate cluster images.",
+  "requirement": "optional",
+  "evidence": "https://en.wikipedia.org/wiki/OpenStack",
+  "confidence": "documented"
+ },
+ {
+  "source": "openstack",
+  "target": "cloudformation",
+  "type": "COMPATIBLE_WITH",
+  "description": "Wikipedia states that Heat orchestrates composite cloud applications through both an OpenStack-native REST API and a CloudFormation-compatible Query API.",
+  "requirement": "optional",
+  "evidence": "https://en.wikipedia.org/wiki/OpenStack",
+  "confidence": "documented"
+ },
+ {
+  "source": "openstack",
+  "target": "aws",
+  "type": "ALTERNATIVE_TO",
+  "description": "OpenStack is mostly deployed as infrastructure as a service in public and private clouds, which puts it in the same role as a public cloud provider such as AWS.",
+  "requirement": "conceptual",
+  "evidence": "https://en.wikipedia.org/wiki/OpenStack",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "proxmox-ve",
+  "target": "debian",
+  "type": "RUNS_ON",
+  "description": "The administration guide says Proxmox VE is based on Debian GNU/Linux and that its install disk images provide a complete operating system.",
+  "requirement": "required",
+  "evidence": "https://pve.proxmox.com/pve-docs/pve-admin-guide.html",
+  "confidence": "verified"
+ },
+ {
+  "source": "proxmox-ve",
+  "target": "linux-kernel",
+  "type": "RUNS_ON",
+  "description": "The administration guide says Proxmox VE uses a Linux kernel and lists a Proxmox VE kernel with KVM and LXC support in its system requirements.",
+  "requirement": "required",
+  "evidence": "https://pve.proxmox.com/pve-docs/pve-admin-guide.html",
+  "confidence": "verified"
+ },
+ {
+  "source": "proxmox-ve",
+  "target": "kvm",
+  "type": "INTEGRATES_WITH",
+  "description": "The guide says the platform provides two virtualization technologies, Kernel-based Virtual Machine and Linux Containers; KVM supplies hardware-assisted VMs.",
+  "requirement": "common-combination",
+  "evidence": "https://pve.proxmox.com/pve-docs/pve-admin-guide.html",
+  "confidence": "verified"
+ },
+ {
+  "source": "proxmox-ve",
+  "target": "lxc",
+  "type": "INTEGRATES_WITH",
+  "description": "The guide calls the move from OpenVZ to LXC in version 4.0 a notable change and says containers now use the same storage and network features as VMs.",
+  "requirement": "common-combination",
+  "evidence": "https://pve.proxmox.com/pve-docs/pve-admin-guide.html",
+  "confidence": "verified"
+ },
+ {
+  "source": "proxmox-ve",
+  "target": "qemu",
+  "type": "INTEGRATES_WITH",
+  "description": "Wikipedia says KVM together with QEMU provides the hardware-assisted virtual machines; the guide has a QEMU/KVM migration chapter.",
+  "requirement": "common-combination",
+  "evidence": "https://en.wikipedia.org/wiki/Proxmox_Virtual_Environment",
+  "confidence": "documented"
+ },
+ {
+  "source": "proxmox-ve",
+  "target": "ceph",
+  "type": "INTEGRATES_WITH",
+  "description": "Wikipedia lists Ceph RBD and CephFS among documented storage back ends and says Proxmox VE can deploy and administer Ceph on hypervisor nodes.",
+  "requirement": "optional",
+  "evidence": "https://en.wikipedia.org/wiki/Proxmox_Virtual_Environment",
+  "confidence": "documented"
+ },
+ {
+  "source": "proxmox-ve",
+  "target": "wireguard",
+  "type": "INTEGRATES_WITH",
+  "description": "Wikipedia records WireGuard-based software-defined networking fabrics among later Proxmox VE SDN features.",
+  "requirement": "optional",
+  "evidence": "https://en.wikipedia.org/wiki/Proxmox_Virtual_Environment",
+  "confidence": "documented"
+ },
+ {
+  "source": "digitalocean",
+  "target": "kvm",
+  "type": "RUNS_ON",
+  "description": "Wikipedia says DigitalOcean offers Droplet virtual machines using KVM as the hypervisor.",
+  "requirement": "required",
+  "evidence": "https://en.wikipedia.org/wiki/DigitalOcean",
+  "confidence": "documented"
+ },
+ {
+  "source": "digitalocean",
+  "target": "terraform",
+  "type": "INTEGRATES_WITH",
+  "description": "The official Terraform reference documents a DigitalOcean provider and configuration guide for deploying resources with Terraform.",
+  "requirement": "optional",
+  "evidence": "https://docs.digitalocean.com/reference/terraform/",
+  "confidence": "verified"
+ },
+ {
+  "source": "digitalocean",
+  "target": "ansible",
+  "type": "INTEGRATES_WITH",
+  "description": "The Ansible reference says DigitalOcean maintains the digitalocean.cloud Ansible collection for managing its infrastructure.",
+  "requirement": "optional",
+  "evidence": "https://docs.digitalocean.com/reference/ansible/",
+  "confidence": "verified"
+ },
+ {
+  "source": "digitalocean",
+  "target": "kubernetes",
+  "type": "INTEGRATES_WITH",
+  "description": "DigitalOcean Kubernetes is a managed Kubernetes service with a fully managed control plane, high availability and autoscaling.",
+  "requirement": "common-combination",
+  "evidence": "https://docs.digitalocean.com/products/kubernetes/",
+  "confidence": "verified"
+ },
+ {
+  "source": "digitalocean",
+  "target": "postgresql",
+  "type": "INTEGRATES_WITH",
+  "description": "The documentation site lists managed database clusters and release notes discuss PostgreSQL and MySQL managed database editions.",
+  "requirement": "optional",
+  "evidence": "https://docs.digitalocean.com/",
+  "confidence": "verified"
+ },
+ {
+  "source": "digitalocean",
+  "target": "docker",
+  "type": "INTEGRATES_WITH",
+  "description": "The documentation site lists a private container registry for storing Docker images among its container and image products.",
+  "requirement": "optional",
+  "evidence": "https://docs.digitalocean.com/",
+  "confidence": "verified"
+ },
+ {
+  "source": "fly-io",
+  "target": "firecracker",
+  "type": "RUNS_ON",
+  "description": "The architecture reference says Fly.io runs application code in Firecracker microVMs on dedicated servers for hardware-virtualization-based isolation.",
+  "requirement": "required",
+  "evidence": "https://fly.io/docs/reference/architecture/",
+  "confidence": "verified"
+ },
+ {
+  "source": "fly-io",
+  "target": "docker",
+  "type": "INTEGRATES_WITH",
+  "description": "The Dockerfile guide says fly launch detects a Dockerfile, builds it and deploys the app; the docs also cover running prebuilt container images.",
+  "requirement": "common-combination",
+  "evidence": "https://fly.io/docs/languages-and-frameworks/dockerfile/",
+  "confidence": "verified"
+ },
+ {
+  "source": "fly-io",
+  "target": "wireguard",
+  "type": "INTEGRATES_WITH",
+  "description": "The architecture reference describes connecting to a microVM in another data centre over a WireGuard tunnel used as backhaul between servers.",
+  "requirement": "common-combination",
+  "evidence": "https://fly.io/docs/reference/architecture/",
+  "confidence": "verified"
+ },
+ {
+  "source": "fly-io",
+  "target": "bgp",
+  "type": "INTEGRATES_WITH",
+  "description": "The architecture reference says the platform broadcasts and accepts traffic from IP ranges in all data centres using BGP Anycast.",
+  "requirement": "common-combination",
+  "evidence": "https://fly.io/docs/reference/architecture/",
+  "confidence": "verified"
+ },
+ {
+  "source": "fly-io",
+  "target": "postgresql",
+  "type": "INTEGRATES_WITH",
+  "description": "Fly.io Managed Postgres is a managed PostgreSQL service with backups, high availability, automatic failover and supported extensions.",
+  "requirement": "optional",
+  "evidence": "https://fly.io/docs/postgres/",
+  "confidence": "verified"
+ },
+ {
+  "source": "fly-io",
+  "target": "ipv6",
+  "type": "COMPATIBLE_WITH",
+  "description": "The architecture reference says IP address ranges are broadcast and accepted for both IPv4 and IPv6 in all data centres.",
+  "requirement": "optional",
+  "evidence": "https://fly.io/docs/reference/architecture/",
+  "confidence": "verified"
+ },
+ {
+  "source": "fly-io",
+  "target": "redis",
+  "type": "INTEGRATES_WITH",
+  "description": "The Dockerfile launch guide says a Fly Launch deployment can add and configure Postgres or Redis alongside the app.",
+  "requirement": "optional",
+  "evidence": "https://fly.io/docs/languages-and-frameworks/dockerfile/",
+  "confidence": "verified"
+ },
+ {
+  "source": "render",
+  "target": "docker",
+  "type": "INTEGRATES_WITH",
+  "description": "The Docker on Render page documents building from a Dockerfile with BuildKit or pulling a prebuilt image from a registry such as Docker Hub.",
+  "requirement": "optional",
+  "evidence": "https://render.com/docs/docker",
+  "confidence": "verified"
+ },
+ {
+  "source": "render",
+  "target": "github",
+  "type": "INTEGRATES_WITH",
+  "description": "The Git provider documentation says Render integrates with GitHub and automatically redeploys on pushes to a linked branch.",
+  "requirement": "optional",
+  "evidence": "https://render.com/docs/git-provider",
+  "confidence": "verified"
+ },
+ {
+  "source": "render",
+  "target": "gitlab",
+  "type": "INTEGRATES_WITH",
+  "description": "GitLab is listed among the supported Git providers; automatic deploys require Maintainer or Owner permissions on the project.",
+  "requirement": "optional",
+  "evidence": "https://render.com/docs/git-provider",
+  "confidence": "verified"
+ },
+ {
+  "source": "render",
+  "target": "postgresql",
+  "type": "INTEGRATES_WITH",
+  "description": "The Blueprint spec defines a databases list of Render Postgres instances and a postgresMajorVersion field for the PostgreSQL major version.",
+  "requirement": "common-combination",
+  "evidence": "https://render.com/docs/blueprint-spec",
+  "confidence": "verified"
+ },
+ {
+  "source": "render",
+  "target": "valkey",
+  "type": "INTEGRATES_WITH",
+  "description": "Render Key Value documentation says newly created instances run Valkey 8, an open-source key-value store that began as a fork of Redis 7.2.4.",
+  "requirement": "common-combination",
+  "evidence": "https://render.com/docs/key-value",
+  "confidence": "verified"
+ },
+ {
+  "source": "render",
+  "target": "redis",
+  "type": "INTEGRATES_WITH",
+  "description": "Key Value instances are compatible with virtually all Redis clients, and legacy instances created before February 2025 run Redis 6.",
+  "requirement": "optional",
+  "evidence": "https://render.com/docs/key-value",
+  "confidence": "verified"
+ },
+ {
+  "source": "render",
+  "target": "nodejs",
+  "type": "INTEGRATES_WITH",
+  "description": "The Docker documentation lists Node.js among the native language runtimes Render provides as an alternative to Docker.",
+  "requirement": "common-combination",
+  "evidence": "https://render.com/docs/docker",
+  "confidence": "verified"
+ },
+ {
+  "source": "lxc",
+  "target": "linux-kernel",
+  "type": "RUNS_ON",
+  "description": "Wikipedia defines LXC as OS-level virtualization running isolated Linux systems on one control host with a single Linux kernel, using namespaces and cgroups.",
+  "requirement": "required",
+  "evidence": "https://en.wikipedia.org/wiki/LXC",
+  "confidence": "documented"
+ },
+ {
+  "source": "lxc",
+  "target": "c",
+  "type": "BUILT_WITH",
+  "description": "The Wikipedia infobox lists C and Shell as the implementation languages, and the README says building LXC needs a functional C compiler.",
+  "requirement": "required",
+  "evidence": "https://en.wikipedia.org/wiki/LXC",
+  "confidence": "documented"
+ },
+ {
+  "source": "lxc",
+  "target": "proxmox-ve",
+  "type": "INTEGRATES_WITH",
+  "description": "The Proxmox VE administration guide says version 4.0 replaced OpenVZ with LXC and that containers now share the platform storage and network features.",
+  "requirement": "common-combination",
+  "evidence": "https://pve.proxmox.com/pve-docs/pve-admin-guide.html",
+  "confidence": "verified"
+ },
+ {
+  "source": "lxc",
+  "target": "docker",
+  "type": "INTEGRATES_WITH",
+  "description": "Wikipedia records that early Docker versions used LXC as their container execution driver, replaced as default in 0.9.0 and removed in 1.10.0.",
+  "requirement": "historical",
+  "evidence": "https://en.wikipedia.org/wiki/LXC",
+  "confidence": "documented"
+ },
+ {
+  "source": "lxc",
+  "target": "docker",
+  "type": "ALTERNATIVE_TO",
+  "description": "LXC focuses on system containers with a full userspace sharing the host kernel, an alternative model to Docker-style application containers.",
+  "requirement": "conceptual",
+  "evidence": "https://raw.githubusercontent.com/lxc/lxc/main/README.md",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "lxc",
+  "target": "glibc",
+  "type": "COMPATIBLE_WITH",
+  "description": "The LXC README lists glibc as one of the C standard libraries the runtime supports.",
+  "requirement": "optional",
+  "evidence": "https://raw.githubusercontent.com/lxc/lxc/main/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "lxc",
+  "target": "musl",
+  "type": "COMPATIBLE_WITH",
+  "description": "The LXC README lists musl as one of the C standard libraries the runtime supports.",
+  "requirement": "optional",
+  "evidence": "https://raw.githubusercontent.com/lxc/lxc/main/README.md",
+  "confidence": "verified"
+ }
+]

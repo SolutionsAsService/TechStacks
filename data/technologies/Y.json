@@ -1,0 +1,1740 @@
+[
+ {
+  "slug": "flink",
+  "name": "Apache Flink",
+  "category": "distributed",
+  "subcategory": "stream processing framework",
+  "summary": "Apache Flink is a distributed engine for stateful computations over bounded and unbounded data streams, with event-time processing, checkpointed state and SQL, Table and DataStream APIs.",
+  "description": "Apache Flink is a framework and distributed processing engine for stateful computations over unbounded and bounded data streams. A Flink job is a dataflow graph: sources read records, operators transform, aggregate or join them, and sinks write results. The engine is streaming-first, so a bounded input is treated as a finite stream, and the same runtime executes continuous queries and batch jobs. Flink differs from a stateless message processor in that operators keep managed state: counters, window contents, or the events seen so far for a pattern. State is snapshotted periodically so that after a failure the job can rewind replayable sources and restore the operators to a consistent point. The project documentation describes event-time processing with watermarks, windows across event time or processing time, and late-data handling; the DataStream API exposes these through process functions, while the Table API and SQL provide a declarative layer with an optimizer. Flink sits between event sources such as log or message brokers and the stores or services that consume derived results. It runs as a cluster on common resource managers, in standalone mode, or in a local JVM, and its connectors link it to Kafka, filesystems and other systems.",
+  "origin_history": "Flink grew out of the Stratosphere research project on information management in the cloud, started in 2010 as a collaboration of Technische Universitaet Berlin, Humboldt-Universitaet zu Berlin and the Hasso-Plattner-Institut Potsdam; Wikipedia says Flink began from a fork of the Stratosphere distributed execution engine. The infobox of that article gives May 2011 as the release date. It became an Apache Incubator project in March 2014 and was accepted as an Apache top-level project in December 2014. The Apache Software Foundation now develops it, and the project publishes release announcements and stable documentation on its own sites. The Stratosphere lineage explains the original emphasis on dataflow optimization and pipelined execution.",
+  "core_concepts": [
+   {
+    "term": "JobManager and TaskManager",
+    "explanation": "The runtime has a JobManager that schedules tasks, coordinates checkpoints and recovery, and one or more TaskManagers that execute subtasks and exchange buffered streams."
+   },
+   {
+    "term": "Managed state",
+    "explanation": "Operators keep keyed or operator state such as pending window aggregates; state backends store it and copy-on-write snapshots let processing continue while a snapshot is persisted."
+   },
+   {
+    "term": "Checkpoints and savepoints",
+    "explanation": "The checkpoint coordinator injects numbered barriers into source streams; each operator records its state when the barrier arrives, producing a consistent asynchronous barrier snapshot used for recovery."
+   },
+   {
+    "term": "Event time and watermarks",
+    "explanation": "Event-time processing orders records by timestamps carried in the data rather than by arrival time; the documentation describes watermarks and late-data handling for out-of-order streams."
+   },
+   {
+    "term": "Layered APIs",
+    "explanation": "The ProcessFunction offers state and timers, the DataStream API offers transformations and windows, and the Table API and SQL add a relational layer with an optimizer."
+   },
+   {
+    "term": "Task slots",
+    "explanation": "A TaskManager splits its managed memory into slots; slot sharing lets an entire pipeline of one job share a slot, and slot count limits concurrent processing."
+   }
+  ],
+  "architecture": "A Flink cluster consists of a JobManager and one or more TaskManagers, plus a client that builds and submits the dataflow but is not part of execution. The JobManager contains a ResourceManager for task slots, a Dispatcher with a REST submission interface and the WebUI, and a JobMaster per job graph; high-availability setups can run several JobManagers with one leader. TaskManagers are JVM processes with slots that hold subtasks. Flink chains operator subtasks into tasks executed by one thread to avoid handover overhead. The cluster can be started standalone, in containers, or under resource managers such as Hadoop YARN and Kubernetes; session, application and (deprecated) job cluster deployment modes differ in cluster lifecycle and isolation.",
+  "how_it_works": "The client turns a program into a job graph and submits it; the JobMaster schedules parallel subtasks onto slots and the TaskManagers exchange records over network buffers. For fault tolerance Flink uses asynchronous barrier snapshotting, a variant of the Chandy-Lamport algorithm: the checkpoint coordinator tells sources to record offsets and insert numbered barriers, and every operator records its state when the barrier reaches it. Operators with several inputs align barriers so the snapshot reflects a consistent cut. Exactly-once state consistency means each event affects managed state exactly once after rewind and replay, not that each event is processed only once; end-to-end exactly-once additionally requires replayable sources and transactional or idempotent sinks. At-least-once mode disables barrier alignment. Recovery restores operator state from the last completed checkpoint and replays from the recorded source offsets.",
+  "applications": [
+   "Continuous analytics over event streams, such as aggregations over time windows",
+   "Event-driven applications that react to incoming events using local state",
+   "Extract-transform-load pipelines that convert and move data between storage systems",
+   "Batch queries on bounded data sets executed by the same runtime"
+  ],
+  "advantages": [
+   "Exactly-once state consistency through checkpointing, with documented at-least-once and at-most-once alternatives",
+   "A single streaming-first runtime for both bounded and unbounded inputs, with SQL, Table and DataStream APIs",
+   "Event-time semantics, windowing and watermarks for out-of-order records",
+   "Flexible deployment across standalone clusters, Kubernetes and Hadoop YARN"
+  ],
+  "limitations": [
+   "End-to-end exactly-once results require replayable sources and transactional or idempotent sinks, not just Flink configuration",
+   "Checkpointing and large state need durable storage and tuning; barrier alignment for exactly-once adds coordination",
+   "Operating a cluster involves JobManager high availability, slot sizing and connector-specific offset management",
+   "The main APIs target Java and Scala, so teams on other runtimes use SQL, connectors or separate client libraries"
+  ],
+  "ecosystem": "The stable documentation covers connectors such as the Kafka DataStream connector, SQL client and gateway interfaces, a JDBC driver, and deployment and high-availability guides. The README lists compatibility with Apache Hadoop MapReduce and integration with YARN, HDFS and HBase; the Apache Beam README names Flink as one of its execution runners. Flink Forward is an annual conference first held in Berlin in 2015, and the project publishes release announcements on flink.apache.org. Community conventions include packaging jobs as JARs and deploying them through the Flink CLI or Kubernetes operators.",
+  "alternatives": [
+   "beam",
+   "spark",
+   "kafka"
+  ],
+  "example_code": {
+   "language": "java",
+   "caption": "A DataStream job that counts words in a five-second processing-time window.",
+   "code": "StreamExecutionEnvironment env = StreamExecutionEnvironment.getExecutionEnvironment();\nDataStream<String> text = env.socketTextStream(\"localhost\", 9999);\nDataStream<Tuple2<String, Integer>> counts = text\n    .flatMap((String line, Collector<Tuple2<String, Integer>> out) -> {\n        for (String w : line.split(\"\\\\s\")) out.collect(Tuple2.of(w, 1));\n    })\n    .returns(Types.TUPLE(Types.STRING, Types.INT))\n    .keyBy(t -> t.f0)\n    .window(TumblingProcessingTimeWindows.of(Duration.ofSeconds(5)))\n    .sum(1);\ncounts.print();\nenv.execute(\"window-word-count\");"
+  },
+  "configuration_example": {
+   "file": "flink-conf.yaml",
+   "language": "yaml",
+   "caption": "Common cluster settings in a Flink configuration file.",
+   "code": "jobmanager.rpc.address: localhost\ntaskmanager.numberOfTaskSlots: 4\nstate.backend.type: hashmap\nexecution.checkpointing.interval: 10000"
+  },
+  "learning_resources": [
+   {
+    "title": "Flink concepts overview",
+    "url": "https://nightlies.apache.org/flink/flink-docs-stable/docs/concepts/overview/"
+   },
+   {
+    "title": "Flink Architecture",
+    "url": "https://nightlies.apache.org/flink/flink-docs-stable/docs/concepts/flink-architecture/"
+   },
+   {
+    "title": "Fault Tolerance via State Snapshots",
+    "url": "https://nightlies.apache.org/flink/flink-docs-stable/docs/learn-flink/fault_tolerance/"
+   },
+   {
+    "title": "Kafka DataStream connector",
+    "url": "https://nightlies.apache.org/flink/flink-docs-stable/docs/connectors/datastream/kafka/"
+   },
+   {
+    "title": "Flink configuration reference",
+    "url": "https://nightlies.apache.org/flink/flink-docs-stable/docs/deployment/config/"
+   },
+   {
+    "title": "Apache Flink home",
+    "url": "https://flink.apache.org/"
+   }
+  ],
+  "meta": {
+   "first_release": "2011-05",
+   "maintenance_status": "active",
+   "license": "Apache-2.0",
+   "primary_language": "Java",
+   "official_url": "https://flink.apache.org/",
+   "documentation_url": "https://nightlies.apache.org/flink/flink-docs-stable/docs/concepts/flink-architecture/",
+   "repository_url": "https://github.com/apache/flink",
+   "deployment_models": [
+    "standalone cluster",
+    "Kubernetes-managed cluster",
+    "Hadoop YARN cluster",
+    "local JVM or as a library"
+   ]
+  },
+  "sources": [
+   {
+    "title": "Apache Flink home page",
+    "url": "https://flink.apache.org/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Flink Architecture (stable docs)",
+    "url": "https://nightlies.apache.org/flink/flink-docs-stable/docs/concepts/flink-architecture/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Fault Tolerance via State Snapshots",
+    "url": "https://nightlies.apache.org/flink/flink-docs-stable/docs/learn-flink/fault_tolerance/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Apache Flink repository README",
+    "url": "https://raw.githubusercontent.com/apache/flink/master/README.md",
+    "kind": "repository",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Flink configuration reference",
+    "url": "https://nightlies.apache.org/flink/flink-docs-stable/docs/deployment/config/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Apache Flink (Wikipedia)",
+    "url": "https://en.wikipedia.org/wiki/Apache_Flink",
+    "kind": "wikipedia",
+    "accessed": "2026-12-06"
+   }
+  ],
+  "uncertain": [
+   "First release month is taken from the Wikipedia infobox (May 2011); the Stratosphere research project started in 2010.",
+   "Current version not verified."
+  ],
+  "versions": [],
+  "as_of": "2026-12-06"
+ },
+ {
+  "slug": "beam",
+  "name": "Apache Beam",
+  "category": "distributed",
+  "subcategory": "unified batch and streaming pipeline model",
+  "summary": "Apache Beam is a programming model plus language SDKs and runners that let one pipeline definition for batch or streaming data execute on different distributed processing backends.",
+  "description": "Apache Beam is a unified model for defining batch and streaming data-parallel processing pipelines, together with language-specific SDKs for constructing pipelines and runners that execute them on distributed processing backends. A driver program builds a graph of transforms; a runner translates that graph into the operations of its engine. The model separates the description of the computation from the engine that runs it, so the same pipeline can be submitted to Apache Flink, Apache Spark, Google Cloud Dataflow or other supported runners. Its central abstraction is the PCollection, a distributed data set that may be bounded or unbounded, and the PTransform, an operation that takes one or more PCollections and returns new ones. Unbounded collections require windowing and triggers to make grouping finite, and the model includes event-time semantics, watermarks, side inputs and state. Beam sits at the authoring layer of a data stack: IO transforms connect to external sources and sinks, while the runner supplies execution, scheduling and fault tolerance. The project is developed by the Apache Software Foundation and has SDKs for Java, Python and Go, with other SDKs documented as experimental or in development.",
+  "origin_history": "Wikipedia describes Apache Beam as one implementation of the Dataflow model paper, based on earlier Google work on distributed processing abstractions, in particular FlumeJava and MillWheel. Google released an open SDK implementation of the Dataflow model in 2014 with local and Google Cloud Platform execution; the Apache Beam project followed, with the Wikipedia infobox giving a release date of 15 June 2016 and crediting Google as the original author and the Apache Software Foundation as developer. Wikipedia says Beam makes minor releases every six weeks. The README describes the current shape: a unified model, language-specific SDKs and runners including Apache Flink, Apache Spark, Google Cloud Dataflow and Hazelcast Jet.",
+  "core_concepts": [
+   {
+    "term": "Pipeline",
+    "explanation": "An object that encapsulates the whole data-processing task and its execution options, including the designated runner; every driver program creates one."
+   },
+   {
+    "term": "PCollection",
+    "explanation": "A distributed data set that is either bounded or unbounded; it is the input and output of every step, and transforms produce new PCollections without changing the input."
+   },
+   {
+    "term": "PTransform",
+    "explanation": "A data-processing operation applied to one or more PCollections, producing zero or more outputs; IO transforms read from and write to external systems."
+   },
+   {
+    "term": "Runner",
+    "explanation": "The component that takes the pipeline graph and executes it on a particular backend, applying runner-specific optimization and configuration."
+   },
+   {
+    "term": "Windowing and triggers",
+    "explanation": "Unbounded PCollections are divided into windows, and triggers decide when to emit results for a window; the programming guide describes watermarks and event-time timers."
+   },
+   {
+    "term": "DoFn and ParDo",
+    "explanation": "A DoFn holds the user function applied per element by a ParDo transform; the SDK registers it for execution on remote runners."
+   }
+  ],
+  "architecture": "Beam separates an SDK-side driver program from a runner. The driver creates a Pipeline, an initial PCollection from an IO or in-memory data, and a directed graph of PTransforms, then calls the runner with pipeline options. PCollections carry a schema or element type, an optional windowing strategy and coder information; grouping operations require windowing or a trigger when the input is unbounded. Runners translate the graph into their own execution primitives, so behavior such as scheduling, checkpointing and scaling comes from the backend rather than the SDK. The programming guide documents Java, Python, Go, TypeScript and YAML authoring options, with Java, Python and Go as the principal SDKs.",
+  "how_it_works": "A driver program builds PCollections and applies transforms such as Map, FlatMap, Filter, GroupByKey, Combine, ParDo and Flatten. Each transform creates a new PCollection; transforms are not executed immediately but compiled into a graph passed to the runner with options like the runner type. At execution, the runner reads through IO transforms, runs user DoFn code on workers and writes results to sinks. For unbounded inputs, windowing divides the data into finite pieces and triggers decide when a window fires; watermarks track event-time progress, and side inputs let a DoFn consult additional data. Because runners differ, some transforms and features have runner-dependent support, and the same pipeline may need runner-specific configuration.",
+  "applications": [
+   "ETL pipelines that read from one storage system and write transformed results to another",
+   "Streaming analytics over unbounded sources such as Pub/Sub or Kafka topics",
+   "Batch processing jobs written once and moved between processing backends",
+   "Machine-learning data preparation pipelines, including projects built on top of Beam"
+  ],
+  "advantages": [
+   "One programming model covers both bounded and unbounded data, with a single set of SDK abstractions",
+   "A pipeline can target several runners, so the execution backend is chosen with options rather than rewritten code",
+   "The model includes event-time windowing, triggers, watermarks, side inputs and state",
+   "SDKs in Java, Python and Go let teams use their existing languages"
+  ],
+  "limitations": [
+   "Runner support for specific transforms and model features varies, so portability depends on the capability of each runner",
+   "The abstraction adds a translation layer; debugging requires understanding both the SDK graph and the chosen backend",
+   "Unbounded pipelines require explicit decisions about windows, triggers, watermarks and late data",
+   "User code and dependencies must be available to remote workers for distributed runners"
+  ],
+  "ecosystem": "The documentation includes a programming guide, quickstarts for the Java, Python and Go SDKs, a capability matrix of runners, Beam Playground examples, and a Tour of Beam. The README lists runners for Flink, Spark, Google Cloud Dataflow and Hazelcast Jet; the programming guide documents KafkaIO and a wide range of IO transforms. Wikipedia notes that projects such as TensorFlow Extended and Apache Hop build on Beam. Publishing minor releases every six weeks and a large set of contributed IOs are community conventions of the Apache project.",
+  "alternatives": [
+   "flink",
+   "spark",
+   "hadoop"
+  ],
+  "example_code": {
+   "language": "python",
+   "caption": "A short Python pipeline that reads lines, uppercases them and writes the result.",
+   "code": "import apache_beam as beam\n\nwith beam.Pipeline() as p:\n    (p\n     | 'Read' >> beam.io.ReadFromText('input.txt')\n     | 'Upper' >> beam.Map(lambda line: line.upper())\n     | 'Write' >> beam.io.WriteToText('output'))"
+  },
+  "configuration_example": {
+   "file": "command",
+   "language": "shell",
+   "caption": "Running a documented example pipeline on a named runner.",
+   "code": "python -m apache_beam.examples.wordcount --input input.txt \\\n  --output counts --runner FlinkRunner"
+  },
+  "learning_resources": [
+   {
+    "title": "Apache Beam programming guide",
+    "url": "https://beam.apache.org/documentation/programming-guide/"
+   },
+   {
+    "title": "Python quickstart",
+    "url": "https://beam.apache.org/get-started/quickstart-py/"
+   },
+   {
+    "title": "Runner capability matrix",
+    "url": "https://beam.apache.org/documentation/runners/capability-matrix/"
+   },
+   {
+    "title": "Apache Beam home",
+    "url": "https://beam.apache.org/"
+   }
+  ],
+  "meta": {
+   "first_release": "2016-06-15",
+   "maintenance_status": "active",
+   "license": "Apache-2.0",
+   "primary_language": "Java",
+   "official_url": "https://beam.apache.org/",
+   "documentation_url": "https://beam.apache.org/documentation/programming-guide/",
+   "repository_url": "https://github.com/apache/beam",
+   "deployment_models": [
+    "local Direct Runner in a driver program",
+    "Flink runner",
+    "Spark runner",
+    "Google Cloud Dataflow runner"
+   ]
+  },
+  "sources": [
+   {
+    "title": "Apache Beam home page",
+    "url": "https://beam.apache.org/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Apache Beam programming guide",
+    "url": "https://beam.apache.org/documentation/programming-guide/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Apache Beam repository README",
+    "url": "https://raw.githubusercontent.com/apache/beam/master/README.md",
+    "kind": "repository",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Beam Python quickstart",
+    "url": "https://beam.apache.org/get-started/quickstart-py/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Apache Beam (Wikipedia)",
+    "url": "https://en.wikipedia.org/wiki/Apache_Beam",
+    "kind": "wikipedia",
+    "accessed": "2026-12-06"
+   }
+  ],
+  "uncertain": [
+   "First release date comes from the Wikipedia infobox; Google released an earlier Dataflow SDK in 2014.",
+   "Current version not verified.",
+   "The primary language is listed as Java because the Wikipedia infobox lists Java first among SDK languages; no single core implementation language was verified."
+  ],
+  "versions": [],
+  "as_of": "2026-12-06"
+ },
+ {
+  "slug": "celery",
+  "name": "Celery",
+  "category": "distributed",
+  "subcategory": "distributed task queue",
+  "summary": "Celery is a Python task queue in which clients put task messages on a broker and separate worker processes consume them, optionally writing results and states to a result backend.",
+  "description": "Celery is a distributed task queue: an application defines tasks in Python, a client serializes a request into a message, a broker delivers that message, and dedicated worker processes constantly monitor queues for work. The input to the queue is a task, a unit of work such as sending mail or processing an uploaded file. Because the client and worker communicate only through messages, they can live on different machines and scale independently; a Celery system can have multiple workers and brokers. The package is written in Python, but its protocol can be implemented in any language, and the introduction lists clients for Node.js, PHP, Go and Rust as well as a webhook pattern for language interoperability. A message transport is required: the documentation calls the RabbitMQ and Redis broker transports feature complete, with experimental options including SQLite for local development. Result backends are optional; they let an application store and query task states and return values. Celery also covers scheduling periodic tasks, routing, retries, chords and other workflow patterns, but it does not itself store or transport messages.",
+  "origin_history": "Wikipedia credits Ask Solem Hoel as the original author. The earliest release with files on the Python Package Index is celery 0.1.2, uploaded on 27 April 2009; the LICENSE file carries copyright lines for Ask Solem starting in 2009, then GoPivotal and later the core team and contributors. The introduction to the current documentation says Celery is a project with minimal funding and that Microsoft Windows is not supported. Its documentation is published on docs.celeryq.dev, and the project is distributed under the three-clause BSD license. The original motivation for creating the project was not checked against a primary source here.",
+  "core_concepts": [
+   {
+    "term": "Task and application",
+    "explanation": "A task is a Python function registered on a Celery application object with the task decorator; the application holds configuration and the broker connection."
+   },
+   {
+    "term": "Broker and message transport",
+    "explanation": "A separate service receives task messages from clients and delivers them to workers; RabbitMQ and Redis are the feature-complete transports."
+   },
+   {
+    "term": "Worker",
+    "explanation": "A dedicated process that monitors queues, receives messages and executes the corresponding tasks; several workers can share the load."
+   },
+   {
+    "term": "Result backend",
+    "explanation": "An optional store for task states and return values, with built-in choices including SQLAlchemy/Django ORM, Redis, Memcached, Cassandra and the RPC backend."
+   },
+   {
+    "term": "Beat and periodic tasks",
+    "explanation": "A scheduler that emits tasks on a schedule; the introduction lists schedulers as one of the pluggable parts of the system."
+   },
+   {
+    "term": "Calling conventions",
+    "explanation": "A client calls a task asynchronously with delay or apply_async; signatures, chains, chords and groups compose calls into workflows."
+   }
+  ],
+  "architecture": "A Celery deployment has a producer side, a broker, a consumer side and an optional result store. The producer is the application code creating a Celery instance and calling tasks, which serializes a message with a task name and arguments. The broker transports (the documentation names RabbitMQ and Redis as complete) move the message to a queue. Workers run pools of concurrent execution units, consume messages and call the registered functions. Results, if configured, go to a result backend; the introduction lists a range of transports and backends. Multiple workers and brokers allow horizontal scaling and availability, and the system can run on one machine, many machines, or across data centers. Since workers must import task code, the client and worker normally share the application's Python codebase.",
+  "how_it_works": "When application code calls task.delay(...) the client builds a message containing the task name, arguments and options such as routing or expiry, and sends it to the chosen broker exchange or queue. A worker prefetches the message, acknowledges it according to its acknowledgement settings, looks up the registered task and executes it in its pool. Retries on connection loss happen automatically, and some brokers support broker-specific delivery guarantees. If a result backend is configured, the worker records state transitions and the return value; the client can await the AsyncResult. Routing keys and queues let operators direct task types to particular workers, while beat emits scheduled task messages. Failures in user code are separate from broker failures: task exceptions are recorded as task results.",
+  "applications": [
+   "Running slow work outside a web request, such as image processing or email delivery",
+   "Scheduled maintenance or recurring jobs through periodic tasks",
+   "Fan-out batch processing across several worker machines",
+   "Background jobs in Django or other Python web applications"
+  ],
+  "advantages": [
+   "Message-based design separates the caller from the worker, so workers scale horizontally and can be restarted independently",
+   "Choice of broker and result backend, with two feature-complete broker transports and many backends",
+   "Language-independent wire protocol with clients documented for several other languages",
+   "Scheduling, routing, retries and task workflow composition are part of the library"
+  ],
+  "limitations": [
+   "A message transport is required, so Celery adds a broker service to operate and monitor",
+   "The Redis broker transport is described as more susceptible to data loss on abrupt termination or power failure than RabbitMQ",
+   "Microsoft Windows is not supported by the project, and task code must be importable by workers",
+   "Result backends are optional and have their own semantics; without one, return values and state are unavailable"
+  ],
+  "ecosystem": "The documentation covers first steps, brokers and result backends, periodic tasks, routing, monitoring and the command-line worker interface. The intro lists alternative clients such as node-celery, a PHP client, gocelery and rusty-celery, and says the protocol can be implemented in any language. Built-in result backends include SQLAlchemy/Django ORM, Redis, Memcached, Cassandra, Couchbase, Elasticsearch and an RPC backend. Flower is a common monitoring tool in community practice; that convention was not verified here. The PyPI metadata links the changelog, code, documentation and issue tracker.",
+  "alternatives": [
+   "rabbitmq",
+   "redis",
+   "temporal"
+  ],
+  "example_code": {
+   "language": "python",
+   "caption": "A Celery application with one task, called asynchronously.",
+   "code": "from celery import Celery\n\napp = Celery('hello', broker='amqp://guest@localhost//')\n\n@app.task\ndef add(x, y):\n    return x + y\n\nresult = add.delay(4, 4)"
+  },
+  "configuration_example": {
+   "file": "command",
+   "language": "shell",
+   "caption": "Starting a worker for the application module shown in the example.",
+   "code": "celery -A hello worker --loglevel=INFO"
+  },
+  "learning_resources": [
+   {
+    "title": "Introduction to Celery",
+    "url": "https://docs.celeryq.dev/en/stable/getting-started/introduction.html"
+   },
+   {
+    "title": "First Steps with Celery",
+    "url": "https://docs.celeryq.dev/en/stable/getting-started/first-steps-with-celery.html"
+   },
+   {
+    "title": "Periodic Tasks",
+    "url": "https://docs.celeryq.dev/en/stable/userguide/periodic-tasks.html"
+   },
+   {
+    "title": "Celery repository README",
+    "url": "https://raw.githubusercontent.com/celery/celery/main/README.rst"
+   }
+  ],
+  "meta": {
+   "first_release": "2009-04-27",
+   "maintenance_status": "active",
+   "license": "BSD-3-Clause",
+   "primary_language": "Python",
+   "official_url": "https://docs.celeryq.dev/en/stable/",
+   "documentation_url": "https://docs.celeryq.dev/en/stable/getting-started/introduction.html",
+   "repository_url": "https://github.com/celery/celery",
+   "deployment_models": [
+    "single machine",
+    "multiple machines",
+    "across data centers"
+   ]
+  },
+  "sources": [
+   {
+    "title": "Introduction to Celery",
+    "url": "https://docs.celeryq.dev/en/stable/getting-started/introduction.html",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "First Steps with Celery",
+    "url": "https://docs.celeryq.dev/en/stable/getting-started/first-steps-with-celery.html",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Celery LICENSE",
+    "url": "https://raw.githubusercontent.com/celery/celery/main/LICENSE",
+    "kind": "repository",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "PyPI celery package metadata",
+    "url": "https://pypi.org/pypi/celery/json",
+    "kind": "other",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Celery (Wikipedia)",
+    "url": "https://en.wikipedia.org/wiki/Celery_(software)",
+    "kind": "wikipedia",
+    "accessed": "2026-12-06"
+   }
+  ],
+  "uncertain": [
+   "First release is taken from the earliest uploaded release on PyPI (0.1.2); an earlier unpublished version was not checked.",
+   "Current version not verified."
+  ],
+  "versions": [],
+  "as_of": "2026-12-06"
+ },
+ {
+  "slug": "debezium",
+  "name": "Debezium",
+  "category": "distributed",
+  "subcategory": "change data capture platform",
+  "summary": "Debezium is an open-source change data capture platform whose connectors read database transaction logs and emit ordered row-level change events for downstream applications.",
+  "description": "Debezium is a distributed platform for change data capture (CDC). A connector monitors one upstream database server and produces an event for every row-level insert, update or delete, so applications can react to committed changes without polling tables or adding triggers. Only committed changes appear, and the ordering of events follows the database log; Debezium provides a common change-event model across database systems. The project README explains that the classic deployment reuses Kafka and Kafka Connect: connectors run in the Kafka Connect distributed service, record changes in Kafka topics (typically one per table), store offsets and schema history durably in Kafka, and let clients stop and resume where they left off. The site documents other runtimes as well: Debezium Server sends events directly to messaging systems without Kafka, an embedded engine runs a connector inside an application, and an operator manages pipelines on Kubernetes. The project distributes source connectors for many databases plus sink connectors, and publishes a stable and a development release series.",
+  "origin_history": "The README states that Debezium is an open-source project licensed under Apache License 2.0, with copyright held by the Debezium Authors; it describes the motivation as replacing database-specific triggers and nonstandard monitoring APIs with a single model of change events. The earliest artifact in the Maven Central directory for io.debezium:debezium-core is version 0.1.0, dated 17 March 2016, which is the date used here for the first release. The release overview lists series up to 3.x with tested database, driver and runtime versions; the home page lists 18 source connectors and 26 sink connectors. The releases page notes that the MariaDB connector was split from MySQL in the 2.7 series and that the 3.0 series switched to Java 17/21.",
+  "core_concepts": [
+   {
+    "term": "Connector",
+    "explanation": "A database-specific module that reads a source's transaction log or change stream and emits a uniform change-event model; each connector monitors one upstream database server."
+   },
+   {
+    "term": "Change event",
+    "explanation": "A record for a row-level insert, update or delete, with a key and an envelope containing before/after values, source metadata and operation type."
+   },
+   {
+    "term": "Snapshot and streaming",
+    "explanation": "A connector first takes a consistent snapshot of configured tables, then switches to reading the transaction log; offsets record the position so restarts resume correctly."
+   },
+   {
+    "term": "Kafka Connect runtime",
+    "explanation": "The classic deployment runs connectors as Kafka Connect tasks, with horizontal scaling, automatic task rebalancing and durable offsets and schema history in Kafka."
+   },
+   {
+    "term": "Debezium Server and embedded engine",
+    "explanation": "Alternatives to Kafka Connect: a standalone application that sends events to a chosen sink, and a library that delivers events directly to application code."
+   },
+   {
+    "term": "Schema history and offsets",
+    "explanation": "Connector state that records how the database schema evolved and where in the log reading stopped; in Kafka Connect mode both are stored durably in Kafka topics."
+   }
+  ],
+  "architecture": "Debezium separates capture from delivery. Connector implementations read source-specific logs (for example PostgreSQL logical decoding) and convert records into change events; generic modules handle serialization, offsets and schema history. In the Kafka Connect runtime, connector configuration is POSTed to the Connect REST API, which starts one or more tasks that read the transaction log and write to Kafka topics. Kafka provides replication and total ordering of the stream, and single message transforms or sink connectors can post-process it. Debezium Server replaces Connect and Kafka with a standalone application configured by one properties file, while the embedded engine removes the external infrastructure entirely. On Kubernetes, an operator reconciles pipeline custom resources and the Debezium Platform adds a web interface.",
+  "how_it_works": "A connector connects to the database with a user that has the required privileges, performs a consistent snapshot of the tables selected by include/exclude lists, and then reads the transaction log continuously. Each row-level change becomes a change event whose key identifies the row and whose value carries the before and after state plus source metadata and offsets. Kafka Connect writes these events to topics named with a topic prefix, storing connector offsets and database schema history in Kafka so a restarted connector resumes at the right log position. Consumers can choose at-least-once or exactly-once handling in the Kafka Connect runtime; the README says events for a table arrive in the same order as they occurred upstream. Debezium Server and the embedded engine deliver the same events to a configured sink or directly to application code.",
+  "applications": [
+   "Cache invalidation when underlying records change",
+   "Keeping search indexes, read models and other stores synchronized with a primary database",
+   "Data integration and ETL-style pipelines fed by committed changes",
+   "Feeding CQRS read models or services that must react to database writes"
+  ],
+  "advantages": [
+   "One change-event model hides the differences between database-specific CDC mechanisms",
+   "Events are read from transaction logs, so applications see only committed changes in order",
+   "Durable offsets and replays let a consumer stop and resume without losing events",
+   "Several runtimes exist, including Kafka Connect, a standalone server, an embedded engine and a Kubernetes operator"
+  ],
+  "limitations": [
+   "Each connector needs source-specific setup and privileges, such as logical decoding plug-ins for PostgreSQL",
+   "Kafka Connect deployments add Kafka and Connect to operate, with offsets, schema history and topic-per-table conventions",
+   "Connector configuration and supported database or driver versions differ between release series",
+   "Changing a captured schema requires careful handling of schema history and downstream consumers"
+  ],
+  "ecosystem": "The documentation covers connector reference pages, the embedded engine, tutorials and installation. The home page describes four deployment options (Kafka Connect, Debezium Platform, Debezium Server, and an operator), and lists source and sink connectors. The releases page publishes series, release notes and a tested-version matrix covering databases such as PostgreSQL, MySQL, MongoDB, Oracle, SQL Server, Cassandra, Vitess and others. The PostgreSQL connector documentation mentions the Avro converter and notes that the topic prefix forms the namespace of the corresponding Avro schema. Community conventions include using single message transforms and sink connectors to shape and deliver streams.",
+  "alternatives": [
+   "flink",
+   "kafka",
+   "vitess"
+  ],
+  "example_code": {
+   "language": "json",
+   "caption": "The shape of a PostgreSQL connector configuration sent to Kafka Connect.",
+   "code": "{\n  \"name\": \"inventory-connector\",\n  \"config\": {\n    \"connector.class\": \"io.debezium.connector.postgresql.PostgresConnector\",\n    \"database.hostname\": \"localhost\",\n    \"database.port\": \"5432\",\n    \"database.user\": \"postgres\",\n    \"database.password\": \"postgres\",\n    \"database.dbname\": \"postgres\",\n    \"topic.prefix\": \"fulfillment\",\n    \"table.include.list\": \"public.inventory\"\n  }\n}"
+  },
+  "configuration_example": {
+   "file": "connector.json",
+   "language": "shell",
+   "caption": "Registering the connector configuration through the Kafka Connect REST API.",
+   "code": "curl -i -X POST -H 'Content-Type: application/json' \\\n  --data @connector.json http://localhost:8083/connectors"
+  },
+  "learning_resources": [
+   {
+    "title": "Debezium documentation",
+    "url": "https://debezium.io/documentation/reference/stable/index.html"
+   },
+   {
+    "title": "Debezium Engine documentation",
+    "url": "https://debezium.io/documentation/reference/stable/development/engine.html"
+   },
+   {
+    "title": "Debezium PostgreSQL connector",
+    "url": "https://debezium.io/documentation/reference/stable/connectors/postgresql.html"
+   },
+   {
+    "title": "Debezium releases",
+    "url": "https://debezium.io/releases/"
+   },
+   {
+    "title": "Debezium home",
+    "url": "https://debezium.io/"
+   }
+  ],
+  "meta": {
+   "first_release": "2016-03-17",
+   "maintenance_status": "active",
+   "license": "Apache-2.0",
+   "primary_language": "Java",
+   "official_url": "https://debezium.io/",
+   "documentation_url": "https://debezium.io/documentation/reference/stable/index.html",
+   "repository_url": "https://github.com/debezium/debezium",
+   "deployment_models": [
+    "Kafka Connect distributed service",
+    "Debezium Server standalone application",
+    "embedded engine inside an application",
+    "Kubernetes with the Debezium Operator"
+   ]
+  },
+  "sources": [
+   {
+    "title": "Debezium home page",
+    "url": "https://debezium.io/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Debezium repository README",
+    "url": "https://raw.githubusercontent.com/debezium/debezium/main/README.md",
+    "kind": "repository",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Debezium PostgreSQL connector documentation",
+    "url": "https://debezium.io/documentation/reference/stable/connectors/postgresql.html",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Debezium releases overview",
+    "url": "https://debezium.io/releases/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Maven Central listing for debezium-core",
+    "url": "https://repo1.maven.org/maven2/io/debezium/debezium-core/",
+    "kind": "other",
+    "accessed": "2026-12-06"
+   }
+  ],
+  "uncertain": [
+   "First release date is the earliest published debezium-core artifact in Maven Central (0.1.0); the date of the first public announcement was not checked.",
+   "Current version not verified.",
+   "The Kafka Connect REST URL in the example uses the conventional local port; that port was not checked against a fetched reference."
+  ],
+  "versions": [],
+  "as_of": "2026-12-06"
+ },
+ {
+  "slug": "avro",
+  "name": "Apache Avro",
+  "category": "distributed",
+  "subcategory": "data serialization system and schema specification",
+  "summary": "Apache Avro is a data serialization system whose JSON schemas describe records and whose compact binary encoding, container files and schema-resolution rules support schema evolution.",
+  "description": "Apache Avro is a data serialization system defined by an authoritative specification. A schema is written in JSON and can name a primitive type, declare a complex type such as a record, enum, array, map, union or fixed, or be a JSON array representing a union. Data is normally encoded in Avro binary encoding, where a record is just the concatenation of its field encodings in declared order; field names and type tags are therefore absent from the payload, and a reader needs the writer's schema to parse it. Avro defines object container files, whose header holds the schema plus compression codec and sync markers, a single-object encoding with a schema fingerprint for long-lived records in systems like Kafka topics, and a JSON encoding used for default values. Because the writer schema travels with the data or is resolved by fingerprint, Avro specifies schema resolution: a reader can use a different schema, with rules for field defaults, aliases, unions and primitive promotions. The specification also defines RPC protocols, logical types and messages framed over transports such as HTTP.",
+  "origin_history": "Wikipedia gives an initial release date of 2 November 2009, citing a Cloudera blog post on Avro as a new format for data interchange, and lists the Apache Software Foundation as developer. Wikipedia describes Avro as part of the Apache Hadoop ecosystem in citation titles; the project README calls it a data serialization system and points to avro.apache.org. The current specification page calls itself the authoritative specification and says implementations must adhere to it. The project publishes implementations for many languages, and the repository README lists CI jobs for C, C#, C++, Java, JavaScript, Perl, Ruby, Python and PHP. The 1.12.0 specification fetched for this record defines the encodings, object container files, logical types and RPC wire format.",
+  "core_concepts": [
+   {
+    "term": "Schema declaration",
+    "explanation": "Schemas are JSON strings, objects or arrays: eight primitive types, six complex types, and named types with name, namespace, aliases and doc attributes."
+   },
+   {
+    "term": "Binary encoding",
+    "explanation": "Records concatenate their fields in order; unions write an index; arrays and maps use counted blocks; ints and longs use variable-length zigzag coding."
+   },
+   {
+    "term": "Schema resolution",
+    "explanation": "A reader with its own schema resolves differences against the writer schema: fields match by name, defaults and aliases handle added or renamed fields, and some primitive promotions are allowed."
+   },
+   {
+    "term": "Object container file",
+    "explanation": "A file with a header containing the schema, optional compression codec and a 16-byte sync marker, followed by blocks of serialized objects."
+   },
+   {
+    "term": "Logical types",
+    "explanation": "Annotations such as decimal, date or timestamp on an underlying primitive or fixed type; implementations must ignore unknown logical types."
+   },
+   {
+    "term": "Protocol and RPC",
+    "explanation": "A protocol is a JSON object with types and messages; the wire format defines handshake, framing, request and response formats over stateless or stateful transports."
+   }
+  ],
+  "architecture": "Avro is a specification plus language implementations rather than a running service. The schema layer declares types and defaults; the encoding layer defines binary, JSON and single-object encodings; the file layer defines object container files with headers, blocks and sync markers; and the protocol layer defines RPC messages, framing and a handshake that compares hashes of client and server protocol text. A parsing canonical form strips irrelevant attributes such as doc, so fingerprints can identify schemas. Implementations in several languages provide readers, writers, code generation and file tools; the specification requires support for the null and deflate codecs and lists optional codecs such as snappy and zstandard.",
+  "how_it_works": "A writer uses the schema to serialize a value: record fields in declaration order, an index for a union branch, blocks for arrays and maps, and variable-length integers. Since the data does not carry field names, a reader must obtain the writer schema from a container file header, an RPC handshake, a schema registry or a single-object fingerprint. When the reader uses a different schema, resolution applies: matching fields are resolved recursively, unknown writer fields are ignored, missing reader fields use defaults, and promotions such as int to long are permitted. Object container files split data into blocks that can be skipped or decompressed independently, with sync markers to detect corruption. In RPC, a client sends a handshake with protocol hashes and then framed request messages over a transport such as HTTP POST with content type avro/binary.",
+  "applications": [
+   "Serializing records in long-lived streams and event topics",
+   "Storing datasets in object container files with an embedded schema",
+   "Schema evolution between producers and consumers written at different times",
+   "Defining RPC protocols with typed messages and errors"
+  ],
+  "advantages": [
+   "Compact binary payloads because field names and types are not written with each value",
+   "Explicit schema-resolution rules for added, removed or aliased fields and primitive promotions",
+   "Container files carry their own schema and support compression, block skipping and sync markers",
+   "A specification with implementations in many languages and a canonical form for schema fingerprints"
+  ],
+  "limitations": [
+   "A reader needs the writer schema, so workflows require a container header, handshake, registry or equivalent schema distribution",
+   "The JSON encoding is ambiguous between some types without the original schema",
+   "Complex schema evolution still needs coordination over defaults, aliases and union branches",
+   "RPC framing and transports add machinery beyond simple record serialization"
+  ],
+  "ecosystem": "The repository README lists CI jobs for implementations in C, C#, C++, Java, JavaScript, Perl, Ruby, Python and PHP, and notes that the Rust SDK moved to apache/avro-rs. The specification defines logical types, protocol declarations and an HTTP transport; the single-object encoding section explicitly discusses storing Avro records in an Apache Kafka topic. The Debezium PostgreSQL connector documentation mentions an Avro converter and says the topic prefix forms the namespace of the corresponding Avro schema. Schema registries and code-generation conventions around Avro are community practices; their details were not checked here.",
+  "alternatives": [
+   "protobuf",
+   "thrift"
+  ],
+  "example_code": {
+   "language": "json",
+   "caption": "An Avro record schema with a nullable field expressed as a union.",
+   "code": "{\n  \"type\": \"record\",\n  \"name\": \"User\",\n  \"namespace\": \"example\",\n  \"fields\": [\n    {\"name\": \"id\", \"type\": \"long\"},\n    {\"name\": \"name\", \"type\": [\"null\", \"string\"], \"default\": null}\n  ]\n}"
+  },
+  "configuration_example": {
+   "file": "User.avsc",
+   "language": "json",
+   "caption": "A minimal Avro protocol declaration from the specification.",
+   "code": "{\"protocol\": \"HelloWorld\", \"types\": [], \"messages\": {}}"
+  },
+  "learning_resources": [
+   {
+    "title": "Apache Avro 1.12.0 specification",
+    "url": "https://avro.apache.org/docs/1.12.0/specification/"
+   },
+   {
+    "title": "Apache Avro home",
+    "url": "https://avro.apache.org/"
+   },
+   {
+    "title": "Apache Avro repository README",
+    "url": "https://raw.githubusercontent.com/apache/avro/master/README.md"
+   }
+  ],
+  "meta": {
+   "first_release": "2009-11-02",
+   "maintenance_status": "active",
+   "license": "Apache-2.0",
+   "primary_language": null,
+   "official_url": "https://avro.apache.org/",
+   "documentation_url": "https://avro.apache.org/docs/1.12.0/specification/",
+   "repository_url": "https://github.com/apache/avro",
+   "deployment_models": [
+    "serialization library inside an application",
+    "object container files",
+    "RPC protocol over a transport such as HTTP"
+   ]
+  },
+  "sources": [
+   {
+    "title": "Apache Avro specification",
+    "url": "https://avro.apache.org/docs/1.12.0/specification/",
+    "kind": "specification",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Apache Avro home page",
+    "url": "https://avro.apache.org/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Apache Avro repository README",
+    "url": "https://raw.githubusercontent.com/apache/avro/master/README.md",
+    "kind": "repository",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Apache Avro LICENSE.txt",
+    "url": "https://raw.githubusercontent.com/apache/avro/master/LICENSE.txt",
+    "kind": "repository",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Apache Avro (Wikipedia)",
+    "url": "https://en.wikipedia.org/wiki/Apache_Avro",
+    "kind": "wikipedia",
+    "accessed": "2026-12-06"
+   }
+  ],
+  "uncertain": [
+   "First release date comes from the Wikipedia infobox, which cites a 2009 Cloudera blog post.",
+   "Current version not verified.",
+   "Primary implementation language not verified: the project ships implementations in many languages.",
+   "Schema registries are mentioned as a common way to distribute writer schemas; no registry product documentation was fetched."
+  ],
+  "versions": [],
+  "as_of": "2026-12-06"
+ },
+ {
+  "slug": "thrift",
+  "name": "Apache Thrift",
+  "category": "distributed",
+  "subcategory": "interface definition language and RPC framework",
+  "summary": "Apache Thrift is an interface definition language, code generator and layered RPC stack that lets services written in different programming languages exchange typed data.",
+  "description": "Apache Thrift is a lightweight, language-independent software stack for point-to-point remote procedure calls. A developer writes an interface definition file describing types and services; the Thrift compiler generates client and processor code for target languages from that file. Those generated pieces use a layered runtime stack whose abstractions cover data transport, data serialization (the protocol layer) and application-level processing, so a service definition and the choice of protocol or transport can change independently. The IDL supports constants, typedefs, enums, structs, unions, exceptions and services that may extend other services; fields carry numeric identifiers and explicit or default requiredness, which is how Thrift supports non-atomic version changes between clients and servers. The README says the compiler is implemented in C++ and that the project supports 28 programming languages. Wikipedia describes Thrift as an interface definition language and binary communication protocol. It sits between application code and the network: the application implements generated service interfaces and the runtime library handles framing, serialization and server I/O.",
+  "origin_history": "Wikipedia credits Facebook as the original author and says the implementation was described in an April 2007 technical paper released by Facebook; it also says that since 2008 Thrift has been an open-source project in the Apache Software Foundation. The Apache Software Foundation is listed as the current developer, and the source is licensed under Apache License 2.0. The IDL page fetches for Thrift version 0.26.0 and the README says the project does not maintain a specific release calendar but aims to release twice yearly. The exact date of the first software release was not found in the sources fetched here.",
+  "core_concepts": [
+   {
+    "term": "IDL document",
+    "explanation": "A .thrift file containing headers (includes, namespace declarations) followed by definitions of constants, typedefs, enums, structs, unions, exceptions and services."
+   },
+   {
+    "term": "Field identifiers and requiredness",
+    "explanation": "Each field has a numeric ID and may be required, optional or default; numeric IDs and optional fields allow non-atomic version changes between client and server."
+   },
+   {
+    "term": "Generated code",
+    "explanation": "The Thrift compiler takes the IDL and produces client, processor and data-structure code for the selected target language or languages."
+   },
+   {
+    "term": "Layered stack",
+    "explanation": "The README describes clean abstractions for transport, protocol (serialization) and application-level processing, with generated code at the top and language-specific I/O at the bottom."
+   },
+   {
+    "term": "Service and function",
+    "explanation": "A service is a list of functions, optionally extending another service; functions may be oneway and may declare thrown exceptions."
+   },
+   {
+    "term": "Base and container types",
+    "explanation": "The IDL defines base types such as bool, i16, i32, i64, double, string and binary, plus map, set and list containers."
+   }
+  ],
+  "architecture": "Thrift separates definition, generation and runtime. The compiler, implemented in C++, reads IDL documents and emits code for the chosen languages. At runtime the top layer is generated code from the Thrift definition, which provides client and processor objects; below it the protocol layer serializes data, and the transport layer moves bytes. The README says the underlying I/O part is implemented differently for each language, and that server infrastructure includes blocking, non-blocking and multi-threaded servers. Wikipedia describes the same stack: generated code from the definition, generated client and processor code, protocol and transport as part of the runtime library, and server infrastructure. Because protocol and transport are separate from the IDL, a service can be changed to a different protocol or transport without rewriting its definition.",
+  "how_it_works": "A service is defined once in IDL, with typed fields and functions. Running thrift --gen <language> <file> produces language-specific stubs and data types. A server implements the generated processor or service interface; a client calls generated methods that serialize arguments using the configured protocol and send them through the transport to the server, which dispatches to the implementation and returns the response. Field IDs rather than names identify fields on the wire, so adding optional fields or ignoring unknown ones lets newer and older versions interoperate; required fields, by contrast, must be present on read and cannot be removed without breaking compatibility. The IDL documentation describes required, optional and default requiredness (\"opt-in, req-out\") and notes that default values and isset flags affect how implementations write fields.",
+  "applications": [
+   "Cross-language RPC between services implemented in different languages",
+   "Defining versioned service interfaces with typed structs and exceptions",
+   "Binary data exchange where a shared schema is compiled into many clients",
+   "Internal service architectures that need pluggable transports and protocols"
+  ],
+  "advantages": [
+   "One IDL generates client and server code for many languages, avoiding hand-written serialization boilerplate",
+   "Field IDs, optional fields and explicit requiredness support gradual client and server upgrades",
+   "Transport, protocol and application processing are separate layers that can be changed independently",
+   "An IDL specification and open-source implementations are published by the Apache Software Foundation"
+  ],
+  "limitations": [
+   "Any interface change requires regenerating and redeploying stubs for the languages in use",
+   "Required fields are hard to deprecate and can break compatibility when removed or made optional",
+   "The README notes that default-value semantics are not identical across implementations",
+   "Operating a service involves choosing and configuring a protocol, transport and server type for each language"
+  ],
+  "ecosystem": "The project publishes an IDL reference, a tutorial with a sample tutorial.thrift, a test suite, libraries and a whitepaper. Wikipedia lists implementations for a wide range of languages, and the README says support covers 28 programming languages. The language bindings and server infrastructure are maintained per target language, and the compiler is built and installed separately. Releasing twice yearly is a stated aim rather than a fixed calendar. Community conventions such as particular protocol or transport choices for specific languages were not checked here.",
+  "alternatives": [
+   "grpc",
+   "protobuf",
+   "avro"
+  ],
+  "example_code": {
+   "language": "thrift",
+   "caption": "A small IDL file defining a struct and a service with an exception.",
+   "code": "namespace py example\n\nstruct User {\n  1: required i64 id,\n  2: optional string name\n}\n\nexception NotFound {\n  1: string message\n}\n\nservice UserService {\n  User get(1: i64 id) throws (1: NotFound err),\n  oneway void ping()\n}"
+  },
+  "configuration_example": {
+   "file": "command",
+   "language": "shell",
+   "caption": "Generating Python code from the IDL file with the Thrift compiler.",
+   "code": "thrift --gen py example.thrift"
+  },
+  "learning_resources": [
+   {
+    "title": "Thrift interface description language",
+    "url": "https://thrift.apache.org/docs/idl"
+   },
+   {
+    "title": "Apache Thrift home and tutorial",
+    "url": "https://thrift.apache.org/"
+   },
+   {
+    "title": "Apache Thrift repository README",
+    "url": "https://raw.githubusercontent.com/apache/thrift/master/README.md"
+   }
+  ],
+  "meta": {
+   "first_release": "2008",
+   "maintenance_status": "active",
+   "license": "Apache-2.0",
+   "primary_language": "C++",
+   "official_url": "https://thrift.apache.org/",
+   "documentation_url": "https://thrift.apache.org/docs/idl",
+   "repository_url": "https://github.com/apache/thrift",
+   "deployment_models": [
+    "generated client and server code inside application processes"
+   ]
+  },
+  "sources": [
+   {
+    "title": "Apache Thrift home page",
+    "url": "https://thrift.apache.org/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Thrift interface description language",
+    "url": "https://thrift.apache.org/docs/idl",
+    "kind": "specification",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Apache Thrift repository README",
+    "url": "https://raw.githubusercontent.com/apache/thrift/master/README.md",
+    "kind": "repository",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Apache Thrift (Wikipedia)",
+    "url": "https://en.wikipedia.org/wiki/Apache_Thrift",
+    "kind": "wikipedia",
+    "accessed": "2026-12-06"
+   }
+  ],
+  "uncertain": [
+   "First release year 2008 is the year Wikipedia says Thrift became an Apache open-source project; the exact first release date was not verified.",
+   "Current version not verified.",
+   "Primary language refers to the compiler, which the README says is implemented in C++; libraries exist in many languages."
+  ],
+  "versions": [],
+  "as_of": "2026-12-06"
+ },
+ {
+  "slug": "dapr",
+  "name": "Dapr",
+  "category": "distributed",
+  "subcategory": "distributed application runtime and sidecar",
+  "summary": "Dapr is a portable runtime that exposes HTTP and gRPC building-block APIs from a sidecar, backed by pluggable components for state, messaging, actors, workflows and other distributed-system needs.",
+  "description": "Dapr (Distributed Application Runtime) is an open-source runtime for building distributed applications, workflows and AI agents. Its APIs are exposed by a separate process called the Dapr sidecar (daprd) that runs alongside the application; the application calls the sidecar over local HTTP or gRPC endpoints. The sidecar implements building blocks: service-to-service invocation with discovery and tracing, publish and subscribe, key/value state management, bindings to external systems, virtual actors, secrets, a durable workflow engine, jobs, configuration, cryptography and conversation APIs. Each building block uses one or more pluggable components, configured as YAML files, so a state store or message broker can be swapped without changing application code. In Kubernetes the control plane includes an injector that adds the sidecar container to annotated pods, while self-hosted mode launches daprd with the dapr run command. Wikipedia says the project is written in Go, is a CNCF project that graduated in November 2024, and was initially MIT licensed before switching to Apache License 2.0. The current documentation emphasizes durable execution: workflows and agents that resume after crashes, restarts and outages.",
+  "origin_history": "Wikipedia gives a release date of 16 October 2019, credits Microsoft and Diagrid as developers, and says the source is written in Go. It records the change from an initial MIT license to Apache License 2.0 and the project's CNCF graduation in November 2024. The release history section describes a sequence of releases from 1.10 (February 2023) onward: workflow was introduced as an alpha API, promoted to beta in 1.12 and became stable in 1.15 after a rewrite of the engine; later releases added multi-application workflows, versioning, access control and workflow history signing. The README describes the current platform as a runtime for durable execution, AI agents and secure distributed applications. The exact circumstances of the original announcement were not checked against a primary source.",
+  "core_concepts": [
+   {
+    "term": "Sidecar (daprd)",
+    "explanation": "A separate process running alongside the application that exposes building-block APIs, a metadata API and a health API over local HTTP or gRPC."
+   },
+   {
+    "term": "Building block",
+    "explanation": "An HTTP or gRPC API, such as /v1.0/state or /v1.0/invoke, that calls one or more components to provide a distributed-system capability."
+   },
+   {
+    "term": "Component",
+    "explanation": "A pluggable implementation configured by a YAML file conforming to a component specification, such as a state store, pub/sub broker, name resolver or secret store."
+   },
+   {
+    "term": "Virtual actors",
+    "explanation": "The actors building block provides single-threaded, isolated units of compute and state; actors are garbage collected when not in use."
+   },
+   {
+    "term": "Durable workflow",
+    "explanation": "The workflow engine drives long-running processes to completion despite crashes and restarts; workflow histories can be cryptographically signed and verified."
+   },
+   {
+    "term": "Control plane and hosting",
+    "explanation": "In Kubernetes the control plane injects sidecars into annotated pods; self-hosted mode uses the CLI to launch daprd alongside the application."
+   }
+  ],
+  "architecture": "Dapr uses a sidecar pattern: the application process calls daprd on local HTTP or gRPC endpoints, and daprd talks to components and other sidecars. Building blocks expose public APIs; components implement their capabilities with interchangeable specifications. In Kubernetes the control plane includes the dapr-sidecar-injector, which watches for pods with the dapr.io/enabled annotation and injects a container running daprd; native sidecars can be injected as an init container with restartPolicy: Always. Self-hosted mode downloads the daprd binary and the CLI run command launches it with the application. Component resources are stored as YAML in a local components folder or in the .dapr folder, and since version 1.18 components can be hot reloaded at runtime.",
+  "how_it_works": "An application calls the sidecar API instead of a specific infrastructure SDK, for example POST /v1.0/state/<storename> with an array of key/value objects. The sidecar resolves the named component from its YAML configuration, applies resiliency or configuration policies and talks to the underlying store or broker. Service invocation sends a request to /v1.0/invoke and the sidecar acts as a reverse proxy with service discovery, tracing and error handling; pub/sub uses /v1.0/publish and /v1.0/subscribe. Workflows are driven by the durable execution engine, which records execution history and resumes steps after failures. On Kubernetes the injector supplies the sidecar, and control-plane services such as Scheduler and the placement service coordinate jobs, reminders and actor placement.",
+  "applications": [
+   "Microservices that need service invocation, pub/sub and state without vendor-specific SDKs",
+   "Long-running durable workflows spanning several services",
+   "Portable applications deployed on Kubernetes, locally or at the edge",
+   "Event-driven systems and actor-based stateful services"
+  ],
+  "advantages": [
+   "One set of HTTP or gRPC APIs replaces direct clients for many kinds of infrastructure",
+   "Pluggable components let a deployment swap state stores or brokers through configuration",
+   "The sidecar model keeps infrastructure code out of the application process and works with any language that can call HTTP or gRPC",
+   "The workflow engine provides durable execution, and workflow histories can be signed for auditability"
+  ],
+  "limitations": [
+   "Every application instance gets an extra process or container to configure, monitor and resource-limit",
+   "Building-block APIs abstract capabilities, so component-specific features and semantics must be handled deliberately",
+   "On Kubernetes the sidecar injector and control plane are additional services to operate",
+   "Authentication, resiliency, tracing and component policies add configuration surface beyond a library-only approach"
+  ],
+  "ecosystem": "The documentation covers concepts, building blocks, components, the sidecar, SDKs, self-hosted and Kubernetes hosting, the CLI and API references. Wikipedia and the README note SDKs for Java, .NET, Python, Go, JavaScript and Rust. Built-in components are donated by the community through the components-contrib repository; pluggable components can be written outside the runtime in other languages. The components page lists name resolution, pub/sub, state stores, bindings, secret stores, configuration stores, locks, cryptography, conversation, search, vector and middleware component types, and names Kubernetes DNS, mDNS and Consul for name resolution. Dapr graduated from the CNCF in November 2024.",
+  "alternatives": [
+   "istio",
+   "kubernetes",
+   "temporal"
+  ],
+  "example_code": {
+   "language": "shell",
+   "caption": "Saving key/value state through the local Dapr sidecar API.",
+   "code": "curl -X POST http://localhost:3500/v1.0/state/statestore \\\n  -H 'Content-Type: application/json' \\\n  -d '[{\"key\": \"planet\", \"value\": \"Tatooine\"}]'"
+  },
+  "configuration_example": {
+   "file": "statestore.yaml",
+   "language": "yaml",
+   "caption": "A Dapr component declaring a Redis state store.",
+   "code": "apiVersion: dapr.io/v1alpha1\nkind: Component\nmetadata:\n  name: statestore\nspec:\n  type: state.redis\n  version: v1\n  metadata:\n  - name: redisHost\n    value: \"localhost:6379\"\n  - name: redisPassword\n    value: \"\""
+  },
+  "learning_resources": [
+   {
+    "title": "Dapr concepts",
+    "url": "https://docs.dapr.io/concepts/"
+   },
+   {
+    "title": "Building blocks",
+    "url": "https://docs.dapr.io/concepts/building-blocks-concept/"
+   },
+   {
+    "title": "Components",
+    "url": "https://docs.dapr.io/concepts/components-concept/"
+   },
+   {
+    "title": "Dapr sidecar overview",
+    "url": "https://docs.dapr.io/concepts/dapr-services/sidecar/"
+   },
+   {
+    "title": "State API reference",
+    "url": "https://docs.dapr.io/reference/api/state_api/"
+   }
+  ],
+  "meta": {
+   "first_release": "2019-10-16",
+   "maintenance_status": "active",
+   "license": "Apache-2.0",
+   "primary_language": "Go",
+   "official_url": "https://dapr.io/",
+   "documentation_url": "https://docs.dapr.io/concepts/",
+   "repository_url": "https://github.com/dapr/dapr",
+   "deployment_models": [
+    "self-hosted sidecar launched with dapr run",
+    "sidecar injected into Kubernetes pods"
+   ]
+  },
+  "sources": [
+   {
+    "title": "Dapr repository README",
+    "url": "https://raw.githubusercontent.com/dapr/dapr/master/README.md",
+    "kind": "repository",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Dapr concepts",
+    "url": "https://docs.dapr.io/concepts/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Dapr building blocks",
+    "url": "https://docs.dapr.io/concepts/building-blocks-concept/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Dapr sidecar overview",
+    "url": "https://docs.dapr.io/concepts/dapr-services/sidecar/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Dapr (Wikipedia)",
+    "url": "https://en.wikipedia.org/wiki/Dapr",
+    "kind": "wikipedia",
+    "accessed": "2026-12-06"
+   }
+  ],
+  "uncertain": [
+   "First release date comes from the Wikipedia infobox.",
+   "Current version not verified.",
+   "The example component YAML is a minimal subset of a documented component specification; a running Redis service is assumed."
+  ],
+  "versions": [],
+  "as_of": "2026-12-06"
+ },
+ {
+  "slug": "hazelcast",
+  "name": "Hazelcast",
+  "category": "distributed",
+  "subcategory": "in-memory data grid and stream processing platform",
+  "summary": "Hazelcast is a Java in-memory data platform that partitions distributed data structures across cluster members and combines them with SQL, stream processing and an optional Raft-based CP subsystem.",
+  "description": "Hazelcast is an in-memory data grid and compute platform implemented in Java. A cluster of members holds distributed data structures such as maps, queues and topics, with entries partitioned across members and backed up on other members; clients connect to the cluster or a member can be embedded in an application. The documentation describes 271 partitions by default, with a hash of the serialized key modulo the partition count deciding ownership and a partition table maintained by the oldest member. On top of that storage layer, Hazelcast provides SQL queries, a stream-processing engine called Jet, connectors, and a CP subsystem for strongly consistent coordination data structures. Regular partitioned data structures are AP: they prefer availability during network partitions and use primary-copy replication with lazy backups, while CP data structures run the Raft consensus algorithm and are linearizable. The company behind the platform offers Community and Enterprise editions, with clients for Java, C++, .NET, Python, Go and Node.js, plus REST and Memcached-compatible protocols. Hazelcast can run embedded, as a client/server cluster, in Docker or on Kubernetes.",
+  "origin_history": "The repository README carries a copyright line beginning in 2008, and the Wikipedia article describes the company as venture funded and headquartered in Palo Alto, California. The earliest published artifact in the Maven Central directory for com.hazelcast:hazelcast is version 1.5, dated 27 February 2009, which is the date used here for the first release. Wikipedia describes the product originally as an in-memory data grid and notes that a protocol-compatible Memcached interface exists. The current README describes a unified real-time data platform with a built-in Jet processing engine, and the documentation lists Community and Enterprise editions with Docker and Kubernetes deployment options. The precise founding date and the motivation for the project were not checked against a primary source.",
+  "core_concepts": [
+   {
+    "term": "Member and client",
+    "explanation": "A member is a cluster node that owns partitions; applications can embed a member or connect with a client library, and lite members own no partitions."
+   },
+   {
+    "term": "Partitions and backups",
+    "explanation": "By default 271 partitions are assigned by hashing the serialized key; each has a primary replica and configurable backup replicas on other members."
+   },
+   {
+    "term": "IMap",
+    "explanation": "The distributed map, a key/value structure whose entries are partitioned across the cluster and backed up by default on one other member."
+   },
+   {
+    "term": "Partition table",
+    "explanation": "The oldest member maintains the mapping of partition IDs to member addresses, sends it to other members and triggers repartitioning when membership changes."
+   },
+   {
+    "term": "Jet engine",
+    "explanation": "The built-in stream and batch processing engine for stateful pipelines; the README lists SQL and a dataflow API over it."
+   },
+   {
+    "term": "CP subsystem",
+    "explanation": "An optional strongly consistent layer with Raft, CP groups, fenced locks and other linearizable data structures; other structures are AP."
+   }
+  ],
+  "architecture": "A Hazelcast cluster consists of members that own primary and backup partition replicas, plus optional clients and lite members. The oldest member maintains the partition table and updates it on membership changes; consistent hashing means only a small set of partitions moves when a member joins or leaves. Each entry maps to one partition, and operations are routed to the member owning the primary replica. AP data structures use primary-copy replication with synchronous or asynchronous backups and an anti-entropy mechanism, whereas the CP subsystem forms CP groups of CP members, elects a leader per group and commits operations to a majority with Raft. Jet, SQL and connectors run on the same members. Clients use an open binary client protocol, and the platform also speaks REST and Memcached protocols.",
+  "how_it_works": "To read or write an entry, the client or member serializes and hashes the key, takes the hash modulo the partition count, looks up the partition owner in the partition table and sends the operation to that member. The primary replica executes the operation and propagates it to backups with a logical timestamp; synchronous backups make the caller wait for acknowledgements, while asynchronous backups are fire-and-forget. An anti-entropy task detects missed updates and brings backups up to date. If a primary fails, a backup is promoted and the partition table is updated. CP data structures behave differently: a CP group replicates operations through its Raft leader to a majority, and a group needs a majority to make progress. Jet pipelines execute on the cluster with at-least-once or exactly-once processing guarantees stated in the README.",
+  "applications": [
+   "Distributed caching in front of a database, including read/write-through and write-behind patterns",
+   "Stateful stream processing and low-latency SQL over streaming and batch sources",
+   "Web session clustering and shared state between application instances",
+   "Distributed locks and coordination through the CP subsystem"
+  ],
+  "advantages": [
+   "Partitioning with backups distributes both data and load, and adding members triggers bounded repartitioning",
+   "Combines an in-memory key/value store, SQL, connectors and stream processing in one cluster",
+   "An optional CP subsystem supplies linearizable data structures when coordination requires them",
+   "Clients exist for several languages and deployment can be embedded, client/server, Docker or Kubernetes"
+  ],
+  "limitations": [
+   "The default AP data structures are at-least-once and can lose strong consistency when a primary with lagging backups fails",
+   "The CP subsystem must be configured with CP members; its default unsafe mode has no strong consistency guarantees",
+   "Since data is primarily in memory, capacity is bounded by the memory of the cluster unless persistence is configured",
+   "Several features such as the full CP subsystem are part of the licensed Enterprise edition"
+  ],
+  "ecosystem": "The documentation covers installation, architecture, distributed data structures, SQL, connectors, clients, serialization, security, CP subsystem, WAN replication and the Management Center and Platform Operator tools. Client libraries exist for Java, C++, .NET, Python, Go and Node.js; the README lists connectors for Kafka, Hadoop, S3, relational databases and JMS. Wikipedia notes an Open Binary Client Protocol, integration with Spring Cache and Vert.x, and a Memcached-compatible interface. Hazelcast Jet is also listed as an Apache Beam runner in the Beam README. Spring integration and Vert.x usage are community conventions documented by the project.",
+  "alternatives": [
+   "redis",
+   "memcached",
+   "spark"
+  ],
+  "example_code": {
+   "language": "java",
+   "caption": "Starting an embedded member and writing to a distributed map.",
+   "code": "HazelcastInstance hz = Hazelcast.newHazelcastInstance();\nIMap<String, String> map = hz.getMap(\"settings\");\nmap.put(\"region\", \"eu\");\nSystem.out.println(map.get(\"region\"));"
+  },
+  "configuration_example": null,
+  "learning_resources": [
+   {
+    "title": "Hazelcast Platform overview",
+    "url": "https://docs.hazelcast.com/hazelcast/5.5/"
+   },
+   {
+    "title": "Data Partitioning and Replication",
+    "url": "https://docs.hazelcast.com/hazelcast/latest/architecture/data-partitioning"
+   },
+   {
+    "title": "Distributed Map",
+    "url": "https://docs.hazelcast.com/hazelcast/latest/data-structures/map"
+   },
+   {
+    "title": "CP Subsystem",
+    "url": "https://docs.hazelcast.com/hazelcast/latest/cp-subsystem/cp-subsystem"
+   },
+   {
+    "title": "Hazelcast repository README",
+    "url": "https://raw.githubusercontent.com/hazelcast/hazelcast/master/README.md"
+   },
+   {
+    "title": "Get started with Java",
+    "url": "https://docs.hazelcast.com/hazelcast/5.7/getting-started/get-started-java"
+   }
+  ],
+  "meta": {
+   "first_release": "2009-02-27",
+   "maintenance_status": "active",
+   "license": "Apache-2.0",
+   "primary_language": "Java",
+   "official_url": "https://hazelcast.com/",
+   "documentation_url": "https://docs.hazelcast.com/hazelcast/5.5/",
+   "repository_url": "https://github.com/hazelcast/hazelcast",
+   "deployment_models": [
+    "embedded member in a Java application",
+    "client/server cluster",
+    "Docker or Kubernetes deployment"
+   ]
+  },
+  "sources": [
+   {
+    "title": "Hazelcast repository README",
+    "url": "https://raw.githubusercontent.com/hazelcast/hazelcast/master/README.md",
+    "kind": "repository",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Data Partitioning and Replication",
+    "url": "https://docs.hazelcast.com/hazelcast/latest/architecture/data-partitioning",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Distributed Map",
+    "url": "https://docs.hazelcast.com/hazelcast/latest/data-structures/map",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "CP Subsystem",
+    "url": "https://docs.hazelcast.com/hazelcast/latest/cp-subsystem/cp-subsystem",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Get started with Java",
+    "url": "https://docs.hazelcast.com/hazelcast/5.7/getting-started/get-started-java",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Maven Central listing for com.hazelcast:hazelcast",
+    "url": "https://repo1.maven.org/maven2/com/hazelcast/hazelcast/",
+    "kind": "other",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Hazelcast (Wikipedia)",
+    "url": "https://en.wikipedia.org/wiki/Hazelcast",
+    "kind": "wikipedia",
+    "accessed": "2026-12-06"
+   }
+  ],
+  "uncertain": [
+   "First release date is the earliest published artifact in Maven Central (1.5); the README copyright line starts in 2008.",
+   "Current version not verified.",
+   "License: the README says most sources are Apache-2.0 but some files are under the Hazelcast Community License, and Wikipedia lists a proprietary Enterprise edition."
+  ],
+  "versions": [],
+  "as_of": "2026-12-06"
+ },
+ {
+  "slug": "ceph",
+  "name": "Ceph",
+  "category": "distributed",
+  "subcategory": "distributed object, block and file storage",
+  "summary": "Ceph is a distributed storage system whose RADOS object store, CRUSH placement, monitors and OSDs serve object, block and file interfaces from one cluster.",
+  "description": "Ceph is a distributed storage system built around RADOS, the reliable autonomic distributed object store. Daemons called OSDs (ceph-osd) store objects on local devices, cluster monitors (ceph-mon) keep the cluster map and use Paxos to agree on it, managers (ceph-mgr) handle monitoring and bookkeeping, and metadata servers (ceph-mds) serve CephFS metadata. Data is placed by CRUSH, a deterministic algorithm that maps objects to placement groups and then to OSDs, so clients can compute placement from a cluster map instead of consulting a central directory. On top of RADOS, Ceph provides three client interfaces: the RADOS Gateway (radosgw) with S3 and Swift compatible RESTful APIs, the Ceph Block Device (RBD) that stripes thin-provisioned, snapshottable block images across objects, and CephFS, a POSIX-compliant filesystem mounted through the kernel or FUSE. The architecture documentation describes how pools, placement groups, peering, rebalancing, scrubbing and erasure coding keep data available when hardware fails. Ceph runs mainly on Linux, and its source is distributed under LGPL licenses.",
+  "origin_history": "Wikipedia says Ceph was created by Sage Weil for his doctoral dissertation at the University of California, Santa Cruz, advised by Scott A. Brandt, with the first lines of code written in 2004 and a prototype named Ceph in 2005. It debuted in two presentations in November 2006. Weil continued full-time work after graduating in 2007; the Ceph client was merged into Linux kernel 2.6.34 in March 2010, and Weil founded Inktank Storage in 2012, which Red Hat purchased in April 2014. Wikipedia's release history lists Argonaut 0.48 on 3 July 2012 as the first major stable release, which is the date used here. A Ceph Foundation was launched by the Linux Foundation in November 2018. The COPYING file credits Sage Weil with copyright from 2004 to 2010 and states the LGPL licensing.",
+  "core_concepts": [
+   {
+    "term": "RADOS and OSDs",
+    "explanation": "RADOS is the object store beneath every service; ceph-osd daemons store objects on devices, and Wikipedia says BlueStore is the default back end since the 12.x releases."
+   },
+   {
+    "term": "Monitors and Paxos",
+    "explanation": "ceph-mon daemons track the cluster map and configuration; the monitor configuration reference says they use a single Paxos instance to agree on the master cluster map and require a quorum."
+   },
+   {
+    "term": "CRUSH and placement groups",
+    "explanation": "Objects are assigned to placement groups and distributed by CRUSH across OSDs; pools group placement groups and replication or erasure coding settings."
+   },
+   {
+    "term": "RBD",
+    "explanation": "The Ceph Block Device stripes a resizable, thin-provisioned image over many objects, with snapshots and clones, usable through kernel objects or librbd in QEMU/KVM."
+   },
+   {
+    "term": "CephFS and MDS",
+    "explanation": "CephFS maps files to RADOS objects and uses metadata servers to hold directories, ownership and access modes; clients mount it as a kernel object or via FUSE."
+   },
+   {
+    "term": "RADOS Gateway",
+    "explanation": "radosgw is a service exposing RESTful APIs compatible with Amazon S3 and OpenStack Swift over the storage cluster, with its own user database and access control."
+   }
+  ],
+  "architecture": "A Ceph Storage Cluster runs monitors, managers and many OSD daemons; CephFS adds metadata servers and object storage adds radosgw. Wikipedia lists the responsibilities of each daemon, including mgr interfaces to external monitoring systems such as Prometheus. Clients use librados for direct object access, librbd for block devices or the CephFS kernel/FUSE clients. Objects are mapped to placement groups, which are spread across OSDs; a block device image is striped over many objects and an S3 object may map to several cluster objects. The architecture documentation covers the cluster map, monitor quorum, CRUSH, pools, peering, rebalancing, scrubbing and erasure coding, and notes that heartbeats, peering and recovery consume CPU, RAM and network on OSD hosts.",
+  "how_it_works": "Clients use the cluster map and CRUSH placement to determine where data belongs and interact directly with the relevant cluster components, contacting the responsible OSD for reads and writes. OSDs replicate or erasure-code the data, peer placement groups, scrub them for consistency and rebalance when the cluster map changes; monitors agree on the map with Paxos and a majority of monitors must be running to establish quorum. For block devices, RBD stripes an image into objects that follow the same placement path, and librbd or a kernel object presents it as a block device. For files, the MDS maps directory names and inodes to objects. radosgw translates S3 or Swift requests into RADOS objects and manages its own users and access control.",
+  "applications": [
+   "Block storage for virtual machines through RBD with QEMU/KVM and libvirt",
+   "Object storage exposed through S3- or Swift-compatible APIs",
+   "Shared POSIX filesystem storage through CephFS",
+   "Consolidating replication, snapshots and erasure coding in one storage cluster"
+  ],
+  "advantages": [
+   "One RADOS cluster backs object, block and file interfaces instead of separate storage systems",
+   "CRUSH placement lets clients compute where data lives and reduces dependence on a central lookup service",
+   "Replication, erasure coding, peering, rebalancing and scrubbing handle device failures within the cluster",
+   "Thin-provisioned RBD images support snapshots and clones, and CephFS can scale metadata servers"
+  ],
+  "limitations": [
+   "Operating a cluster involves monitors, managers, OSDs and, for CephFS, metadata servers, each with its own sizing needs",
+   "Wikipedia notes BlueStore and the older FileStore have different trade-offs, and recovery and rebalancing use CPU, RAM and network on OSD hosts",
+   "Monitor quorum requires a majority; the configuration reference recommends an odd number of monitors for the initial quorum",
+   "S3 objects do not map one-to-one onto storage cluster objects, and the gateway keeps its own user database"
+  ],
+  "ecosystem": "The documentation covers architecture, RADOS, operations, clients, the RADOS Gateway, CephFS, RBD commands, hardware recommendations and a dashboard; Wikipedia notes a Dashboard web UI project since 2018 using ceph-mgr, Python, Angular and Grafana. The ceph-clients page describes integration with QEMU/KVM, libvirt, OpenStack, OpenNebula and CloudStack, and Wikipedia says librados bindings exist for C, C++, Java, PHP and Python. Wikipedia lists manager interfaces to external monitoring such as Prometheus and Zabbix, and says ceph-mgr exposes a Prometheus plugin. The Ceph Foundation under the Linux Foundation funds and hosts the documentation.",
+  "alternatives": [
+   "minio",
+   "openstack",
+   "hbase"
+  ],
+  "example_code": {
+   "language": "shell",
+   "caption": "Creating a pool and a thin-provisioned block image with Ceph CLI tools.",
+   "code": "ceph osd pool create mypool 128\nrbd create --size 1024 mypool/myimage\nrbd ls mypool"
+  },
+  "configuration_example": {
+   "file": "command",
+   "language": "shell",
+   "caption": "Checking cluster state and setting a pool replication size.",
+   "code": "ceph status\nceph osd pool set mypool size 3"
+  },
+  "learning_resources": [
+   {
+    "title": "Ceph architecture",
+    "url": "https://docs.ceph.com/en/latest/architecture/"
+   },
+   {
+    "title": "Ceph Clients",
+    "url": "https://docs.ceph.com/en/latest/architecture/ceph-clients/"
+   },
+   {
+    "title": "RADOS documentation",
+    "url": "https://docs.ceph.com/en/latest/rados/"
+   },
+   {
+    "title": "Pools operations",
+    "url": "https://docs.ceph.com/en/latest/rados/operations/pools/"
+   },
+   {
+    "title": "Monitor configuration reference",
+    "url": "https://docs.ceph.com/en/latest/rados/configuration/mon-config-ref/"
+   }
+  ],
+  "meta": {
+   "first_release": "2012-07-03",
+   "maintenance_status": "active",
+   "license": "LGPL-2.1 or LGPL-3",
+   "primary_language": "C++",
+   "official_url": "https://ceph.io/",
+   "documentation_url": "https://docs.ceph.com/en/latest/architecture/",
+   "repository_url": "https://github.com/ceph/ceph",
+   "deployment_models": [
+    "on-premises cluster of monitor, manager and OSD daemons",
+    "object storage through radosgw",
+    "block devices through RBD",
+    "filesystem through CephFS"
+   ]
+  },
+  "sources": [
+   {
+    "title": "Ceph architecture",
+    "url": "https://docs.ceph.com/en/latest/architecture/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Ceph Clients",
+    "url": "https://docs.ceph.com/en/latest/architecture/ceph-clients/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Monitor configuration reference",
+    "url": "https://docs.ceph.com/en/latest/rados/configuration/mon-config-ref/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Ceph COPYING",
+    "url": "https://raw.githubusercontent.com/ceph/ceph/main/COPYING",
+    "kind": "repository",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Ceph (Wikipedia)",
+    "url": "https://en.wikipedia.org/wiki/Ceph_(software)",
+    "kind": "wikipedia",
+    "accessed": "2026-12-06"
+   }
+  ],
+  "uncertain": [
+   "First release date is the first major stable release (Argonaut 0.48) in the Wikipedia release history; development began earlier.",
+   "Current version not verified.",
+   "Official site https://ceph.io/ returned HTTP 500 when fetched, so this URL comes from the Wikipedia infobox and the documentation.",
+   "The license is stated as LGPL-2.1 or LGPL-3 in the repository COPYING file; some directories have other licenses."
+  ],
+  "versions": [],
+  "as_of": "2026-12-06"
+ },
+ {
+  "slug": "vitess",
+  "name": "Vitess",
+  "category": "distributed",
+  "subcategory": "MySQL sharding and database clustering system",
+  "summary": "Vitess is a database clustering system that shards MySQL across many instances while presenting one MySQL-compatible endpoint to applications through a proxy and a topology service.",
+  "description": "Vitess is a cloud-native database clustering system for horizontal scaling of MySQL. It sits between applications and MySQL instances: VTGate accepts MySQL protocol connections and routes queries to the right shards, VTTablet runs alongside each MySQL instance to manage queries, connections and replication, and a topology service keeps consistent cluster state. Applications use ordinary MySQL-compatible drivers, so sharding logic does not have to be embedded in application code. Keyspaces group shards; a VSchema describes whether a keyspace is sharded, which vindexes exist, and which columns of a table map to them. VTGate uses that information to route queries, and vindexes are involved in resharding operations. The project documentation lists connection pooling, query rewriting, query killing, transaction limits, query de-duplication and table ACLs among its features, and documents VReplication and online DDL. Vitess supports MySQL and Percona Server for MySQL, and the topology service can be etcd, ZooKeeper or Consul.",
+  "origin_history": "The official history page says Vitess was created in 2010 to solve MySQL scalability problems at YouTube and explains the sequence: read replicas were added to relieve the primary, write traffic eventually forced sharding, and application code had to identify the right shard before Vitess introduced a proxy to remove that logic. The README says Vitess was a core component of YouTube database infrastructure from 2011 and that other large companies adopted it starting in 2015. The history page records acceptance as a CNCF incubation project in February 2018 and graduation in November 2019. Wikipedia and a separate Vitess article were not available, so the year of the first open-source release was not checked. The source is distributed under Apache License 2.0 and the repository has a go.mod stating the Go module path.",
+  "core_concepts": [
+   {
+    "term": "VTGate",
+    "explanation": "A proxy that accepts MySQL protocol connections from applications, parses queries and routes them to the appropriate shards."
+   },
+   {
+    "term": "VTTablet",
+    "explanation": "An agent alongside each MySQL instance that manages queries, connections, replication and the tablet's role."
+   },
+   {
+    "term": "Topology service",
+    "explanation": "A consistent metadata store, with etcd, ZooKeeper or Consul supported, that maintains cluster state and topology."
+   },
+   {
+    "term": "Keyspace and shard",
+    "explanation": "A keyspace is a logical database that may be sharded; shards hold ranges of keyspace IDs, and an unsharded keyspace has a single shard named 0."
+   },
+   {
+    "term": "VSchema and vindex",
+    "explanation": "A VSchema declares sharding and vindexes for tables; a primary vindex maps a column to keyspace IDs and guides routing and resharding."
+   },
+   {
+    "term": "VReplication",
+    "explanation": "A documented feature covering replication workflows; the home page says data migrations and resharding are accomplished with near-zero downtime."
+   }
+  ],
+  "architecture": "Vitess consists of server processes, command-line utilities, web utilities and a consistent metadata store. VTGate is a stateless query proxy; VTTablet sits with each MySQL instance; the topology service (etcd, ZooKeeper or Consul) holds the keyspace, shard, tablet and replication graph. The architecture documentation says the platform can be adopted incrementally: vttablet features such as connection pooling and query rewriting help even in smaller deployments, while automation tools help larger fleets. A cell groups resources in a region or availability zone, and a VSchema stored in the topology service supplies routing information. VTAdmin, vtctl and vtctldclient are among the documented administrative tools.",
+  "how_it_works": "An application connects to VTGate with any MySQL-compatible driver. VTGate parses the query, consults the VSchema and topology to work out which shards hold the relevant keyspace IDs, and sends the query to the VTTablets of those shards; it can scatter or aggregate results for cross-shard queries. VTTablet pools connections to its MySQL instance, rewrites or limits problematic queries and manages its replication role. For sharded keyspaces a table has a primary vindex, so a value in the chosen column maps to a keyspace ID and hence a shard. Resharding and migrations use VReplication, and the documentation mentions an atomic cutover when splitting or merging shards. The topology service keeps the authoritative view of cluster state so failovers and topology changes are coordinated.",
+  "applications": [
+   "Scaling a MySQL database beyond one server without embedding sharding code in the application",
+   "Managing failovers, backups and topology changes across many MySQL instances",
+   "Protecting databases through pooling, query rewriting and query limits",
+   "Live resharding and data migration with minimal downtime"
+  ],
+  "advantages": [
+   "Applications keep using MySQL-compatible drivers while Vitess routes queries across shards",
+   "Connection pooling, query limits and query killing protect the underlying MySQL instances",
+   "Topology service stores cluster state, and change is available through etcd, ZooKeeper or Consul",
+   "Online DDL, VSchema-based routing and VReplication support changes to sharding and schema"
+  ],
+  "limitations": [
+   "Vitess is built around MySQL and Percona Server for MySQL, so it is not a general multi-database router",
+   "Distributed queries and cross-shard transactions need care with vindex design and query planning",
+   "A topology service and several Vitess processes add components to deploy and operate",
+   "Sharded tables require a primary vindex, which constrains the choice of sharding key"
+  ],
+  "ecosystem": "The documentation covers concepts such as cells, keyspaces, keyspace IDs, VSchema, vindexes, shards, tablets, the replication graph, VTGate, VTTablet, VTAdmin and VStream, along with user guides, reference pages, VSchema DDL, a scalability philosophy and a history. The site offers a Kubernetes quickstart and docs for an operator; the project is a CNCF graduated project. Native JDBC and Go drivers are mentioned in the What Is Vitess page, and Debezium publishes a Vitess connector in its tested-version matrix. The repository maintains a roadmap, monthly community meetings and a blog.",
+  "alternatives": [
+   "mysql",
+   "cockroachdb",
+   "tidb"
+  ],
+  "example_code": {
+   "language": "json",
+   "caption": "A sharded VSchema declaring a xxhash vindex on the customer table.",
+   "code": "{\n  \"sharded\": true,\n  \"vindexes\": {\"xxhash\": {\"type\": \"xxhash\"}},\n  \"tables\": {\n    \"customer\": {\n      \"column_vindexes\": [{\"column\": \"customer_id\", \"name\": \"xxhash\"}]\n    }\n  }\n}"
+  },
+  "configuration_example": {
+   "file": "vschema.ddl",
+   "language": "sql",
+   "caption": "VSchema DDL equivalent of the JSON example.",
+   "code": "alter vschema on customer.customer add vindex xxhash(customer_id) using xxhash;"
+  },
+  "learning_resources": [
+   {
+    "title": "What Is Vitess",
+    "url": "https://vitess.io/docs/overview/whatisvitess/"
+   },
+   {
+    "title": "Vitess Architecture",
+    "url": "https://vitess.io/docs/overview/architecture/"
+   },
+   {
+    "title": "History",
+    "url": "https://vitess.io/docs/overview/history/"
+   },
+   {
+    "title": "VSchema concepts",
+    "url": "https://vitess.io/docs/concepts/vschema/"
+   },
+   {
+    "title": "Sharded keyspace VSchema guide",
+    "url": "https://vitess.io/docs/24.0/user-guides/vschema-guide/sharded/"
+   }
+  ],
+  "meta": {
+   "first_release": "2010",
+   "maintenance_status": "active",
+   "license": "Apache-2.0",
+   "primary_language": "Go",
+   "official_url": "https://vitess.io/",
+   "documentation_url": "https://vitess.io/docs/",
+   "repository_url": "https://github.com/vitessio/vitess",
+   "deployment_models": [
+    "cluster between applications and MySQL instances",
+    "Kubernetes deployment",
+    "public or private cloud and dedicated hardware"
+   ]
+  },
+  "sources": [
+   {
+    "title": "What Is Vitess",
+    "url": "https://vitess.io/docs/overview/whatisvitess/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Vitess Architecture",
+    "url": "https://vitess.io/docs/overview/architecture/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Vitess history",
+    "url": "https://vitess.io/docs/overview/history/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Vitess repository README",
+    "url": "https://raw.githubusercontent.com/vitessio/vitess/main/README.md",
+    "kind": "repository",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Vitess go.mod",
+    "url": "https://raw.githubusercontent.com/vitessio/vitess/main/go.mod",
+    "kind": "repository",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Sharded keyspace VSchema guide",
+    "url": "https://vitess.io/docs/24.0/user-guides/vschema-guide/sharded/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   }
+  ],
+  "uncertain": [
+   "First release year is the year the official history says Vitess was created at YouTube; the date of the first open-source release was not verified.",
+   "Current version not verified.",
+   "The example VSchema follows the documented structure with a shortened set of fields."
+  ],
+  "versions": [],
+  "as_of": "2026-12-06"
+ },
+ {
+  "slug": "paxos",
+  "name": "Paxos",
+  "category": "distributed",
+  "subcategory": "consensus algorithm family",
+  "summary": "Paxos is a family of consensus protocols that lets a distributed set of processes agree on one value despite crashes, lost messages and asynchronous timing, using majority quorum and numbered proposal rounds.",
+  "description": "Paxos is a family of protocols for consensus in a distributed system, described by Leslie Lamport. In the basic form, agents take three roles: proposers, acceptors and learners, and a single instance of the protocol chooses one value. A round has two phases: a prepare/promise phase in which a proposer obtains promises from a majority of acceptors and learns the highest-numbered proposal they have accepted, and an accept/accepted phase in which it asks that majority to accept a numbered proposal with a chosen value. A value is chosen when a majority accepts it; because any two majorities intersect, the rules preserve safety even when messages are delayed, duplicated or lost and agents fail by stopping and restart. Lamport's Paxos Made Simple states the safety requirements: only a proposed value may be chosen, only a single value is chosen, and a process never learns a value has been chosen unless it actually has been. Wikipedia notes that no deterministic consensus protocol can guarantee progress in an asynchronous network, so Paxos guarantees safety while progress requires suitable conditions. Multi-Paxos and other variants reduce message delays for a stream of agreed values, typically with a stable leader, and the algorithm underlies state machine replication.",
+  "origin_history": "Wikipedia says the Paxos protocol was first submitted in 1989 and named after a fictional legislative consensus system on the Greek island of Paxos, where legislators continually wandered in and out of the chamber; it was later published as a journal article in 1998. Lamport's paper The Part-Time Parliament states that it appeared in ACM Transactions on Computer Systems 16(2) in May 1998, pages 133-169, with minor corrections in 2000. The first_release field uses 1998, the year of that publication. Lamport later wrote Paxos Made Simple, dated 01 Nov 2001, whose abstract says the algorithm is simple when presented in plain English and which derives the consensus algorithm from the required properties. Wikipedia notes similarities to viewstamped replication and that Google used Paxos in the Chubby lock service.",
+  "core_concepts": [
+   {
+    "term": "Roles",
+    "explanation": "Proposers issue proposals, acceptors vote on them and learners discover the chosen value; one process can implement several roles."
+   },
+   {
+    "term": "Proposal number and quorum",
+    "explanation": "Each proposal has a unique number; a quorum is a majority of acceptors, and intersecting majorities are the basis of the safety argument."
+   },
+   {
+    "term": "Prepare and Promise",
+    "explanation": "A proposer requests promises not to accept lower-numbered proposals; a promise reports the highest-numbered proposal the acceptor already accepted."
+   },
+   {
+    "term": "Accept and Accepted",
+    "explanation": "After promises from a majority, the proposer sends (n, v) to a quorum, using the highest-numbered accepted value reported; acceptors reply Accepted unless they promised a higher number."
+   },
+   {
+    "term": "Safety properties",
+    "explanation": "Only proposed values can be chosen, only one value is chosen, and a process learns a value only after it has actually been chosen."
+   },
+   {
+    "term": "Multi-Paxos",
+    "explanation": "With a stable leader, phase 1 can be skipped for later instances; Wikipedia says this reduces failure-free message delay from four delays to two."
+   }
+  ],
+  "architecture": "Paxos is an algorithm rather than a deployable service, so its \"architecture\" is a set of roles and message types. Basic Paxos runs one instance per chosen value with two phases and a majority of acceptors; a proposer must be able to communicate with a quorum to start. Acceptors keep persistent state about the highest promise and accepted proposal because all agents may fail and restart. proposers, acceptors and learners can be collapsed into a single server role in a deployment, and Wikipedia says merging roles produces a client-master-replica style implementation typical of the database community. Rounds fail when proposers conflict or a proposer does not receive quorum responses, in which case a higher proposal number is tried.",
+  "how_it_works": "A proposer chooses a new number n greater than any it used before and sends Prepare(n) to at least a quorum of acceptors. An acceptor that has not promised a higher number replies with a promise and its highest-numbered previously accepted proposal; otherwise it may ignore or reject the request. Once the proposer receives promises from a majority, it must choose the value associated with the highest numbered proposal reported, or its own value if the responders reported none, and send Accept(n, v) to a quorum. Acceptors accept unless they have since promised a higher number, and send Accepted to the proposer and learners. Learners know a value is chosen after Accepted messages from a majority. This two-phase structure keeps P2b invariant true: once a value is chosen, every higher-numbered proposal carries that same value. Multi-Paxos skips phase 1 for later instances while the leader remains stable.",
+  "applications": [
+   "Replicated state machines where a sequence of agreed commands must be applied in order",
+   "Leader election, where the chosen value names the leader",
+   "Cluster state and metadata agreement inside distributed storage and lock services",
+   "Teaching and reasoning about fault-tolerant consensus and quorum safety"
+  ],
+  "advantages": [
+   "Safety does not depend on timing: messages may be delayed, duplicated or lost and agents may stop and restart",
+   "A majority quorum tolerates failure of a minority of acceptors",
+   "The algorithm has a stated proof structure based on invariants over proposal numbers",
+   "Multi-Paxos reduces message delays when a leader is stable"
+  ],
+  "limitations": [
+   "No deterministic consensus protocol can guarantee progress in a fully asynchronous network, so Paxos guarantees safety but not unconditional liveness",
+   "Competing proposers can keep starting higher-numbered rounds without deciding a value",
+   "Basic Paxos chooses one value per instance, so a continuous stream of values needs Multi-Paxos or a similar extension",
+   "Implementations must handle persistent acceptor state, membership, leader election and many protocol variants not specified by the basic algorithm"
+  ],
+  "ecosystem": "Paxos is described in Lamport's papers and in the Wikipedia article, which lists additional variants such as Fast Paxos and discusses Multi-Paxos and Byzantine extensions. Wikipedia says Google uses Paxos in the Chubby lock service, Amazon DynamoDB uses it for leader election and consensus, and Neo4j HA replaced Apache ZooKeeper with a Paxos implementation. The Ceph monitor configuration reference says Ceph Monitors use a single Paxos instance to agree on the cluster map. Wikipedia also lists Raft under see also. Implementations of Paxos variants are typically embedded inside larger systems rather than used as a library with a single standard API.",
+  "alternatives": [
+   "raft",
+   "zookeeper",
+   "etcd"
+  ],
+  "example_code": {
+   "language": "text",
+   "caption": "Message flow excerpt from a Basic Paxos round in the Wikipedia diagram (one redundant learner fails).",
+   "code": "Client Proposer Acceptor Learner\n | | | | | | |\n X-------->| | | | | | Request\n | X--------->|->|->| | | Prepare(1)\n | |<---------X--X--X | | Promise(1,{Va,Vb,Vc})\n | X--------->|->|->| | | Accept!(1,V)\n | |<---------X--X--X------>|->| Accepted(1,V)\n | | | | | | | ! !! FAIL !!\n |<---------------------------------X Response"
+  },
+  "configuration_example": null,
+  "learning_resources": [
+   {
+    "title": "Paxos (Wikipedia)",
+    "url": "https://en.wikipedia.org/wiki/Paxos_(computer_science)"
+   },
+   {
+    "title": "Paxos Made Simple (Lamport)",
+    "url": "https://lamport.azurewebsites.net/pubs/paxos-simple.pdf"
+   },
+   {
+    "title": "The Part-Time Parliament (Lamport)",
+    "url": "https://lamport.azurewebsites.net/pubs/lamport-paxos.pdf"
+   },
+   {
+    "title": "Leslie Lamport publications index",
+    "url": "https://lamport.azurewebsites.net/pubs/pubs.html"
+   }
+  ],
+  "meta": {
+   "first_release": "1998",
+   "maintenance_status": "standard-stable",
+   "license": "not applicable (published algorithm, no software license)",
+   "primary_language": null,
+   "official_url": "https://lamport.azurewebsites.net/pubs/paxos-simple.pdf",
+   "documentation_url": "https://lamport.azurewebsites.net/pubs/lamport-paxos.pdf",
+   "repository_url": null,
+   "deployment_models": [
+    "algorithm implemented inside a distributed service",
+    "consensus for state machine replication"
+   ]
+  },
+  "sources": [
+   {
+    "title": "Paxos Made Simple (Leslie Lamport)",
+    "url": "https://lamport.azurewebsites.net/pubs/paxos-simple.pdf",
+    "kind": "paper",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "The Part-Time Parliament (Leslie Lamport)",
+    "url": "https://lamport.azurewebsites.net/pubs/lamport-paxos.pdf",
+    "kind": "paper",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Paxos (Wikipedia)",
+    "url": "https://en.wikipedia.org/wiki/Paxos_(computer_science)",
+    "kind": "wikipedia",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Leslie Lamport publications",
+    "url": "https://lamport.azurewebsites.net/pubs/pubs.html",
+    "kind": "other",
+    "accessed": "2026-12-06"
+   }
+  ],
+  "uncertain": [
+   "first_release uses 1998, the year The Part-Time Parliament appeared in ACM Transactions on Computer Systems; Wikipedia says the protocol was first submitted in 1989.",
+   "maintenance_status is standard-stable for a published algorithm; Paxos is not a maintained software project.",
+   "There is no official website or repository for Paxos; the official_url points to Lamport's paper.",
+   "Exact implementation variants, membership changes and leader election are not specified by the basic algorithm."
+  ],
+  "versions": [],
+  "as_of": "2026-12-06"
+ },
+ {
+  "slug": "akka",
+  "name": "Akka",
+  "category": "distributed",
+  "subcategory": "actor-model toolkit and JVM runtime",
+  "summary": "Akka is a source-available JVM platform and toolkit built on the actor model for concurrent, distributed and resilient applications, with clustering, streams, persistence and an SDK.",
+  "description": "Akka is a platform, SDK, toolkit and runtime for building concurrent and distributed applications on the JVM. At its core is the actor model: actors communicate by asynchronous messages, hold no shared mutable state and are arranged in supervisor hierarchies where a parent handles the failure of a child actor. Wikipedia says Akka applications are event-based, asynchronous and non-blocking, that location transparency makes the same interaction work within one host or across nodes, and that the work was inspired by Erlang. The core library supplies multi-threaded behavior without low-level locks, transparent remote communication and a clustered, elastic architecture; modular libraries add clustering, streams, event sourcing, CRDTs and integrations. The README describes the current platform as an Akka SDK built on the Akka libraries plus Akka Automated Operations, a managed solution for SDK services. Akka supports Java and Scala language bindings, and Wikipedia says it is mainly written in Scala. Since September 2022 the code has been licensed under the Business Source License 1.1, so it is source-available rather than open source.",
+  "origin_history": "Wikipedia says Jonas Bonér began working on Akka in early 2009, inspired by Erlang and by an earlier Scala actor implementation written by Philipp Haller, and that the first public release was Akka 0.5, announced in January 2010. Its infobox gives July 2009 as a release date; the date used here is 2010 from the text about the first public release. Wikipedia also says Lightbend announced in September 2022 that Akka would change from Apache License 2.0 to the Business Source License, with new code becoming Apache-licensed after three years, and that Apache Pekko is an Apache-licensed fork. The repository README confirms the BSL 1.1 license, and the LICENSE file lists Lightbend as licensor, names Akka 2.11.1 as licensed work and gives a change date to Apache License 2.0. The README says the platform has been in use for over 15 years.",
+  "core_concepts": [
+   {
+    "term": "Actor and mailbox",
+    "explanation": "An actor is a unit of computation that processes asynchronous messages one at a time, with an ActorRef used to send a message using tell or the Scala ! operator."
+   },
+   {
+    "term": "Behavior",
+    "explanation": "In Akka Typed, a Behavior declares the message type an actor handles and each processed message returns the next behavior, so state changes are immutable."
+   },
+   {
+    "term": "Supervision",
+    "explanation": "Actors form hierarchies with parental supervision; failures are reported to the supervisor as events, supporting the \"let it crash\" model described in the README."
+   },
+   {
+    "term": "Location transparency and clustering",
+    "explanation": "The same interaction works locally or remotely; Wikipedia says services are clustered automatically and can span data centers, regions, clouds and the edge."
+   },
+   {
+    "term": "Streams and persistence",
+    "explanation": "Wikipedia describes asynchronous stream processing, Alpakka integrations, Command and Event Sourcing, CRDTs and event logs as modules of the Akka Libraries."
+   },
+   {
+    "term": "Akka SDK",
+    "explanation": "A higher-level framework over the libraries with components such as Entity, View, Endpoint, Workflow, Consumer and Timer, described in Wikipedia and the README."
+   }
+  ],
+  "architecture": "The foundational Akka libraries have a modular structure: a core module supplies actors, and further modules add network distribution, clustering, persistence, streams and integrations. An application typically creates an ActorSystem that hosts actors; typed actors are defined by behaviors and communicate through ActorRef values. Clusters distribute actors and state across nodes, with supervision handling failures. Above this, the Akka SDK offers opinionated components and automatic clustering, and Akka Automated Operations is documented as a managed deployment solution running inside a customer VPC. The SDK and libraries target Java and Scala, and the typed documentation notes that both DSLs ship in the same JAR.",
+  "how_it_works": "An application defines message types and a behavior, then creates an ActorSystem and obtains ActorRef values for its actors. Sending a message with tell (or !) is asynchronous and does not block the caller. In Akka Typed, a behavior such as Behaviors.receive handles one message and returns the next behavior, which is how state is carried forward. Actors are arranged under supervisors, and a failing actor reports the failure to its parent, which decides how to handle it. Remoting and clustering extend the model across nodes: the same ActorRef-style interaction can reach actors on other machines, and modules such as persistence record events so state can be recovered. Streams and Alpakka connectors provide backpressured asynchronous processing when actor messages alone are not the right abstraction.",
+  "applications": [
+   "Concurrent services and microservices on the JVM using actor-based state",
+   "Clustered, elastic services spanning availability zones or regions",
+   "Event-sourced applications and distributed agents with durable state",
+   "Streaming and integration pipelines using Akka Streams and Alpakka"
+  ],
+  "advantages": [
+   "The actor model removes most explicit locking and shared mutable state from application code",
+   "Location transparency lets the same code run locally or across a cluster, with supervisor hierarchies handling failures",
+   "A modular set of libraries covers clustering, persistence, streams and integrations",
+   "Java and Scala DSLs ship together, so teams can use either language"
+  ],
+  "limitations": [
+   "Current releases are source-available under the Business Source License 1.1 rather than Apache-2.0, with production use subject to its terms",
+   "Actor-based designs require a different approach to state, failure handling and debugging than direct method calls",
+   "Clustering, remoting and persistence add configuration and operational concerns to a JVM service",
+   "Some capabilities such as Akka Automated Operations are a separate managed offering"
+  ],
+  "ecosystem": "The documentation covers the Akka SDK, API references and the Akka Libraries for the JVM; the README links core reference docs for Scala and Java and lists versions on the Akka Dependencies page. Wikipedia mentions Alpakka for streaming integrations, support for HTTP and gRPC, the Play framework in the Lightbend Platform, Scalatra integration and the eventsourced library. The LICENSE file grants a limited additional use for Play Framework binaries of akka-streams. Apache Pekko is an Apache-licensed fork of the earlier code. The Akka SDK components and the Akka Automated Operations managed service are part of the current commercial offering.",
+  "alternatives": [
+   "elixir",
+   "erlang",
+   "vertx"
+  ],
+  "example_code": {
+   "language": "scala",
+   "caption": "A typed actor that logs each string message and returns the same behavior.",
+   "code": "import akka.actor.typed.ActorSystem\nimport akka.actor.typed.scaladsl.Behaviors\n\nobject Main {\n  def main(args: Array[String]): Unit = {\n    val system = ActorSystem(\n      Behaviors.receive[String] { (ctx, msg) =>\n        ctx.log.info(\"received {}\", msg)\n        Behaviors.same\n      }, \"echo\")\n    system ! \"hello\"\n  }\n}"
+  },
+  "configuration_example": null,
+  "learning_resources": [
+   {
+    "title": "Akka Documentation",
+    "url": "https://doc.akka.io/"
+   },
+   {
+    "title": "Akka Typed actors",
+    "url": "https://doc.akka.io/libraries/akka-core/current/typed/actors.html"
+   },
+   {
+    "title": "Akka repository README",
+    "url": "https://raw.githubusercontent.com/akka/akka/main/README.md"
+   },
+   {
+    "title": "Akka home",
+    "url": "https://akka.io/"
+   }
+  ],
+  "meta": {
+   "first_release": "2010",
+   "maintenance_status": "active",
+   "license": "Business Source License 1.1 (source-available)",
+   "primary_language": "Scala",
+   "official_url": "https://akka.io/",
+   "documentation_url": "https://doc.akka.io/",
+   "repository_url": "https://github.com/akka/akka",
+   "deployment_models": [
+    "library in a JVM application",
+    "Akka SDK services with automatic clustering",
+    "managed Akka Automated Operations"
+   ]
+  },
+  "sources": [
+   {
+    "title": "Akka repository README",
+    "url": "https://raw.githubusercontent.com/akka/akka/main/README.md",
+    "kind": "repository",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Akka LICENSE",
+    "url": "https://raw.githubusercontent.com/akka/akka/main/LICENSE",
+    "kind": "repository",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Akka Typed actors documentation",
+    "url": "https://doc.akka.io/libraries/akka-core/current/typed/actors.html",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Akka (Wikipedia)",
+    "url": "https://en.wikipedia.org/wiki/Akka_(toolkit)",
+    "kind": "wikipedia",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Akka Documentation",
+    "url": "https://doc.akka.io/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   }
+  ],
+  "uncertain": [
+   "Wikipedia gives July 2009 in the infobox but says the first public release, Akka 0.5, was announced in January 2010; 2010 is used for first_release.",
+   "Current version not verified.",
+   "The LICENSE file names Akka 2.11.1 as the licensed work and gives a Change Date of 2029-12-03 for that version; terms vary by version.",
+   "Exact behavior of the managed Akka Automated Operations service was not checked in detail."
+  ],
+  "versions": [],
+  "as_of": "2026-12-06"
+ }
+]

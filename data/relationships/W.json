@@ -1,0 +1,479 @@
+[
+ {
+  "source": "opensuse",
+  "target": "linux-kernel",
+  "type": "BUILT_WITH",
+  "description": "Wikipedia lists the kernel type as monolithic Linux for openSUSE, whose packages and installer build a complete system on that kernel.",
+  "requirement": "required",
+  "evidence": "https://en.wikipedia.org/wiki/OpenSUSE",
+  "confidence": "documented"
+ },
+ {
+  "source": "opensuse",
+  "target": "systemd",
+  "type": "INTEGRATES_WITH",
+  "description": "Wikipedia says openSUSE 12.1 was the first release to use systemd by default, while users could still select System V init at startup.",
+  "requirement": "common-combination",
+  "evidence": "https://en.wikipedia.org/wiki/OpenSUSE",
+  "confidence": "documented"
+ },
+ {
+  "source": "opensuse",
+  "target": "slackware",
+  "type": "INSPIRED_BY",
+  "description": "The Slackware article says early SUSE Linux distributions were based on Slackware, the lineage from which the openSUSE Project later emerged.",
+  "requirement": "historical",
+  "evidence": "https://en.wikipedia.org/wiki/Slackware",
+  "confidence": "documented"
+ },
+ {
+  "source": "opensuse",
+  "target": "fedora",
+  "type": "ALTERNATIVE_TO",
+  "description": "Both are community-developed RPM-based Linux distributions with fixed release cycles and corporate sponsorship, so they are commonly compared as alternatives.",
+  "requirement": "conceptual",
+  "evidence": "https://en.wikipedia.org/wiki/OpenSUSE",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "gentoo",
+  "target": "linux-kernel",
+  "type": "BUILT_WITH",
+  "description": "The Gentoo infobox lists a monolithic Linux kernel and GNU userland; the distribution builds user space and a locally configured kernel around it.",
+  "requirement": "required",
+  "evidence": "https://en.wikipedia.org/wiki/Gentoo_Linux",
+  "confidence": "documented"
+ },
+ {
+  "source": "gentoo",
+  "target": "freebsd",
+  "type": "INSPIRED_BY",
+  "description": "Wikipedia states that Portage was based on the BSD ports system and that Robbins added FreeBSD features to the autobuild system that became Portage.",
+  "requirement": "historical",
+  "evidence": "https://en.wikipedia.org/wiki/Gentoo_Linux",
+  "confidence": "documented"
+ },
+ {
+  "source": "gentoo",
+  "target": "systemd",
+  "type": "INTEGRATES_WITH",
+  "description": "Wikipedia notes Gentoo lets users choose between systemd and OpenRC as the default init system; neither is a required dependency of the distribution.",
+  "requirement": "optional",
+  "evidence": "https://en.wikipedia.org/wiki/Gentoo_Linux",
+  "confidence": "documented"
+ },
+ {
+  "source": "gentoo",
+  "target": "arch-linux",
+  "type": "ALTERNATIVE_TO",
+  "description": "Both are rolling-release Linux distributions aimed at users who assemble and configure their own systems, so they are frequently considered alternatives.",
+  "requirement": "conceptual",
+  "evidence": "https://en.wikipedia.org/wiki/Gentoo_Linux",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "slackware",
+  "target": "linux-kernel",
+  "type": "BUILT_WITH",
+  "description": "Wikipedia lists the kernel type as monolithic Linux, and the official README lists the Linux kernel version shipped with the 15.0 release.",
+  "requirement": "required",
+  "evidence": "https://mirrors.slackware.com/slackware/slackware64-15.0/README.TXT",
+  "confidence": "verified"
+ },
+ {
+  "source": "slackware",
+  "target": "opensuse",
+  "type": "INSPIRED_BY",
+  "description": "Wikipedia says the first versions of SUSE Linux, the commercial ancestor of openSUSE, were among the distributions based on Slackware.",
+  "requirement": "historical",
+  "evidence": "https://en.wikipedia.org/wiki/Slackware",
+  "confidence": "documented"
+ },
+ {
+  "source": "slackware",
+  "target": "bash",
+  "type": "BUILT_WITH",
+  "description": "Wikipedia gives GNU as the userland and lists GNU Bash as the default interface; the distribution boots into a command-line interface.",
+  "requirement": "required",
+  "evidence": "https://en.wikipedia.org/wiki/Slackware",
+  "confidence": "documented"
+ },
+ {
+  "source": "slackware",
+  "target": "arch-linux",
+  "type": "ALTERNATIVE_TO",
+  "description": "Both are simple Linux distributions that leave configuration close to upstream and avoid extensive automation, so they are often compared as alternatives.",
+  "requirement": "conceptual",
+  "evidence": "https://en.wikipedia.org/wiki/Slackware",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "void-linux",
+  "target": "linux-kernel",
+  "type": "BUILT_WITH",
+  "description": "The project site describes Void as based on the monolithic Linux kernel, and Wikipedia lists the kernel type as monolithic Linux.",
+  "requirement": "required",
+  "evidence": "https://voidlinux.org/",
+  "confidence": "verified"
+ },
+ {
+  "source": "void-linux",
+  "target": "musl",
+  "type": "INTEGRATES_WITH",
+  "description": "The Void Handbook says musl libc has first-class support as an alternative to glibc, with separate repositories and installation media.",
+  "requirement": "optional",
+  "evidence": "https://docs.voidlinux.org/",
+  "confidence": "verified"
+ },
+ {
+  "source": "void-linux",
+  "target": "netbsd",
+  "type": "INSPIRED_BY",
+  "description": "Wikipedia lists NetBSD in the influenced-by field and says xbps-src was likely inspired by pkgsrc and other BSD ports collections.",
+  "requirement": "historical",
+  "evidence": "https://en.wikipedia.org/wiki/Void_Linux",
+  "confidence": "documented"
+ },
+ {
+  "source": "void-linux",
+  "target": "systemd",
+  "type": "ALTERNATIVE_TO",
+  "description": "Wikipedia and the Void Handbook both note that Void uses runit instead of the more common systemd as its init system and service supervisor.",
+  "requirement": "conceptual",
+  "evidence": "https://docs.voidlinux.org/",
+  "confidence": "documented"
+ },
+ {
+  "source": "void-linux",
+  "target": "arch-linux",
+  "type": "ALTERNATIVE_TO",
+  "description": "Void and Arch are both independent rolling-release Linux distributions with minimal base installs, so they are commonly considered alternatives.",
+  "requirement": "conceptual",
+  "evidence": "https://docs.voidlinux.org/",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "linux-mint",
+  "target": "ubuntu",
+  "type": "EXTENDS",
+  "description": "Wikipedia says the main edition is built directly from the latest Ubuntu release and uses Ubuntu package repositories, with Mint-specific desktop and tools added.",
+  "requirement": "required",
+  "evidence": "https://en.wikipedia.org/wiki/Linux_Mint",
+  "confidence": "documented"
+ },
+ {
+  "source": "linux-mint",
+  "target": "debian",
+  "type": "EXTENDS",
+  "description": "The official site says Linux Mint is based on Debian and Ubuntu, and Wikipedia documents LMDE as an edition based directly on Debian rather than Ubuntu.",
+  "requirement": "common-combination",
+  "evidence": "https://linuxmint.com/",
+  "confidence": "verified"
+ },
+ {
+  "source": "linux-mint",
+  "target": "linux-kernel",
+  "type": "BUILT_WITH",
+  "description": "Wikipedia lists the kernel type as monolithic Linux for Linux Mint, as for its Ubuntu and Debian bases.",
+  "requirement": "required",
+  "evidence": "https://en.wikipedia.org/wiki/Linux_Mint",
+  "confidence": "documented"
+ },
+ {
+  "source": "linux-mint",
+  "target": "ubuntu",
+  "type": "ALTERNATIVE_TO",
+  "description": "Linux Mint shares the Ubuntu package base but replaces the default desktop and adds its own tools, so the two are commonly treated as alternative desktop distributions.",
+  "requirement": "conceptual",
+  "evidence": "https://linuxmint.com/",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "linux-mint",
+  "target": "windows",
+  "type": "ALTERNATIVE_TO",
+  "description": "The official site says most Mint users come from Windows and describes the desktop as ready for that audience, making it a commonly chosen desktop alternative.",
+  "requirement": "conceptual",
+  "evidence": "https://linuxmint.com/",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "openbsd",
+  "target": "netbsd",
+  "type": "INSPIRED_BY",
+  "description": "Wikipedia states that Theo de Raadt created OpenBSD in 1995 by forking NetBSD 1.0 after leaving the NetBSD core team.",
+  "requirement": "historical",
+  "evidence": "https://en.wikipedia.org/wiki/OpenBSD",
+  "confidence": "documented"
+ },
+ {
+  "source": "openbsd",
+  "target": "freebsd",
+  "type": "ALTERNATIVE_TO",
+  "description": "Wikipedia and the project site describe both as permissively licensed BSD descendants with integrated base systems, so they are commonly compared as alternatives.",
+  "requirement": "conceptual",
+  "evidence": "https://www.openbsd.org/faq/faq1.html",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "openbsd",
+  "target": "android",
+  "type": "INTEGRATES_WITH",
+  "description": "Wikipedia says Android Bionic C library is based on OpenBSD code, one of several portable components reused outside the base system.",
+  "requirement": "historical",
+  "evidence": "https://en.wikipedia.org/wiki/OpenBSD",
+  "confidence": "documented"
+ },
+ {
+  "source": "openbsd",
+  "target": "linux-kernel",
+  "type": "ALTERNATIVE_TO",
+  "description": "The FAQ describes OpenBSD as a complete 4.4BSD-based UNIX-like system, a different kernel and base-system lineage from Linux distributions.",
+  "requirement": "conceptual",
+  "evidence": "https://www.openbsd.org/faq/faq1.html",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "netbsd",
+  "target": "openbsd",
+  "type": "INSPIRED_BY",
+  "description": "Wikipedia says Theo de Raadt later founded OpenBSD from a fork of NetBSD 1.0, so NetBSD is the parent lineage of that project.",
+  "requirement": "historical",
+  "evidence": "https://en.wikipedia.org/wiki/NetBSD",
+  "confidence": "documented"
+ },
+ {
+  "source": "netbsd",
+  "target": "void-linux",
+  "type": "INSPIRED_BY",
+  "description": "Wikipedia lists Void Linux as influenced by NetBSD and says xbps-src was likely inspired by pkgsrc and other BSD ports collections.",
+  "requirement": "historical",
+  "evidence": "https://en.wikipedia.org/wiki/Void_Linux",
+  "confidence": "documented"
+ },
+ {
+  "source": "netbsd",
+  "target": "freebsd",
+  "type": "ALTERNATIVE_TO",
+  "description": "Both are permissively licensed BSD descendants with integrated kernel and userland, so they are commonly treated as alternative Unix-like systems.",
+  "requirement": "conceptual",
+  "evidence": "https://www.netbsd.org/about/",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "netbsd",
+  "target": "illumos",
+  "type": "INTEGRATES_WITH",
+  "description": "Wikipedia notes that the pkgsrc package collection introduced by NetBSD has been adopted by SmartOS, an illumos distribution.",
+  "requirement": "optional",
+  "evidence": "https://en.wikipedia.org/wiki/NetBSD",
+  "confidence": "documented"
+ },
+ {
+  "source": "illumos",
+  "target": "freebsd",
+  "type": "ALTERNATIVE_TO",
+  "description": "Wikipedia and the official features page describe both as permissively licensed Unix-like systems with integrated base systems, often compared as alternatives.",
+  "requirement": "conceptual",
+  "evidence": "https://illumos.org/docs/about/features/",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "illumos",
+  "target": "linux-kernel",
+  "type": "ALTERNATIVE_TO",
+  "description": "Wikipedia calls illumos a Unix SVR4 system derived from OpenSolaris and says its core serves downstream distributions in the way the Linux kernel does for Linux ones.",
+  "requirement": "conceptual",
+  "evidence": "https://en.wikipedia.org/wiki/Illumos",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "illumos",
+  "target": "kvm",
+  "type": "INTEGRATES_WITH",
+  "description": "The official features page says KVM and QEMU were ported to illumos in 2011 and can be used on Intel CPUs with VMX and EPT support.",
+  "requirement": "optional",
+  "evidence": "https://illumos.org/docs/about/features/",
+  "confidence": "verified"
+ },
+ {
+  "source": "android",
+  "target": "linux-kernel",
+  "type": "BUILT_WITH",
+  "description": "Wikipedia says Android is based on a modified Linux kernel; the AOSP architecture overview describes the kernel layer where possible split into hardware-agnostic and vendor modules.",
+  "requirement": "required",
+  "evidence": "https://source.android.com/docs/core/architecture",
+  "confidence": "verified"
+ },
+ {
+  "source": "android",
+  "target": "java",
+  "type": "BUILT_WITH",
+  "description": "The AOSP architecture overview describes the Android framework as a group of Java classes and interfaces and ART as a Java runtime environment.",
+  "requirement": "required",
+  "evidence": "https://source.android.com/docs/core/architecture",
+  "confidence": "verified"
+ },
+ {
+  "source": "android",
+  "target": "kotlin",
+  "type": "COMPATIBLE_WITH",
+  "description": "Wikipedia lists Kotlin among the languages Android is written in and as part of the official development toolchain, and developer.android.com is the app developer site.",
+  "requirement": "common-combination",
+  "evidence": "https://en.wikipedia.org/wiki/Android_(operating_system)",
+  "confidence": "documented"
+ },
+ {
+  "source": "android",
+  "target": "chromeos",
+  "type": "INTEGRATES_WITH",
+  "description": "Wikipedia says ChromeOS supports Android apps from Google Play, and that Google announced a merger of ChromeOS with the Android platform for a new device OS.",
+  "requirement": "optional",
+  "evidence": "https://en.wikipedia.org/wiki/ChromeOS",
+  "confidence": "documented"
+ },
+ {
+  "source": "android",
+  "target": "linux-kernel",
+  "type": "COMPATIBLE_WITH",
+  "description": "Wikipedia says Android kernel development continues independently and the AOSP docs describe Android common kernels and vendor modules, so kernel versions are tightly coupled to the platform.",
+  "requirement": "common-combination",
+  "evidence": "https://source.android.com/docs/core/architecture",
+  "confidence": "verified"
+ },
+ {
+  "source": "android",
+  "target": "windows",
+  "type": "ALTERNATIVE_TO",
+  "description": "Wikipedia describes Android as the most used operating system for smartphones and lists it as an operating system for desktops and laptops, putting it in comparison with Windows.",
+  "requirement": "conceptual",
+  "evidence": "https://en.wikipedia.org/wiki/Android_(operating_system)",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "haiku",
+  "target": "linux-kernel",
+  "type": "ALTERNATIVE_TO",
+  "description": "Wikipedia describes Haiku as a BeOS-family operating system with a hybrid kernel forked from NewOS, a different lineage from Linux distributions.",
+  "requirement": "conceptual",
+  "evidence": "https://en.wikipedia.org/wiki/Haiku_(operating_system)",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "haiku",
+  "target": "freebsd",
+  "type": "INTEGRATES_WITH",
+  "description": "Wikipedia says WLAN support in Haiku was added from the FreeBSD network stack, an example of reusing components from another open-source system.",
+  "requirement": "historical",
+  "evidence": "https://en.wikipedia.org/wiki/Haiku_(operating_system)",
+  "confidence": "documented"
+ },
+ {
+  "source": "haiku",
+  "target": "cpp",
+  "type": "BUILT_WITH",
+  "description": "Wikipedia lists C and C++ as the implementation languages, and the official about page describes a rich object-oriented C++-style API and toolkit.",
+  "requirement": "required",
+  "evidence": "https://en.wikipedia.org/wiki/Haiku_(operating_system)",
+  "confidence": "documented"
+ },
+ {
+  "source": "haiku",
+  "target": "macos",
+  "type": "ALTERNATIVE_TO",
+  "description": "Both are integrated desktop operating systems with their own kernel, graphics stack and bundled applications, so they are comparable as alternative personal-computing platforms.",
+  "requirement": "conceptual",
+  "evidence": "https://www.haiku-os.org/about/",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "chromeos",
+  "target": "linux-kernel",
+  "type": "BUILT_WITH",
+  "description": "Wikipedia lists a monolithic Linux kernel for ChromeOS and cites the Chromium OS kernel design document, while the ChromiumOS docs index includes a kernel design section.",
+  "requirement": "required",
+  "evidence": "https://www.chromium.org/chromium-os/chromiumos-design-docs/",
+  "confidence": "verified"
+ },
+ {
+  "source": "chromeos",
+  "target": "gentoo",
+  "type": "INSPIRED_BY",
+  "description": "Wikipedia says the ChromiumOS development team switched to Gentoo Linux in 2010 because Portage was more flexible, and lists Portage as the ChromeOS package manager in developer mode.",
+  "requirement": "historical",
+  "evidence": "https://en.wikipedia.org/wiki/ChromeOS",
+  "confidence": "documented"
+ },
+ {
+  "source": "chromeos",
+  "target": "android",
+  "type": "INTEGRATES_WITH",
+  "description": "Wikipedia says ChromeOS supports Android apps from Google Play and describes ARCVM as running the Android environment in virtual machines for isolation.",
+  "requirement": "optional",
+  "evidence": "https://en.wikipedia.org/wiki/ChromeOS",
+  "confidence": "documented"
+ },
+ {
+  "source": "chromeos",
+  "target": "debian",
+  "type": "INTEGRATES_WITH",
+  "description": "Wikipedia says Crostini provides a Debian container by default inside the Termina virtual machine for running Linux applications.",
+  "requirement": "optional",
+  "evidence": "https://en.wikipedia.org/wiki/ChromeOS",
+  "confidence": "documented"
+ },
+ {
+  "source": "chromeos",
+  "target": "kvm",
+  "type": "INTEGRATES_WITH",
+  "description": "Wikipedia says Crostini runs Linux applications through the crosvm virtual machine monitor, which uses Linux built-in KVM virtualisation.",
+  "requirement": "optional",
+  "evidence": "https://en.wikipedia.org/wiki/ChromeOS",
+  "confidence": "documented"
+ },
+ {
+  "source": "oracle-linux",
+  "target": "rhel",
+  "type": "EXTENDS",
+  "description": "Wikipedia says Oracle Linux is in part compiled from Red Hat Enterprise Linux source code with Red Hat branding replaced and is application binary compatible with RHEL.",
+  "requirement": "required",
+  "evidence": "https://en.wikipedia.org/wiki/Oracle_Linux",
+  "confidence": "documented"
+ },
+ {
+  "source": "oracle-linux",
+  "target": "linux-kernel",
+  "type": "BUILT_WITH",
+  "description": "Wikipedia lists a monolithic Linux kernel and describes two kernel options, RHCK and the Unbreakable Enterprise Kernel based on newer mainline kernels.",
+  "requirement": "required",
+  "evidence": "https://en.wikipedia.org/wiki/Oracle_Linux",
+  "confidence": "documented"
+ },
+ {
+  "source": "oracle-linux",
+  "target": "kvm",
+  "type": "INTEGRATES_WITH",
+  "description": "Wikipedia and the official product page say Oracle Linux includes KVM virtualisation, with the official page listing an Oracle Linux Virtualization Manager.",
+  "requirement": "optional",
+  "evidence": "https://www.oracle.com/linux/",
+  "confidence": "verified"
+ },
+ {
+  "source": "oracle-linux",
+  "target": "wsl",
+  "type": "COMPATIBLE_WITH",
+  "description": "Wikipedia says Oracle Linux is available as a Windows app through the Microsoft Store and with Windows Subsystem for Linux.",
+  "requirement": "optional",
+  "evidence": "https://en.wikipedia.org/wiki/Oracle_Linux",
+  "confidence": "documented"
+ },
+ {
+  "source": "oracle-linux",
+  "target": "rocky-linux",
+  "type": "ALTERNATIVE_TO",
+  "description": "Wikipedia says CIQ, Oracle and SUSE founded OpenELA to collaborate on Enterprise Linux source; Rocky Linux is another RHEL-compatible rebuild commonly compared with Oracle Linux.",
+  "requirement": "conceptual",
+  "evidence": "https://en.wikipedia.org/wiki/Oracle_Linux",
+  "confidence": "conceptual"
+ }
+]

@@ -1,0 +1,1917 @@
+[
+ {
+  "slug": "clickhouse",
+  "name": "ClickHouse",
+  "summary": "ClickHouse is a column-oriented SQL database management system built for analytical queries over large, continuously ingested data sets.",
+  "subcategory": "columnar analytical database",
+  "description": "ClickHouse is an open-source, column-oriented database management system for online analytical processing. Its README describes it as generating analytical data reports in real time, and the documentation centres on SQL queries over tables held in table engines. The MergeTree family, described by the docs as the most commonly used engines, is designed for high ingest rates and large data volumes: inserts create sorted parts that a background process merges. Data is stored by column inside those parts, with a sparse primary-key index that points to granules of rows rather than individual rows, and optional partitioning, TTL rules, projections, data-skipping indexes and compression codecs. Replication and distributed query execution are configured separately from the storage engine, so a single server can run a useful installation and a cluster can shard tables. ClickHouse presents SQL over HTTP and native protocols, and offers integration engines and table functions for external systems such as Kafka, PostgreSQL and object storage. It targets scans and aggregations over many rows, not row-by-row transactional updates.",
+  "origin_history": "According to Wikipedia, the technology was first developed at Yandex: in 2009 Alexey Milovidov and other developers started an experimental project to test whether analytical reports could be generated in real time from non-aggregated data that was continuously appended; the system went into production for Yandex.Metrica in 2012. It became available as open source in 2016, with the infobox giving 2016-06-15 as the release date. Wikipedia names C++ as the implementation language and the Apache License 2.0 as the license; the LICENSE file in the repository is Apache 2.0. ClickHouse, Inc. was incorporated in 2021 to commercialize the project. The repository README lists monthly release calls with 2026 dates, so development is ongoing.",
+  "core_concepts": [
+   {
+    "term": "MergeTree data parts",
+    "explanation": "Inserts create separate parts, each sorted lexicographically by primary key; a background process merges parts within the same partition."
+   },
+   {
+    "term": "Sparse primary key and granules",
+    "explanation": "The primary key indexes blocks called granules rather than individual rows, keeping the index small enough to remain in memory; granules are the smallest units read."
+   },
+   {
+    "term": "Sorting key and partitioning",
+    "explanation": "ORDER BY sets the sorting key and implicitly the primary key; PARTITION BY is an optional data-management key whose partitions are pruned when a query allows it."
+   },
+   {
+    "term": "Table engines",
+    "explanation": "ENGINE selects storage and behaviour: MergeTree-family engines for local storage, plus integration and special engines for other sources and purposes."
+   },
+   {
+    "term": "Replication and sharding",
+    "explanation": "Replicated engines coordinate copies of data through a keeper service, while distributed tables spread a query over shards; both are configured separately from an ordinary MergeTree table."
+   },
+   {
+    "term": "Vectorized column reads",
+    "explanation": "Only the columns a query needs are read from part files, and marks stored for each column let the engine seek directly to the relevant granules."
+   }
+  ],
+  "architecture": "A ClickHouse server hosts databases and tables, each bound to a table engine. MergeTree tables consist of data parts containing per-column files, mark files and optional indexes; wide parts put each column in a separate file and compact parts store small inserts in one file. An insert forms a part, background merges combine parts, and TTL, projections and data-skipping indexes are attached to the table definition. Replicated tables use a coordination service; the docs describe ClickHouse Keeper, a C++ coordination system compatible with the ZooKeeper client protocol, as the replacement for ZooKeeper. A distributed table engine can present a cluster of shards as one table, and HTTP, native and integration interfaces sit above the engines.",
+  "how_it_works": "On INSERT, the server forms a new part sorted by the sorting key, writes column files and marks, and applies any codecs, TTL and index settings. Background merges later combine parts in a partition; the docs note that parts from different partitions are never merged and that no guarantee exists that all rows with the same primary key end up in one part. On SELECT, the engine uses the primary-key marks, partition pruning and data-skipping indexes to choose granules, then reads only the referenced column files and processes batches of column values. Replication writes coordination entries so that replicas can fetch the same parts, while a distributed query sends subqueries to shards and combines results. Small, frequent inserts can use compact parts to reduce overhead.",
+  "applications": [
+   "Real-time analytics dashboards and event exploration over append-heavy data",
+   "Log, trace and observability storage with high ingest rates",
+   "Data-warehouse-style aggregations and reporting in SQL",
+   "Ad hoc analysis of files in object storage or external databases through table functions"
+  ],
+  "advantages": [
+   "Columnar parts and sparse indexes make scans of a few columns over many rows practical",
+   "MergeTree inserts create parts that are merged in the background, which suits continuous ingestion",
+   "SQL interface with many data formats and integration engines reduces ETL work",
+   "Replication, sharding, TTL and compression are configurable within the same engine family"
+  ],
+  "limitations": [
+   "It is aimed at analytical scans and aggregations rather than frequent single-row updates or OLTP transactions",
+   "Deletes and updates are handled through mutations and merges rather than immediate in-place edits",
+   "A clustered deployment needs coordination, sharding and replication configuration that a single server does not",
+   "The primary key is a sparse sorting index, so it is not a uniqueness constraint"
+  ],
+  "ecosystem": "The documentation covers server settings, system tables, SQL reference, many input and output formats (including Arrow, Parquet, CSV and JSON), and integrations for Kafka, PostgreSQL and S3-compatible storage. The README points to a managed ClickHouse Cloud service, a tutorial, a blog, community Slack and Telegram channels, and monthly release calls. Installation via the documented shell command or packages is the common self-hosted path; combining ClickHouse with Kafka for ingest and with dashboard tools is a documented or community practice, not a requirement.",
+  "alternatives": [
+   "druid",
+   "duckdb",
+   "elasticsearch"
+  ],
+  "example_code": {
+   "language": "sql",
+   "caption": "A MergeTree table with a sorting key and monthly partitioning, followed by an aggregation.",
+   "code": "CREATE TABLE events (\n  user_id UInt64,\n  event_date Date,\n  kind String\n) ENGINE = MergeTree()\nPARTITION BY toYYYYMM(event_date)\nORDER BY (user_id, event_date);\n\nSELECT kind, count() FROM events\nWHERE event_date >= '2026-01-01'\nGROUP BY kind;"
+  },
+  "configuration_example": {
+   "file": "config.xml",
+   "language": "xml",
+   "caption": "A minimal ClickHouse Keeper coordination setting from the Keeper guide.",
+   "code": "<clickhouse>\n  <keeper_server>\n    <tcp_port>2181</tcp_port>\n    <server_id>1</server_id>\n    <log_storage_path>/var/lib/clickhouse/coordination/log</log_storage_path>\n    <snapshot_storage_path>/var/lib/clickhouse/coordination/snapshots</snapshot_storage_path>\n  </keeper_server>\n</clickhouse>"
+  },
+  "meta": {
+   "first_release": "2016-06-15",
+   "maintenance_status": "active",
+   "license": "Apache-2.0",
+   "primary_language": "C++",
+   "official_url": "https://clickhouse.com/",
+   "documentation_url": "https://clickhouse.com/docs",
+   "repository_url": "https://github.com/ClickHouse/ClickHouse",
+   "deployment_models": [
+    "single server",
+    "replicated and sharded cluster",
+    "object-storage-backed tables",
+    "managed ClickHouse Cloud"
+   ]
+  },
+  "uncertain": [
+   "current version not verified",
+   "Exact date of the first public open-source release is taken from the Wikipedia infobox; the project started in 2009 and ran in production in 2012."
+  ],
+  "category": "databases",
+  "versions": [],
+  "as_of": "2026-12-06",
+  "sources": [
+   {
+    "title": "ClickHouse home",
+    "url": "https://clickhouse.com/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "ClickHouse repository README",
+    "url": "https://raw.githubusercontent.com/ClickHouse/ClickHouse/master/README.md",
+    "kind": "repository",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "ClickHouse LICENSE",
+    "url": "https://raw.githubusercontent.com/ClickHouse/ClickHouse/master/LICENSE",
+    "kind": "repository",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "ClickHouse (Wikipedia)",
+    "url": "https://en.wikipedia.org/wiki/ClickHouse",
+    "kind": "wikipedia",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "ClickHouse documentation",
+    "url": "https://clickhouse.com/docs",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "MergeTree table engine",
+    "url": "https://clickhouse.com/docs/engines/table-engines/mergetree-family/mergetree",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Kafka integration",
+    "url": "https://clickhouse.com/docs/integrations/kafka",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "PostgreSQL integration",
+    "url": "https://clickhouse.com/docs/integrations/postgresql",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Arrow data format",
+    "url": "https://clickhouse.com/docs/interfaces/formats/Arrow",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "ClickHouse Keeper",
+    "url": "https://clickhouse.com/docs/guides/sre/keeper/clickhouse-keeper",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   }
+  ],
+  "learning_resources": [
+   {
+    "title": "ClickHouse documentation",
+    "url": "https://clickhouse.com/docs"
+   },
+   {
+    "title": "MergeTree table engine",
+    "url": "https://clickhouse.com/docs/engines/table-engines/mergetree-family/mergetree"
+   },
+   {
+    "title": "ClickHouse Keeper",
+    "url": "https://clickhouse.com/docs/guides/sre/keeper/clickhouse-keeper"
+   },
+   {
+    "title": "ClickHouse home",
+    "url": "https://clickhouse.com/"
+   },
+   {
+    "title": "Kafka integration",
+    "url": "https://clickhouse.com/docs/integrations/kafka"
+   }
+  ]
+ },
+ {
+  "slug": "duckdb",
+  "name": "DuckDB",
+  "summary": "DuckDB is an in-process columnar relational database for analytical SQL, usable as a library, a CLI and through language clients.",
+  "subcategory": "embedded analytical database",
+  "description": "DuckDB is an open-source column-oriented relational database management system specialized for online analytical processing. It runs in-process inside the host application rather than as a separate server, with no external dependencies according to its README, and can be built with a C++17 compiler. Its SQL dialect supports nested correlated subqueries, window functions, collations and complex types such as arrays, structs and maps; the project calls its shorter syntax extensions \"friendly SQL\". Queries use a columnar-vectorized execution engine, processing a batch of values in one operation instead of one row at a time, and storage uses a single-file format with ACID guarantees through a bulk-optimized MVCC implementation. DuckDB reads and writes CSV, Parquet, JSON and other formats directly, including remote endpoints, and can attach PostgreSQL, MySQL and SQLite databases through native protocols. An extension mechanism supplies file formats, connectors and functions, and the engine is also compiled to WebAssembly. Wikipedia contrasts it with SQLite: both are embedded and simple to install, but DuckDB targets OLAP rather than OLTP.",
+  "origin_history": "Wikipedia says DuckDB was originally developed by Mark Raasveldt and Hannes Mühleisen at Centrum Wiskunde & Informatica (CWI) in the Netherlands, that the co-founders wanted an in-process OLAP database, and that it was first released in 2019. The 2019 SIGMOD paper \"DuckDB: an Embeddable Analytical Database\" by Raasveldt and Mühleisen is cited there, and Wikipedia gives 2019-06-25 for that paper. The project is under the MIT license, confirmed by the LICENSE file, and Wikipedia says an independent non-profit DuckDB Foundation safeguards its long-term maintenance and holds much of the intellectual property. Wikipedia records version 1.0.0 as released on 2024-06-03 with a backward-compatible storage format guarantee; the current documentation describes a 2.0 line and a PEG-based parser, so the SQL parser has changed since the pg_query-derived one described in the Wikipedia article.",
+  "core_concepts": [
+   {
+    "term": "In-process (embedded) execution",
+    "explanation": "The database runs inside the host process as a library or CLI, with no separate database server or external dependencies to administer."
+   },
+   {
+    "term": "Columnar-vectorized execution",
+    "explanation": "Queries are interpreted but a vector, a batch of column values, is processed in one operation to reduce per-value CPU overhead in analytical queries."
+   },
+   {
+    "term": "Single-file storage and MVCC",
+    "explanation": "Persistent databases live in a single-file format supporting efficient scans, bulk updates, appends and deletes, with ACID transactions through bulk-optimized MVCC."
+   },
+   {
+    "term": "Replacement scans",
+    "explanation": "A table name in SQL that matches a local variable such as a pandas DataFrame is replaced by a table function that reads the variable."
+   },
+   {
+    "term": "Extensions",
+    "explanation": "Core, community and third-party extensions add file formats, database connectors, functions, types and syntax; many features such as Parquet and HTTP(S) support are extensions."
+   },
+   {
+    "term": "Attach and external files",
+    "explanation": "ATTACH connects other database systems using their native protocols, while file formats like CSV and Parquet can be referenced directly in the FROM clause."
+   }
+  ],
+  "architecture": "DuckDB is a relational engine embedded in a host process. The official \"Why DuckDB\" page describes a columnar-vectorized query executor, a SQL parser (since version 2.0 a PEG-based parser), a single-file persistent storage format with MVCC and secondary indexes, and an extension mechanism that supplies types, functions, file formats and syntax. Client APIs exist for Python, R, Java, Rust, Go, Node.js, Wasm and other languages, and the repository README says a standalone CLI is available. There is no network service in the basic design; the README also describes a quack protocol for connecting DuckDB instances over HTTP and DuckLake for storing table metadata in a SQL database while keeping data in files.",
+  "how_it_works": "A client opens an in-memory or file-backed database, then submits SQL. The parser builds a plan and the vectorized executor processes vectors of column values through operators, which suits queries that aggregate or join large portions of a dataset. Replacement scans let a query name a Python DataFrame or another in-memory object as though it were a table. File formats and remote endpoints are reached through extensions and table functions, so a query can reference a CSV or Parquet path directly. Persistence writes the single-file format, and MVCC gives each transaction a consistent view while bulk changes are applied. Extensions are installed and loaded at runtime; core extensions are bundled with the distribution.",
+  "applications": [
+   "Local analysis of CSV and Parquet files that is too large or awkward for spreadsheets",
+   "Analytical queries inside Python, R or Java data pipelines without a database server",
+   "Interactive exploration of lakehouse-format data and remote object storage",
+   "Browser-based analytics through the WebAssembly build"
+  ],
+  "advantages": [
+   "No server process or external dependencies, so embedding and deployment are simple",
+   "Vectorized columnar execution fits aggregation-heavy OLAP queries",
+   "Direct SQL over files, DataFrames and attached databases avoids a separate loading step",
+   "Rich SQL dialect with window functions, complex types and an extensible type and function system"
+  ],
+  "limitations": [
+   "It is designed for analytical workloads rather than high-concurrency transactional OLTP",
+   "An embedded instance is scoped to one host process, so sharing the data across many writers needs an explicit design",
+   "Extensions must be installed and loaded before the features they provide are available, and some are third-party rather than core",
+   "Heavy concurrent write workloads from many separate processes are not the intended use of a single-file embedded database"
+  ],
+  "ecosystem": "The README lists clients for Python, R, Java, Rust, Go and Wasm plus others, and deep integrations with packages such as pandas. The documentation catalogues core extensions for Parquet, JSON, Iceberg, Excel, PostgreSQL, MySQL, SQLite, HTTP(S) and S3, and guides for SQL on pandas, NumPy, Arrow, Polars, Ibis and PyTorch. The CLI, ODBC/ADBC interfaces, Jupyter and marimo notebooks, and a duckplyr integration for R are documented. DuckDB-Wasm runs in browsers. Using DuckDB as a local query engine over Parquet with pandas or Arrow objects is a common community pattern, not a requirement.",
+  "alternatives": [
+   "sqlite",
+   "clickhouse",
+   "polars"
+  ],
+  "example_code": {
+   "language": "python",
+   "caption": "Query a CSV file and a local pandas DataFrame in the same embedded database.",
+   "code": "import duckdb\nimport pandas as pd\n\ndf = pd.DataFrame({'region': ['eu', 'us'], 'n': [2, 3]})\nprint(duckdb.sql(\"SELECT * FROM 'events.csv' WHERE kind = 'click'\").fetchall())\nprint(duckdb.sql('SELECT region, sum(n) FROM df GROUP BY region').fetchall())"
+  },
+  "configuration_example": {
+   "file": "query.sql",
+   "language": "sql",
+   "caption": "Installing and loading an extension before reading a remote file, from the documented extension workflow.",
+   "code": "INSTALL httpfs;\nLOAD httpfs;\nSELECT count(*) FROM read_parquet('s3://bucket/events.parquet');"
+  },
+  "meta": {
+   "first_release": "2019",
+   "maintenance_status": "active",
+   "license": "MIT",
+   "primary_language": "C++",
+   "official_url": "https://duckdb.org/",
+   "documentation_url": "https://duckdb.org/why_duckdb",
+   "repository_url": "https://github.com/duckdb/duckdb",
+   "deployment_models": [
+    "embedded library in a host process",
+    "standalone CLI",
+    "single-file persistent database",
+    "WebAssembly build in a browser"
+   ]
+  },
+  "uncertain": [
+   "current version not verified",
+   "The Wikipedia description of the SQL parser as derived from pg_query refers to earlier versions; the official docs describe a PEG-based parser since 2.0."
+  ],
+  "category": "databases",
+  "versions": [],
+  "as_of": "2026-12-06",
+  "sources": [
+   {
+    "title": "DuckDB home",
+    "url": "https://duckdb.org/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "DuckDB repository README",
+    "url": "https://raw.githubusercontent.com/duckdb/duckdb/main/README.md",
+    "kind": "repository",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "DuckDB LICENSE",
+    "url": "https://raw.githubusercontent.com/duckdb/duckdb/main/LICENSE",
+    "kind": "repository",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "DuckDB (Wikipedia)",
+    "url": "https://en.wikipedia.org/wiki/DuckDB",
+    "kind": "wikipedia",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Why DuckDB",
+    "url": "https://duckdb.org/why_duckdb",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "SQL on Pandas",
+    "url": "https://duckdb.org/docs/2.0/guides/python/sql_on_pandas.html",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "DuckDB Python API",
+    "url": "https://duckdb.org/docs/2.0/clients/python/overview.html",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "DuckDB extensions overview",
+    "url": "https://duckdb.org/docs/2.0/extensions/overview.html",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   }
+  ],
+  "learning_resources": [
+   {
+    "title": "DuckDB home",
+    "url": "https://duckdb.org/"
+   },
+   {
+    "title": "Why DuckDB",
+    "url": "https://duckdb.org/why_duckdb"
+   },
+   {
+    "title": "DuckDB Python API",
+    "url": "https://duckdb.org/docs/2.0/clients/python/overview.html"
+   },
+   {
+    "title": "SQL on Pandas",
+    "url": "https://duckdb.org/docs/2.0/guides/python/sql_on_pandas.html"
+   },
+   {
+    "title": "DuckDB extensions overview",
+    "url": "https://duckdb.org/docs/2.0/extensions/overview.html"
+   }
+  ]
+ },
+ {
+  "slug": "druid",
+  "name": "Apache Druid",
+  "summary": "Apache Druid is a distributed, column-oriented real-time analytics database for event data, with time-partitioned segments and a cluster of specialized services.",
+  "subcategory": "distributed real-time analytics database",
+  "description": "Apache Druid is a real-time analytics database designed for fast slice-and-dice OLAP queries on large event-oriented data sets. The official design page says its core architecture combines ideas from data warehouses, time-series databases and log-search systems. Data is partitioned first by time and stored in columnar segment files, where each string column has a dictionary, a list of column values and compressed bitmap indexes for filtering; Roaring or CONCISE bitmap compression is used, and columns can be optionally pre-aggregated at ingest time with rollup. Druid supports both streaming and batch ingestion and makes ingested data immediately queryable. The cluster is split into services: Coordinator and Overlord manage segments and ingestion, Broker and Router handle queries, Historical serves segment data, and Middle Managers with Peons (or an optional Indexer) ingest it. The docs list three external dependencies: deep storage for segments, a metadata store, and ZooKeeper for coordination. Queries arrive through SQL or native JSON APIs, and approximate count-distinct, ranking and quantile algorithms are available.",
+  "origin_history": "Wikipedia says Druid was started in 2011 by Eric Tschetter, Fangjin Yang, Gian Merlino and Vadim Ogievetsky to power the analytics product of Metamarkets; the name refers to the shapeshifting Druid class in role-playing games. It was open-sourced under the GPL in October 2012, which is the date used here for the first public release, and moved to the Apache License in February 2015. Wikipedia lists Java as the implementation language and the Apache License 2.0 as its license. The project is now under the Apache Software Foundation, as reflected in the docs. The architecture and ingestion documentation read for this entry is the current \"latest\" documentation, and the Wikipedia infobox lists a recent stable release.",
+  "core_concepts": [
+   {
+    "term": "Segments",
+    "explanation": "Immutable columnar files partitioned by a time interval; segment identifiers contain the datasource, interval, version and optional partition number."
+   },
+   {
+    "term": "Dictionary, value list and bitmap index",
+    "explanation": "A string column is stored as a dictionary of values, a list of dictionary IDs per row and one bitmap per value; compressed bitmaps make filters fast."
+   },
+   {
+    "term": "Dimensions, metrics and rollup",
+    "explanation": "Druid distinguishes string dimensions from numeric metrics and can optionally pre-aggregate rows at ingestion time into a partially summarized data set."
+   },
+   {
+    "term": "Services and server types",
+    "explanation": "Coordinator, Overlord, Broker, Router, Historical, Middle Manager, Peon and optional Indexer are grouped for deployment into Master, Query and Data servers."
+   },
+   {
+    "term": "Deep storage, metadata storage and ZooKeeper",
+    "explanation": "The three external dependencies of a cluster: shared storage holding all segments, an RDBMS holding system metadata, and ZooKeeper for discovery and leader election."
+   },
+   {
+    "term": "Time-based partitioning",
+    "explanation": "Data is first partitioned by time, so a query with a time range only reads the partitions that overlap it; secondary partitioning is optional."
+   }
+  ],
+  "architecture": "The architecture page describes independently scalable services: Coordinators assign segments to Historicals, Overlords assign ingestion tasks to Middle Managers or Indexers, Brokers receive client queries and merge subquery results, and the Router provides a unified API gateway and web console. Historical services download segments from deep storage and answer queries from a local disk cache and an in-memory cache; they do not accept writes. Middle Managers spawn Peons, each a separate JVM running one task, while the experimental Indexer runs tasks as threads in a single JVM. Deep storage is typically S3, HDFS or a network filesystem; metadata storage is typically PostgreSQL or MySQL in a cluster and Apache Derby in a single-server deployment; ZooKeeper handles service discovery, coordination and leader election.",
+  "how_it_works": "Streaming ingestion reads directly from sources such as Apache Kafka or Amazon Kinesis under a supervisor, or batch ingestion creates segments from an input source through native batch or SQL-based ingestion. Ingestion tasks build segments, publish them to deep storage, and record them in the metadata store; the Coordinator then assigns them to Historical services. A query hits a Broker, which uses ZooKeeper-backed information about which nodes hold the relevant segments to forward subqueries to Historicals and ingestion-side services, then merges partial results. Segment-level column reads use dictionaries, value lists and bitmap indexes to apply filters, and time-based partition pruning limits the segments examined. Segments are versioned: reindexing produces a new version that replaces the old one for the overlapping interval, which the segment docs describe as a form of MVCC.",
+  "applications": [
+   "Clickstream, advertising and product analytics with high ingest and many concurrent queries",
+   "Network and server metrics, application performance monitoring and observability",
+   "Business intelligence and OLAP over event-oriented data with a time component",
+   "High-cardinality counting and ranking over identifiers such as URLs or user IDs"
+  ],
+  "advantages": [
+   "Time-partitioned columnar segments and bitmap indexes support fast filtering and aggregations",
+   "Streaming and batch ingestion both make newly ingested data available for querying",
+   "Services scale independently and the cluster rebalances segments after failures",
+   "Deep storage allows recovery even if the data servers are lost"
+  ],
+  "limitations": [
+   "The design page says Druid does not support low-latency updates of existing records by primary key; updates happen through background batch jobs",
+   "Large joins between two big distributed fact tables are described in the docs as a poor fit",
+   "Three external dependencies must be operated for a clustered deployment",
+   "Approximate algorithms trade exactness for bounded memory, and rollup loses individual rows when enabled"
+  ],
+  "ecosystem": "Druid is an Apache Software Foundation project with documentation covering design, ingestion, querying, API reference, configuration and operations. The ingestion docs cover Kafka and Kinesis supervisors, native batch, SQL-based batch and input formats; the architecture docs cover deep-storage backends such as S3 and HDFS and metadata stores such as PostgreSQL and MySQL. Druid SQL and native JSON queries are documented, and the design page mentions approximate and exact count-distinct implementations. The docs also refer to a web console, an Apache Druid Slack channel, and Kubernetes-based ingestion as one deployment option; these are supported options, not requirements.",
+  "alternatives": [
+   "clickhouse",
+   "elasticsearch"
+  ],
+  "example_code": {
+   "language": "sql",
+   "caption": "A time-bounded aggregation over a Druid datasource, the query style described in its SQL documentation.",
+   "code": "SELECT page, COUNT(*) AS views\nFROM wikipedia\nWHERE __time >= TIMESTAMP '2026-01-01 00:00:00'\n  AND __time < TIMESTAMP '2026-01-02 00:00:00'\n  AND countryName = 'France'\nGROUP BY page\nORDER BY views DESC\nLIMIT 10;"
+  },
+  "configuration_example": {
+   "file": "common.runtime.properties",
+   "language": "properties",
+   "caption": "Common runtime properties for ZooKeeper, metadata storage and deep storage from the configuration reference.",
+   "code": "druid.zk.service.host=localhost:2181\ndruid.metadata.storage.type=derby\ndruid.storage.type=local\ndruid.storage.storageDirectory=/tmp/druid/localStorage"
+  },
+  "meta": {
+   "first_release": "2012-10",
+   "maintenance_status": "active",
+   "license": "Apache-2.0",
+   "primary_language": "Java",
+   "official_url": "https://druid.apache.org/",
+   "documentation_url": "https://druid.apache.org/docs/latest/design/",
+   "repository_url": "https://github.com/apache/druid",
+   "deployment_models": [
+    "single-server deployment",
+    "distributed cluster of Master, Query and Data servers",
+    "Kubernetes-based ingestion",
+    "deep storage on object storage or HDFS"
+   ]
+  },
+  "uncertain": [
+   "current version not verified",
+   "The October 2012 date is from Wikipedia for the GPL open-sourcing; an exact day and an official first Apache release date were not read."
+  ],
+  "category": "databases",
+  "versions": [],
+  "as_of": "2026-12-06",
+  "sources": [
+   {
+    "title": "Apache Druid home",
+    "url": "https://druid.apache.org/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Apache Druid repository README",
+    "url": "https://raw.githubusercontent.com/apache/druid/master/README.md",
+    "kind": "repository",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Apache Druid LICENSE",
+    "url": "https://raw.githubusercontent.com/apache/druid/master/LICENSE",
+    "kind": "repository",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Apache Druid (Wikipedia)",
+    "url": "https://en.wikipedia.org/wiki/Apache_Druid",
+    "kind": "wikipedia",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Introduction to Apache Druid",
+    "url": "https://druid.apache.org/docs/latest/design/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Druid architecture",
+    "url": "https://druid.apache.org/docs/latest/design/architecture",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Druid segments",
+    "url": "https://druid.apache.org/docs/latest/design/segments",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Druid ingestion",
+    "url": "https://druid.apache.org/docs/latest/ingestion/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Druid configuration reference",
+    "url": "https://druid.apache.org/docs/latest/configuration/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   }
+  ],
+  "learning_resources": [
+   {
+    "title": "Introduction to Apache Druid",
+    "url": "https://druid.apache.org/docs/latest/design/"
+   },
+   {
+    "title": "Druid architecture",
+    "url": "https://druid.apache.org/docs/latest/design/architecture"
+   },
+   {
+    "title": "Druid segments",
+    "url": "https://druid.apache.org/docs/latest/design/segments"
+   },
+   {
+    "title": "Druid ingestion",
+    "url": "https://druid.apache.org/docs/latest/ingestion/"
+   },
+   {
+    "title": "Druid configuration reference",
+    "url": "https://druid.apache.org/docs/latest/configuration/"
+   }
+  ]
+ },
+ {
+  "slug": "pinecone",
+  "name": "Pinecone",
+  "summary": "Pinecone is a proprietary managed search service serving full-text, semantic, sparse-vector and hybrid retrieval from one index through an API.",
+  "subcategory": "managed vector search service",
+  "description": "Pinecone Database is a hosted search engine for AI agents and applications. The official overview describes full-text, semantic and sparse-vector search and retrieval from one index, built on a single API called the Documents API. An index schema declares how each searchable field is indexed: for full-text search, for embedding by Pinecone, or as a dense or sparse vector supplied by the caller. Other fields are stored as metadata that queries can filter on; full-text search ranks with BM25 and accepts Lucene query syntax. The architecture documentation describes a resource hierarchy of organizations, projects, indexes and namespaces, a global control plane and regional data planes, and a serverless data plane that stores namespace data in immutable files called slabs in distributed object storage. An index builder moves data from a memtable into slabs, and query routers send queries to query executors that search assigned slabs. Pinecone is a managed product: clients use an API key and the SDKs or HTTP API rather than operating database nodes. It also offers integrated embedding, reranking, namespaces for tenant isolation, dedicated read nodes and a Bring Your Own Cloud option.",
+  "origin_history": "Pinecone is a commercial service developed by the company behind the pinecone.io site; no Wikipedia article about the company was found (the /wiki/Pinecone URL resolves to a botany article), and the official pages read here do not give a founding date. The earliest published release of the pinecone-client Python package on PyPI is version 0.7.5, uploaded on 2020-12-31, which is the earliest concrete public artifact read for this entry and is used as first_release. Wikipedia lists Pinecone among vector databases in its Vector database article. PyPI shows continuing releases of the current pinecone SDK, whose summary calls it the \"Pinecone Python SDK\"; the earlier pinecone-client package is marked deprecated. Because this is a hosted proprietary product with client SDKs, the license field describes the service, not the SDK packages.",
+  "core_concepts": [
+   {
+    "term": "Resource hierarchy",
+    "explanation": "An organization contains projects, a project contains indexes, and an index is divided into namespaces that hold documents or records; every request uses a project-scoped API key."
+   },
+   {
+    "term": "Documents API and index schema",
+    "explanation": "JSON documents are written with the caller field names; the schema declares which fields are full-text indexed, embedded by Pinecone, or supplied as dense or sparse vectors."
+   },
+   {
+    "term": "Namespaces",
+    "explanation": "Logical partitions within an index; every read and write targets one namespace, which permits separating tenants within one index."
+   },
+   {
+    "term": "Control plane and data plane",
+    "explanation": "An API gateway sends management requests to a global control plane and read/write requests to a regional data plane serving indexes in one cloud region."
+   },
+   {
+    "term": "Slabs and index builder",
+    "explanation": "A write is logged with a sequence number and placed in a memtable; the index builder periodically moves data into immutable slabs in object storage and merges them as they grow."
+   },
+   {
+    "term": "Integrated embedding and reranking",
+    "explanation": "Pinecone can generate vectors from text server-side, or accept caller-supplied vectors, and can rerank results after metadata filtering."
+   }
+  ],
+  "architecture": "The architecture docs describe two layers. The resource hierarchy organizes organizations, projects, indexes and namespaces. The serverless infrastructure consists of an API gateway, a global control plane that manages projects, indexes, billing and user management, and a regional data plane for reads and writes. Inside the data plane, a log writer records each write with a sequence number, an index builder holds a memtable and writes immutable slabs into distributed object storage, query routers receive reads, and query executors search their assigned slabs and return candidates. The Documents API serves document indexes; legacy Vectors and Records APIs remain available for legacy index types. Dedicated read nodes can scale reads for sustained query volumes, and Bring Your Own Cloud deploys the system in the customer cloud account.",
+  "how_it_works": "A client creates an index whose schema marks a string field for full-text search and embedding, then upserts JSON documents that carry an _id, the text field and arbitrary metadata. Pinecone embeds the text on write, and the docs note that indexing is asynchronous. A search request can score by embedding a query text with the same model, by BM25-style full-text ranking, or by supplying vectors; a metadata filter narrows the documents before results are returned, and a rerank step can reorder them. Under the hood, writes are ordered by the log sequence number, held in a memtable, and flushed to indexed slabs by the index builder; query executors search their assigned slabs and query routers assemble the response. Each slab receives indexing suited to its size, and small slabs are merged into larger ones.",
+  "applications": [
+   "Retrieval-augmented generation and long-term memory for AI agents",
+   "Semantic search and recommendations over text or other embedded content",
+   "Hybrid keyword and vector retrieval with metadata filters",
+   "Multi-tenant search where each tenant gets an isolated namespace"
+  ],
+  "advantages": [
+   "One index can serve full-text, semantic, sparse-vector and hybrid search through one API",
+   "Integrated embedding removes the need for the caller to run a separate embedding service",
+   "Serverless index management, namespaces and dedicated read nodes are handled by the provider",
+   "Metadata filtering and reranking are available as part of a search request"
+  ],
+  "limitations": [
+   "It is a proprietary managed service, so the storage engine cannot be self-hosted or inspected by users of the service",
+   "Applications depend on the provider API, API keys and regional data planes",
+   "Indexes are bound to a chosen cloud region and data-plane API, and legacy index types use different APIs",
+   "Document indexing is asynchronous, so freshly upserted documents are not immediately searchable"
+  ],
+  "ecosystem": "Official Python, JavaScript, Go and other SDKs and a REST API are documented in the quickstart; the Python pinecone package is published on PyPI, and pinecone-client is marked deprecated there. The docs list integrations for LangChain and LlamaIndex, hosted embedding and reranking models, a catalog of examples and notebooks, an MCP server, backups, cost and usage reporting, and mock-API testing guidance. Pinecone Assistant and Pinecone Nexus are separate products in the same documentation set. Using Pinecone with LangChain or LlamaIndex for retrieval is an optional integration, not a requirement.",
+  "alternatives": [
+   "weaviate",
+   "milvus",
+   "chroma",
+   "qdrant"
+  ],
+  "example_code": {
+   "language": "python",
+   "caption": "Upsert plain-text documents and run a semantic search with a metadata filter, from the official quickstart.",
+   "code": "import os\nfrom pinecone import Pinecone\n\npc = Pinecone(api_key=os.environ['PINECONE_API_KEY'])\nindex = pc.index(name='quickstart')\nindex.documents.upsert(namespace='__default__', documents=[\n    {'_id': '1', 'chunk_text': 'Refund requests within 30 days.', 'category': 'policy'},\n])\nresult = index.documents.search(namespace='__default__', top_k=3,\n    score_by=[{'type': 'embed', 'fields': ['chunk_text'], 'query': 'how do I get my money back?'}],\n    filter={'category': {'$eq': 'policy'}}, include_fields=['chunk_text'])\nfor m in result.matches:\n    print(m.id, m.chunk_text)"
+  },
+  "configuration_example": {
+   "file": "schema.json",
+   "language": "json",
+   "caption": "A string field configured for both full-text search and integrated embedding in a document index.",
+   "code": "{\"chunk_text\": {\"type\": \"string\", \"full_text_search\": {\"language\": \"en\"}, \"embed\": {}}}"
+  },
+  "meta": {
+   "first_release": "2020-12-31",
+   "maintenance_status": "active",
+   "license": "proprietary",
+   "primary_language": null,
+   "official_url": "https://www.pinecone.io/",
+   "documentation_url": "https://docs.pinecone.io/guides/get-started/overview",
+   "repository_url": null,
+   "deployment_models": [
+    "hosted managed service",
+    "serverless indexes",
+    "dedicated read nodes",
+    "Bring Your Own Cloud deployment",
+    "managed Pinecone Assistant and Nexus services"
+   ]
+  },
+  "uncertain": [
+   "current version not verified",
+   "The service launch date was not found in the sources read; first_release uses the earliest published pinecone-client SDK release on PyPI (2020-12-31).",
+   "Implementation language of the service was not verified; primary_language is null.",
+   "Exact cloud providers available for each deployment option were not read in detail."
+  ],
+  "category": "databases",
+  "versions": [],
+  "as_of": "2026-12-06",
+  "sources": [
+   {
+    "title": "Pinecone home",
+    "url": "https://www.pinecone.io/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Pinecone Database overview",
+    "url": "https://docs.pinecone.io/guides/get-started/overview",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Pinecone architecture",
+    "url": "https://docs.pinecone.io/guides/get-started/architecture",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Pinecone quickstart",
+    "url": "https://docs.pinecone.io/guides/get-started/quickstart",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "pinecone SDK on PyPI",
+    "url": "https://pypi.org/pypi/pinecone/json",
+    "kind": "other",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "pinecone-client on PyPI",
+    "url": "https://pypi.org/pypi/pinecone-client/json",
+    "kind": "other",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Vector database (Wikipedia)",
+    "url": "https://en.wikipedia.org/wiki/Vector_database",
+    "kind": "wikipedia",
+    "accessed": "2026-12-06"
+   }
+  ],
+  "learning_resources": [
+   {
+    "title": "Pinecone Database overview",
+    "url": "https://docs.pinecone.io/guides/get-started/overview"
+   },
+   {
+    "title": "Pinecone quickstart",
+    "url": "https://docs.pinecone.io/guides/get-started/quickstart"
+   },
+   {
+    "title": "Pinecone architecture",
+    "url": "https://docs.pinecone.io/guides/get-started/architecture"
+   }
+  ]
+ },
+ {
+  "slug": "weaviate",
+  "name": "Weaviate",
+  "summary": "Weaviate is an open-source vector database that stores objects and their embeddings, combining vector, keyword and hybrid search with built-in vectorizer modules.",
+  "subcategory": "vector database",
+  "description": "Weaviate is an open-source vector database that indexes both data objects and their vector embeddings, so searches can compare meaning rather than only keywords. The README describes it as cloud-native and lists semantic search, keyword filtering, retrieval-augmented generation and reranking in a single query interface. Objects can be vectorized at import using integrated model providers, or the caller can supply pre-computed embeddings. Collections define properties and vector configuration; production features include multi-tenancy, replication and role-based access control. The default vector index is a custom implementation of Hierarchical Navigable Small World (HNSW), a layered graph index with full CRUD support; flat, dynamic and disk-based index types are also documented. The database exposes REST, gRPC and GraphQL APIs, though the current documentation marks the GraphQL API as deprecated. Weaviate runs on Docker or Kubernetes, as an embedded instance, or through the managed Weaviate Cloud service. Its repository is mostly BSD 3-Clause with an enterprise-licensed wl/ directory, and the README states its architecture is built in Go.",
+  "origin_history": "Wikipedia's article on Bob van Luijt says he started the open-source vector database Weaviate in March 2016 while running his consultancy Kubrickology, and then co-founded SeMI Technologies (later renamed Weaviate) to turn the project into a company; it describes him as co-founder and CEO. The article says the database was originally designed to store and search data by semantic meaning rather than traditional keywords and later became a production vector database; the project is described there as open-source. That March 2016 project start is the date used for first_release here, since no separate first-release date was found in the sources read. The repository LICENSE explains that most of the code is BSD 3-Clause while files in the wl directory are available under a separate enterprise license, and the README confirms that enterprise features require a license key.",
+  "core_concepts": [
+   {
+    "term": "Collections and objects",
+    "explanation": "Objects hold named properties and are grouped in collections; a collection defines vector configuration and optional multi-tenancy settings."
+   },
+   {
+    "term": "Vectorizer modules",
+    "explanation": "Model-provider integrations can generate embeddings for objects at import, or the client can supply its own pre-computed vectors."
+   },
+   {
+    "term": "HNSW index",
+    "explanation": "The default vector index is a layered graph; searching starts in the highest layer and descends through layers to find approximate nearest neighbours."
+   },
+   {
+    "term": "Hybrid search",
+    "explanation": "Vector similarity and keyword-based ranking are combined in one query interface, with reranking and generative search available."
+   },
+   {
+    "term": "ef and dynamic ef",
+    "explanation": "The ef parameter controls the size of the candidate list during an HNSW search, trading recall against speed; with dynamic ef, Weaviate derives it from the query limit."
+   },
+   {
+    "term": "Multi-tenancy and replication",
+    "explanation": "Tenants can be isolated within a deployment, and collections can be replicated across nodes; RBAC controls access."
+   }
+  ],
+  "architecture": "Weaviate is a Go service exposing REST, gRPC and GraphQL APIs plus client libraries for Python, JavaScript/TypeScript, Java, Go and C#/.NET. Collections index object properties and vectors; the default HNSW index stores its graph in memory, with quantization options and a disk-based alternative described in the vector index documentation for reducing memory use. Model-provider integrations run either as API-based services or locally hosted inference containers, and are enabled through modules such as a text2vec vectorizer in the deployment configuration. The docs describe horizontal scaling, replication, multi-tenancy, RBAC and object TTL. Deployment choices are local Docker, Kubernetes, Weaviate Cloud, and embedded Weaviate launched from Python or JavaScript/TypeScript; the cloud-specific Query Agent and Weaviate Embeddings services are separate parts of the ecosystem.",
+  "how_it_works": "A client defines a collection with properties and a vector configuration naming either a vectorizer or self-provided vectors. When objects are inserted, an enabled vectorizer sends the text to a model provider or local inference container and stores the resulting embedding with the object; with self-provided vectors the client supplies them. The vector index inserts each vector into the layered HNSW graph by finding its closest existing nodes from the top layer down and connecting it. A near-text or vector query is embedded the same way, then the search descends the HNSW layers, using the ef candidate-list size to balance recall and speed; keyword and hybrid queries combine vector results with inverted-index-style keyword ranking. Deletions are marked and an asynchronous cleanup rebuilds the graph edges. Queries can apply filters, rerankers and generative modules before results are returned.",
+  "applications": [
+   "Retrieval-augmented generation and question answering over a document collection",
+   "Semantic, hybrid and image search",
+   "Recommendation engines and content classification",
+   "Multi-tenant retrieval for SaaS applications"
+  ],
+  "advantages": [
+   "One query interface covers vector, keyword, hybrid, generative and reranking operations",
+   "Integrated vectorizers and bring-your-own vectors both supported",
+   "Multi-tenancy, replication, RBAC and TTL are built in",
+   "Several deployment models, including a managed cloud service and an embedded mode"
+  ],
+  "limitations": [
+   "The default HNSW index is in-memory, so its size grows with the number of vectors and their connections",
+   "The repository is not entirely under one license: wl directory files require an enterprise license key",
+   "The GraphQL API is deprecated in the current documentation",
+   "Enabling a model-provider vectorizer couples indexing to an external or locally hosted inference service"
+  ],
+  "ecosystem": "The README lists client libraries for Python, TypeScript, Java, Go and C# plus community libraries, and the integration ecosystem catalogues model providers (including Hugging Face and Ollama), LLM frameworks such as LangChain and LlamaIndex, data platforms, and cloud marketplaces. Official tools include Weaviate Cloud, a Query Agent, Weaviate Embeddings, an MCP server and Weaviate Academy. The deployment docs cover Docker, Kubernetes, horizontal scaling and replication. Choosing a particular vectorizer such as Model2Vec or an external framework is an optional integration; the database works with self-provided vectors.",
+  "alternatives": [
+   "pinecone",
+   "milvus",
+   "chroma",
+   "qdrant"
+  ],
+  "example_code": {
+   "language": "python",
+   "caption": "Create a collection, insert objects and run a semantic query with the Python client.",
+   "code": "import weaviate\nfrom weaviate.classes.config import Configure, DataType, Property\n\nclient = weaviate.connect_to_local()\nclient.collections.create(\n    name='Article',\n    properties=[Property(name='content', data_type=DataType.TEXT)],\n    vector_config=Configure.Vectors.text2vec_model2vec(),\n)\narticles = client.collections.get('Article')\narticles.data.insert_many([{'content': 'Vector databases enable semantic search'}])\nresults = articles.query.near_text(query='Search by meaning', limit=1)\nprint(results.objects[0])\nclient.close()"
+  },
+  "configuration_example": {
+   "file": "docker-compose.yml",
+   "language": "yaml",
+   "caption": "A local Weaviate service with a lightweight embedding model, from the repository README.",
+   "code": "services:\n  weaviate:\n    image: cr.weaviate.io/semitechnologies/weaviate:1.36.0\n    ports:\n      - \"8080:8080\"\n      - \"50051:50051\"\n    environment:\n      ENABLE_MODULES: text2vec-model2vec\n      MODEL2VEC_INFERENCE_API: http://text2vec-model2vec:8080\n  text2vec-model2vec:\n    image: cr.weaviate.io/semitechnologies/model2vec-inference:minishlab-potion-base-32M"
+  },
+  "meta": {
+   "first_release": "2016-03",
+   "maintenance_status": "active",
+   "license": "BSD-3-Clause",
+   "primary_language": "Go",
+   "official_url": "https://weaviate.io/",
+   "documentation_url": "https://docs.weaviate.io/weaviate",
+   "repository_url": "https://github.com/weaviate/weaviate",
+   "deployment_models": [
+    "local Docker container",
+    "Kubernetes cluster",
+    "managed Weaviate Cloud",
+    "embedded instance from Python or JavaScript",
+    "AWS and GCP marketplace deployments"
+   ]
+  },
+  "uncertain": [
+   "current version not verified",
+   "First release uses the March 2016 project start from Wikipedia; an exact first public release date was not found.",
+   "The license describes the main repository; files in the wl directory carry a separate enterprise license."
+  ],
+  "category": "databases",
+  "versions": [],
+  "as_of": "2026-12-06",
+  "sources": [
+   {
+    "title": "Weaviate home",
+    "url": "https://weaviate.io/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Weaviate repository README",
+    "url": "https://raw.githubusercontent.com/weaviate/weaviate/main/README.md",
+    "kind": "repository",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Weaviate LICENSE",
+    "url": "https://raw.githubusercontent.com/weaviate/weaviate/main/LICENSE",
+    "kind": "repository",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Weaviate Database documentation",
+    "url": "https://docs.weaviate.io/weaviate",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Weaviate vector index types",
+    "url": "https://docs.weaviate.io/weaviate/concepts/vector-index",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Weaviate model provider integrations",
+    "url": "https://docs.weaviate.io/weaviate/model-providers",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Weaviate integration ecosystem",
+    "url": "https://docs.weaviate.io/integrations",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Bob van Luijt (Wikipedia)",
+    "url": "https://en.wikipedia.org/wiki/Bob_van_Luijt",
+    "kind": "wikipedia",
+    "accessed": "2026-12-06"
+   }
+  ],
+  "learning_resources": [
+   {
+    "title": "Weaviate Database documentation",
+    "url": "https://docs.weaviate.io/weaviate"
+   },
+   {
+    "title": "Weaviate vector index types",
+    "url": "https://docs.weaviate.io/weaviate/concepts/vector-index"
+   },
+   {
+    "title": "Weaviate model provider integrations",
+    "url": "https://docs.weaviate.io/weaviate/model-providers"
+   },
+   {
+    "title": "Weaviate repository README",
+    "url": "https://raw.githubusercontent.com/weaviate/weaviate/main/README.md"
+   }
+  ]
+ },
+ {
+  "slug": "milvus",
+  "name": "Milvus",
+  "summary": "Milvus is an open-source distributed vector database that stores embeddings and structured metadata, with decoupled storage and compute layers.",
+  "subcategory": "distributed vector database",
+  "description": "Milvus is an open-source vector database for storing embeddings and searching them together with structured metadata; the docs describe it as a retrieval layer for RAG, semantic search and agent memory, where the application supplies the data, embedding model and access rules. Collections hold entities with numeric, character, array, JSON and vector fields, and multi-tenancy can be applied at database, collection, partition or partition-key level. A wide range of index types is supported, including HNSW, IVF, FLAT, SCANN and DiskANN, with quantization variants and GPU indexing; dense vectors, sparse vectors, full-text search with BM25 and hybrid search combine multiple retrieval paths. The architecture documentation describes a shared-storage, cloud-native design with four independent layers: an access layer of stateless proxies, a coordinator, worker nodes and storage. Compute and storage are disaggregated, with etcd for metadata, object storage for data and index files, and a write-ahead log. Milvus is deployed as an embedded or standalone instance, a distributed cluster, or the managed Zilliz Cloud service.",
+  "origin_history": "Wikipedia says Milvus is developed by Zilliz, has been developed since 2017, and was released on 2019-10-19; it is an open-source project under the LF AI & Data Foundation and distributed under the Apache License 2.0. The Wikipedia infobox lists Go and C++ as implementation languages. Wikipedia records Milvus 2.0, a redesign with a new architecture, as released in January 2022, and Milvus 3.0 in July 2026; the official overview says Zilliz donated Milvus to the LF AI & Data Foundation and that contributors come from the high-performance computing community. The repository LICENSE is Apache 2.0. The Wikipedia article also states that its similarity search engine relies on modified forks of libraries such as Faiss, DiskANN and hnswlib, and that Milvus offers both open-source software and the Zilliz Cloud service.",
+  "core_concepts": [
+   {
+    "term": "Collections and entities",
+    "explanation": "Entities are records with a primary key, scalar fields and vector fields; collections are the equivalent of tables and can be divided into partitions."
+   },
+   {
+    "term": "Segments",
+    "explanation": "Data is organised into growing and sealed segments; streaming nodes convert growing data into sealed segments once capacity is reached, and data nodes compact them and build indexes."
+   },
+   {
+    "term": "Disaggregated layers",
+    "explanation": "Access layer proxies, a coordinator, worker nodes and storage scale separately; the docs describe data-plane and control-plane disaggregation."
+   },
+   {
+    "term": "etcd, object storage and WAL",
+    "explanation": "etcd stores collection schemas and checkpoints plus service registration; object storage persists data and index files; a write-ahead log can be Kafka, Pulsar or Woodpecker."
+   },
+   {
+    "term": "Vector index types",
+    "explanation": "HNSW, IVF, FLAT, SCANN and DiskANN indexes are available, with quantization and mmap variations and optional GPU acceleration."
+   },
+   {
+    "term": "Multi-tenancy",
+    "explanation": "Isolation can be applied at database, collection, partition or partition-key level depending on tenant count, access control and workload."
+   }
+  ],
+  "architecture": "The architecture docs describe four layers. The access layer holds stateless proxies behind a load balancer that present one service address and post-process results from the massively parallel processing backend. The coordinator handles DDL/DCL, timestamp allocation, query-node topology and background tasks. Worker nodes are split into streaming nodes (shard-level consistency, growing-data queries, WAL-backed recovery), query nodes (sealed-segment queries over object storage) and data nodes (compaction and index building). Storage comprises etcd for metadata, object storage such as MinIO, S3 or Azure Blob Storage for data and index files, and WAL storage; Woodpecker is a zero-disk WAL that writes directly to object storage. The official overview says Milvus itself is stateless so it can scale with Kubernetes, and that replicas load segments on multiple query nodes.",
+  "how_it_works": "A client sends a search to the access layer; a load balancer routes it to a proxy, which consults a routing cache or the coordinator to find target nodes, then forwards to streaming nodes. Streaming nodes query growing data locally and coordinate with query nodes, which load sealed segments from object storage and perform segment-level search. Results are reduced at each level (query node, streaming node, proxy) before returning. For inserts, the proxy forwards the request to a streaming node, which writes to the WAL and holds the data as growing data; when segments reach capacity they are sealed, and data nodes compact them and build indexes into object storage. Query nodes then load those indexes. Tiered Storage, described in the docs, lets query nodes fetch field data or indexes on demand instead of loading everything at initialization, at the cost of extra I/O for uncached data.",
+  "applications": [
+   "Retrieval-augmented generation, semantic search and agent memory",
+   "Similarity search over images, audio and other multi-modal embeddings",
+   "Hybrid dense, sparse and full-text retrieval with metadata filtering",
+   "Billion-scale vector collections on a distributed cluster"
+  ],
+  "advantages": [
+   "Compute and storage scale independently, with streaming, query and data nodes separated",
+   "Many index types, quantization options and optional GPU acceleration",
+   "Multi-tenancy, replicas and object-storage persistence are built in",
+   "Deployment ranges from an embedded local instance to Kubernetes clusters and a managed cloud service"
+  ],
+  "limitations": [
+   "A distributed deployment has several components to operate: etcd, object storage and a WAL or Woodpecker",
+   "Cold queries with Tiered Storage add object-storage I/O and can raise latency",
+   "The application must supply embeddings and access rules, since Milvus stores and indexes rather than generating them",
+   "Different deployment modes and versions expose different feature sets, so the docs separate versioned documentation"
+  ],
+  "ecosystem": "Milvus provides PyMilvus plus official SDKs for Java, Node.js, Go and other languages according to Wikipedia, and its overview lists client libraries, Attu, Milvus CLI, a sizing tool, backup tooling and Vector Transport Service. Wikipedia notes integrations with Prometheus and Grafana for monitoring and with LangChain and other generative-AI frameworks. The docs describe embedding model and reranker integrations in PyMilvus and deployment modes from Jupyter-notebook local prototyping to Kubernetes clusters. Milvus is a project of the LF AI & Data Foundation and the underlying similarity search uses modified forks of libraries including Faiss; these are optional or implementation details rather than things every user must install.",
+  "alternatives": [
+   "weaviate",
+   "pinecone",
+   "chroma",
+   "qdrant"
+  ],
+  "example_code": {
+   "language": "python",
+   "caption": "Create a collection, insert entities and run a vector search with the PyMilvus client.",
+   "code": "from pymilvus import MilvusClient\n\nclient = MilvusClient('milvus_demo.db')\nclient.create_collection(collection_name='demo_collection', dimension=8)\nclient.insert(collection_name='demo_collection', data=[\n    {'id': 0, 'vector': [0.1] * 8, 'text': 'first document'},\n    {'id': 1, 'vector': [0.9] * 8, 'text': 'second document'},\n])\nres = client.search(collection_name='demo_collection', data=[[0.1] * 8], limit=2)\nprint(res)"
+  },
+  "configuration_example": {
+   "file": "milvus.yaml",
+   "language": "yaml",
+   "caption": "Selected etcd and object-storage keys from the repository configuration file.",
+   "code": "etcd:\n  endpoints: localhost:2379\n  rootPath: by-dev\nminio:\n  address: localhost:9000\n  bucketName: a-bucket"
+  },
+  "meta": {
+   "first_release": "2019-10-19",
+   "maintenance_status": "active",
+   "license": "Apache-2.0",
+   "primary_language": "Go",
+   "official_url": "https://milvus.io/",
+   "documentation_url": "https://milvus.io/docs/overview.md",
+   "repository_url": "https://github.com/milvus-io/milvus",
+   "deployment_models": [
+    "embedded Milvus Lite",
+    "Milvus Standalone single-machine server",
+    "Milvus Distributed on Kubernetes",
+    "managed Zilliz Cloud"
+   ]
+  },
+  "uncertain": [
+   "current version not verified",
+   "Wikipedia lists both Go and C++ as implementation languages; primary_language records Go alone.",
+   "The exact composition of the WAL and storage components varies by documented version; only the current architecture page was read in detail."
+  ],
+  "category": "databases",
+  "versions": [],
+  "as_of": "2026-12-06",
+  "sources": [
+   {
+    "title": "Milvus home",
+    "url": "https://milvus.io/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Milvus repository README",
+    "url": "https://raw.githubusercontent.com/milvus-io/milvus/master/README.md",
+    "kind": "repository",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Milvus LICENSE",
+    "url": "https://raw.githubusercontent.com/milvus-io/milvus/master/LICENSE",
+    "kind": "repository",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Milvus (vector database) (Wikipedia)",
+    "url": "https://en.wikipedia.org/wiki/Milvus_(vector_database)",
+    "kind": "wikipedia",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "What is Milvus",
+    "url": "https://milvus.io/docs/overview.md",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Milvus architecture overview",
+    "url": "https://milvus.io/docs/architecture_overview.md",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Milvus quickstart",
+    "url": "https://milvus.io/docs/quickstart.md",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Milvus configuration file",
+    "url": "https://raw.githubusercontent.com/milvus-io/milvus/master/configs/milvus.yaml",
+    "kind": "repository",
+    "accessed": "2026-12-06"
+   }
+  ],
+  "learning_resources": [
+   {
+    "title": "What is Milvus",
+    "url": "https://milvus.io/docs/overview.md"
+   },
+   {
+    "title": "Milvus architecture overview",
+    "url": "https://milvus.io/docs/architecture_overview.md"
+   },
+   {
+    "title": "Milvus quickstart",
+    "url": "https://milvus.io/docs/quickstart.md"
+   }
+  ]
+ },
+ {
+  "slug": "chroma",
+  "name": "Chroma",
+  "summary": "Chroma is an open-source retrieval database for AI applications that stores embeddings, documents and metadata with a small client API.",
+  "subcategory": "embedding and retrieval database",
+  "description": "Chroma is an open-source database for AI retrieval. The README presents a core API of four functions around a client and collections, and the docs say it provides embeddings storage with metadata, dense, sparse and hybrid search, metadata filtering, full-text and regex search, and multi-modal retrieval. A caller adds documents, ids and metadata to a collection; Chroma handles tokenization, embedding and indexing by default, or the caller can supply embeddings and choose from embedding functions such as OpenAI, Cohere, Hugging Face and sentence-transformers. Chroma can be used in-process or through a client-server mode started with the CLI, and a managed Chroma Cloud service offers serverless vector, hybrid and full-text search. The open-source notes describe two deployment modes, distributed Chroma and single-node local Chroma, which currently rely on different storage subsystems; local Chroma may temporarily lack features available in the distributed system. The project is licensed under Apache 2.0 and publishes tagged Python and npm packages.",
+  "origin_history": "The earliest published release of the chromadb package on PyPI read for this entry is 0.0.3.dev234, uploaded on 2023-02-09, which is used as first_release; a more recent 1.5.9 release was uploaded in 2026. The repository README describes Chroma as \"the open-source data infrastructure for AI\", states that its core API has only four functions, and says tagged PyPI and npm packages are released on Mondays with hotfixes at any time. The open-source notes state that Chroma is built and maintained by a small core team, that the database will remain open-source under Apache 2.0, and that the cloud offering runs the same open-source distributed system. No primary source giving a company founding date was read here. Wikipedia's Vector database article lists Chroma among vector database implementations, though no dedicated Wikipedia article was consulted.",
+  "core_concepts": [
+   {
+    "term": "Client and collections",
+    "explanation": "A client opens an in-memory, persistent or server-backed database; collections group documents and are created, fetched or deleted by name."
+   },
+   {
+    "term": "Documents, ids and metadata",
+    "explanation": "An add call supplies text documents, unique ids and optional metadata dictionaries; queries can filter on metadata or document contents."
+   },
+   {
+    "term": "Embedding functions",
+    "explanation": "By default Chroma tokenizes and embeds documents itself; embedding functions can be configured to use a chosen model provider or supplied embeddings."
+   },
+   {
+    "term": "Dense, sparse and hybrid search",
+    "explanation": "Queries can use dense vectors, sparse vectors, full-text and regex search, or combine several strategies."
+   },
+   {
+    "term": "Client-server and cloud modes",
+    "explanation": "The CLI runs a local server with a persistent path, while Chroma Cloud is a managed serverless service; a distributed mode and a single-node local mode use different storage subsystems."
+   },
+   {
+    "term": "OpenTelemetry observability",
+    "explanation": "The open-source notes say Chroma no longer collects product telemetry as of version 1.5.4, and users can use OpenTelemetry on their own instances."
+   }
+  ],
+  "architecture": "Chroma exposes a small client API over a collection store. A local in-process client can hold data in memory or persist it; the CLI starts a server in client-server mode at a chosen path; and Chroma Cloud provides a managed serverless service. The docs describe document storage, embedding functions, dense and sparse indexes, full-text and regex search, metadata filtering and conditional transactions. The open-source notes say distributed Chroma and single-node local Chroma currently rely on different storage subsystems, with most engineering effort on the distributed system and cloud offering, and that unifying those storage systems and restoring full API parity is an active goal. Official SDKs include Python and JavaScript/TypeScript; the docs also reference Rust and other client examples.",
+  "how_it_works": "A client creates or opens a collection, then adds documents together with ids and optional metadata. If no embedding function is configured, Chroma performs tokenization, embedding and indexing using its default; otherwise the configured embedding function or caller-supplied embeddings are used. A query submits query texts or embeddings with n_results and optional where and where_document filters; the database ranks results by the configured search strategy and returns the nearest documents with their metadata and distances. Full-text and regex search operate on the stored text, and dense, sparse and hybrid strategies combine retrieval paths. Collections support update and delete operations and conditional transactions in the documented API. In client-server mode the same client API goes over the network to a server started by the CLI.",
+  "applications": [
+   "Retrieval-augmented generation over a local document collection",
+   "Prototyping semantic or hybrid search inside a Python or JavaScript application",
+   "Agent-driven search and code search over chunked text",
+   "Small self-hosted deployments behind a Chroma server"
+  ],
+  "advantages": [
+   "A very small client API makes local prototyping straightforward",
+   "Embedding, indexing and filtering work out of the box, with configurable embedding functions",
+   "Dense, sparse, full-text, regex and hybrid search in one database",
+   "Apache 2.0 core with in-process, client-server and managed deployment options"
+  ],
+  "limitations": [
+   "The open-source notes say local and distributed modes use different storage subsystems and local Chroma may temporarily lack features",
+   "Feature and API parity between the two modes is described as an active goal rather than a finished state",
+   "A small core team maintains the project, so feature requests are prioritised deliberately",
+   "In-process use embeds storage in the application rather than providing a shared server"
+  ],
+  "ecosystem": "Chroma publishes Python (chromadb) and JavaScript packages; the docs list SDKs, a CLI, client-server mode, collections, querying, embeddings, and integrations with many embedding model providers including OpenAI, Cohere, Google Gemini, Hugging Face, Ollama and sentence-transformers. Framework integrations documented include LangChain, LlamaIndex, Haystack, DeepEval and OpenLLMetry, with Anthropic MCP and Google ADK listed as coming soon. The repository README points to a Discord community, a roadmap, a Google Colab example and a weekly tagged release cadence. OpenTelemetry can be used for user-managed observability; the framework and model integrations are optional.",
+  "alternatives": [
+   "pinecone",
+   "weaviate",
+   "qdrant",
+   "milvus"
+  ],
+  "example_code": {
+   "language": "python",
+   "caption": "Create a collection, add documents and query them using the core client API.",
+   "code": "import chromadb\n\nclient = chromadb.Client()\ncollection = client.create_collection('all-my-documents')\ncollection.add(\n    documents=['This is document1', 'This is document2'],\n    metadatas=[{'source': 'notion'}, {'source': 'google-docs'}],\n    ids=['doc1', 'doc2'],\n)\nresults = collection.query(query_texts=['This is a query document'], n_results=2)\nprint(results)"
+  },
+  "configuration_example": {
+   "file": "terminal",
+   "language": "bash",
+   "caption": "Start a local Chroma server with a persistent path, from the README.",
+   "code": "chroma run --path /chroma_db_path"
+  },
+  "meta": {
+   "first_release": "2023-02-09",
+   "maintenance_status": "active",
+   "license": "Apache-2.0",
+   "primary_language": null,
+   "official_url": "https://www.trychroma.com/",
+   "documentation_url": "https://docs.trychroma.com/docs/overview/introduction",
+   "repository_url": "https://github.com/chroma-core/chroma",
+   "deployment_models": [
+    "in-process Python or JavaScript client",
+    "persistent single-node local database",
+    "client-server mode via CLI",
+    "managed Chroma Cloud",
+    "distributed Chroma"
+   ]
+  },
+  "uncertain": [
+   "current version not verified",
+   "First release uses the earliest chromadb upload on PyPI (2023-02-09); no company founding or explicit product launch date was read.",
+   "Implementation language of the core was not verified, so primary_language is null.",
+   "Details of the internal storage subsystems were not read."
+  ],
+  "category": "databases",
+  "versions": [],
+  "as_of": "2026-12-06",
+  "sources": [
+   {
+    "title": "Chroma home",
+    "url": "https://www.trychroma.com/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Chroma repository README",
+    "url": "https://raw.githubusercontent.com/chroma-core/chroma/main/README.md",
+    "kind": "repository",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Chroma LICENSE",
+    "url": "https://raw.githubusercontent.com/chroma-core/chroma/main/LICENSE",
+    "kind": "repository",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Chroma introduction",
+    "url": "https://docs.trychroma.com/docs/overview/introduction",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Chroma open source notes",
+    "url": "https://docs.trychroma.com/docs/overview/oss",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Chroma integrations",
+    "url": "https://docs.trychroma.com/integrations",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "chromadb on PyPI",
+    "url": "https://pypi.org/pypi/chromadb/json",
+    "kind": "other",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Vector database (Wikipedia)",
+    "url": "https://en.wikipedia.org/wiki/Vector_database",
+    "kind": "wikipedia",
+    "accessed": "2026-12-06"
+   }
+  ],
+  "learning_resources": [
+   {
+    "title": "Chroma introduction",
+    "url": "https://docs.trychroma.com/docs/overview/introduction"
+   },
+   {
+    "title": "Chroma integrations",
+    "url": "https://docs.trychroma.com/integrations"
+   },
+   {
+    "title": "Chroma open source notes",
+    "url": "https://docs.trychroma.com/docs/overview/oss"
+   },
+   {
+    "title": "Chroma repository README",
+    "url": "https://raw.githubusercontent.com/chroma-core/chroma/main/README.md"
+   }
+  ]
+ },
+ {
+  "slug": "couchdb",
+  "name": "Apache CouchDB",
+  "summary": "Apache CouchDB is a document-oriented database storing JSON documents with a RESTful HTTP API, incremental replication and MVCC.",
+  "subcategory": "document-oriented database",
+  "description": "Apache CouchDB is an open-source document-oriented database that stores JSON documents and exposes a RESTful HTTP API for reading and updating them. Each document has a unique id, any number of fields and attachments, and system-maintained metadata; there is no required schema. Queries are expressed as incremental MapReduce views written in JavaScript, or through the JSON-based Mango query syntax added later; views are stored in the database and their indexes are updated continuously. CouchDB uses a lockless, optimistic update model: document updates are atomic and all-or-nothing, reads use multi-version concurrency control, and conflicting edits are detected and left for the application to resolve. On disk the file layout and commitment system provide ACID properties, with data never overwritten, B-tree indexes by document id and sequence id, and periodic compaction to reclaim space. Replication is incremental and bidirectional, supporting master-master setups and offline-first applications; the server includes the Fauxton web administration console. The technical overview says the implementation is built on the Erlang OTP platform.",
+  "origin_history": "Wikipedia says CouchDB was created in April 2005 by Damien Katz, a former Lotus Notes developer at IBM, who self-funded it for almost two years and released it under the GNU General Public License; the infobox gives 2005 as the release year. In February 2008 it became an Apache Incubator project and switched to the Apache License, graduating to a top-level project a few months later, with the first stable version released in July 2010. Wikipedia describes the original authors as Damien Katz, Jan Lehnardt, Naomi Slater and others, and the Apache Software Foundation as developer. Since Katz's departure the project continued, and in July 2013 the community merged BigCouch, Cloudant's clustered version, into Apache CouchDB; native clustering and the Mango query server arrived in version 2.0.0. The license in the repository is Apache 2.0.",
+  "core_concepts": [
+   {
+    "term": "JSON documents and revisions",
+    "explanation": "Documents are schemaless sets of named fields plus attachments and metadata, uniquely named in a database; edits use optimistic, lockless updates and revision history."
+   },
+   {
+    "term": "MVCC and ACID",
+    "explanation": "Reads see a consistent snapshot of the database at the start of the operation, and single-document updates are atomic while CouchDB never overwrites committed data."
+   },
+   {
+    "term": "MapReduce views",
+    "explanation": "Views defined with JavaScript map and reduce functions build indexes that are updated incrementally as documents change; the default view server is JavaScript."
+   },
+   {
+    "term": "Incremental replication",
+    "explanation": "Replication examines only documents changed since the last run, resumes after failure, and can be filtered to create partial replicas."
+   },
+   {
+    "term": "Conflict detection",
+    "explanation": "Multi-master replication can produce conflicting document revisions, which CouchDB detects and leaves to the application to merge and resolve."
+   },
+   {
+    "term": "Fauxton and Mango",
+    "explanation": "Fauxton is the built-in web administration console; Mango provides a JSON-based query syntax without writing JavaScript MapReduce."
+   }
+  ],
+  "architecture": "A CouchDB server hosts named databases of documents and exposes a RESTful HTTP API. The technical overview says documents are indexed in B-trees by document id and sequence id, index updates are appended at the end of the file, and document data and index updates are flushed together; compaction copies live data into a new file to reclaim space. Views are defined in design documents and their indexes are stored with the database, served by a configurable external query server (JavaScript by default). The Erlang OTP platform supplies lightweight processes and immutability for the concurrent server, and the overview describes a shared-nothing clustering design. Replication is a client-driven, incremental protocol between two databases; the intro lists master-master setups, automatic conflict detection, real-time change notifications, distributed scaling and eventual consistency.",
+  "how_it_works": "A client sends an HTTP request to create a database or document, or to read a document by id. On write, CouchDB appends the new document data and associated B-tree index entries, then flushes data and indexes to disk before the update is durable; readers continue to see the snapshot from when their read began. A view query runs against an index that is updated incrementally when documents change, so only new or changed documents are processed. Replication compares the source and target's sequence checkpoints, transfers changed documents and their revision trees (including attachments), and resumes from the last checkpoint after an interruption. When two replicas edit the same document independently, conflicting revisions are retained and the application chooses a winner; CouchDB is highly available and partition tolerant but eventually consistent.",
+  "applications": [
+   "Offline-first mobile and edge applications that synchronize when a connection returns",
+   "Multi-site deployments with master-master replication",
+   "Content management, CRM and accumulating data with predefined views",
+   "Replicated package registries and other read-heavy catalogues"
+  ],
+  "advantages": [
+   "HTTP and JSON make the API usable from almost any client without a special driver",
+   "Incremental bidirectional replication is built into the database",
+   "MVCC lets readers continue while writes are appended, and document updates are atomic",
+   "Views and the Mango JSON query syntax cover both predefined and ad hoc queries"
+  ],
+  "limitations": [
+   "Eventual consistency and application-level conflict resolution are part of the model",
+   "It is not a SQL database, and analytical joins across documents are not its intended workload",
+   "Compaction is needed periodically to reclaim space from append-only files",
+   "Wikipedia notes that view indexes are updated continuously, so designing views requires planning for their stored index cost"
+  ],
+  "ecosystem": "CouchDB is an Apache Software Foundation project with documentation covering the technical overview, replication, querying, security, installation, clustering and the core API. Fauxton is served directly from the server, and the README points to installation guides, mailing lists, an IRC channel, a changelog and CI status. View servers can be written in languages other than JavaScript, including Erlang and Python, according to Wikipedia; that article also notes the npm registry uses CouchDB as a replicating database, and Wikipedia describes replication to devices that go offline and sync later as an intended use; client libraries and related projects are community-maintained rather than part of the core server.",
+  "alternatives": [
+   "mongodb"
+  ],
+  "example_code": {
+   "language": "bash",
+   "caption": "Create a database and a document with the REST API, as shown in the CouchDB documentation.",
+   "code": "curl -X PUT http://127.0.0.1:5984/mydb\ncurl -X PUT http://127.0.0.1:5984/mydb/doc1 \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"name\": \"Ada\", \"role\": \"engineer\"}'"
+  },
+  "configuration_example": {
+   "file": "local.ini",
+   "language": "ini",
+   "caption": "A CouchDB bind-address setting, using the documented default port from the intro guide.",
+   "code": "[chttpd]\nport = 5984\nbind_address = 127.0.0.1"
+  },
+  "meta": {
+   "first_release": "2005",
+   "maintenance_status": "active",
+   "license": "Apache-2.0",
+   "primary_language": "Erlang",
+   "official_url": "https://couchdb.apache.org/",
+   "documentation_url": "https://docs.couchdb.org/en/stable/intro/index.html",
+   "repository_url": "https://github.com/apache/couchdb",
+   "deployment_models": [
+    "single server",
+    "clustered shared-nothing deployment",
+    "master-master replicated multi-site setup",
+    "offline replicas synchronizing to a server"
+   ]
+  },
+  "uncertain": [
+   "current version not verified",
+   "The year 2005 comes from Wikipedia for project creation and first release; an exact day and an official 1.0 announcement date were not read.",
+   "The local.ini example uses a conventional configuration file name and keys; only the default port was checked in the intro docs."
+  ],
+  "category": "databases",
+  "versions": [],
+  "as_of": "2026-12-06",
+  "sources": [
+   {
+    "title": "Apache CouchDB home",
+    "url": "https://couchdb.apache.org/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Apache CouchDB README",
+    "url": "https://raw.githubusercontent.com/apache/couchdb/main/README.rst",
+    "kind": "repository",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Apache CouchDB LICENSE",
+    "url": "https://raw.githubusercontent.com/apache/couchdb/main/LICENSE",
+    "kind": "repository",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Apache CouchDB (Wikipedia)",
+    "url": "https://en.wikipedia.org/wiki/Apache_CouchDB",
+    "kind": "wikipedia",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "CouchDB introduction",
+    "url": "https://docs.couchdb.org/en/stable/intro/index.html",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "CouchDB technical overview",
+    "url": "https://docs.couchdb.org/en/stable/intro/overview.html",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "CouchDB core API",
+    "url": "https://docs.couchdb.org/en/stable/intro/api.html",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   }
+  ],
+  "learning_resources": [
+   {
+    "title": "CouchDB introduction",
+    "url": "https://docs.couchdb.org/en/stable/intro/index.html"
+   },
+   {
+    "title": "CouchDB technical overview",
+    "url": "https://docs.couchdb.org/en/stable/intro/overview.html"
+   },
+   {
+    "title": "CouchDB core API",
+    "url": "https://docs.couchdb.org/en/stable/intro/api.html"
+   },
+   {
+    "title": "Apache CouchDB home",
+    "url": "https://couchdb.apache.org/"
+   }
+  ]
+ },
+ {
+  "slug": "foundationdb",
+  "name": "FoundationDB",
+  "summary": "FoundationDB is a distributed ordered key-value store providing serializable ACID transactions, designed as a core on which higher-level data models are built as layers.",
+  "subcategory": "distributed transactional key-value store",
+  "description": "FoundationDB is a distributed database that organizes data as an ordered key-value store with ACID transactions over multiple keys on any machine in a cluster. The README says it handles large volumes of structured data across clusters of commodity servers and that users interact through API language bindings. Its defining design feature is the separation of a small transactional core from stateless \"layers\": a layer is a user-written module that maps a new data model, API or query language onto the ordered key-value interface, using transactions to keep its records consistent. The detailed architecture documents describe processes with heterogeneous roles: coordinators, a cluster controller, a master, GRV proxies, commit proxies, resolvers, transaction logs and storage servers, plus a data distributor and ratekeeper. Clients read directly from storage servers at a chosen read version, while commits go through resolvers that detect read-write conflicts and transaction logs that make mutations durable before storage servers apply them. Wikipedia says the core exposes serializable isolation and that layers have included a SQL layer.",
+  "origin_history": "Wikipedia says the company was started in 2009 by Nick Lavezzo, Dave Rosenthal and Dave Scherer, drawing on their experience at Visual Sciences. An alpha program began in January 2012 and ended with a public beta release on 2013-03-04; the 1.0 version was released for general availability on 2013-08-20, which is used here as first_release. Apple acquired the company in March 2015, after which downloads were withdrawn, and on 2018-04-19 Apple open-sourced the software under the Apache 2.0 license. Wikipedia lists C++ and C as implementation languages and Apple Inc. as developer; the repository LICENSE is Apache 2.0. The docs overview states that layers are stateless and that applications can talk to the core directly, to a layer, or both. The README lists currently supported release branches, so the project continues to publish releases.",
+  "core_concepts": [
+   {
+    "term": "Ordered key-value core",
+    "explanation": "The database exposes an ordered key-value API; a range of keys can be read in order and transactions can touch keys on any machine."
+   },
+   {
+    "term": "Layers",
+    "explanation": "Stateless user-written modules that map a data model, API or query language onto the core, relying on its multi-key transactions for consistency."
+   },
+   {
+    "term": "Read and commit versions",
+    "explanation": "A transaction starts with a read version from a GRV proxy and commits with a larger commit version supplied by the master, giving a consistent snapshot."
+   },
+   {
+    "term": "Conflict detection",
+    "explanation": "Resolvers compare the keys a transaction read against recently committed writes; a conflicting transaction aborts and the client can retry it."
+   },
+   {
+    "term": "Process roles",
+    "explanation": "Coordinators elect the cluster controller, which recruits roles; storage servers own key ranges, and the write subsystem consists of master, proxies, resolvers and logs."
+   },
+   {
+    "term": "Recovery and rate limiting",
+    "explanation": "The transaction system is recruited as a generation and recovers after role failures; ratekeeper slows read-version grants when the cluster nears saturation."
+   }
+  ],
+  "architecture": "The architecture docs describe a decoupled design where processes are recruited into heterogeneous roles and scaling means adding processes for individual roles. Clients connect using a cluster file listing coordinators, then get an up-to-date list of GRV and commit proxies from the elected cluster controller. The master coordinates generations of the write subsystem, which includes GRV proxies, commit proxies, resolvers and transaction logs. Transaction logs fsync an append-only mutation log before acknowledging a commit and forward mutations to storage servers, which own ranges of keys; a metadata key space maps key ranges to storage servers and clients cache that mapping. The data distributor balances ranges across storage servers, ratekeeper throttles load, and storage servers keep recent mutations in memory plus an on-disk copy; clients must read within a limited version window or get a transaction_too_old error.",
+  "how_it_works": "A transaction begins when a client asks a GRV proxy for a read version; the proxy obtains the largest committed version from the master and confirms that a set of transaction logs satisfying the replication policy is live. The client then reads values at that version directly from sharded storage servers and buffers writes locally. At commit it sends all reads and writes to a commit proxy, which gets a commit version from the master, asks resolvers whether the transaction conflicts with writes committed since its read version, and makes the mutations durable on the transaction logs before responding. Resolvers hold recent committed writes in memory for conflict checking; storage servers receive mutations from the logs and pop them once durable. Because reads go directly to storage servers and writes go through the separate transaction system, each can scale by adding the corresponding processes. Wikipedia notes that transactions in this design cannot run longer than five seconds.",
+  "applications": [
+   "A transactional storage core for custom data models, indexes and record layers",
+   "Multi-model applications that need many different access paths over one database",
+   "Applications requiring serializable ACID transactions across keys on different machines",
+   "Clustered services that need automatic data distribution and failure recovery"
+  ],
+  "advantages": [
+   "Serializable ACID transactions over arbitrary keys in a distributed cluster",
+   "Layers let different data models coexist on one ordered key-value core",
+   "Roles are decoupled, so reads and writes scale by adding different processes",
+   "Failure recovery, data distribution and replication are handled by the cluster"
+  ],
+  "limitations": [
+   "Wikipedia records that transactions cannot run longer than five seconds, and the architecture docs cap how old a read version can be",
+   "The core has a minimal data model: indexes, schemas and query languages must be supplied by layers or the application",
+   "Operating a cluster means managing many distinct process roles and a coordination quorum",
+   "Wikipedia notes that production clusters are designed for Linux, with Windows and macOS for local development"
+  ],
+  "ecosystem": "The README says the latest stable releases are validated by simulation and real cluster tests, and lists the supported release branches, binary downloads and build instructions using CMake and Ninja with an official build container. The documentation covers a technical overview, client design, design recipes, API reference, tutorials, administration, monitored metrics and the Redwood storage engine. The architecture docs say C, Go, Python, Java and Ruby bindings are officially supported; Wikipedia lists a wider set including Node.js and PHP. Community discussion happens on the FoundationDB Forums. A layer is application code rather than something the cluster installs, so choosing one is optional.",
+  "alternatives": [
+   "etcd",
+   "cockroachdb"
+  ],
+  "example_code": {
+   "language": "python",
+   "caption": "A transaction in the Python binding: set a key and read it back atomically.",
+   "code": "import fdb\nfdb.api_version(800)\ndb = fdb.open()\n\n@fdb.transactional\ndef increment(tr, key):\n    value = int(tr.get(key) or b'0')\n    tr.set(key, str(value + 1).encode())\n    return value\n\nprint(increment(db, b'counter'))"
+  },
+  "configuration_example": {
+   "file": "fdb.cluster",
+   "language": "text",
+   "caption": "A cluster file naming coordinators, as described in the architecture documentation.",
+   "code": "description:ID@coordinator1:4500,coordinator2:4500,coordinator3:4500"
+  },
+  "meta": {
+   "first_release": "2013-08-20",
+   "maintenance_status": "active",
+   "license": "Apache-2.0",
+   "primary_language": "C++",
+   "official_url": "https://www.foundationdb.org/",
+   "documentation_url": "https://apple.github.io/foundationdb/",
+   "repository_url": "https://github.com/apple/foundationdb",
+   "deployment_models": [
+    "distributed cluster on commodity servers",
+    "local single-machine development instance",
+    "application-defined layers over the core"
+   ]
+  },
+  "uncertain": [
+   "current version not verified",
+   "Wikipedia lists both C++ and C as implementation languages; primary_language records C++ alone.",
+   "The architecture documentation read here mentions storage engine transitions between versions; no claim is made about the current default engine."
+  ],
+  "category": "databases",
+  "versions": [],
+  "as_of": "2026-12-06",
+  "sources": [
+   {
+    "title": "FoundationDB home",
+    "url": "https://www.foundationdb.org/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "FoundationDB repository README",
+    "url": "https://raw.githubusercontent.com/apple/foundationdb/main/README.md",
+    "kind": "repository",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "FoundationDB LICENSE",
+    "url": "https://raw.githubusercontent.com/apple/foundationdb/main/LICENSE",
+    "kind": "repository",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "FoundationDB (Wikipedia)",
+    "url": "https://en.wikipedia.org/wiki/FoundationDB",
+    "kind": "wikipedia",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "FoundationDB documentation",
+    "url": "https://apple.github.io/foundationdb/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Detailed FoundationDB architecture",
+    "url": "https://apple.github.io/foundationdb/architecture.html",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "FoundationDB Python API",
+    "url": "https://apple.github.io/foundationdb/api-python.html",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   }
+  ],
+  "learning_resources": [
+   {
+    "title": "FoundationDB documentation",
+    "url": "https://apple.github.io/foundationdb/"
+   },
+   {
+    "title": "Detailed FoundationDB architecture",
+    "url": "https://apple.github.io/foundationdb/architecture.html"
+   },
+   {
+    "title": "FoundationDB Python API",
+    "url": "https://apple.github.io/foundationdb/api-python.html"
+   },
+   {
+    "title": "FoundationDB repository README",
+    "url": "https://raw.githubusercontent.com/apple/foundationdb/main/README.md"
+   }
+  ]
+ },
+ {
+  "slug": "tidb",
+  "name": "TiDB",
+  "summary": "TiDB is an open-source distributed SQL database compatible with the MySQL protocol, combining a stateless SQL layer with Raft-replicated key-value storage and a columnar engine.",
+  "subcategory": "distributed SQL (NewSQL / HTAP) database",
+  "description": "TiDB is an open-source distributed SQL database designed for hybrid transactional and analytical processing. The architecture docs say it is fully compatible with the MySQL protocol, common MySQL features and syntax, and that its stateless TiDB server parses SQL, optimizes it and produces a distributed execution plan without storing data. Storage is split between TiKV, a distributed transactional key-value engine, and TiFlash, a columnar storage server for analytical processing. A Placement Driver (PD) cluster holds metadata about data distribution and cluster topology, allocates transaction IDs and schedules data movement. TiKV divides the key space into Regions, each holding a contiguous key range, replicates them in Raft groups and uses MVCC for reads, while the SQL layer supports ACID transactions. Wikipedia says the SQL processing layer was built from scratch rather than forked from MySQL and that the initial design drew on Google's Spanner and F1 papers. Deployments range from self-managed clusters to TiDB Cloud and Kubernetes via TiDB Operator.",
+  "origin_history": "Wikipedia says TiDB was started in 2015 by PingCAP, a company founded in Beijing the same year by Max Liu, Dongxu Huang and Qiu Cui, who had previously worked on distributed systems including Codis, a clustering solution for Redis. The first general availability release, TiDB 1.0, shipped in October 2017, with the infobox giving 2017-10-16; that date is used as first_release. Wikipedia says the initial design was inspired by Google's Spanner and F1 papers, lists Go for TiDB and Rust for TiKV, and gives Apache 2.0 as the license; the repository LICENSE is Apache 2.0. TiKV was accepted into the Cloud Native Computing Foundation as a sandbox project in 2018, incubated in 2019 and graduated in 2020, and PingCAP engineers published \"TiDB: A Raft-based HTAP Database\" at VLDB in 2020. Wikipedia says TiDB Cloud entered beta in 2020 and that TiDB X, an architecture using cloud object storage, was announced in 2025.",
+  "core_concepts": [
+   {
+    "term": "Stateless TiDB server",
+    "explanation": "The SQL layer exposes a MySQL-protocol endpoint, parses and optimizes SQL, produces a distributed execution plan and forwards reads to TiKV or TiFlash."
+   },
+   {
+    "term": "Placement Driver (PD)",
+    "explanation": "The metadata and scheduling component: it stores real-time data distribution, provides the dashboard, allocates transaction timestamps and tells TiKV nodes how to move data."
+   },
+   {
+    "term": "TiKV and Regions",
+    "explanation": "TiKV is a distributed transactional key-value store; Region is the basic unit, holding a left-closed right-open key range, with replicas in a Raft group."
+   },
+   {
+    "term": "Raft and MVCC",
+    "explanation": "Each data change is a Raft log replicated to a majority before success, and MVCC versions keys so readers at an earlier logical time see the old value."
+   },
+   {
+    "term": "TiFlash",
+    "explanation": "A special storage server that stores data by column to accelerate analytical processing alongside transactional TiKV storage."
+   },
+   {
+    "term": "MySQL protocol compatibility",
+    "explanation": "Applications can use existing MySQL client libraries, but the SQL processing layer is built from scratch rather than being a MySQL fork."
+   }
+  ],
+  "architecture": "The architecture docs describe a distributed system of multiple components. The TiDB server is a stateless SQL layer reachable through load balancers such as TiProxy, LVS or HAProxy; it does not store data. The PD server is the cluster metadata manager and timestamp allocator, recommends an odd number of at least three nodes, and sends scheduling commands based on data distribution reported by TiKV. TiKV stores data in Regions, each with three replicas by default, and its key-value APIs support distributed transactions with snapshot isolation by default. TiFlash stores the same data by column for analytical queries. Wikipedia describes Raft groups electing a new leader on failure. The storage docs say TiKV persists data through RocksDB locally, uses MVCC by appending a version to each key and implements distributed transactions with a Percolator-inspired model.",
+  "how_it_works": "A client connects using the MySQL protocol to a TiDB server, which parses and optimizes the statement and converts the plan into calls to the TiKV or TiFlash APIs. For writes, TiKV records each change as a Raft log and replicates it to a majority of the replicas in the Region's Raft group before the write succeeds; PD tracks the distribution of Regions and schedules them across nodes for balance and failover. MVCC encodes a version into the key, so a read at a logical time can seek directly to the appropriate version. Analytical queries can read from TiFlash's columnar copies instead of TiKV's row-oriented storage, giving HTAP behaviour over one data set. The SQL layer is horizontally scalable, and storage scales by adding TiKV nodes and letting PD redistribute Regions.",
+  "applications": [
+   "Transactional applications needing horizontal scale and MySQL client compatibility",
+   "Hybrid transactional and analytical processing over one data set",
+   "Consolidating sharded MySQL deployments into a distributed SQL cluster",
+   "Applications needing automatic failover with strongly consistent ACID transactions"
+  ],
+  "advantages": [
+   "MySQL protocol compatibility allows existing client libraries and many applications to migrate without code changes",
+   "Stateless SQL layer, PD and storage nodes scale independently",
+   "Raft replication and automatic failover are built into TiKV, and ACID transactions are supported",
+   "TiFlash columnar replicas let analytical queries run without a separate ETL pipeline"
+  ],
+  "limitations": [
+   "Wikipedia notes that compatibility covers the MySQL protocol and common syntax, so not every MySQL feature is guaranteed",
+   "A full cluster requires TiDB servers, PD nodes and TiKV (and optionally TiFlash) nodes to operate",
+   "Distributed transactions and consensus replication add coordination overhead compared with a single-node database",
+   "Operating a Kubernetes deployment requires the separate TiDB Operator rather than just the database binaries"
+  ],
+  "ecosystem": "PingCAP publishes TiDB Self-Managed documentation, TiDB Cloud, TiKV and TiFlash separately. Wikipedia lists open-source tools around TiDB: TiDB Data Migration for replicating sharded MySQL or MariaDB tables, Dumpling for logical exports, TiDB Lightning for fast full imports by generating SST files, and TiCDC for change data capture to systems such as Apache Kafka. TiDB Operator, originally open-sourced by PingCAP in 2018, deploys TiDB on Kubernetes. Load balancers such as HAProxy, LVS, ProxySQL and TiProxy are named in the architecture docs, and Wikipedia lists a VLDB paper describing the Raft-based HTAP design. These tools and integrations are optional parts of the ecosystem.",
+  "alternatives": [
+   "cockroachdb",
+   "mysql",
+   "postgresql"
+  ],
+  "example_code": {
+   "language": "sql",
+   "caption": "Ordinary MySQL-style SQL over a TiDB server, with a transaction.",
+   "code": "CREATE TABLE orders (\n  id BIGINT PRIMARY KEY,\n  customer VARCHAR(64),\n  amount DECIMAL(10, 2)\n);\nBEGIN;\nINSERT INTO orders VALUES (1, 'Ada', 42.50);\nCOMMIT;\nSELECT customer, SUM(amount) FROM orders GROUP BY customer;"
+  },
+  "configuration_example": {
+   "file": "terminal",
+   "language": "bash",
+   "caption": "Start a local test cluster and connect with the MySQL client, from the TiDB quick start guide.",
+   "code": "tiup playground --db 2 --pd 3 --kv 3\nmysql --host 127.0.0.1 --port 4000 -u root"
+  },
+  "meta": {
+   "first_release": "2017-10-16",
+   "maintenance_status": "active",
+   "license": "Apache-2.0",
+   "primary_language": "Go",
+   "official_url": "https://www.pingcap.com/",
+   "documentation_url": "https://docs.pingcap.com/tidb/stable/overview/",
+   "repository_url": "https://github.com/pingcap/tidb",
+   "deployment_models": [
+    "self-managed TiDB cluster",
+    "Kubernetes deployment through TiDB Operator",
+    "managed TiDB Cloud",
+    "cloud-object-storage architecture in TiDB X"
+   ]
+  },
+  "uncertain": [
+   "current version not verified",
+   "Wikipedia gives Go for TiDB and Rust for TiKV; primary_language records the SQL layer language.",
+   "The extent of MySQL feature compatibility differences was not checked in detail.The extent of MySQL feature compatibility differences was not checked in detail."
+  ],
+  "category": "databases",
+  "versions": [],
+  "as_of": "2026-12-06",
+  "sources": [
+   {
+    "title": "PingCAP home",
+    "url": "https://www.pingcap.com/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "TiDB repository README",
+    "url": "https://raw.githubusercontent.com/pingcap/tidb/master/README.md",
+    "kind": "repository",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "TiDB LICENSE",
+    "url": "https://raw.githubusercontent.com/pingcap/tidb/master/LICENSE",
+    "kind": "repository",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "TiDB (Wikipedia)",
+    "url": "https://en.wikipedia.org/wiki/TiDB",
+    "kind": "wikipedia",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "TiDB overview",
+    "url": "https://docs.pingcap.com/tidb/stable/overview/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "TiDB architecture",
+    "url": "https://docs.pingcap.com/tidb/stable/tidb-architecture/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "TiDB storage",
+    "url": "https://docs.pingcap.com/tidb/stable/tidb-storage/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Quick Start with TiDB Self-Managed",
+    "url": "https://docs.pingcap.com/tidb/stable/quick-start-with-tidb/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   }
+  ],
+  "learning_resources": [
+   {
+    "title": "TiDB overview",
+    "url": "https://docs.pingcap.com/tidb/stable/overview/"
+   },
+   {
+    "title": "TiDB architecture",
+    "url": "https://docs.pingcap.com/tidb/stable/tidb-architecture/"
+   },
+   {
+    "title": "TiDB storage",
+    "url": "https://docs.pingcap.com/tidb/stable/tidb-storage/"
+   },
+   {
+    "title": "Quick Start with TiDB Self-Managed",
+    "url": "https://docs.pingcap.com/tidb/stable/quick-start-with-tidb/"
+   }
+  ]
+ },
+ {
+  "slug": "hbase",
+  "name": "Apache HBase",
+  "summary": "Apache HBase is a Java wide-column distributed database modeled on Google Bigtable, running over HDFS with ZooKeeper coordination and region-based sharding.",
+  "subcategory": "distributed wide-column store",
+  "description": "Apache HBase is an open-source non-relational distributed database modeled on Google's Bigtable and written in Java. Wikipedia says it is developed as part of the Apache Hadoop project and runs on top of HDFS (or Alluxio), providing a fault-tolerant way to store large quantities of sparse data. Tables are made of rows addressed by a row key, columns grouped into column families, and cell versions; a column is written as family prefix, colon and qualifier. HBase does not use SQL as its query language: the reference guide demonstrates a shell with create, put, scan, get and describe commands, and Wikipedia lists REST, Avro and Thrift gateway APIs plus a Java API. A cluster runs HMaster and HRegionServer processes with an Apache ZooKeeper quorum. Regions hold contiguous row-key ranges and are served by RegionServers; writes go to a write-ahead log and an in-memory store before being flushed to store files, with compaction and Bloom filters. Wikipedia notes HBase provides compression, in-memory operation and per-column Bloom filters as described in the original Bigtable paper.",
+  "origin_history": "Wikipedia says Apache HBase began as a project by the company Powerset, out of a need to process massive amounts of data for natural-language search, and gives 2008-03-28 as the initial release date; since 2010 it has been a top-level Apache project. Wikipedia lists the Apache Software Foundation as developer, Java as the implementation language and Apache License 2.0 as the license, and the repository LICENSE.txt is Apache 2.0. The design follows Google's Bigtable, whose 2006 paper Wikipedia cites, and Wikipedia notes that tables in HBase can be the input and output of MapReduce jobs in Hadoop. It also mentions Apache Phoenix as a SQL layer and JDBC driver for HBase and Apache Trafodion as a SQL engine over HBase. The reference guide describes standalone and distributed deployments; the Wikipedia infobox lists recent stable release lines.",
+  "core_concepts": [
+   {
+    "term": "Rows, column families and qualifiers",
+    "explanation": "A column is a family prefix plus a colon and qualifier; tables are conceptually sparse but physically stored by column family, with versioned cells."
+   },
+   {
+    "term": "Regions and RegionServers",
+    "explanation": "Tables are split into regions covering contiguous row-key ranges, and RegionServers serve those regions; the master assigns and rebalances them."
+   },
+   {
+    "term": "Write-ahead log and MemStore",
+    "explanation": "A write is recorded in the write-ahead log and held in memory before being flushed to store files; compaction merges files and reclaims deleted cells."
+   },
+   {
+    "term": "HMaster and ZooKeeper",
+    "explanation": "The HMaster coordinates region assignment and metadata, while a ZooKeeper quorum handles coordination, service discovery and master election."
+   },
+   {
+    "term": "HDFS-backed storage",
+    "explanation": "Distributed deployments store their root directory in HDFS using hbase.rootdir; a standalone instance can persist to the local filesystem."
+   },
+   {
+    "term": "Shell and gateway APIs",
+    "explanation": "The HBase shell provides commands such as create, put, get and scan; Java, REST, Avro and Thrift interfaces are also available."
+   }
+  ],
+  "architecture": "The reference guide describes a standalone instance where HMaster, HRegionServer and ZooKeeper run in one JVM persisting to the local filesystem, and a distributed mode where HMaster, backup masters, RegionServers and a ZooKeeper quorum run as separate processes. conf/regionservers lists hosts running RegionServers, and hbase-site.xml configures hbase.rootdir (for example hdfs://localhost:9000/hbase), the ZooKeeper quorum and its data directory. Wikipedia says HBase runs on HDFS or Alluxio; it also notes that a table can be the input or output of a Hadoop MapReduce job. The official guide describes a cluster with no single point of failure, primary and backup masters, and distributed RegionServers; Bloom filters, compression and block caching are configured per column family. The guide warns that a RegionServer must be able to open a large number of files, since each column family has at least one store file per region.",
+  "how_it_works": "A client resolves where a row key lives and sends the read or write to the RegionServer serving that region. A put records the change in the write-ahead log and the in-memory MemStore, then returns; when the MemStore reaches a threshold it is flushed to immutable store files in HDFS. Reads combine the MemStore with store files, using block caching and per-column-family Bloom filters to skip files that cannot contain the requested row. Background compaction merges store files and handles deleted cells, and regions split as they grow, with the master reassigning regions for balance and recovery. ZooKeeper keeps track of the active master and RegionServers, and Wikipedia says the cluster is fault tolerant with data stored redundantly. A scan walks row keys in order; a get reads one row, and cell timestamps identify versions.",
+  "applications": [
+   "Sparse, wide tables with billions of rows and many columns",
+   "Time-series metrics, messaging and notification backends",
+   "Random read/write access to data held in a Hadoop ecosystem",
+   "Batch analytics where HBase tables feed or receive MapReduce jobs"
+  ],
+  "advantages": [
+   "Row-key-ordered regions allow scalable random reads and writes over very large sparse tables",
+   "HDFS-backed storage plus ZooKeeper coordination gives a fault-tolerant cluster",
+   "Versioned cells, compression, block caching and per-column-family Bloom filters are built in",
+   "Integrates with the Hadoop ecosystem and offers Java, REST, Thrift and Avro interfaces"
+  ],
+  "limitations": [
+   "Wikipedia notes HBase is not a direct replacement for a classic SQL database and does not support SQL scripting natively",
+   "A distributed deployment requires ZooKeeper and HDFS, and the guide warns about the number of open files per RegionServer",
+   "Design depends heavily on the row key and column families; poor choices cause hotspots or many small store files",
+   "Wikipedia notes SQL layers such as Apache Phoenix are separate projects rather than part of HBase"
+  ],
+  "ecosystem": "HBase is an Apache Software Foundation project with a reference guide covering quickstart, configuration, architecture, region management, capacity planning, security, ZooKeeper, HDFS and the HFile format. Wikipedia lists REST, Avro and Thrift gateway APIs and names Apache Phoenix and Apache Trafodion as separate SQL layers; it also lists Bigtable implementations such as Apache Cassandra and Accumulo as related systems. Client applications commonly use the Java API, and the shell is used for administration and quick checks.",
+  "alternatives": [
+   "cassandra",
+   "scylladb"
+  ],
+  "example_code": {
+   "language": "hbase-shell",
+   "caption": "Create a table, write rows and read them with the HBase shell, from the reference guide.",
+   "code": "create 'test', 'cf'\nput 'test', 'row1', 'cf:a', 'value1'\nput 'test', 'row2', 'cf:b', 'value2'\nscan 'test'\nget 'test', 'row1'"
+  },
+  "configuration_example": {
+   "file": "hbase-site.xml",
+   "language": "xml",
+   "caption": "Distributed-mode settings shown in the reference guide quickstart.",
+   "code": "<configuration>\n  <property>\n    <name>hbase.rootdir</name>\n    <value>hdfs://localhost:9000/hbase</value>\n  </property>\n  <property>\n    <name>hbase.zookeeper.quorum</name>\n    <value>localhost</value>\n  </property>\n  <property>\n    <name>hbase.zookeeper.property.dataDir</name>\n    <value>/usr/local/zookeeper</value>\n  </property>\n</configuration>"
+  },
+  "meta": {
+   "first_release": "2008-03-28",
+   "maintenance_status": "active",
+   "license": "Apache-2.0",
+   "primary_language": "Java",
+   "official_url": "https://hbase.apache.org/",
+   "documentation_url": "https://hbase.apache.org/book.html",
+   "repository_url": "https://github.com/apache/hbase",
+   "deployment_models": [
+    "standalone instance on the local filesystem",
+    "distributed cluster over HDFS",
+    "fully distributed cluster with backup masters and ZooKeeper quorum"
+   ]
+  },
+  "uncertain": [
+   "current version not verified",
+   "The 2008-03-28 date comes from the Wikipedia infobox; no separate official announcement of the first release was read.",
+   "Some shell and config values are simplified from the reference guide examples."
+  ],
+  "category": "databases",
+  "versions": [],
+  "as_of": "2026-12-06",
+  "sources": [
+   {
+    "title": "Apache HBase home",
+    "url": "https://hbase.apache.org/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Apache HBase README",
+    "url": "https://raw.githubusercontent.com/apache/hbase/master/README.md",
+    "kind": "repository",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Apache HBase LICENSE.txt",
+    "url": "https://raw.githubusercontent.com/apache/hbase/master/LICENSE.txt",
+    "kind": "repository",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Apache HBase (Wikipedia)",
+    "url": "https://en.wikipedia.org/wiki/Apache_HBase",
+    "kind": "wikipedia",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Apache HBase reference guide",
+    "url": "https://hbase.apache.org/book.html",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   }
+  ],
+  "learning_resources": [
+   {
+    "title": "Apache HBase reference guide",
+    "url": "https://hbase.apache.org/book.html"
+   },
+   {
+    "title": "Apache HBase home",
+    "url": "https://hbase.apache.org/"
+   }
+  ]
+ },
+ {
+  "slug": "sql-server",
+  "name": "Microsoft SQL Server",
+  "summary": "Microsoft SQL Server is a proprietary relational database management system using T-SQL, available in several editions on Windows and Linux and in Azure services.",
+  "subcategory": "proprietary relational database management system",
+  "description": "Microsoft SQL Server is a proprietary relational database management system developed by Microsoft. The official \"What is SQL Server?\" page says applications and tools connect to an instance or database and communicate using Transact-SQL (T-SQL), and that the SQL Server Database Engine also underpins Azure SQL Database, Azure SQL Managed Instance, Azure Synapse Analytics and Azure SQL Edge. SQL Server can be installed on Windows or Linux, run in a Linux container, or deployed on Azure Virtual Machines, with several editions offering different feature sets. Internally the protocol layer accepts a Microsoft-defined format called Tabular Data Stream (TDS), which Wikipedia says was first developed by Sybase and can be carried over TCP/IP, named pipes and shared memory. The Database Engine stores data in primary .mdf files, optional secondary .ndf files and .ldf transaction logs, provides locking and optimistic concurrency, compiles queries into cost-based execution plans, and supports stored procedures, views, indexes, constraints, dynamic management views and SQL CLR integration with .NET. Additional components include SQL Server Agent, Integration Services, Analysis Services, Reporting Services and Machine Learning Services.",
+  "origin_history": "Wikipedia says the history begins with SQL Server 1.0, a 16-bit server for OS/2 released on 1989-04-24, which began as a project to port Sybase SQL Server onto OS/2 by Sybase, Ashton-Tate and Microsoft. SQL Server 4.2 for Windows NT arrived in 1993; version 6.0 in 1995 ended the Sybase collaboration; the code moved from C to C++ with 7.0 in 1998; and SQL Server 2005 finished replacing the old Sybase code. Wikipedia records Linux support arriving with SQL Server 2017, and lists C and C++ as implementation languages and proprietary software as the license. The current edition is SQL Server 2025 according to Wikipedia; Microsoft's documentation covers what is new in that release. T-SQL is Microsoft's procedural SQL extension sharing ancestry with Sybase SQL Server, and the TDS protocol likewise originated at Sybase.",
+  "core_concepts": [
+   {
+    "term": "Database Engine and instance",
+    "explanation": "The core service stores, processes and secures data, provides controlled access and transaction processing, and is shared across SQL Server and Azure SQL products."
+   },
+   {
+    "term": "T-SQL",
+    "explanation": "Microsoft's procedural extension of SQL used for queries, DDL and DML, schema changes, security and managing the server itself."
+   },
+   {
+    "term": "Tabular Data Stream (TDS)",
+    "explanation": "The application-layer protocol carrying requests and results between client and server, encapsulated over transports such as TCP/IP, named pipes or shared memory."
+   },
+   {
+    "term": "Query processor and execution plans",
+    "explanation": "A declarative query is turned into a plan chosen by cost-based optimization; plans for stored procedures and queries can be cached."
+   },
+   {
+    "term": "Concurrency and transaction log",
+    "explanation": "Pessimistic concurrency uses shared and exclusive locks, optimistic concurrency is also available, and databases use data files plus a transaction log."
+   },
+   {
+    "term": "Editions and SQL CLR",
+    "explanation": "Editions such as Express, Developer and Enterprise differ in features and licensing; SQL CLR hosts the .NET runtime inside the engine for managed stored procedures and types."
+   }
+  ],
+  "architecture": "The official docs describe the Database Engine as the core service, with associated components for Integration Services (ETL), Analysis Services (business intelligence and tabular models), Reporting Services, Machine Learning Services and SQL Server Agent for scheduled jobs. Wikipedia describes the protocol layer with TDS, a query processor that builds and caches execution plans, storage in primary and secondary data files plus a log file, and dynamic management views exposing server statistics. SQL CLR hosts the .NET runtime so that resource management is handled by SQLOS rather than the operating system. Wikipedia lists multiple client data access paths including ODBC, OLE DB, ADO.NET and SQL Server Native Client. The same Database Engine is packaged both as an installed product and inside Azure SQL services.",
+  "how_it_works": "A client connects to an instance using a driver that speaks TDS over a configured transport. T-SQL statements are parsed and handed to the query processor, which chooses an execution plan from the possible alternatives based on expected cost; stored procedures are named, parameterized T-SQL batches stored in the server, and their plans are cached. Reads and writes are controlled by locks (shared and exclusive) or optimistic concurrency, and changes are recorded in the transaction log so the engine can recover. Data lives in pages in .mdf and optional .ndf files, indexes and constraints enforce structure, and dynamic management views provide statistics. SQL Server Agent schedules maintenance such as backups; Machine Learning Services can run R and Python through stored procedures. SQL CLR assemblies, when enabled, are registered with the database and invoked like other procedures.",
+  "applications": [
+   "Line-of-business relational databases and enterprise transaction processing",
+   "Reporting, business intelligence and data warehousing workflows",
+   "Applications in the Microsoft .NET and Windows ecosystems",
+   "Managed Azure SQL databases and SQL Server on Azure VMs"
+  ],
+  "advantages": [
+   "Mature relational engine with T-SQL, stored procedures, cost-based optimization and ACID-style transaction processing",
+   "Multiple editions and deployment options from free Express to Enterprise and managed Azure SQL",
+   "Integrated tooling for ETL, analysis, reporting, job scheduling and in-database R and Python",
+   "Runs on Windows, Linux and containers with the same Database Engine"
+  ],
+  "limitations": [
+   "Proprietary licensing and edition-dependent feature sets constrain what can be deployed where",
+   "Wikipedia notes that T-SQL and TDS are Microsoft-specific extensions rather than standard interfaces",
+   "Some platform-specific features and components differ between Windows, Linux and Azure SQL offerings",
+   "Operating the engine requires managing files, logs, backups and scheduled maintenance tasks"
+  ],
+  "ecosystem": "Microsoft Learn documents the Database Engine, T-SQL reference, SQL PowerShell, sample databases, dynamic management views, security, high availability, performance tuning and Linux installation. Tools and components named in the docs include SQL Server Management Studio, Integration Services, Analysis Services, Reporting Services, SQL Server Agent, Machine Learning Services, and the Azure SQL family. Wikipedia lists language and driver options including ODBC, OLE DB, ADO.NET and SQL Server Native Client, plus SQL CLR for managed .NET code. Azure SQL Database and Azure SQL Managed Instance share the underlying engine. Choosing .NET, Python or Azure integrations is optional.",
+  "alternatives": [
+   "postgresql",
+   "mysql"
+  ],
+  "example_code": {
+   "language": "sql",
+   "caption": "T-SQL creating a table and a stored procedure with a parameter.",
+   "code": "CREATE TABLE dbo.Orders (\n  OrderID int PRIMARY KEY,\n  Customer nvarchar(64) NOT NULL,\n  Amount decimal(10, 2)\n);\nGO\nCREATE PROCEDURE dbo.TotalFor @Customer nvarchar(64)\nAS\nSELECT SUM(Amount) AS Total FROM dbo.Orders WHERE Customer = @Customer;\nGO\nEXEC dbo.TotalFor @Customer = N'Ada';"
+  },
+  "configuration_example": {
+   "file": "mssql.conf",
+   "language": "ini",
+   "caption": "Selected settings from the sample mssql.conf file in the SQL Server on Linux configuration guide.",
+   "code": "[filelocation]\ndefaultdatadir = /var/opt/mssql/data/\ndefaultlogdir = /var/opt/mssql/data/\n[network]\ntcpport = 1401"
+  },
+  "meta": {
+   "first_release": "1989-04-24",
+   "maintenance_status": "active",
+   "license": "proprietary",
+   "primary_language": "C++",
+   "official_url": "https://www.microsoft.com/sql-server",
+   "documentation_url": "https://learn.microsoft.com/en-us/sql/sql-server/",
+   "repository_url": null,
+   "deployment_models": [
+    "installed instance on Windows",
+    "installed instance on Linux",
+    "Linux container",
+    "Azure Virtual Machines",
+    "managed Azure SQL Database and Azure SQL Managed Instance"
+   ]
+  },
+  "uncertain": [
+   "current version not verified",
+   "Wikipedia lists both C and C++ as implementation languages; primary_language records C++.",
+   "Official URL is from the Wikipedia infobox and was fetched directly.Official URL is taken from the Wikipedia infobox and was not fetched directly."
+  ],
+  "category": "databases",
+  "versions": [],
+  "as_of": "2026-12-06",
+  "sources": [
+   {
+    "title": "Microsoft SQL Server product page",
+    "url": "https://www.microsoft.com/sql-server",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Microsoft SQL Server (Wikipedia)",
+    "url": "https://en.wikipedia.org/wiki/Microsoft_SQL_Server",
+    "kind": "wikipedia",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "SQL Server technical documentation",
+    "url": "https://learn.microsoft.com/en-us/sql/sql-server/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "What is SQL Server?",
+    "url": "https://learn.microsoft.com/en-us/sql/sql-server/what-is-sql-server",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "What is SQL Server on Linux?",
+    "url": "https://learn.microsoft.com/en-us/sql/linux/sql-server-linux-overview",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Configure SQL Server on Linux with mssql-conf",
+    "url": "https://learn.microsoft.com/en-us/sql/linux/sql-server-linux-configure-mssql-conf",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "What's new in SQL Server 2025",
+    "url": "https://learn.microsoft.com/en-us/sql/sql-server/what-s-new-in-sql-server-2025",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   }
+  ],
+  "learning_resources": [
+   {
+    "title": "SQL Server technical documentation",
+    "url": "https://learn.microsoft.com/en-us/sql/sql-server/"
+   },
+   {
+    "title": "What is SQL Server?",
+    "url": "https://learn.microsoft.com/en-us/sql/sql-server/what-is-sql-server"
+   },
+   {
+    "title": "What is SQL Server on Linux?",
+    "url": "https://learn.microsoft.com/en-us/sql/linux/sql-server-linux-overview"
+   },
+   {
+    "title": "Configure SQL Server on Linux with mssql-conf",
+    "url": "https://learn.microsoft.com/en-us/sql/linux/sql-server-linux-configure-mssql-conf"
+   }
+  ]
+ }
+]

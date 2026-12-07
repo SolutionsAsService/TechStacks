@@ -1,0 +1,578 @@
+[
+  {
+    "source": "clojure",
+    "target": "java",
+    "type": "RUNS_ON",
+    "description": "Clojure is designed as a hosted language sharing the JVM type system, GC and threads; clojure.org says all functions compile to JVM bytecode.",
+    "requirement": "required",
+    "evidence": "https://clojure.org/",
+    "confidence": "verified"
+  },
+  {
+    "source": "clojure",
+    "target": "java",
+    "type": "COMPATIBLE_WITH",
+    "description": "clojure.org says Clojure gives easy access to Java frameworks and supports calling Java code from Clojure and the reverse, with optional type hints to avoid reflection.",
+    "requirement": "common-combination",
+    "evidence": "https://clojure.org/",
+    "confidence": "verified"
+  },
+  {
+    "source": "clojure",
+    "target": "javascript",
+    "type": "TRANSPILES_TO",
+    "description": "Wikipedia names ClojureScript as the implementation that compiles to ECMAScript; clojure.org lists it as a separate port, so the JVM remains the primary target.",
+    "requirement": "optional",
+    "evidence": "https://en.wikipedia.org/wiki/Clojure",
+    "confidence": "documented"
+  },
+  {
+    "source": "clojure",
+    "target": "csharp",
+    "type": "INSPIRED_BY",
+    "description": "Wikipedia says the name is a play on closure using C, L and J for C#, Lisp and Java, three languages that had a major influence on the design.",
+    "requirement": "historical",
+    "evidence": "https://en.wikipedia.org/wiki/Clojure",
+    "confidence": "documented"
+  },
+  {
+    "source": "clojure",
+    "target": "graalvm",
+    "type": "INTEGRATES_WITH",
+    "description": "Wikipedia describes Babashka as a native Clojure scripting language leveraging GraalVM native image, one of several alternative implementations.",
+    "requirement": "optional",
+    "evidence": "https://en.wikipedia.org/wiki/Clojure",
+    "confidence": "documented"
+  },
+  {
+    "source": "f-sharp",
+    "target": "dotnet",
+    "type": "RUNS_ON",
+    "description": "Microsoft Learn describes F# as the language for writing applications on .NET; Wikipedia calls it most often used as a cross-platform CLI language.",
+    "requirement": "required",
+    "evidence": "https://learn.microsoft.com/en-us/dotnet/fsharp/",
+    "confidence": "verified"
+  },
+  {
+    "source": "f-sharp",
+    "target": "ocaml",
+    "type": "INSPIRED_BY",
+    "description": "Wikipedia says F# is in the ML family and originated as a .NET Framework implementation of a core of OCaml; OCaml is listed among its influences.",
+    "requirement": "historical",
+    "evidence": "https://en.wikipedia.org/wiki/F_Sharp_(programming_language)",
+    "confidence": "documented"
+  },
+  {
+    "source": "f-sharp",
+    "target": "csharp",
+    "type": "INSPIRED_BY",
+    "description": "Wikipedia lists C# among the languages that influenced F#, whose features also complement the object-oriented model available in C#.",
+    "requirement": "historical",
+    "evidence": "https://en.wikipedia.org/wiki/F_Sharp_(programming_language)",
+    "confidence": "documented"
+  },
+  {
+    "source": "f-sharp",
+    "target": "haskell",
+    "type": "INSPIRED_BY",
+    "description": "The Wikipedia infobox lists Haskell among the languages that influenced F#, alongside ML, OCaml, Python, Scala and Erlang.",
+    "requirement": "historical",
+    "evidence": "https://en.wikipedia.org/wiki/F_Sharp_(programming_language)",
+    "confidence": "documented"
+  },
+  {
+    "source": "f-sharp",
+    "target": "javascript",
+    "type": "TRANSPILES_TO",
+    "description": "Wikipedia says F# can also generate JavaScript and GPU code; fsharp.org documents F# targeting JavaScript for web and full-stack applications.",
+    "requirement": "optional",
+    "evidence": "https://en.wikipedia.org/wiki/F_Sharp_(programming_language)",
+    "confidence": "documented"
+  },
+  {
+    "source": "f-sharp",
+    "target": "csharp",
+    "type": "ALTERNATIVE_TO",
+    "description": "F# and C# are both fully supported .NET languages; Wikipedia says F# was included in Visual Studio at the same level as C# and Visual Basic.",
+    "requirement": "conceptual",
+    "evidence": "https://en.wikipedia.org/wiki/F_Sharp_(programming_language)",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "ocaml",
+    "target": "c",
+    "type": "BUILT_WITH",
+    "description": "Wikipedia lists C together with OCaml as the implementation language of the compiler distribution; the bytecode interpreter of Caml Light was written in C.",
+    "requirement": "required",
+    "evidence": "https://en.wikipedia.org/wiki/OCaml",
+    "confidence": "documented"
+  },
+  {
+    "source": "ocaml",
+    "target": "c",
+    "type": "COMPATIBLE_WITH",
+    "description": "Wikipedia says a foreign function interface links to C primitives and that OCaml libraries can be linked into a C main program.",
+    "requirement": "common-combination",
+    "evidence": "https://en.wikipedia.org/wiki/OCaml",
+    "confidence": "documented"
+  },
+  {
+    "source": "ocaml",
+    "target": "fortran",
+    "type": "COMPATIBLE_WITH",
+    "description": "Wikipedia says OCaml supports efficient numerical arrays in formats compatible with both C and Fortran.",
+    "requirement": "optional",
+    "evidence": "https://en.wikipedia.org/wiki/OCaml",
+    "confidence": "documented"
+  },
+  {
+    "source": "ocaml",
+    "target": "haskell",
+    "type": "ALTERNATIVE_TO",
+    "description": "Both are statically typed functional languages with inference; ocaml.org emphasizes expressiveness, safety and type inference where teams choose one or the other.",
+    "requirement": "conceptual",
+    "evidence": "https://ocaml.org/",
+    "confidence": "conceptual"
+  },
+  {
+    "source": "r-lang",
+    "target": "c",
+    "type": "BUILT_WITH",
+    "description": "Wikipedia says R is implemented primarily in C, Fortran and R itself, and the R Language Definition says all objects are SEXPREC pointers in the underlying C code.",
+    "requirement": "required",
+    "evidence": "https://en.wikipedia.org/wiki/R_(programming_language)",
+    "confidence": "documented"
+  },
+  {
+    "source": "r-lang",
+    "target": "fortran",
+    "type": "BUILT_WITH",
+    "description": "Wikipedia says the main R implementation is written primarily in C, Fortran and R itself; the R language manual documents interfaces to compiled code.",
+    "requirement": "required",
+    "evidence": "https://en.wikipedia.org/wiki/R_(programming_language)",
+    "confidence": "documented"
+  },
+  {
+    "source": "r-lang",
+    "target": "python",
+    "type": "INTEGRATES_WITH",
+    "description": "Wikipedia lists Python among the \"other scripting languages\" in its Interfaces section, which describes interfaces between R and other languages.",
+    "requirement": "optional",
+    "evidence": "https://en.wikipedia.org/wiki/R_(programming_language)",
+    "confidence": "documented"
+  },
+  {
+    "source": "r-lang",
+    "target": "julia-lang",
+    "type": "ALTERNATIVE_TO",
+    "description": "Both are used for numerical and statistical computing; the Julia documentation explicitly compares Julia to R, MATLAB and Python for high-level numerical work.",
+    "requirement": "conceptual",
+    "evidence": "https://docs.julialang.org/en/v1/",
+    "confidence": "conceptual"
+  },
+  {
+    "source": "julia-lang",
+    "target": "c",
+    "type": "BUILT_WITH",
+    "description": "Wikipedia says Julia's core is implemented in Julia and C, with C++ for the LLVM dependency, and that most of the standard library is Julia code.",
+    "requirement": "required",
+    "evidence": "https://en.wikipedia.org/wiki/Julia_(programming_language)",
+    "confidence": "documented"
+  },
+  {
+    "source": "julia-lang",
+    "target": "cpp",
+    "type": "BUILT_WITH",
+    "description": "Wikipedia says the core uses C++ for the LLVM dependency; the documentation says JIT compilation is implemented with LLVM, with optional ahead-of-time compilation.",
+    "requirement": "required",
+    "evidence": "https://en.wikipedia.org/wiki/Julia_(programming_language)",
+    "confidence": "documented"
+  },
+  {
+    "source": "julia-lang",
+    "target": "lua",
+    "type": "INSPIRED_BY",
+    "description": "Wikipedia lists Lua among Julia's influences; the Julia documentation says the language borrows much from Lisp, Perl, Python, Lua and Ruby.",
+    "requirement": "historical",
+    "evidence": "https://en.wikipedia.org/wiki/Julia_(programming_language)",
+    "confidence": "documented"
+  },
+  {
+    "source": "julia-lang",
+    "target": "r-lang",
+    "type": "INSPIRED_BY",
+    "description": "Wikipedia lists R among Julia's influences and the documentation says Julia provides high-level numerical computing in the same way as R, MATLAB and Python.",
+    "requirement": "historical",
+    "evidence": "https://docs.julialang.org/en/v1/",
+    "confidence": "documented"
+  },
+  {
+    "source": "julia-lang",
+    "target": "python",
+    "type": "INSPIRED_BY",
+    "description": "Wikipedia lists Python among Julia's influences, and the documentation says Julia borrows from dynamic languages including Python while using a compiler rather than an interpreter.",
+    "requirement": "historical",
+    "evidence": "https://docs.julialang.org/en/v1/",
+    "confidence": "documented"
+  },
+  {
+    "source": "julia-lang",
+    "target": "fortran",
+    "type": "COMPATIBLE_WITH",
+    "description": "The Julia manual has a chapter on calling C and Fortran code, and Wikipedia lists Fortran among the languages Julia interoperates with.",
+    "requirement": "optional",
+    "evidence": "https://docs.julialang.org/en/v1/",
+    "confidence": "verified"
+  },
+  {
+    "source": "perl",
+    "target": "c",
+    "type": "BUILT_WITH",
+    "description": "Wikipedia lists C as Perl's implementation language and says once code is compiled the interpreter still performs bytecode interpretation and reference counting.",
+    "requirement": "required",
+    "evidence": "https://en.wikipedia.org/wiki/Perl",
+    "confidence": "documented"
+  },
+  {
+    "source": "perl",
+    "target": "c",
+    "type": "INSPIRED_BY",
+    "description": "The Wikipedia infobox lists C and C++ among Perl's influences; perldoc.perl.org says Perl combines features of sed, awk and sh.",
+    "requirement": "historical",
+    "evidence": "https://en.wikipedia.org/wiki/Perl",
+    "confidence": "documented"
+  },
+  {
+    "source": "perl",
+    "target": "cpp",
+    "type": "INSPIRED_BY",
+    "description": "Wikipedia lists C++ among the languages that influenced Perl, together with AWK, BASIC, C, Lisp, sed and the Unix shell.",
+    "requirement": "historical",
+    "evidence": "https://en.wikipedia.org/wiki/Perl",
+    "confidence": "documented"
+  },
+  {
+    "source": "perl",
+    "target": "apache-http-server",
+    "type": "INTEGRATES_WITH",
+    "description": "Wikipedia says Apache mod_perl was the first tool to embed the Perl interpreter to reduce process startup overhead for CGI web development.",
+    "requirement": "common-combination",
+    "evidence": "https://en.wikipedia.org/wiki/Perl",
+    "confidence": "documented"
+  },
+  {
+    "source": "perl",
+    "target": "r-lang",
+    "type": "INTEGRATES_WITH",
+    "description": "Wikipedia lists Perl among the \"other scripting languages\" in the Interfaces section of its R article; this is an optional interface, not a requirement.",
+    "requirement": "optional",
+    "evidence": "https://en.wikipedia.org/wiki/R_(programming_language)",
+    "confidence": "documented"
+  },
+  {
+    "source": "perl",
+    "target": "python",
+    "type": "ALTERNATIVE_TO",
+    "description": "Wikipedia says Perl is an optional component of the LAMP stack in lieu of PHP or Python, and lists Python among the languages Perl influenced.",
+    "requirement": "conceptual",
+    "evidence": "https://en.wikipedia.org/wiki/Perl",
+    "confidence": "common-practice"
+  },
+  {
+    "source": "lua",
+    "target": "c",
+    "type": "BUILT_WITH",
+    "description": "Wikipedia lists ANSI C as the implementation language and says the bytecode interpreter is written in ANSI C; lua.org says the source has around 32000 lines of C.",
+    "requirement": "required",
+    "evidence": "https://en.wikipedia.org/wiki/Lua_(programming_language)",
+    "confidence": "documented"
+  },
+  {
+    "source": "lua",
+    "target": "c",
+    "type": "COMPATIBLE_WITH",
+    "description": "lua.org says Lua has a simple documented C API that allows strong integration with other languages and that it has been used to extend programs written in C.",
+    "requirement": "common-combination",
+    "evidence": "https://www.lua.org/about.html",
+    "confidence": "verified"
+  },
+  {
+    "source": "lua",
+    "target": "cpp",
+    "type": "INSPIRED_BY",
+    "description": "The Wikipedia infobox lists C++, CLU, Scheme and SNOBOL among the languages that influenced Lua.",
+    "requirement": "historical",
+    "evidence": "https://en.wikipedia.org/wiki/Lua_(programming_language)",
+    "confidence": "documented"
+  },
+  {
+    "source": "lua",
+    "target": "redis",
+    "type": "INTEGRATES_WITH",
+    "description": "Wikipedia lists Redis among non-game applications that use Lua for extensibility.",
+    "requirement": "optional",
+    "evidence": "https://en.wikipedia.org/wiki/Lua_(programming_language)",
+    "confidence": "documented"
+  },
+  {
+    "source": "lua",
+    "target": "nginx",
+    "type": "INTEGRATES_WITH",
+    "description": "Wikipedia lists Nginx, a web server, among applications that use Lua for extensibility; OpenResty is also named as a Lua application framework.",
+    "requirement": "optional",
+    "evidence": "https://en.wikipedia.org/wiki/Lua_(programming_language)",
+    "confidence": "documented"
+  },
+  {
+    "source": "lua",
+    "target": "scylladb",
+    "type": "INTEGRATES_WITH",
+    "description": "Wikipedia names ScyllaDB, a wide-column store, among the applications that use Lua for extensibility.",
+    "requirement": "optional",
+    "evidence": "https://en.wikipedia.org/wiki/Lua_(programming_language)",
+    "confidence": "documented"
+  },
+  {
+    "source": "dart",
+    "target": "javascript",
+    "type": "TRANSPILES_TO",
+    "description": "dart.dev says Dart Web compilers translate Dart into JavaScript, with an incremental development compiler and an optimizing production compiler.",
+    "requirement": "optional",
+    "evidence": "https://dart.dev/overview",
+    "confidence": "verified"
+  },
+  {
+    "source": "dart",
+    "target": "webassembly",
+    "type": "COMPILES_TO",
+    "description": "dart.dev describes an optimizing WebAssembly (WasmGC) production compiler, and Wikipedia says Dart can compile to WebAssembly since version 3.4.",
+    "requirement": "optional",
+    "evidence": "https://dart.dev/overview",
+    "confidence": "verified"
+  },
+  {
+    "source": "dart",
+    "target": "java",
+    "type": "INSPIRED_BY",
+    "description": "The Wikipedia infobox lists Java among the languages that influenced Dart, whose syntax is C-style and class-based.",
+    "requirement": "historical",
+    "evidence": "https://en.wikipedia.org/wiki/Dart_(programming_language)",
+    "confidence": "documented"
+  },
+  {
+    "source": "dart",
+    "target": "csharp",
+    "type": "INSPIRED_BY",
+    "description": "The Wikipedia infobox lists C# among Dart's influences, alongside Java, JavaScript, Ruby, Swift, Smalltalk and TypeScript.",
+    "requirement": "historical",
+    "evidence": "https://en.wikipedia.org/wiki/Dart_(programming_language)",
+    "confidence": "documented"
+  },
+  {
+    "source": "dart",
+    "target": "typescript",
+    "type": "ALTERNATIVE_TO",
+    "description": "Wikipedia points to TypeScript as a strongly typed language that transpiles to JavaScript; Dart also compiles to JavaScript for web deployment.",
+    "requirement": "conceptual",
+    "evidence": "https://en.wikipedia.org/wiki/Dart_(programming_language)",
+    "confidence": "conceptual"
+  },
+  {
+    "source": "dart",
+    "target": "android",
+    "type": "DEPLOYS_TO",
+    "description": "dart.dev says Flutter, powered by the Dart platform, builds UI experiences that run on iOS, Android, macOS, Windows, Linux and the web.",
+    "requirement": "common-combination",
+    "evidence": "https://dart.dev/overview",
+    "confidence": "documented"
+  },
+  {
+    "source": "groovy",
+    "target": "java",
+    "type": "RUNS_ON",
+    "description": "Wikipedia says Groovy is compiled to JVM bytecode and lists Java SE as its platform; groovy-lang.org calls it a language for the JVM.",
+    "requirement": "required",
+    "evidence": "https://en.wikipedia.org/wiki/Apache_Groovy",
+    "confidence": "documented"
+  },
+  {
+    "source": "groovy",
+    "target": "java",
+    "type": "COMPATIBLE_WITH",
+    "description": "groovy-lang.org states there is bidirectional interoperability with Java classes and libraries, and Wikipedia calls Java-syntax compatibility a defining trait.",
+    "requirement": "common-combination",
+    "evidence": "https://groovy-lang.org/",
+    "confidence": "verified"
+  },
+  {
+    "source": "groovy",
+    "target": "python",
+    "type": "INSPIRED_BY",
+    "description": "The Wikipedia infobox lists Python among Groovy's influences, and says its features resemble those of Python, Ruby and Smalltalk.",
+    "requirement": "historical",
+    "evidence": "https://en.wikipedia.org/wiki/Apache_Groovy",
+    "confidence": "documented"
+  },
+  {
+    "source": "groovy",
+    "target": "ruby",
+    "type": "INSPIRED_BY",
+    "description": "Wikipedia lists Ruby among the languages that influenced Groovy, along with Java, Python, Smalltalk and Perl.",
+    "requirement": "historical",
+    "evidence": "https://en.wikipedia.org/wiki/Apache_Groovy",
+    "confidence": "documented"
+  },
+  {
+    "source": "groovy",
+    "target": "gradle",
+    "type": "INTEGRATES_WITH",
+    "description": "Wikipedia names Gradle as a popular build automation tool using Groovy; Groovy is the language of its build scripts, not a dependency of the language.",
+    "requirement": "common-combination",
+    "evidence": "https://en.wikipedia.org/wiki/Apache_Groovy",
+    "confidence": "documented"
+  },
+  {
+    "source": "groovy",
+    "target": "jenkins",
+    "type": "INTEGRATES_WITH",
+    "description": "Wikipedia says the Jenkins Pipeline plugin with version 2 of Jenkins allows build instructions to be written in Groovy.",
+    "requirement": "common-combination",
+    "evidence": "https://en.wikipedia.org/wiki/Apache_Groovy",
+    "confidence": "documented"
+  },
+  {
+    "source": "crystal-lang",
+    "target": "ruby",
+    "type": "INSPIRED_BY",
+    "description": "Wikipedia says Crystal's syntax is inspired by Ruby and that the language began with the aim of combining Ruby's productivity with compiled type safety.",
+    "requirement": "historical",
+    "evidence": "https://en.wikipedia.org/wiki/Crystal_(programming_language)",
+    "confidence": "documented"
+  },
+  {
+    "source": "crystal-lang",
+    "target": "ruby",
+    "type": "BUILT_WITH",
+    "description": "Wikipedia says the first Crystal compiler was written in Ruby before being rewritten in Crystal in 2013; this describes the historical implementation.",
+    "requirement": "historical",
+    "evidence": "https://en.wikipedia.org/wiki/Crystal_(programming_language)",
+    "confidence": "documented"
+  },
+  {
+    "source": "crystal-lang",
+    "target": "go",
+    "type": "INSPIRED_BY",
+    "description": "Wikipedia says Crystal's CSP-inspired concurrency uses lightweight fibers and channels inspired by Go, and lists Go among its influences.",
+    "requirement": "historical",
+    "evidence": "https://en.wikipedia.org/wiki/Crystal_(programming_language)",
+    "confidence": "documented"
+  },
+  {
+    "source": "crystal-lang",
+    "target": "c",
+    "type": "COMPATIBLE_WITH",
+    "description": "crystal-lang.org documents C bindings that call lib functions natively without runtime overhead and shows a lib declaration with linking information.",
+    "requirement": "common-combination",
+    "evidence": "https://crystal-lang.org/",
+    "confidence": "verified"
+  },
+  {
+    "source": "crystal-lang",
+    "target": "mysql",
+    "type": "INTEGRATES_WITH",
+    "description": "The shard.yml example on crystal-lang.org declares a crystal-lang/crystal-mysql dependency, so database access comes through a shard.",
+    "requirement": "optional",
+    "evidence": "https://crystal-lang.org/",
+    "confidence": "documented"
+  },
+  {
+    "source": "crystal-lang",
+    "target": "ruby",
+    "type": "ALTERNATIVE_TO",
+    "description": "Wikipedia says Crystal resembles Ruby in syntax but compiles to native code with static type checking, excluding Ruby's dynamic aspects.",
+    "requirement": "conceptual",
+    "evidence": "https://en.wikipedia.org/wiki/Crystal_(programming_language)",
+    "confidence": "conceptual"
+  },
+  {
+    "source": "nim-lang",
+    "target": "c",
+    "type": "COMPILES_TO",
+    "description": "nim-lang.org says the compiler supports C, C++ and JavaScript back ends; Wikipedia calls these intermediate representations of Nim code.",
+    "requirement": "optional",
+    "evidence": "https://nim-lang.org/",
+    "confidence": "verified"
+  },
+  {
+    "source": "nim-lang",
+    "target": "cpp",
+    "type": "COMPILES_TO",
+    "description": "nim-lang.org lists C++ as a supported back end, and Wikipedia says compilation to C, C++, Objective-C and JavaScript is supported.",
+    "requirement": "optional",
+    "evidence": "https://nim-lang.org/",
+    "confidence": "documented"
+  },
+  {
+    "source": "nim-lang",
+    "target": "javascript",
+    "type": "TRANSPILES_TO",
+    "description": "nim-lang.org says compiling to JavaScript lets Nim be used for frontend needs, so a browser target is an alternative to native executables.",
+    "requirement": "optional",
+    "evidence": "https://nim-lang.org/",
+    "confidence": "documented"
+  },
+  {
+    "source": "nim-lang",
+    "target": "python",
+    "type": "INSPIRED_BY",
+    "description": "Wikipedia says Nim syntax resembles Python with indentation-based blocks and many shared keywords, and lists Python among its influences.",
+    "requirement": "historical",
+    "evidence": "https://en.wikipedia.org/wiki/Nim_(programming_language)",
+    "confidence": "documented"
+  },
+  {
+    "source": "nim-lang",
+    "target": "rust",
+    "type": "INSPIRED_BY",
+    "description": "The Wikipedia infobox lists Rust among Nim's influences, and nim-lang.org says its memory management is inspired by C++ and Rust.",
+    "requirement": "historical",
+    "evidence": "https://nim-lang.org/",
+    "confidence": "documented"
+  },
+  {
+    "source": "nim-lang",
+    "target": "c",
+    "type": "COMPATIBLE_WITH",
+    "description": "Wikipedia says Nim includes a foreign function interface for C, C++, Objective-C and JavaScript, allowing existing libraries to be used.",
+    "requirement": "common-combination",
+    "evidence": "https://en.wikipedia.org/wiki/Nim_(programming_language)",
+    "confidence": "documented"
+  },
+  {
+    "source": "fortran",
+    "target": "c",
+    "type": "COMPATIBLE_WITH",
+    "description": "fortran-lang.org says standardized C interoperability enables integration into multi-language projects; Wikipedia also describes C interoperability in modern Fortran.",
+    "requirement": "common-combination",
+    "evidence": "https://fortran-lang.org/",
+    "confidence": "verified"
+  },
+  {
+    "source": "fortran",
+    "target": "cmake",
+    "type": "INTEGRATES_WITH",
+    "description": "Wikipedia lists CMake among the Fortran tools and frameworks, alongside Autotools, Make, Spack and testing frameworks.",
+    "requirement": "common-combination",
+    "evidence": "https://en.wikipedia.org/wiki/Fortran",
+    "confidence": "documented"
+  },
+  {
+    "source": "fortran",
+    "target": "cpp",
+    "type": "ALTERNATIVE_TO",
+    "description": "Both are compiled, statically typed languages used for high-performance numeric code; fortran-lang.org emphasizes array syntax and built-in parallelism.",
+    "requirement": "conceptual",
+    "evidence": "https://fortran-lang.org/",
+    "confidence": "conceptual"
+  }
+]

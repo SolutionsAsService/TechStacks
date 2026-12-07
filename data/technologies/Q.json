@@ -1,0 +1,1809 @@
+[
+  {
+    "slug": "koa",
+    "name": "Koa",
+    "category": "backend",
+    "subcategory": "minimal HTTP middleware framework for Node.js",
+    "summary": "Koa is a small Node.js web framework from the team behind Express that composes async middleware around a request context instead of bundling middleware of its own.",
+    "description": "Koa is an HTTP middleware framework for Node.js. The official site describes it as a new web framework designed by the team behind Express, intended as a smaller, more expressive and more robust foundation for web applications and APIs. Its application object holds an array of middleware functions that are composed and executed in a stack-like manner for each request; by using async functions, Koa removes callback-based control flow and centralises error handling. The framework deliberately bundles no middleware in its core. What it does supply is a suite of methods at the otherwise low-level middleware layer: the site lists content negotiation, cache freshness, proxy header support and redirection among the common HTTP tasks handled directly, and the npm package manifest shows the small libraries used for those tasks, such as accepts, fresh, cookies, http-errors and koa-compose. Every handler receives a context object that wraps the Node request and response with request and response aliases; the body is set on the context rather than written directly to the response. Because app.listen is only sugar for passing app.callback() to Node's http.createServer, a Koa application is not itself an HTTP server and several Koa applications can be mounted on one server. The practical consequence of the minimal core is that routing, body parsing, authentication, templating and static files are chosen as separate packages, so the framework defines the shape of the middleware stack rather than a full application structure.",
+    "origin_history": "The npm registry metadata for the package koa records version 0.0.1 on 6 November 2013, with tjholowaychuk (TJ Holowaychuk) listed as maintainer, and the package homepage pointed at the koajs/koa repository. The Koa site says the framework was designed by the team behind Express and aims to be a smaller, more expressive and more robust foundation for web applications and APIs, explicitly using async functions to avoid callbacks. Its README describes the middleware stack as flowing downstream and then back upstream, which the site presents as a key difference from Connect-style callback middleware. The repository LICENSE file carries the MIT License with a copyright line for Koa contributors, and the current package manifest declares MIT. The site and README state that Koa requires Node.js 18 or higher for ES2015 and async function support. The npm registry shows continued package publication activity, with the metadata modified in 2026.",
+    "core_concepts": [
+      {
+        "term": "Context (ctx)",
+        "explanation": "Koa creates a per-request context that wraps the Node request and response; ctx.body, ctx.method and the response accessors are the documented API."
+      },
+      {
+        "term": "Async middleware cascade",
+        "explanation": "Calling await next() suspends a middleware and passes control downstream; when the last middleware returns, the stack unwinds and upstream code resumes."
+      },
+      {
+        "term": "Composed middleware array",
+        "explanation": "An application is an object containing an array of middleware functions, composed by koa-compose and executed in order on each request."
+      },
+      {
+        "term": "No bundled middleware",
+        "explanation": "Koa's core contains only methods common to nearly all HTTP servers; routing, body parsing and similar features come from separate packages."
+      },
+      {
+        "term": "app.callback()",
+        "explanation": "The application exposes a callback suitable for Node's http.createServer; app.listen is only a convenience wrapper around that call."
+      },
+      {
+        "term": "Application settings",
+        "explanation": "Properties such as env, keys, proxy, proxyIpHeader, subdomainOffset and maxIpsCount configure cookie signing and trusted proxy headers."
+      }
+    ],
+    "architecture": "The package manifest gives lib/application.js as the CommonJS entry and also publishes an ESM wrapper in dist. The Application object owns the middleware array, application settings and the callback used to serve requests. On each request Koa builds a context with request and response views over the underlying Node objects, then invokes the composed middleware chain. Middleware are ordinary async functions receiving the context and a next function; errors thrown anywhere in the chain propagate to the application-level error event because the composition returns a promise. The core delegates HTTP details to small libraries for content negotiation, MIME types, statuses, cookies, freshness and error creation, while the application sets no routes of its own. Configuration is code rather than a framework config file: settings are constructor options or properties on the app instance, and the server is started by calling listen with the same arguments as Node's Server#listen.",
+    "how_it_works": "An incoming request is turned into a Koa context by the callback registered on the Node HTTP server. The composed middleware chain then runs the first middleware; when it awaits next(), the promise suspends and the next middleware runs, repeating until the chain ends. Control then unwinds in reverse order, so a middleware can set response headers or measure elapsed time after downstream work has finished. Handlers assign ctx.body (or use ctx.redirect, ctx.set and the response accessors), and Koa's response logic converts that into the final status, headers and body. Because everything is promise-based, a thrown or rejected error travels back up the chain to the application's default error handler, which the site cites as one of the reasons for using async functions. app.listen simply calls http.createServer(app.callback()).listen(...), so deployment is an ordinary Node process and one or more Koa applications may be mounted together on a single server.",
+    "applications": [
+      "HTTP APIs where the team wants to select and compose its own middleware",
+      "Web applications built on Node.js with async/await-based request handling",
+      "A thin HTTP layer mounted inside a larger Node.js service or server",
+      "Custom middleware stacks for logging, timing, content negotiation and proxy handling"
+    ],
+    "advantages": [
+      "Async function middleware gives downstream and upstream phases with straightforward error propagation",
+      "The small core provides useful HTTP helpers without imposing a router, template engine or body parser",
+      "A single context object per request wraps the Node request and response consistently",
+      "Mounting several applications on one HTTP server is possible because the app is not the server itself"
+    ],
+    "limitations": [
+      "Routing, body parsing, authentication and static file serving must be added as separate packages",
+      "The current release requires Node.js 18 or higher for ES2015 and async function support",
+      "Middleware ordering determines behaviour, so the stack must be assembled correctly by the application",
+      "The minimal core offers no convention for application structure, validation or dependency injection"
+    ],
+    "ecosystem": "Koa is distributed on npm as the koa package; its manifest declares a set of direct dependencies including koa-compose, accepts, cookies, http-errors, fresh, mime-types, statuses and type-is, plus Node test tooling and the standard linter for development. The official site documents the application, context, request and response objects and links to further guides. Since no middleware is bundled, the ecosystem consists of independently published middleware for routing, body parsing, sessions and authentication, and this separation is a stated design decision rather than an omission. Application settings are configured in code, which is the documented convention. The repository uses an MIT LICENSE file and the project's homepage is koajs.com.",
+    "alternatives": [
+      "express",
+      "fastify",
+      "hapi",
+      "hono",
+      "elysia",
+      "adonisjs"
+    ],
+    "example_code": {
+      "language": "javascript",
+      "caption": "The hello world application from the Koa documentation.",
+      "code": "const Koa = require('koa');\nconst app = new Koa();\n\napp.use(async ctx => {\n  ctx.body = 'Hello World';\n});\n\napp.listen(3000);"
+    },
+    "configuration_example": {
+      "file": "my-koa-app.js",
+      "language": "javascript",
+      "caption": "Application settings passed to the constructor, as documented on koajs.com.",
+      "code": "const Koa = require('koa');\nconst app = new Koa({ proxy: true });\napp.keys = ['replace-this-with-a-secret'];\napp.listen(3000);"
+    },
+    "learning_resources": [
+      {
+        "title": "Koa documentation",
+        "url": "https://koajs.com/"
+      },
+      {
+        "title": "Koa package metadata and README",
+        "url": "https://registry.npmjs.org/koa"
+      },
+      {
+        "title": "Koa LICENSE",
+        "url": "https://raw.githubusercontent.com/koajs/koa/master/LICENSE"
+      }
+    ],
+    "meta": {
+      "first_release": "2013-11-06",
+      "maintenance_status": "active",
+      "license": "MIT",
+      "primary_language": "JavaScript",
+      "official_url": "https://koajs.com/",
+      "documentation_url": "https://koajs.com/",
+      "repository_url": "https://github.com/koajs/koa",
+      "deployment_models": [
+        "Node.js process with an HTTP server",
+        "one or more applications mounted on a single Node HTTP server"
+      ]
+    },
+    "versions": [],
+    "as_of": "2026-12-06",
+    "sources": [
+      {
+        "title": "Koa documentation",
+        "url": "https://koajs.com/",
+        "kind": "official",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "koa npm registry metadata",
+        "url": "https://registry.npmjs.org/koa",
+        "kind": "other",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "Koa package.json",
+        "url": "https://raw.githubusercontent.com/koajs/koa/master/package.json",
+        "kind": "repository",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "Koa LICENSE",
+        "url": "https://raw.githubusercontent.com/koajs/koa/master/LICENSE",
+        "kind": "repository",
+        "accessed": "2026-12-06"
+      }
+    ],
+    "uncertain": [
+      "current version not verified",
+      "The exact composition of the original author team is not enumerated in the fetched sources."
+    ]
+  },
+  {
+    "slug": "hapi",
+    "name": "hapi",
+    "category": "backend",
+    "subcategory": "configuration-centred HTTP server framework for Node.js",
+    "summary": "hapi is a Node.js server framework built around a server object, explicit route configuration, a fixed request lifecycle and a sandboxed plugin system.",
+    "description": "hapi is a framework for building HTTP services and applications in Node.js. The hapi.dev site says it was originally developed to handle Walmart's Black Friday scale and describes a framework with out-of-the-box functionality, an integrated authentication and authorization architecture, and a plugin system with explicit guarantees for plugin registration, ordering and routing. The API reference defines the server object as the main application container that manages all incoming requests and supports a single connection, with options such as address, host and port supplied at construction. Routes are declared as configuration objects through server.route() with method, path and handler plus options for authentication, payload, validation, state, cache and pre-handler methods; the handler receives a request object and a response toolkit. Every request passes through a documented lifecycle in a fixed order, from onRequest and route lookup through cookie processing, authentication, payload processing, validation, pre-handlers, the route handler and onPreResponse, with extension points registered by server.ext(). Plugins are objects with a register function and receive a plugin-specific server.realm that can sandbox properties such as route prefixes and virtual hosts. The site states that the framework has no external code dependencies and that official plugins cover functionality that other projects leave to third-party middleware. The npm metadata shows the original hapi package and the later @hapi/hapi scoped package.",
+    "origin_history": "The npm registry metadata for the original hapi package records version 0.0.1 published on 6 August 2011 with Eran Hammer-Lahav as author; the hapi.dev site says the framework was originally developed for Walmart's Black Friday scale and notes that its creator wrote the OAuth specifications. The package metadata declares BSD-3-Clause. In 2019 the framework moved to the scoped @hapi/hapi package name: the registry records that package's first version on 2 April 2019, and its README points to the hapi.dev developer portal for tutorials, documentation, version status, changelog, project policies and support, listing a Technical Steering Committee. The site describes a strict security protocol and a defined ownership model, and calls the extension model composable, namespaced and validated. Registry metadata for the scoped package shows continued publication activity in 2026.",
+    "core_concepts": [
+      {
+        "term": "Server object",
+        "explanation": "The server is the main application container and manages all incoming requests; it is created with Hapi.server(options) and supports a single connection."
+      },
+      {
+        "term": "Route configuration",
+        "explanation": "server.route() takes method, path, handler and an options object covering auth, payload, validate, state, cache and pre-handler steps."
+      },
+      {
+        "term": "Request lifecycle",
+        "explanation": "Each request traverses a fixed sequence of steps in the same order, including onRequest, route lookup, authentication, payload and validation stages, the handler and onPreResponse."
+      },
+      {
+        "term": "Plugins and realms",
+        "explanation": "A plugin is an object with a register function; its server.realm can sandbox settings such as route prefixes and virtual hosts from other plugins."
+      },
+      {
+        "term": "Authentication schemes and strategies",
+        "explanation": "server.auth.scheme() registers an implementation and server.auth.strategy() configures an instance; a default strategy can be set for routes."
+      },
+      {
+        "term": "Extension points",
+        "explanation": "server.ext() registers functions at lifecycle events such as onRequest, onPreAuth, onPostAuth, onPreHandler and onPreResponse."
+      },
+      {
+        "term": "Response toolkit",
+        "explanation": "Handlers receive (request, h), where the toolkit provides the return values and continuation signals used by lifecycle extensions."
+      }
+    ],
+    "architecture": "The framework is organised around the server object rather than a middleware stack. Configuration is declarative: the server and each route carry an options object that governs the lifecycle steps a request will take. The API reference describes catbox-based caching configured on the server, with separate client strategies for stores such as Redis, MongoDB, Memcached and Riak, and says caching is used only when methods and plugins explicitly store state there. Authentication is layered into schemes, named strategies and a default strategy, with credentials and artifacts attached to the request. Plugins split application code into components and get a plugin-specific realm with route modifiers including prefix and vhost, so registration order and namespacing are explicit. The site states that the framework has zero external code dependencies and provides official plugins for common functionality.",
+    "how_it_works": "A server is created with options such as host and port, then routes and plugins are registered before server.start() is called. For each request the framework executes the applicable lifecycle steps in the documented order: onRequest extensions can rewrite the URL or method before route lookup; cookies are processed according to route state options; auth schemes authenticate and route access rules authorise; the payload is parsed, then headers, path parameters, query, payload and state are validated against route rules with a failAction controlling error handling. Pre-handler methods run before the route handler, whose return value becomes the response; onPostHandler and response validation can modify or check it, and onPreResponse is the last extension point. server.ext() registers functions at those events, and the response toolkit supplies h.continue and other return values. Because validation and authentication are route options rather than middleware, their order is fixed by the framework.",
+    "applications": [
+      "HTTP APIs with per-route validation and authentication requirements",
+      "Services assembled from namespaced plugins with defined registration order",
+      "Applications needing encrypted or signed cookies, key rotation and HTTP security headers",
+      "Backends where a fixed, inspectable request lifecycle is preferred over middleware ordering"
+    ],
+    "advantages": [
+      "The request lifecycle has a documented fixed order with named extension points",
+      "Route options cover authentication, payload processing and validation without extra middleware",
+      "Plugin realms sandbox properties such as route prefixes and virtual hosts",
+      "The site states the framework has no external code dependencies and provides official plugins"
+    ],
+    "limitations": [
+      "The full lifecycle and route options set require more configuration than a minimal middleware framework",
+      "Plugin registration and route prefixes must be understood to avoid unexpected namespacing",
+      "The server object supports a single connection, so multiple listeners mean multiple servers",
+      "Caching only takes effect when methods or plugins explicitly store state in the configured cache"
+    ],
+    "ecosystem": "The @hapi/hapi README points to the hapi.dev portal for tutorials, API documentation, version status, changelog, project policies, support and a Technical Steering Committee, and the project publishes a family of official modules and plugins rather than relying on arbitrary third-party middleware. The API reference documents integration with catbox cache strategies including Redis, MongoDB, Memcached and Riak, and an authentication scheme API with named strategies. Server extension functions, realms and route options are configured in JavaScript code; conventional project structure is not enforced by the framework. Registry metadata for both the original hapi package and the scoped @hapi/hapi package is available from the npm registry.",
+    "alternatives": [
+      "express",
+      "fastify",
+      "koa",
+      "nestjs",
+      "hono",
+      "adonisjs"
+    ],
+    "example_code": {
+      "language": "javascript",
+      "caption": "A server with one route and a start call, following the API reference.",
+      "code": "const Hapi = require('@hapi/hapi');\n\nconst init = async () => {\n  const server = Hapi.server({ host: 'localhost', port: 8000 });\n  server.route({\n    method: 'GET',\n    path: '/',\n    handler: (request, h) => 'Hello World'\n  });\n  await server.start();\n};\n\ninit();"
+    },
+    "configuration_example": {
+      "file": "server.js",
+      "language": "javascript",
+      "caption": "A lifecycle extension registered with server.ext, from the API reference.",
+      "code": "const onRequest = (request, h) => {\n  request.setUrl('/test');\n  return h.continue;\n};\nserver.ext('onRequest', onRequest);"
+    },
+    "learning_resources": [
+      {
+        "title": "hapi developer portal",
+        "url": "https://hapi.dev/"
+      },
+      {
+        "title": "hapi API reference",
+        "url": "https://raw.githubusercontent.com/hapijs/hapi/master/API.md"
+      },
+      {
+        "title": "@hapi/hapi npm metadata and README",
+        "url": "https://registry.npmjs.org/@hapi/hapi"
+      },
+      {
+        "title": "hapi npm metadata (original package)",
+        "url": "https://registry.npmjs.org/hapi"
+      }
+    ],
+    "meta": {
+      "first_release": "2011-08-06",
+      "maintenance_status": "active",
+      "license": "BSD-3-Clause",
+      "primary_language": "JavaScript",
+      "official_url": "https://hapi.dev/",
+      "documentation_url": "https://raw.githubusercontent.com/hapijs/hapi/master/API.md",
+      "repository_url": "https://github.com/hapijs/hapi",
+      "deployment_models": [
+        "Node.js server process",
+        "service composed from registered plugins"
+      ]
+    },
+    "versions": [],
+    "as_of": "2026-12-06",
+    "sources": [
+      {
+        "title": "hapi.dev home",
+        "url": "https://hapi.dev/",
+        "kind": "official",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "hapi API reference",
+        "url": "https://raw.githubusercontent.com/hapijs/hapi/master/API.md",
+        "kind": "repository",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "@hapi/hapi npm registry metadata",
+        "url": "https://registry.npmjs.org/@hapi/hapi",
+        "kind": "other",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "hapi npm registry metadata",
+        "url": "https://registry.npmjs.org/hapi",
+        "kind": "other",
+        "accessed": "2026-12-06"
+      }
+    ],
+    "uncertain": [
+      "current version not verified",
+      "The exact date of the transition from hapi to the @hapi/hapi scope is inferred from registry first-publication dates rather than stated in a project announcement."
+    ]
+  },
+  {
+    "slug": "actix-web",
+    "name": "Actix Web",
+    "category": "backend",
+    "subcategory": "async HTTP web framework for Rust",
+    "summary": "Actix Web is a Rust framework that groups routes, extractors, middleware and shared state in an App and runs it as a native executable with its own HTTP server.",
+    "description": "Actix Web is a web framework for building HTTP APIs and web applications in Rust. The official guide says it provides routing, typed request data extraction, middleware and an HTTP server: handlers are async functions, Rust types read the request and build the response, and the application compiles to a native executable with an embedded server. Requests can be served directly or placed behind a reverse proxy such as HAProxy or Caddy; the framework supports HTTP/1.1, HTTP/2 and TLS, and works with the Tokio async ecosystem. The central object is App, which registers routes and resources, holds middleware, and stores application state shared by all handlers in a scope through the web::Data<T> extractor. Scopes act as namespaces with a common URL path prefix. Extractors turn path parameters, query strings, JSON bodies, forms, typed headers, auth data and multipart uploads into function parameters; the home page shows examples using web::Path, web::Json, web::Query, web::Form and web::Header. Handlers return values implementing Responder, so any type convertible to a response can be returned. HttpServer accepts connections and configures worker threads, TLS, keep-alive and graceful shutdown. The documentation also lists first-party crates such as actix-files, actix-multipart, actix-cors, actix-session and actix-ws for features outside the core crate, and test utilities for applications, handlers and extractors.",
+    "origin_history": "The crates.io API records the actix-web crate as created on 23 October 2017 and last updated in December 2026, with its homepage at actix.rs and its repository at github.com/actix/actix-web. The MIT license file in the repository carries a copyright line for the Actix Team beginning in 2017, and the repository also ships an Apache License 2.0 file, so the crate is dual-licensed. The official documentation explains the framework's relationship to the separate actix actor framework: Actix Web was originally built on the actor framework but has not depended on it since 2019, and actors are not needed to build an application. The documentation site describes the project as running on stable Rust and provides a getting-started guide, an examples repository reference and API documentation. The home page lists the community, documentation and code links and shows the current release line.",
+    "core_concepts": [
+      {
+        "term": "App",
+        "explanation": "The App instance groups routes, resources and middleware, and holds application state shared across all handlers within the same scope."
+      },
+      {
+        "term": "HttpServer",
+        "explanation": "HttpServer runs the application, accepts connections and provides configuration for worker threads, TLS, keep-alive connections and graceful shutdown."
+      },
+      {
+        "term": "Extractors",
+        "explanation": "Types such as web::Path, web::Json, web::Query, web::Form and web::Header appear as handler parameters and convert request data into Rust values."
+      },
+      {
+        "term": "Responder",
+        "explanation": "Handlers return any value implementing Responder, which converts the value into an HTTP response; the home page uses impl Responder for this."
+      },
+      {
+        "term": "Scopes and URL dispatch",
+        "explanation": "An application scope is a namespace for routes with a shared path prefix beginning with a slash; resources are registered inside it."
+      },
+      {
+        "term": "Shared state",
+        "explanation": "web::Data<T> gives handlers and middleware access to state attached to the App with app_data, shared across routes in the scope."
+      },
+      {
+        "term": "Middleware",
+        "explanation": "Middleware can inspect or modify requests and responses for tasks such as logging and compression, applied to a whole application or to a route scope."
+      }
+    ],
+    "architecture": "An application is a native Rust executable that includes its own HTTP server. HttpServer is constructed with a factory closure that creates an App for each worker; that App registers services (routes, resources or scopes) and middleware and carries shared state. The router matches a request by path and method to a handler, extractors read the required data into typed values, and the handler returns a Responder that produces the response. Middleware wraps the service chain so it can act before and after the handler, either application-wide or within a scope. The official guide says the framework supports HTTP/1.1, HTTP/2 and TLS and works with the Tokio async ecosystem, with #[actix_web::main] providing the async entry point and bind/run starting the listener. Optional first-party crates add file serving, multipart forms, CORS, sessions and WebSockets; the core crate does not force these onto every application.",
+    "how_it_works": "At startup the program builds an HttpServer from a closure returning a configured App, binds an address and awaits run(). For each incoming connection the server dispatches the request through the app's routing table; a matching service invokes the middleware chain and then the async handler. Extractors are evaluated as handler arguments, so badly typed or malformed data is rejected before the handler body runs, and web::Data makes shared state available without global variables. The returned value is turned into a response by its Responder implementation, and middleware on the way out can change headers or body. Configuration of worker count, keep-alive, TLS and graceful shutdown lives on HttpServer rather than in an external web server, although the documentation says the executable may also be placed behind a reverse proxy. Tests can exercise applications, handlers and extractors with the framework's test utilities.",
+    "applications": [
+      "JSON and REST APIs with typed request extraction and response types",
+      "Web applications serving forms, static files and database-backed handlers",
+      "Real-time services using WebSocket connections",
+      "Native Rust services deployed directly or behind a reverse proxy"
+    ],
+    "advantages": [
+      "Typed extractors make handler contracts explicit in Rust signatures",
+      "The compiled executable includes its own HTTP server and supports HTTP/1.1, HTTP/2 and TLS",
+      "Shared state and middleware can be scoped to a subset of routes",
+      "First-party crates cover CORS, sessions, file serving, multipart and WebSockets"
+    ],
+    "limitations": [
+      "Rust compile-time type checking and borrow rules apply to every handler and extractor",
+      "The App and HttpServer split with a factory closure per worker adds structure to small services",
+      "Features such as sessions and multipart uploads require adding separate crates",
+      "The actor framework is no longer a dependency, so actor-based Actix material does not describe the current web framework"
+    ],
+    "ecosystem": "The documentation site lists a getting-started guide, guides for application setup, server, extractors, handlers, errors, URL dispatch, requests, responses, testing, middleware, CORS, static files, WebSockets, server-sent events, HTTP/2 and databases, plus API documentation for actix, actix-web and actix-cors. First-party ecosystem crates named in the guide include actix-files, actix-multipart, actix-cors, actix-session and actix-ws, and a community crates page lists further integrations. Test utilities for applications, handlers and extractors are part of the framework. The project distributes through crates.io with cargo add actix-web, and dual MIT and Apache-2.0 license files are in the repository. The site's project conventions are documented in guides rather than enforced by a scaffolding tool.",
+    "alternatives": [
+      "axum",
+      "rocket-rs",
+      "gin",
+      "fiber-go",
+      "fastify"
+    ],
+    "example_code": {
+      "language": "rust",
+      "caption": "Hello world with a macro route, from the Actix Web home page.",
+      "code": "use actix_web::{get, web, App, HttpServer, Responder};\n\n#[get(\"/\")]\nasync fn index() -> impl Responder {\n    \"Hello, World!\"\n}\n\n#[actix_web::main]\nasync fn main() -> std::io::Result<()> {\n    HttpServer::new(|| App::new().service(index))\n        .bind((\"127.0.0.1\", 8080))?\n        .run()\n        .await\n}"
+    },
+    "configuration_example": {
+      "file": "Cargo.toml",
+      "language": "toml",
+      "caption": "Adding the crate as shown on the Actix Web home page.",
+      "code": "[dependencies]\nactix-web = \"4\""
+    },
+    "learning_resources": [
+      {
+        "title": "Actix Web home",
+        "url": "https://actix.rs/"
+      },
+      {
+        "title": "What Is Actix Web",
+        "url": "https://actix.rs/docs/whatis/"
+      },
+      {
+        "title": "Application setup and shared state",
+        "url": "https://actix.rs/docs/application/"
+      },
+      {
+        "title": "Documentation index",
+        "url": "https://actix.rs/docs/"
+      }
+    ],
+    "meta": {
+      "first_release": "2017-10-23",
+      "maintenance_status": "active",
+      "license": "MIT OR Apache-2.0",
+      "primary_language": "Rust",
+      "official_url": "https://actix.rs/",
+      "documentation_url": "https://actix.rs/docs/",
+      "repository_url": "https://github.com/actix/actix-web",
+      "deployment_models": [
+        "native executable with an embedded HTTP server",
+        "native executable behind a reverse proxy"
+      ]
+    },
+    "versions": [],
+    "as_of": "2026-12-06",
+    "sources": [
+      {
+        "title": "Actix Web home",
+        "url": "https://actix.rs/",
+        "kind": "official",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "What Is Actix Web guide",
+        "url": "https://actix.rs/docs/whatis/",
+        "kind": "official",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "Application setup and shared state",
+        "url": "https://actix.rs/docs/application/",
+        "kind": "official",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "actix-web crate metadata",
+        "url": "https://crates.io/api/v1/crates/actix-web",
+        "kind": "other",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "LICENSE-MIT",
+        "url": "https://raw.githubusercontent.com/actix/actix-web/master/LICENSE-MIT",
+        "kind": "repository",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "LICENSE-APACHE",
+        "url": "https://raw.githubusercontent.com/actix/actix-web/master/LICENSE-APACHE",
+        "kind": "repository",
+        "accessed": "2026-12-06"
+      }
+    ],
+    "uncertain": [
+      "current version not verified"
+    ]
+  },
+  {
+    "slug": "rocket-rs",
+    "name": "Rocket",
+    "category": "backend",
+    "subcategory": "attribute-routed, type-safe web framework for Rust",
+    "summary": "Rocket is a Rust web framework whose route attributes and function signatures declare what a request must satisfy before a handler is called.",
+    "description": "Rocket is a web framework for Rust. Its official guide says it provides routing, pre-processing of requests and post-processing of responses, leaving application code to fill the gap between them. Routes are declared by annotating handler functions with attributes such as #[get], #[post], #[put] or #[catch]; the attribute and the handler signature together state what must be true for the handler to run, including static and dynamic path segments, method, query strings, forms, body data and user-defined policies. Rocket's code generation performs that validation, so a dynamic segment typed as u8 that fails to parse causes the request to be forwarded to the next matching route or produces a 404 rather than reaching the handler. The home page shows FromForm-derived structures with field validation, the FromData trait for body data with built-in JSON support, and TempFile for uploads. The lifecycle is described as routing, validation, processing and response: an incoming HTTP request is parsed into native structures, matched against route attributes, validated against types and guards, handled, and turned back into an HTTP response. Applications are built with rocket::build(), routes are attached with mount and the routes! macro, and launching starts the server. Configuration is based on Figment providers with a Rocket.toml file, environment variables and profile sections; the guide documents parameters for address, port, workers, keep-alive, TLS, limits and secret keys.",
+    "origin_history": "The crates.io API records the rocket crate as created on 23 December 2016 and last updated in November 2026, with homepage rocket.rs and repository github.com/rwf2/Rocket. The MIT license file in the repository is copyrighted 2016 by Sergio Benitez and the repository also ships an Apache License 2.0 file, so the project is dual-licensed. The site offers versioned programming guides for v0.3, v0.4, v0.5, v0.6-rc and master, with the v0.6-rc guide labelled a release candidate, and its upgrade notes list changes such as HTTP/3 support, tracing, connection listeners and typed URIs. The home page shows the current release candidate line and describes the framework's focus on usability, security, extensibility and speed in the crate description recorded by crates.io. The guide includes a quickstart, a pastebin tutorial, a FAQ and API documentation links.",
+    "core_concepts": [
+      {
+        "term": "Route attributes",
+        "explanation": "Handlers are annotated with attributes such as #[get(\"/world\")]; the attribute describes which requests match and which validation is required."
+      },
+      {
+        "term": "Request guards",
+        "explanation": "Types in a handler signature act as guards validating arbitrary security or request policies before the handler can be called."
+      },
+      {
+        "term": "FromData",
+        "explanation": "A data route parameter is any type implementing FromData; Rocket deserialises the incoming body into it, with JSON support included."
+      },
+      {
+        "term": "Responders and catchers",
+        "explanation": "Handlers return types convertible into a Response, while #[catch] functions serve custom error pages."
+      },
+      {
+        "term": "Forwarding and ranking",
+        "explanation": "If validation fails, Rocket forwards to the next matching route or calls an error handler; route ranking determines matching order."
+      },
+      {
+        "term": "Figment configuration",
+        "explanation": "Configuration is read from composable providers such as Rocket.toml and environment variables, with profile sections for default, debug and release."
+      },
+      {
+        "term": "Fairings and state",
+        "explanation": "The guide lists fairings for attaching behaviour to the application lifecycle and managed state for values shared by handlers."
+      }
+    ],
+    "architecture": "An application is built from a Rocket instance returned by rocket::build(), with groups of routes attached at mount points via routes!. Each route pairs a match specification (method, path, format, data) with a handler whose parameters are typed guards and data extractors. The framework's code generation combines the attribute and signature into validation logic of parsing, forwarding and error handling. The lifecycle converts the HTTP request into native structures, selects a route, validates it, invokes the handler and processes the returned Response into an HTTP reply. Configuration is a separate layer: Figment providers supply a Config structure with address, port, workers, keep-alive, log level, limits, secret key and optional TLS settings, and profile sections select values for debug or release builds. Additional behaviour is attached with fairings, and shared values are available as managed state.",
+    "how_it_works": "At launch, Rocket reads configuration from the default provider (Rocket.toml plus environment overrides), builds the application and mounts its route table. For each request it parses the method, URI, headers and body into native structures, then matches the declared route attributes; ranking and forwarding decide which candidate route is tried first. The matched route's parameters are validated against the types and guards in the handler signature: a dynamic path segment must parse to the declared type, forms must satisfy FromForm field validators, and body data must deserialize via FromData. On failure the request is forwarded or an error catcher produces the response. On success the handler runs with the validated arguments and returns a value that Rocket turns into an HTTP response. The guide notes that async routes and multitasking are part of the model, and that the framework continues listening and restarts the lifecycle for each subsequent request.",
+    "applications": [
+      "Type-safe HTTP APIs with JSON bodies and validated path parameters",
+      "Form-handling web applications with field validation and file uploads",
+      "Services needing profile-based configuration, TLS and request size limits",
+      "Rust applications that want routing and validation handled by code generation"
+    ],
+    "advantages": [
+      "Route attributes and typed signatures put request validation in the declaration of the handler",
+      "Failed validation forwards to another route or an error catcher instead of reaching the handler",
+      "Figment-based configuration supports profiles, environment variables and custom providers",
+      "JSON, forms, temporary files, cookies and custom FromData types are part of the documented framework"
+    ],
+    "limitations": [
+      "Route declaration depends on attribute macros and code generation, so handler signatures constrain the design",
+      "The current programming guide is for a release candidate, with separate guides for older version lines",
+      "Forwarding and ranking behaviour must be understood to predict which route handles a failed validation",
+      "Configuration parameters such as TLS, secret keys and limits require explicit profile settings for production"
+    ],
+    "ecosystem": "The rocket.rs site hosts a versioned programming guide with a quickstart, overview, requests, responses, state, fairings, testing, configuration, deploying and a pastebin tutorial, plus a FAQ, news and API documentation. The crate is distributed through crates.io and the repository carries MIT and Apache-2.0 license files. The v0.6-rc upgrade notes list features such as HTTP/3, tracing, XML, connection listeners and typed URIs, and the requests guide documents cookies, private cookies, multipart parsing, error catchers and query strings. Configuration via Rocket.toml with profile sections is the documented convention, and the guide says configuration values can also come from environment variables and custom Figment providers.",
+    "alternatives": [
+      "actix-web",
+      "axum",
+      "gin",
+      "fiber-go",
+      "fastify"
+    ],
+    "example_code": {
+      "language": "rust",
+      "caption": "The complete hello application shown on the Rocket home page.",
+      "code": "#[macro_use] extern crate rocket;\n\n#[get(\"/hello/<name>/<age>\")]\nfn hello(name: &str, age: u8) -> String {\n    format!(\"Hello, {} year old named {}!\", age, name)\n}\n\n#[launch]\nfn rocket() -> _ {\n    rocket::build().mount(\"/\", routes![hello])\n}"
+    },
+    "configuration_example": {
+      "file": "Rocket.toml",
+      "language": "toml",
+      "caption": "Profile-based configuration following the guide's Rocket.toml example.",
+      "code": "[default]\naddress = \"0.0.0.0\"\nlimits = { form = \"64 kB\", json = \"1 MiB\" }\n\n[debug]\nport = 8000\n\n[release]\nport = 9999\nip_header = false"
+    },
+    "learning_resources": [
+      {
+        "title": "Rocket home",
+        "url": "https://rocket.rs/"
+      },
+      {
+        "title": "Programming guide overview",
+        "url": "https://rocket.rs/guide/v0.6-rc/overview/"
+      },
+      {
+        "title": "Configuration guide",
+        "url": "https://rocket.rs/guide/v0.6-rc/configuration/"
+      },
+      {
+        "title": "Requests guide",
+        "url": "https://rocket.rs/guide/v0.6-rc/requests/"
+      }
+    ],
+    "meta": {
+      "first_release": "2016-12-23",
+      "maintenance_status": "active",
+      "license": "MIT OR Apache-2.0",
+      "primary_language": "Rust",
+      "official_url": "https://rocket.rs/",
+      "documentation_url": "https://rocket.rs/guide/v0.6-rc/",
+      "repository_url": "https://github.com/rwf2/Rocket",
+      "deployment_models": [
+        "compiled Rust server executable",
+        "profile-configured deployment with Rocket.toml or environment variables"
+      ]
+    },
+    "versions": [],
+    "as_of": "2026-12-06",
+    "sources": [
+      {
+        "title": "Rocket home",
+        "url": "https://rocket.rs/",
+        "kind": "official",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "Rocket programming guide overview",
+        "url": "https://rocket.rs/guide/v0.6-rc/overview/",
+        "kind": "official",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "Rocket configuration guide",
+        "url": "https://rocket.rs/guide/v0.6-rc/configuration/",
+        "kind": "official",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "rocket crate metadata",
+        "url": "https://crates.io/api/v1/crates/rocket",
+        "kind": "other",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "LICENSE-MIT",
+        "url": "https://raw.githubusercontent.com/rwf2/Rocket/master/LICENSE-MIT",
+        "kind": "repository",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "LICENSE-APACHE",
+        "url": "https://raw.githubusercontent.com/rwf2/Rocket/master/LICENSE-APACHE",
+        "kind": "repository",
+        "accessed": "2026-12-06"
+      }
+    ],
+    "uncertain": [
+      "current version not verified",
+      "The 2016 crate creation date on crates.io is used as first_release; a separate first public release date was not stated in the fetched sources."
+    ]
+  },
+  {
+    "slug": "fiber-go",
+    "name": "Fiber",
+    "category": "backend",
+    "subcategory": "Express-inspired HTTP web framework for Go",
+    "summary": "Fiber is a Go web framework built on Fasthttp, with Express-style routing, a request context and built-in middleware for common server tasks.",
+    "description": "Fiber is a web framework for Go built on top of the Fasthttp HTTP engine and explicitly described by the project as Express-inspired. The v3 documentation says it provides routing, built-in middleware, maintained integrations, storage drivers and template engines, and that Go 1.26 or higher is required. An application starts with fiber.New(), which returns the App holding routes, middleware and configuration; routes are registered with method calls such as app.Get(path, handler) where the handler receives a fiber.Ctx and returns an error; app.Listen(\":3000\") starts the server. Paths use Express-style dynamic segments such as /user/:name read with c.Params, and wildcards such as /files/*. app.Use chains middleware in registration order, and the site shows logger.New() and limiter.New() for request logging and rate limiting. The context API covers c.SendString, c.JSON with fiber.Map, c.Status, c.Bind for reading request data, c.Render for templates and c.Params for path values. An ErrorHandler receives a *fiber.Error when no route matches, so custom 404 responses are set there. The README warns that values returned from fiber.Ctx are not immutable and are reused across requests: they must only be used inside the handler and references must not be retained after it returns. The documentation says Fiber makes no assumptions about project layout.",
+    "origin_history": "The repository LICENSE is the MIT License with a copyright line reading 2019-present for Fenny and Contributors. The Go module proxy lists tagged versions of github.com/gofiber/fiber beginning with v0.6.9, whose .info record is dated 15 January 2020, and v1.0.0 dated 21 February 2020; the site and README describe the framework as Express-inspired and built on Fasthttp to ease fast development with performance in mind. The documentation site keeps separate version selectors for v1.x, v2.x, v3.x and next, and the README describes a Fiber CLI with a migrate command for moving v2 projects to v3 plus a migration guide. The gofiber.io site links to contrib, storage, template and recipes sections, and the FAQ names community boilerplates as examples of application structure.",
+    "core_concepts": [
+      {
+        "term": "App",
+        "explanation": "fiber.New() creates the central object that holds routes, middleware and configuration; app.Listen starts the HTTP server."
+      },
+      {
+        "term": "fiber.Ctx",
+        "explanation": "Handlers receive a context exposing request and response helpers such as Params, Bind, JSON, Status, SendString and Render."
+      },
+      {
+        "term": "Express-style routing",
+        "explanation": "Routes are declared with a method, path and handler; dynamic :name segments and * wildcards are read through c.Params."
+      },
+      {
+        "term": "Middleware chain",
+        "explanation": "app.Use registers middleware that runs in order, with built-in packages for logging, rate limiting, static files and more."
+      },
+      {
+        "term": "Error handler",
+        "explanation": "A request matching no route reaches the configured ErrorHandler as a *fiber.Error with a 404 status."
+      },
+      {
+        "term": "Zero-allocation context reuse",
+        "explanation": "Values returned from fiber.Ctx are reused across requests, so they must not be retained beyond the handler."
+      },
+      {
+        "term": "Views and template engines",
+        "explanation": "A Views engine set in fiber.Config lets handlers call c.Render, and engines are swappable behind the same interface."
+      }
+    ],
+    "architecture": "The App is the composition root: it stores the route table, middleware stack and configuration. Handlers are functions taking fiber.Ctx and returning error, which lets the framework handle error propagation to its ErrorHandler. Routing is path-and-method based with parameters and wildcards; middleware registered with app.Use wraps the chain in registration order. The Ctx type is the single interface to request and response data, and the README explains that it is reused across requests to avoid allocations, which imposes a scope restriction on its values. Configuration is expressed through fiber.Config at construction (for example Views, error handling and other settings) rather than in a mandatory config file. Optional first-party packages add middleware, storage drivers and template engines, and the FAQ states that the framework does not prescribe project layout.",
+    "how_it_works": "A Go program creates the app with fiber.New(), registers routes and middleware, then calls app.Listen with an address; Fasthttp provides the underlying HTTP engine. When a request arrives, the route matcher selects a handler by method and path and passes a fiber.Ctx through the middleware chain. The handler reads path parameters with c.Params, request bodies with c.Bind, and writes responses using c.JSON, c.SendString or c.Status; returning an error passes control to the error handling path. Middleware may short-circuit or continue down the chain and runs in the order it was registered. Because context values are recycled, any data needed after the handler returns must be copied out. Unmatched requests become a 404 *fiber.Error for the ErrorHandler, and template rendering is performed by the configured Views engine when c.Render is called.",
+    "applications": [
+      "JSON APIs with route parameters and bound request data",
+      "Servers needing Express-style routing and ordered middleware in Go",
+      "Applications serving static files or server-rendered templates",
+      "Services where low allocation overhead of the HTTP layer matters"
+    ],
+    "advantages": [
+      "Express-style method, path and parameter syntax is familiar to developers coming from Node.js",
+      "Built-in middleware and maintained template and storage integrations cover common server tasks",
+      "A single fiber.Ctx exposes request parsing and response writing",
+      "The README documents a context reuse strategy aimed at avoiding allocations"
+    ],
+    "limitations": [
+      "fiber.Ctx values are not immutable and must not be retained beyond the handler",
+      "The v3 line requires Go 1.26 or higher, and migration from v2 is a separate documented step",
+      "Built on Fasthttp rather than Go's standard net/http server, so handler context is Fiber-specific",
+      "The framework makes no assumptions about project layout, so structure must be decided by the team"
+    ],
+    "ecosystem": "The documentation site has version selectors for v1.x, v2.x, v3.x and next and sections for a guide, routing, grouping, templates, error handling, validation, Go context, extractors, reverse proxy, utils, hooks, state management, services, middleware, client, REST, request and response APIs, examples, addons, ecosystem, FAQ, benchmarks, route matcher, internal architecture and learning resources. gofiber.io links to contrib, storage, template, recipes and blog sections. Installation uses Go modules with go get github.com/gofiber/fiber/v3, and the README describes a Fiber CLI with a migrate command and a v3 migration guide. Community boilerplates are listed in the FAQ as examples of application structure, not as an official convention. The repository uses an MIT LICENSE file.",
+    "alternatives": [
+      "echo-go",
+      "gin",
+      "chi",
+      "actix-web",
+      "axum",
+      "express"
+    ],
+    "example_code": {
+      "language": "go",
+      "caption": "The hello world application from the Fiber documentation.",
+      "code": "package main\n\nimport (\n    \"log\"\n    \"github.com/gofiber/fiber/v3\"\n)\n\nfunc main() {\n    app := fiber.New()\n    app.Get(\"/\", func(c fiber.Ctx) error {\n        return c.SendString(\"Hello, World!\")\n    })\n    log.Fatal(app.Listen(\":3000\"))\n}"
+    },
+    "configuration_example": {
+      "file": "main.go",
+      "language": "go",
+      "caption": "Configuration through fiber.Config, from the gofiber.io template example.",
+      "code": "import \"github.com/gofiber/template/html/v3\"\n\napp := fiber.New(fiber.Config{\n    Views: html.New(\"./views\", \".html\"),\n})"
+    },
+    "learning_resources": [
+      {
+        "title": "Fiber home",
+        "url": "https://gofiber.io/"
+      },
+      {
+        "title": "Fiber documentation",
+        "url": "https://docs.gofiber.io/"
+      },
+      {
+        "title": "Fiber FAQ",
+        "url": "https://docs.gofiber.io/extra/faq"
+      },
+      {
+        "title": "Fiber README",
+        "url": "https://raw.githubusercontent.com/gofiber/fiber/main/README.md"
+      }
+    ],
+    "meta": {
+      "first_release": "2019",
+      "maintenance_status": "active",
+      "license": "MIT",
+      "primary_language": "Go",
+      "official_url": "https://gofiber.io/",
+      "documentation_url": "https://docs.gofiber.io/",
+      "repository_url": "https://github.com/gofiber/fiber",
+      "deployment_models": [
+        "compiled Go server process",
+        "Go module dependency in a service"
+      ]
+    },
+    "versions": [],
+    "as_of": "2026-12-06",
+    "sources": [
+      {
+        "title": "Fiber home",
+        "url": "https://gofiber.io/",
+        "kind": "official",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "Fiber documentation welcome",
+        "url": "https://docs.gofiber.io/",
+        "kind": "official",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "Fiber FAQ",
+        "url": "https://docs.gofiber.io/extra/faq",
+        "kind": "official",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "Fiber README",
+        "url": "https://raw.githubusercontent.com/gofiber/fiber/main/README.md",
+        "kind": "repository",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "Fiber LICENSE",
+        "url": "https://raw.githubusercontent.com/gofiber/fiber/main/LICENSE",
+        "kind": "repository",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "Go module proxy version info for v1.0.0",
+        "url": "https://proxy.golang.org/github.com/gofiber/fiber/@v/v1.0.0.info",
+        "kind": "other",
+        "accessed": "2026-12-06"
+      }
+    ],
+    "uncertain": [
+      "current version not verified",
+      "The exact date of the first public release is not stated in the fetched sources: the LICENSE begins at 2019, while the earliest version in the Go module proxy list is v0.6.9 dated 2020-01-15."
+    ]
+  },
+  {
+    "slug": "echo-go",
+    "name": "Echo",
+    "category": "backend",
+    "subcategory": "minimalist HTTP web framework for Go",
+    "summary": "Echo is a minimalist Go web framework built on net/http, with a radix-tree router, grouped middleware, data binding and centralised error handling.",
+    "description": "Echo is a Go web framework built on the standard library's net/http package, interoperating with it through echo.WrapHandler and echo.WrapMiddleware. The project README says it adds the parts the standard library leaves to the application: a fast radix-tree router, request binding with pluggable validation, official and third-party middleware, and centralised error handling. Routes are registered with method helpers such as e.GET, e.POST, e.PUT and e.DELETE, each taking a path pattern, a handler of type func(c *echo.Context) error and optional route-level middleware. The router uses static, named parameter and wildcard routes, and static paths match before parameters and parameters before wildcards; with default settings route matching allocates no dynamic memory. Middleware can be registered at the root, on a group or on an individual route, and e.Pre middleware runs before routing to rewrite the path or method. The context supplies c.Bind for JSON, XML, form, query and path data with pluggable validation, plus helpers for JSON, XML, HTML, file and streaming responses, and c.Render for template engines implementing echo.Renderer. The site lists more than 25 built-in middleware including CORS, CSRF, rate limiting, gzip, recover and request logging, with JWT, sessions, OpenTelemetry and Prometheus available as official add-on packages. TLS and HTTP/2 are supported through StartConfig.StartTLS or a supplied TLSConfig.",
+    "origin_history": "The Go module proxy lists versions of github.com/labstack/echo back to v0.0.2, whose .info record is dated 1 April 2015, and v1.0.0 dated 22 June 2015. The repository LICENSE is the MIT License with a copyright line for LabStack dated 2022. The README states that Echo is actively maintained and that v5 is the current release line, and says the framework is built on Go's standard net/http with echo.WrapHandler and echo.WrapMiddleware for interoperability. The site describes a separate commercial library, Echo Pro, for API keys, tenant isolation, quotas and signed webhooks, and says Echo itself stays MIT while Pro subscriptions fund maintenance. The documentation provides a quickstart, guide chapters and cookbook recipes, and the quickstart requires Go 1.25 or newer.",
+    "core_concepts": [
+      {
+        "term": "Radix-tree router",
+        "explanation": "Routes are matched with a radix tree; static paths take priority over parameters and parameters over wildcards, with no dynamic allocation at default settings."
+      },
+      {
+        "term": "HandlerFunc and echo.Context",
+        "explanation": "A handler is func(c *echo.Context) error; the context provides request access, response helpers, binding and rendering."
+      },
+      {
+        "term": "Middleware levels",
+        "explanation": "e.Pre runs before routing, while e.Use registers middleware at the root, a group or a single route."
+      },
+      {
+        "term": "Data binding",
+        "explanation": "c.Bind maps JSON, XML, form, query and path parameters into a struct, with a pluggable validator."
+      },
+      {
+        "term": "HTTPErrorHandler",
+        "explanation": "Errors returned by middleware or handlers are handled by one centralised HTTP error handler."
+      },
+      {
+        "term": "Extensible components",
+        "explanation": "The binder, validator, renderer, IP extractor and error handler can be replaced; middleware is a plain function."
+      },
+      {
+        "term": "Route groups",
+        "explanation": "Groups allow a set of routes to share a prefix and middleware registered at the group level."
+      }
+    ],
+    "architecture": "The Echo instance is the composition root: it owns the router, middleware stacks, context pool, binder, validator, renderer, logger and error handler. A request passes through e.Pre middleware before routing, then the radix-tree router selects a route, then e.Use, group and route middleware run before the handler; any error returned goes to the single HTTPErrorHandler. The README says the framework is built on net/http and interoperates through echo.WrapHandler and echo.WrapMiddleware, so standard http.Handler values can participate. The context is the single object passed to handlers and exposes both request parsing and response writing. Built-in middleware live in the middleware package, while JWT, sessions, OpenTelemetry and Prometheus integrations are separate official packages. Configuration is code: middleware and configurable components are attached to the Echo instance, and serving is started with e.Start or the TLS-oriented StartConfig.",
+    "how_it_works": "A program creates an Echo instance with echo.New(), registers middleware and routes, then starts the server with e.Start(\":1323\") (or StartConfig.StartTLS for HTTPS with certificate files). On each request, e.Pre middleware may rewrite the method or path before the router runs. The radix-tree router matches the URL using its priority rules and extracts named parameters and wildcards into the context. Registered middleware execute in order and can short-circuit by returning a response or an error; the handler then uses c.Bind to populate a struct, calls response helpers such as c.JSON or c.String, and returns an error or nil. Returned errors are converted to HTTP responses by the centralised error handler, so error formatting is defined in one place. Structured request logging uses log/slog, and the guide covers TLS, HTTP/2, graceful shutdown, cookies, templates and trusted proxies.",
+    "applications": [
+      "REST and JSON APIs with struct binding and validation",
+      "Go services that need standard net/http interoperability",
+      "Applications requiring grouped routes and layered middleware",
+      "Servers needing TLS, HTTP/2, gzip, CORS or request logging middleware"
+    ],
+    "advantages": [
+      "Built on net/http with WrapHandler and WrapMiddleware for standard-library interoperability",
+      "Radix-tree routing with documented priority rules and zero dynamic allocation with default settings",
+      "More than 25 built-in middleware plus official JWT, sessions, OpenTelemetry and Prometheus packages",
+      "Centralised error handling and replaceable binder, validator, renderer and IP extractor"
+    ],
+    "limitations": [
+      "The current release line requires Go 1.25 or newer",
+      "Features such as JWT, sessions and metrics come from separate official add-on packages",
+      "Applications must assemble their own middleware stack and structure rather than follow a prescribed layout",
+      "Some capabilities are only in the separate commercial Echo Pro library"
+    ],
+    "ecosystem": "The documentation site offers guide chapters for installation, routing, context, binding, error handling, request and response, static files, templates, cookies, customisation, testing, IP address and trusted proxies, plus middleware guides and cookbook recipes for CRUD, auto TLS, CORS, file upload, graceful shutdown, HTTP/2, JWT, server-sent events, WebSocket, reverse proxy and timeouts. Official packages listed include echo-jwt, echo-otel, echo-prometheus and echo-contrib. Installation uses Go modules with go get github.com/labstack/echo/v5, and the README says Echo Pro and paid support are separate offerings from LabStack. The project is MIT licensed, and the site lists adopters in the Go ecosystem.",
+    "alternatives": [
+      "fiber-go",
+      "gin",
+      "chi",
+      "actix-web"
+    ],
+    "example_code": {
+      "language": "go",
+      "caption": "Hello world server from the Echo quickstart.",
+      "code": "package main\n\nimport (\n    \"net/http\"\n    \"github.com/labstack/echo/v5\"\n    \"github.com/labstack/echo/v5/middleware\"\n)\n\nfunc main() {\n    e := echo.New()\n    e.Use(middleware.Recover())\n    e.GET(\"/\", func(c *echo.Context) error {\n        return c.JSON(http.StatusOK, map[string]string{\"message\": \"Hello, World!\"})\n    })\n    e.Start(\":1323\")\n}"
+    },
+    "configuration_example": {
+      "file": "terminal",
+      "language": "shell",
+      "caption": "Installation commands from the official quickstart.",
+      "code": "go mod init myapp\ngo get github.com/labstack/echo/v5"
+    },
+    "learning_resources": [
+      {
+        "title": "Echo home",
+        "url": "https://echo.labstack.com/"
+      },
+      {
+        "title": "Echo quickstart",
+        "url": "https://echo.labstack.com/guide/quickstart/"
+      },
+      {
+        "title": "Echo routing guide",
+        "url": "https://echo.labstack.com/guide/routing/"
+      },
+      {
+        "title": "Echo README",
+        "url": "https://raw.githubusercontent.com/labstack/echo/master/README.md"
+      }
+    ],
+    "meta": {
+      "first_release": "2015-04-01",
+      "maintenance_status": "active",
+      "license": "MIT",
+      "primary_language": "Go",
+      "official_url": "https://echo.labstack.com/",
+      "documentation_url": "https://echo.labstack.com/guide/quickstart/",
+      "repository_url": "https://github.com/labstack/echo",
+      "deployment_models": [
+        "compiled Go server process",
+        "Go service using net/http handlers"
+      ]
+    },
+    "versions": [],
+    "as_of": "2026-12-06",
+    "sources": [
+      {
+        "title": "Echo home",
+        "url": "https://echo.labstack.com/",
+        "kind": "official",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "Echo quickstart",
+        "url": "https://echo.labstack.com/guide/quickstart/",
+        "kind": "official",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "Echo routing guide",
+        "url": "https://echo.labstack.com/guide/routing/",
+        "kind": "official",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "Echo README",
+        "url": "https://raw.githubusercontent.com/labstack/echo/master/README.md",
+        "kind": "repository",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "Echo LICENSE",
+        "url": "https://raw.githubusercontent.com/labstack/echo/master/LICENSE",
+        "kind": "repository",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "Go module proxy version info for v0.0.2",
+        "url": "https://proxy.golang.org/github.com/labstack/echo/@v/v0.0.2.info",
+        "kind": "other",
+        "accessed": "2026-12-06"
+      }
+    ],
+    "uncertain": [
+      "current version not verified",
+      "first_release uses the date of the earliest tagged version in the Go module proxy list; an explicit first-release announcement was not fetched."
+    ]
+  },
+  {
+    "slug": "symfony",
+    "name": "Symfony",
+    "category": "backend",
+    "subcategory": "full-stack PHP web framework and reusable component libraries",
+    "summary": "Symfony is a PHP web application framework and a set of reusable components, built around a request/response kernel, routing, services and bundles.",
+    "description": "Symfony is a PHP web application framework together with a set of reusable PHP component libraries. Wikipedia describes it as free and open source under the MIT License, aimed at speeding up creation and maintenance of web applications, replacing repetitive coding tasks, and giving developers control over configuration from directory structure to third-party libraries. The symfony.com site says the full-stack framework covers security, routing, templates, ORM, validation, emails and testing, while the Symfony Console powers command-line applications and developer tooling, and the components are used as building blocks by other PHP projects. The documentation index organises the framework into setup, creating pages, routing and generating URLs, controllers, Twig templates, configuration and environment variables, architecture, requests and responses, the kernel, services and dependency injection, events, contracts, bundles, databases and Doctrine, forms, validation, tests, sessions, cache, logging and debugging. Routes can be declared as PHP attributes, in YAML or in PHP files; the routing guide says the #[Route] attribute wins over configuration-file routes and shows controllers extending AbstractController returning an HttpFoundation Response. The quick tour covers Flex recipes that configure installed packages, services and autowiring, the profiler, Doctrine entities and repositories, forms, validation and console commands. Wikipedia notes the framework was heavily inspired by the Spring Framework and that it makes use of existing PHP projects such as PHPUnit and the Twig template engine.",
+    "origin_history": "Wikipedia gives Fabien Potencier as the original author and dates the release to 22 October 2005, also stating that Symfony was published as free software on 18 October 2005 under the MIT License; its release table dates the first stable 1.0 to January 2007. Wikipedia says the first name was Sensio Framework, with classes prefixed sf, and that the name symfony (capitalised Symfony from version 2 onward) was chosen when the project was launched as open source; SensioLabs is named as a sponsor, and the Spring Framework as a major influence. The LICENSE file in the repository carries a copyright line for Fabien Potencier beginning in 2004. Wikipedia describes a time-based release model adopted from Symfony 2.2, with releases every six months in May and November, standard versions maintained for eight months and long-term support versions for three years; symfony.com likewise advertises LTS versions, predictable releases and a security policy. The site states that the current framework is MIT licensed and lists hundreds of Symfony packages.",
+    "core_concepts": [
+      {
+        "term": "Components and bundles",
+        "explanation": "Symfony publishes standalone PHP components used by other projects, and bundles package framework features and application code for reuse."
+      },
+      {
+        "term": "Kernel and HttpFoundation",
+        "explanation": "The kernel handles the request/response cycle; controllers return Symfony HttpFoundation Response objects."
+      },
+      {
+        "term": "Attribute routing",
+        "explanation": "#[Route] attributes on controller methods map URLs to code with names, placeholders and requirements, and take priority over YAML or PHP route files."
+      },
+      {
+        "term": "Service container and autowiring",
+        "explanation": "Application code is organised into reusable services wired automatically by the dependency injection container."
+      },
+      {
+        "term": "Twig templates",
+        "explanation": "Twig is the PHP template engine used for HTML rendering; the documentation includes a dedicated Templates / Twig section."
+      },
+      {
+        "term": "Doctrine integration",
+        "explanation": "The quick tour describes talking to the database with entities and repositories rather than writing SQL in controllers."
+      },
+      {
+        "term": "Flex recipes",
+        "explanation": "Installed packages can configure themselves through Flex recipes so a project contains only what it uses."
+      }
+    ],
+    "architecture": "Symfony is layered as a set of decoupled components assembled by the framework and the kernel. The documentation index lists architecture, requests/responses, kernel, services/DI, events, contracts and bundles as separate topics, which reflects the split: HttpFoundation abstracts HTTP messages, Routing maps URLs to controllers, the HttpKernel drives the request through events, and the service container constructs controllers and their dependencies. Bundles and Flex recipes add and configure functionality; configuration lives in files such as config/routes.yaml and environment variables. The site says the framework supplies security, routing, templates, ORM, validation, emails and testing out of the box, while separate components (for example Console, YAML, Event Dispatcher and Dependency Injection) can be used independently, as Wikipedia notes for projects such as Drupal and Laravel. Doctrine provides entity and repository abstractions, and Twig provides templates.",
+    "how_it_works": "A request enters the front controller and is turned into an HttpFoundation Request by the kernel. Routing matches the URL to a controller, using #[Route] attributes or a configuration file; the routing guide says attributes always win and that query strings are not considered when matching. The container resolves the controller and its arguments through autowiring, and the controller returns a Response, often rendering a Twig template or serialising data. Kernel events let listeners act at points in the cycle, and services hold reusable business logic. Configuration comes from packages' Flex recipes, config files and environment variables; console commands handle code generation, deployment and custom automation. Doctrine entities and repositories handle persistence, forms and validation handle input, and the profiler and web debug toolbar expose what happened during a request.",
+    "applications": [
+      "Full-stack PHP web applications with routing, templates, forms and security",
+      "APIs combined with API Platform and Symfony UX",
+      "Command-line tools built on the Symfony Console component",
+      "Reuse of individual components such as Console, YAML or Dependency Injection in other PHP projects"
+    ],
+    "advantages": [
+      "Reusable components are usable outside the full framework and are adopted by other PHP projects",
+      "Route attributes, autowired services and Flex recipes reduce manual wiring",
+      "A time-based release schedule with long-term support versions and a documented security policy",
+      "Documentation covers the kernel, services, events, forms, Doctrine, testing and caching"
+    ],
+    "limitations": [
+      "The full framework has many layers, so kernel events, services and bundles must be understood",
+      "Standard releases are maintained for eight months, so upgrades follow a six-month cadence unless an LTS version is chosen",
+      "Configuration is spread across attributes, YAML/PHP files, recipes and environment variables",
+      "Heavier full-stack setup than a microframework for a small single-purpose service"
+    ],
+    "ecosystem": "The symfony.com site links to Symfony Docs, an official book (Symfony: The Fast Track), SymfonyCasts screencasts, bundles, training, certification, and commercial services including SymfonyInsight, Blackfire and Upsun for Symfony. The documentation index lists topics from setup and routing through Doctrine, forms, tests, cache, logging and debugging, and the quick tour has twelve lessons plus advanced tours for Messenger, Scheduler, security voters, workflows and webhooks. The site reports hundreds of packages and says the components are used by Drupal, Laravel, API Platform and Composer; Wikipedia adds phpBB and other applications. Composer-based Flex recipes are the documented convention for installing and configuring packages. The project is distributed under the MIT License, with the LICENSE file in the symfony/symfony repository.",
+    "alternatives": [
+      "laravel",
+      "rails",
+      "django",
+      "spring-boot"
+    ],
+    "example_code": {
+      "language": "php",
+      "caption": "A controller with an attribute route, from the Symfony routing guide.",
+      "code": "<?php\nnamespace App\\Controller;\n\nuse Symfony\\Bundle\\FrameworkBundle\\Controller\\AbstractController;\nuse Symfony\\Component\\HttpFoundation\\Response;\nuse Symfony\\Component\\Routing\\Attribute\\Route;\n\nclass BlogController extends AbstractController\n{\n    #[Route('/blog', name: 'blog_list')]\n    public function list(): Response\n    {\n        return new Response('Blog listing');\n    }\n}"
+    },
+    "configuration_example": {
+      "file": "config/routes.yaml",
+      "language": "yaml",
+      "caption": "Enabling attribute routing without Flex, from the routing guide.",
+      "code": "controllers:\n    resource: routing.controllers"
+    },
+    "learning_resources": [
+      {
+        "title": "Symfony home",
+        "url": "https://symfony.com/"
+      },
+      {
+        "title": "Symfony documentation",
+        "url": "https://symfony.com/doc/current/index.html"
+      },
+      {
+        "title": "Symfony routing guide",
+        "url": "https://symfony.com/doc/current/routing.html"
+      },
+      {
+        "title": "Symfony Quick Tour",
+        "url": "https://symfony.com/doc/current/quick_tour/the_big_picture.html"
+      }
+    ],
+    "meta": {
+      "first_release": "2005",
+      "maintenance_status": "active",
+      "license": "MIT",
+      "primary_language": "PHP",
+      "official_url": "https://symfony.com/",
+      "documentation_url": "https://symfony.com/doc/current/index.html",
+      "repository_url": "https://github.com/symfony/symfony",
+      "deployment_models": [
+        "PHP application served by a web server or PHP-FPM",
+        "standalone PHP components in another application",
+        "console application"
+      ]
+    },
+    "versions": [],
+    "as_of": "2026-12-06",
+    "sources": [
+      {
+        "title": "Symfony home",
+        "url": "https://symfony.com/",
+        "kind": "official",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "Symfony documentation",
+        "url": "https://symfony.com/doc/current/index.html",
+        "kind": "official",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "Symfony routing guide",
+        "url": "https://symfony.com/doc/current/routing.html",
+        "kind": "official",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "Symfony Quick Tour",
+        "url": "https://symfony.com/doc/current/quick_tour/the_big_picture.html",
+        "kind": "official",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "Symfony (Wikipedia)",
+        "url": "https://en.wikipedia.org/wiki/Symfony",
+        "kind": "wikipedia",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "Symfony LICENSE",
+        "url": "https://raw.githubusercontent.com/symfony/symfony/8.1/LICENSE",
+        "kind": "repository",
+        "accessed": "2026-12-06"
+      }
+    ],
+    "uncertain": [
+      "current version not verified",
+      "The 2005 first release year follows Wikipedia's infobox; the article also gives 18 October 2005 as free-software publication and dates stable 1.0 to January 2007."
+    ]
+  },
+  {
+    "slug": "dotnet",
+    "name": ".NET",
+    "category": "backend",
+    "subcategory": "cross-platform managed runtime, libraries and SDK",
+    "summary": ".NET is a free, cross-platform, open-source developer platform with a managed runtime, standard libraries, compilers, an SDK and app stacks such as ASP.NET Core.",
+    "description": ".NET (formerly named .NET Core) is a free, cross-platform, open-source developer platform. The Microsoft Learn introduction says it runs programs written in multiple languages, with C# the most popular, and relies on a high-performance runtime; it provides automatic memory management through a garbage collector, type and memory safety, concurrency through async/await and Task primitives, and a large library set optimised for multiple operating systems and chip architectures. The same page lists the platform's components: the runtime that executes application code, libraries for functionality such as JSON parsing, a compiler that turns C# and other languages into runtime executable code, the SDK and other tools, and app stacks such as ASP.NET Core and Windows Forms. Wikipedia describes .NET as the cross-platform successor to the .NET Framework, developed mainly by Microsoft through the .NET Foundation under the MIT License, with CoreCLR (including the RyuJIT just-in-time compiler) and CoreFX as the two main components corresponding to the Common Language Infrastructure's runtime and standard libraries; the .NET command-line interface gives an execution entry point and developer services for compilation and package management. The dotnet.microsoft.com site lists web, cloud, AI, microservices, game development, mobile, desktop and data as application areas and says the platform is supported on Windows, Linux and macOS. Wikipedia notes that NuGet is the primary distribution mechanism for libraries and tools and that new versions are released annually, typically in November, with short-term and long-term support versions.",
+    "origin_history": "Wikipedia dates .NET's release to 27 June 2016 as .NET Core 1.0 and says Microsoft introduced .NET Core, an open-source cross-platform successor to the .NET Framework, on 12 November 2014, releasing the CoreCLR source and the library stack under the stewardship of the .NET Foundation. Its history section traces the earlier proprietary .NET Framework and the ECMA standardisation of the Common Language Infrastructure in the 2000s. The project is described as mainly developed by Microsoft employees through the .NET Foundation; the dotnet/runtime repository LICENSE.TXT is the MIT License with a copyright line for the .NET Foundation and Contributors. Wikipedia describes the platform as formerly named .NET Core and says new versions are released annually, typically in November, with short-term and long-term support versions. The dotnet.microsoft.com site states that .NET is developed and maintained as a free and open-source project on GitHub.",
+    "core_concepts": [
+      {
+        "term": "Runtime and garbage collector",
+        "explanation": "The runtime executes managed code and provides automatic memory management through a garbage collector, with type and memory safety as design points."
+      },
+      {
+        "term": "Common Language Infrastructure",
+        "explanation": ".NET implements the CLI's Virtual Execution System and Standard Libraries, allowing programs written in several languages to run on the same runtime."
+      },
+      {
+        "term": "CoreCLR and RyuJIT",
+        "explanation": "CoreCLR is the complete runtime and virtual machine for managed execution and includes the RyuJIT just-in-time compiler, as described on Wikipedia."
+      },
+      {
+        "term": "Base libraries",
+        "explanation": "The libraries provide broad functionality such as JSON parsing and are optimised for multiple operating systems and chip architectures."
+      },
+      {
+        "term": "SDK and dotnet CLI",
+        "explanation": "The SDK and CLI create projects from templates, compile code, manage packages and provide an execution entry point for applications."
+      },
+      {
+        "term": "App stacks",
+        "explanation": "ASP.NET Core and Windows Forms are listed as app stacks built on the shared runtime, libraries and languages."
+      },
+      {
+        "term": "NuGet packages",
+        "explanation": "Wikipedia describes NuGet as the primary distribution mechanism for libraries and tools in the .NET ecosystem."
+      }
+    ],
+    "architecture": "The Microsoft Learn introduction describes .NET as full-stack: runtime, libraries, languages and tools all contribute to the developer experience, with safe code as the primary compute model and unsafe code available for manual optimisation. Wikipedia maps this to the Common Language Infrastructure: CoreCLR implements the Virtual Execution System with a JIT compiler, CoreFX implements the standard libraries, and the compiler translates C# and other languages into runtime executable code. The garbage collector manages memory, async/await and Task provide concurrency, and hardware intrinsics and native interop are available where needed. The SDK and dotnet CLI sit above the runtime for building and monitoring applications; app stacks such as ASP.NET Core and Windows Forms provide domain-specific frameworks. Code is portable across operating systems and chip architectures, while platform targeting allows specialisation, and industry standards such as OpenTelemetry and gRPC are named as preferred over bespoke solutions.",
+    "how_it_works": "Source code in C#, F# or another CLI language is compiled by the SDK into assemblies containing intermediate language and metadata. When an application runs, CoreCLR loads those assemblies, verifies and manages the code, and RyuJIT compiles methods to native code as needed; the garbage collector reclaims memory and Task-based async constructs handle concurrency. Libraries supply common functionality, and NuGet packages add third-party components and targeting packs. The dotnet CLI creates projects from templates with dotnet new, restores packages, builds and runs them; the get-started tutorial also describes file-based apps where the SDK compiles and runs a single .cs file in one step without a project file. App stacks such as ASP.NET Core sit on this base to handle HTTP requests. Releases are annual with short-term and long-term support channels, and updates are delivered through the platform's package mechanism and, on Windows, Windows Update.",
+    "applications": [
+      "Web applications and back-end APIs through ASP.NET Core",
+      "Cross-platform console applications and class libraries",
+      "Cloud-native and microservice applications",
+      "Desktop, mobile, game and AI applications through dedicated app stacks"
+    ],
+    "advantages": [
+      "A single runtime, library set and SDK support multiple languages and application domains",
+      "Automatic memory management, type safety and memory safety are built into the runtime",
+      "Cross-platform support for Windows, Linux and macOS plus multiple chip architectures",
+      "Annual releases with documented short-term and long-term support versions"
+    ],
+    "limitations": [
+      "The runtime and garbage collector are required to execute managed code, unlike ahead-of-time native binaries",
+      "Annual version cadence means short-term support versions require planned upgrades",
+      "Late model versions raise minimum CPU requirements, as Wikipedia notes for x86-64-v2 and ARMv8.1",
+      "The platform spans many app stacks and tools, so the relevant SDK and targeting packs must be selected"
+    ],
+    "ecosystem": "The dotnet.microsoft.com site points to downloads, documentation, Microsoft Learn tutorials, a community section and .NET Conf sessions, and lists C#, web, cloud, AI, data, game development and mobile/desktop areas. Microsoft Learn documents the dotnet CLI commands such as dotnet new with templates and options, and a get-started tutorial for file-based apps. Wikipedia names NuGet as the primary distribution mechanism for libraries, tools and third-party components, including ADO.NET-compatible data providers for databases such as Oracle, MySQL and PostgreSQL, and notes that Windows Update also delivers .NET updates. Repositories such as dotnet/runtime host the runtime under the MIT License, with the .NET Foundation and a global community involved in maintenance. Industry standards like OpenTelemetry and gRPC are named as design preferences in the Microsoft Learn introduction.",
+    "alternatives": [
+      "java",
+      "aspnet-core",
+      "spring-boot",
+      "nodejs",
+      "go"
+    ],
+    "example_code": {
+      "language": "csharp",
+      "caption": "A file-based C# app from the .NET get-started tutorial.",
+      "code": "// hello-world.cs\nConsole.WriteLine(\"Hello, World!\");"
+    },
+    "configuration_example": {
+      "file": "terminal",
+      "language": "shell",
+      "caption": "Running a file-based app with the SDK, from the get-started tutorial.",
+      "code": "cd tutorials\ndotnet hello-world.cs"
+    },
+    "learning_resources": [
+      {
+        "title": ".NET home",
+        "url": "https://dotnet.microsoft.com/"
+      },
+      {
+        "title": "Introduction to .NET",
+        "url": "https://learn.microsoft.com/en-us/dotnet/core/introduction"
+      },
+      {
+        "title": "Get started with .NET",
+        "url": "https://learn.microsoft.com/en-us/dotnet/core/get-started"
+      },
+      {
+        "title": "dotnet new command reference",
+        "url": "https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-new"
+      }
+    ],
+    "meta": {
+      "first_release": "2016-06-27",
+      "maintenance_status": "active",
+      "license": "MIT",
+      "primary_language": "C#",
+      "official_url": "https://dotnet.microsoft.com/",
+      "documentation_url": "https://learn.microsoft.com/en-us/dotnet/core/introduction",
+      "repository_url": "https://github.com/dotnet/runtime",
+      "deployment_models": [
+        "managed application executed by the CoreCLR runtime",
+        "project-based app built with the SDK",
+        "file-based app run by the SDK",
+        "native ahead-of-time compiled binary through the CoreRT runtime described by Wikipedia"
+      ]
+    },
+    "versions": [],
+    "as_of": "2026-12-06",
+    "sources": [
+      {
+        "title": ".NET home",
+        "url": "https://dotnet.microsoft.com/",
+        "kind": "official",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "Introduction to .NET",
+        "url": "https://learn.microsoft.com/en-us/dotnet/core/introduction",
+        "kind": "official",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "Get started with .NET",
+        "url": "https://learn.microsoft.com/en-us/dotnet/core/get-started",
+        "kind": "official",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": ".NET (Wikipedia)",
+        "url": "https://en.wikipedia.org/wiki/.NET",
+        "kind": "wikipedia",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "dotnet/runtime LICENSE.TXT",
+        "url": "https://raw.githubusercontent.com/dotnet/runtime/main/LICENSE.TXT",
+        "kind": "repository",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "dotnet new command reference",
+        "url": "https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-new",
+        "kind": "official",
+        "accessed": "2026-12-06"
+      }
+    ],
+    "uncertain": [
+      "current version not verified",
+      "The record describes the cross-platform .NET platform formerly called .NET Core; the older Windows-only .NET Framework is a separate product."
+    ]
+  },
+  {
+    "slug": "play-framework",
+    "name": "Play Framework",
+    "category": "backend",
+    "subcategory": "stateless MVC web framework for Java and Scala on the JVM",
+    "summary": "Play Framework is a stateless, reactive MVC web framework for Java and Scala that compiles a conf/routes file and runs on the JVM with Pekko or Akka HTTP.",
+    "description": "Play Framework is an open-source web application framework following the model-view-controller pattern, written in Scala and usable from Java, as Wikipedia describes it. The official site calls it a high-productivity Java and Scala framework based on a lightweight, stateless, web-friendly architecture, with predictable and minimal resource consumption thanks to a reactive model; Play 3 is built on Pekko (Pekko Streams and Pekko HTTP) while Play 2 uses Akka. The documentation's Java routing page says the built-in HTTP router translates each incoming HTTP request into an action call: a public method in a controller class. Routes are defined in the compiled conf/routes file, so route errors appear in the browser, and the default routes generator creates a router class whose constructor takes controller instances with @Inject for dependency injection. A controller extends play.mvc.Controller and its action methods return play.mvc.Result values, with helpers such as ok producing a 200 response. Configuration lives in conf/application.conf in HOCON format using the Typesafe config library, and the configuration docs cover the application secret, session cookie, JDBC connection pool, thread pools, server backends, logging and WS SSL. Wikipedia states Play uses convention over configuration, hot code reloading, browser error display, has no Java EE session, offers asynchronous I/O, separate Java and Scala APIs, and integrated testing support; the site lists built-in testing tools, the Twirl template engine, JSON as a first-class citizen, WebSockets, Comet and EventSource, and an asset compiler.",
+    "origin_history": "Wikipedia gives Play's release as 2007, says it was created by software developer Guillaume Bort while working at Zengularity (formerly Zenexity), and notes evidence of the project existing as far back as May 2007 with pre-release downloads from Zenexity's site; the first published 1.0 code appeared on Launchpad in May 2008 and a full 1.0 release followed in October 2009. Wikipedia says Scala support arrived in version 1.1, and that in 2.0 the framework core was rewritten in Scala, build and deployment moved to SBT and templates switched from Apache Groovy to Scala. It also records that Play 1.x applications could be packaged as WAR files for Java EE servers while 2.x applications use built-in Akka HTTP or Netty servers. The official site and documentation explain the Play 3 move from Akka to Pekko after Akka's license change, with a Play 3.0 migration guide and an explanation called Play 3.0 vs Play 2.9. Wikipedia lists the Apache License 2.0, and the repository ships an Apache License Version 2.0 file.",
+    "core_concepts": [
+      {
+        "term": "Compiled conf/routes",
+        "explanation": "The router reads conf/routes, where each line pairs an HTTP method and URI pattern with a controller action call; the file is compiled so route errors are visible in the browser."
+      },
+      {
+        "term": "Actions, controllers and Results",
+        "explanation": "A controller extends play.mvc.Controller and groups action methods returning play.mvc.Result; helpers such as ok build standard HTTP responses."
+      },
+      {
+        "term": "Stateless reactive model",
+        "explanation": "The site describes a lightweight stateless web tier with non-blocking I/O; Wikipedia notes there is no Java EE session per connection."
+      },
+      {
+        "term": "Pekko and Akka backends",
+        "explanation": "Play 3 is built on Pekko Streams and Pekko HTTP, while Play 2 uses Akka; the site lists Java NIO via Pekko/Akka HTTP or Netty."
+      },
+      {
+        "term": "Dependency-injected router",
+        "explanation": "The default routes generator creates a router class taking controller instances in an @Inject-annotated constructor, replacing the old static routes generator."
+      },
+      {
+        "term": "HOCON configuration",
+        "explanation": "conf/application.conf uses the HOCON format from the Typesafe config library and covers secrets, cookies, JDBC pools, thread pools and server backends."
+      },
+      {
+        "term": "Twirl templates and JSON",
+        "explanation": "The Java documentation lists the Twirl template engine, working with JSON, form submission and validation, and built-in testing tools."
+      }
+    ],
+    "architecture": "Play is an MVC framework on the JVM with separate Java and Scala API packages (Java APIs in play, Scala APIs in play.api, according to the Java home page). A compiled router maps the request method and path to a controller action, injecting controller instances through its constructor. Actions return Result values representing status, headers and body. Underneath, the reactive model uses Pekko in Play 3 or Akka in Play 2 for asynchronous, non-blocking I/O; the web tier is stateless and the site lists Java NIO via Pekko/Akka HTTP or Netty as the server layer. Conf/routes and conf/application.conf are compiled or parsed configuration inputs, while SBT is the documented build system. Wikipedia notes Play applications do not follow Java EE constraints and that Play 2.x uses built-in servers rather than WAR deployment to application servers.",
+    "how_it_works": "At build time the SBT-based toolchain compiles the conf/routes file into a router class and compiles application sources with the JVM toolchain. At runtime an incoming HTTP request is treated as an event containing the request path (including query string) and method; the router matches static or dynamic URI patterns such as /clients/:id and calls the corresponding action method, filling its parameters from the path or query string. The action returns a Result, which the server turns into an HTTP response; asynchronous actions allow long requests without tying up HTTP threads. Configuration is read from conf/application.conf in HOCON, with documented sections for the application secret, session cookie, JDBC pool, thread pools and the Pekko HTTP or Netty server backend. Development uses hot code reloading and shows compile and route errors in the browser, so a refresh recompiles changed sources, as described by Wikipedia and the official site's hit-refresh workflow.",
+    "applications": [
+      "Java or Scala web applications following an MVC structure",
+      "RESTful services with JSON as a first-class data format",
+      "Real-time web applications using WebSockets, Comet or EventSource",
+      "Services needing non-blocking I/O and a stateless web tier"
+    ],
+    "advantages": [
+      "Compiled routes and hot code reloading surface errors directly in the browser",
+      "A stateless reactive model with non-blocking I/O avoids Java EE session state",
+      "Separate Java and Scala APIs with dependency-injected controllers",
+      "Built-in testing tools, Twirl templates, JSON handling and an asset compiler"
+    ],
+    "limitations": [
+      "Play 3 and Play 2 differ in their underlying Pekko versus Akka backend, which requires a migration guide when moving between them",
+      "The stateless model means session-like state must be handled by the application rather than a Java EE session",
+      "The compiled conf/routes file and SBT build system are required conventions of a Play project",
+      "Play 1.x WAR deployment to Java EE servers is not the model used by current Play versions"
+    ],
+    "ecosystem": "The documentation site offers versioned 3.0.x, 2.9.x and older documentation with Java and Scala API references, a Hello World tutorial, a getting-started section, Working with Play, contributing guides, release notes and end-of-life dates. Java main-concept chapters cover configuration, HTTP and asynchronous HTTP programming, Twirl, forms, JSON, XML, file upload, SQL databases, cache, Play WS, Pekko integration, internationalisation, dependency injection, testing and logging; configuration chapters cover HOCON, secrets, cookies, JDBC pools, thread pools, Pekko HTTP and Netty backends and WS SSL. The site mentions Maven Central libraries, numerous Play plugins, a module directory, cloud deployment options, a forum, Discord server, Stack Overflow and an Open Collective for sponsorship. Wikipedia records SBT as the build and test runner with integration for JUnit, ScalaTest, Specs2 and Selenium, and notes that Play does not impose Java EE constraints.",
+    "alternatives": [
+      "spring-boot",
+      "akka",
+      "quarkus",
+      "micronaut",
+      "symfony",
+      "rails"
+    ],
+    "example_code": {
+      "language": "java",
+      "caption": "A controller action returning a Result, from the Play Java documentation.",
+      "code": "package controllers;\n\nimport play.*;\nimport play.mvc.*;\n\npublic class Application extends Controller {\n    public Result index() {\n        return ok(\"It works!\");\n    }\n}"
+    },
+    "configuration_example": {
+      "file": "conf/routes",
+      "language": "text",
+      "caption": "Route definitions in the syntax shown by the Play routing documentation.",
+      "code": "# Display a client.\nGET /clients/:id controllers.Clients.show(id: Long)\nGET /clients/all controllers.Clients.list()"
+    },
+    "learning_resources": [
+      {
+        "title": "Play Framework home",
+        "url": "https://www.playframework.com/"
+      },
+      {
+        "title": "Play 3.0.x documentation home",
+        "url": "https://www.playframework.com/documentation/latest/Home"
+      },
+      {
+        "title": "HTTP routing documentation",
+        "url": "https://www.playframework.com/documentation/latest/JavaRouting"
+      },
+      {
+        "title": "Configuration file syntax",
+        "url": "https://www.playframework.com/documentation/latest/ConfigFile"
+      },
+      {
+        "title": "Actions, controllers and results",
+        "url": "https://www.playframework.com/documentation/latest/JavaActions"
+      }
+    ],
+    "meta": {
+      "first_release": "2007",
+      "maintenance_status": "active",
+      "license": "Apache-2.0",
+      "primary_language": "Scala",
+      "official_url": "https://www.playframework.com/",
+      "documentation_url": "https://www.playframework.com/documentation/latest/Home",
+      "repository_url": "https://github.com/playframework/playframework",
+      "deployment_models": [
+        "JVM application using the built-in Pekko HTTP or Netty server",
+        "Java or Scala application built with SBT"
+      ]
+    },
+    "versions": [],
+    "as_of": "2026-12-06",
+    "sources": [
+      {
+        "title": "Play Framework home",
+        "url": "https://www.playframework.com/",
+        "kind": "official",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "Play documentation home",
+        "url": "https://www.playframework.com/documentation/latest/Home",
+        "kind": "official",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "Java routing documentation",
+        "url": "https://www.playframework.com/documentation/latest/JavaRouting",
+        "kind": "official",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "Config file documentation",
+        "url": "https://www.playframework.com/documentation/latest/ConfigFile",
+        "kind": "official",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "Play Framework (Wikipedia)",
+        "url": "https://en.wikipedia.org/wiki/Play_Framework",
+        "kind": "wikipedia",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "Play LICENSE",
+        "url": "https://raw.githubusercontent.com/playframework/playframework/main/LICENSE",
+        "kind": "repository",
+        "accessed": "2026-12-06"
+      }
+    ],
+    "uncertain": [
+      "current version not verified",
+      "The 2007 first release year is Wikipedia's infobox date; the article says the first published 1.0 code appeared in May 2008 and the full 1.0 release in October 2009."
+    ]
+  },
+  {
+    "slug": "vertx",
+    "name": "Eclipse Vert.x",
+    "category": "backend",
+    "subcategory": "event-driven reactive toolkit for the JVM",
+    "summary": "Eclipse Vert.x is a polyglot, event-driven toolkit on the JVM that composes reactive modules and clients around verticles and a distributed event bus.",
+    "description": "Eclipse Vert.x is described by Wikipedia as a polyglot event-driven application framework running on the Java virtual machine, with APIs exposed in several languages. The vertx.io site calls Vert.x a toolkit rather than a framework: it is composable and embeddable, has no prescribed application structure, and lets developers select the modules and clients they need. It offers a choice of asynchronous programming models including callbacks, promises, futures, reactive extensions and Kotlin coroutines, and describes its execution as concurrent and asynchronous with an approach to resource efficiency suited to constrained environments. The documentation's get-started guide codes against a Verticle, the Vert.x deployment unit, whose start method creates a Router and an HTTP server with vertx.createHttpServer(); the site's front-page example shows a VerticleBase subclass returning a Future from start(). Underneath, Wikipedia says Vert.x uses the low-level I/O library Netty and describes a simple concurrency model in which code is single threaded, a non-blocking asynchronous programming model, a distributed event bus that can reach client-side JavaScript, and an actor-like model with a component repository. The documentation index lists core modules, Vert.x Web, Web Client, Web Validation, clustering, authentication and authorization, SQL and NoSQL database clients, messaging clients for Kafka, AMQP, RabbitMQ and MQTT, gRPC bridges, monitoring, metrics, service proxies, RxJava, Mutiny, circuit breakers, config and JUnit 5 testing. The generated starter project uses a Maven pom.xml, a sample Verticle and a JUnit 5 test.",
+    "origin_history": "Wikipedia says Vert.x was started by Tim Fox in 2011 while he was employed by VMware, initially as Node.x, a play on the name Node.js with the x indicating a polyglot project; it was renamed Vert.x to avoid trademark issues, the word vertex being a synonym of node. Wikipedia recounts that in December 2012 VMware served legal papers concerning the trademark and project assets, that in January 2013 VMware agreed to move the project and associated intellectual property to the Eclipse Foundation as a neutral legal entity, and that the core project's move completed in August 2013. It also names Julien Viet as taking over as lead in January 2016 after Tim Fox stepped down, lists the Eclipse Foundation and Red Hat among developers, and gives dual licensing under Apache 2.0 and Eclipse Public License 2.0; the repository LICENSE.md contains both licenses. Wikipedia traces language support through versions, noting that as of 4.0.0 (2020) the API was exposed in Java, Groovy and Kotlin. The current documentation lists a Kotlin coroutines module alongside the Java APIs.",
+    "core_concepts": [
+      {
+        "term": "Verticle",
+        "explanation": "The Vert.x deployment unit; a VerticleBase subclass implements start() and typically creates routers and servers there."
+      },
+      {
+        "term": "Event loop and single-threaded code",
+        "explanation": "Wikipedia describes a simple concurrency model where all code is single threaded, avoiding multi-threaded programming in handler logic."
+      },
+      {
+        "term": "Distributed event bus",
+        "explanation": "The event bus can span client and server sides and reaches in-browser JavaScript, according to Wikipedia's architecture section."
+      },
+      {
+        "term": "Asynchronous models",
+        "explanation": "The site lists callbacks, promises, futures, reactive extensions and Kotlin coroutines as selectable programming models."
+      },
+      {
+        "term": "Toolkit of modules",
+        "explanation": "Vert.x is explicitly a toolkit, not a framework: modules and clients are chosen and composed without a prescribed application structure."
+      },
+      {
+        "term": "Vert.x Web Router",
+        "explanation": "The getting-started guide uses Router.router(vertx) and route().handler() to mount handlers on paths and methods before the HTTP server."
+      },
+      {
+        "term": "Polyglot APIs",
+        "explanation": "Wikipedia lists Java, JavaScript, Groovy, Ruby, Scala and Kotlin across versions; the current site shows Java and Kotlin examples."
+      }
+    ],
+    "architecture": "Vert.x runs on the JVM and uses Netty for low-level I/O, as Wikipedia states. Application code is organised into verticles deployed onto event loops; the site describes non-blocking, asynchronous processing with resource-efficient handling of many requests. A distributed event bus connects components and can extend to client-side JavaScript. Above the core are composable modules: Vert.x Web provides routing and web handlers, the Web Client and Web Validation modules handle outbound HTTP and validation, and reactive client stacks exist for databases, messaging, event streams, cloud, registries and security. The documentation lists clustering with Hazelcast, Infinispan and Apache Ignite, authentication and authorization providers, monitoring with Zipkin, OpenTelemetry, Dropwizard Metrics and Micrometer, and reactive bindings for RxJava and Mutiny. Because it is a toolkit, these modules are selected per application rather than imposed by a framework container.",
+    "how_it_works": "A project is bootstrapped from start.vertx.io with a Maven pom.xml and a sample verticle. The verticle's start() method returns a Future and builds the server: the getting-started example creates a Router, mounts a handler that reads the remote address and query parameters, writes a JSON response with context.json, and passes the router to vertx.createHttpServer().requestHandler(...).listen(8888), with onSuccess and onFailure callbacks for the listen result. Requests are handled on event loops with non-blocking I/O; long operations are expressed with futures, promises, callbacks or coroutines rather than blocking a thread. Other modules provide clients that follow the same asynchronous style: SQL clients, Kafka and AMQP messaging, Redis or MongoDB clients, gRPC and event bus bridges, and metrics or tracing integrations. The starter project is built with mvn package and run with mvn exec:java, and includes a JUnit 5 test.",
+    "applications": [
+      "Reactive HTTP services and APIs on the JVM using Vert.x Web",
+      "Applications composing reactive database and messaging clients",
+      "Event-driven systems using the distributed event bus and bridges",
+      "Embeddable non-blocking networking in constrained environments"
+    ],
+    "advantages": [
+      "A toolkit design allows selecting only the modules and clients an application needs",
+      "Several asynchronous programming models can be mixed to suit the task",
+      "Non-blocking I/O and single-threaded handlers give a simple concurrency model",
+      "A large documented module set covers web, databases, messaging, security, clustering and monitoring"
+    ],
+    "limitations": [
+      "Toolkit flexibility means application structure and composition are decided by the team",
+      "Non-blocking asynchronous code must be used consistently to avoid blocking event loops",
+      "Wikipedia notes that language support narrowed over versions, with 4.0.0 exposing Java, Groovy and Kotlin",
+      "The history of the project includes a trademark dispute and a move to the Eclipse Foundation, which explains the Eclipse naming"
+    ],
+    "ecosystem": "The documentation index covers core modules, an application launcher, Vert.x Web, Web Client, Web Validation, Web Proxy, GraphQL, clustering with Hazelcast, Infinispan and Apache Ignite, JUnit 5 testing, JSON Schema, URI templates, OpenAPI, Kotlin coroutines, authentication and authorization, SQL clients for PostgreSQL, MySQL, DB2, Oracle and MSSQL, MongoDB, Redis, Cassandra and JDBC, messaging for Kafka, AMQP, RabbitMQ, MQTT and STOMP, gRPC and event bus bridges, monitoring with Zipkin and OpenTelemetry, metrics, health checks, service proxies, RxJava, Reactive Streams, Mutiny, circuit breakers, config, a shell and DevOps tools. The site offers versioned documentation, how-tos, guides, a blog, community resources and an app generator at start.vertx.io. Wikipedia names comparable event-driven environments in other languages, including Node.js and Twisted, and the repository ships dual Apache-2.0 and EPL-2.0 license text.",
+    "alternatives": [
+      "spring-boot",
+      "quarkus",
+      "micronaut",
+      "akka",
+      "nodejs",
+      "play-framework"
+    ],
+    "example_code": {
+      "language": "java",
+      "caption": "A VerticleBase HTTP server from the Vert.x home page.",
+      "code": "public class Server extends VerticleBase {\n  public Future<?> start() {\n    return vertx.createHttpServer()\n      .requestHandler(req -> req.response()\n        .putHeader(\"content-type\", \"text/plain\")\n        .end(\"Hello from Vert.x!\"))\n      .listen(8080);\n  }\n}"
+    },
+    "configuration_example": {
+      "file": "terminal",
+      "language": "shell",
+      "caption": "Build and run commands from the Vert.x get-started guide.",
+      "code": "mvn package\nmvn exec:java"
+    },
+    "learning_resources": [
+      {
+        "title": "Eclipse Vert.x home",
+        "url": "https://vertx.io/"
+      },
+      {
+        "title": "Vert.x get started guide",
+        "url": "https://vertx.io/docs/"
+      },
+      {
+        "title": "Vert.x (Wikipedia)",
+        "url": "https://en.wikipedia.org/wiki/Vert.x"
+      },
+      {
+        "title": "Vert.x LICENSE.md",
+        "url": "https://raw.githubusercontent.com/eclipse-vertx/vert.x/master/LICENSE.md"
+      }
+    ],
+    "meta": {
+      "first_release": "2011",
+      "maintenance_status": "active",
+      "license": "EPL-2.0 OR Apache-2.0",
+      "primary_language": "Java",
+      "official_url": "https://vertx.io/",
+      "documentation_url": "https://vertx.io/docs/",
+      "repository_url": "https://github.com/eclipse-vertx/vert.x",
+      "deployment_models": [
+        "JVM application with deployed verticles",
+        "embeddable toolkit inside a larger JVM application",
+        "clustered application using clustering modules"
+      ]
+    },
+    "versions": [],
+    "as_of": "2026-12-06",
+    "sources": [
+      {
+        "title": "Eclipse Vert.x home",
+        "url": "https://vertx.io/",
+        "kind": "official",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "Vert.x documentation and get started",
+        "url": "https://vertx.io/docs/",
+        "kind": "official",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "Vert.x (Wikipedia)",
+        "url": "https://en.wikipedia.org/wiki/Vert.x",
+        "kind": "wikipedia",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "Vert.x LICENSE.md",
+        "url": "https://raw.githubusercontent.com/eclipse-vertx/vert.x/master/LICENSE.md",
+        "kind": "repository",
+        "accessed": "2026-12-06"
+      }
+    ],
+    "uncertain": [
+      "current version not verified",
+      "The 2011 first_release year is the year Wikipedia says the project was started; an exact first public release date was not fetched."
+    ]
+  },
+  {
+    "slug": "adonisjs",
+    "name": "AdonisJS",
+    "category": "backend",
+    "subcategory": "batteries-included TypeScript MVC framework for Node.js",
+    "summary": "AdonisJS is a backend-first, type-safe Node.js framework written in TypeScript that bundles routing, controllers, ORM, validation, authentication and testing with conventions.",
+    "description": "AdonisJS is a backend-first, type-safe framework for building web applications with Node.js and TypeScript. Its introduction says it supplies the core building blocks for complete backends, removing the need for third-party services for common features such as authentication, file uploads, caching and rate limiting, and that each application is written in TypeScript, runs in ESM mode and offers end-to-end type safety. The site calls it a batteries-included Node.js framework where authentication, ORM, validation, mail, queues, cache and testing work together. Its examples show a functional routing API: router.group groups routes and .use(middleware.guest()) applies middleware, while router.resource('posts', controllers.Posts) creates seven resource routes and controllers are lazy-loaded. Controllers are classes with one method per route receiving HttpContext destructured into request, auth or response; the sample calls request.validateUsing(createPostValidator), uses a model's query builder with preload and paginate, and returns response.created. Validators are declared with VineJS, defining rules such as string length, email format and optional file size or extension constraints. The introduction describes MVC patterns and conventions familiar to developers coming from Laravel, Rails or Django, and positions the framework between Express-like minimalism and enterprise ceremony. It also names a consistent directory structure across applications, a command line and REPL, and a full-stack tutorial covering database and models, routes, controllers and views, forms and validation, and authorization.",
+    "origin_history": "The npm registry records the original adonis-framework package with version 1.0.0 published on 11 September 2015 under the MIT license; the current scoped @adonisjs/core package was created on 26 January 2019 and declares MIT in its metadata, with the repository LICENSE.md carrying a copyright line for Harminder Virk and contributors dated 2022. The documentation introduction describes AdonisJS as a backend-first, type-safe Node.js and TypeScript framework and says it is for developers who need more structure than Express but less ceremony than enterprise frameworks, recognising MVC conventions from Laravel, Rails and Django. The docs list releases, an upgrade guide, governance and a roadmap, and the home page shows packages, a blog, a roadmap, sponsors and an about section. Registry metadata for @adonisjs/core shows continued publication activity in 2026, and the home page describes sponsors as funding development, maintenance, releases and documentation.",
+    "core_concepts": [
+      {
+        "term": "HttpContext",
+        "explanation": "Controller methods destructure an HttpContext to access request, auth, response and params, as shown in the PostsController example."
+      },
+      {
+        "term": "Functional routing API",
+        "explanation": "router.get, router.post and router.group define routes in one file; router.resource creates a set of seven routes for a resource."
+      },
+      {
+        "term": "Lazy-loaded controllers",
+        "explanation": "Route definitions reference controller classes from #generated/controllers so controllers are loaded only when needed."
+      },
+      {
+        "term": "Middleware",
+        "explanation": "Middleware such as middleware.guest() is applied to route groups with .use() to protect endpoints."
+      },
+      {
+        "term": "VineJS validators",
+        "explanation": "Validation rules are declared with vine.create, and request.validateUsing applies them before controller logic uses the data."
+      },
+      {
+        "term": "Models and query builder",
+        "explanation": "Model classes expose query(), preload() for relations and paginate(); the site lists an ORM among the included features."
+      },
+      {
+        "term": "ESM and TypeScript by default",
+        "explanation": "The introduction states every application is written in TypeScript, runs in ESM mode and has end-to-end type safety."
+      }
+    ],
+    "architecture": "AdonisJS is a conventional, full-featured MVC framework on Node.js. Route definitions live together and reference lazy-loaded controller classes; middleware is attached to groups or routes, and controllers receive a single HttpContext with typed access to request, authentication and response objects. Models provide an ORM-style query interface with relation preloading and pagination, while VineJS validators define input constraints separate from controller code. There are a defined directory structure (#start/kernel, #models, #generated/controllers imports shown in the examples), a command line and REPL, and an application configuration and environment layer listed in the getting-started guides. Included subsystems named by the site cover authentication, mail, queues, cache, rate limiting, file uploads and testing, so cross-cutting features are first-party rather than assembled from unrelated packages.",
+    "how_it_works": "An application registers routes with the router service; groups and resources attach middleware and generate a set of endpoints from controller class references. On a request, the framework resolves the lazy-loaded controller, constructs HttpContext and runs the middleware and controller method. The controller validates input with request.validateUsing(createPostValidator), where the validator declares field rules with VineJS, then works with models through query(), preload() or related collections and returns a value or a typed response such as response.created(). Authentication, caching, rate limiting, mail, queues and testing are supplied by first-party packages that follow the same conventions. Because applications run in ESM mode and are written in TypeScript, types flow from routes through controllers, validators and models. The docs cover configuration and environment, deployment and a development environment setup as separate steps of getting started.",
+    "applications": [
+      "REST APIs and full-stack web applications with TypeScript",
+      "Server-rendered applications using controllers and views",
+      "Products needing built-in authentication, validation, mail and queues",
+      "Teams that want a consistent directory structure and conventions"
+    ],
+    "advantages": [
+      "Authentication, ORM, validation, mail, queues, cache and testing are included and work together",
+      "TypeScript and ESM by default with end-to-end type safety across the stack",
+      "A functional routing API with groups, resource routes and lazy-loaded controllers",
+      "MVC conventions and a consistent directory structure ease onboarding"
+    ],
+    "limitations": [
+      "Conventions and a defined directory structure constrain how projects are organised",
+      "More framework surface than a minimal middleware library for a small service",
+      "Applications are written in TypeScript and run in ESM mode, so neither is optional",
+      "First-party subsystems define the approach to validation, authentication and ORM"
+    ],
+    "ecosystem": "The documentation site has getting-started guides for installation, folder structure, development environment, configuration and environment, deployment and FAQs, plus a full-stack tutorial, a reference API section, releases, an upgrade guide, governance, contributing and a roadmap. The home page lists packages, a blog, sponsors and a wall of love; the docs mention screencasts (Adocasts), VS Code extensions for AdonisJS Edge and Japa, a community Discord, forum and GitHub repository. The home page's examples use VineJS for validation and #generated/controllers for controller imports, and the introduction names a command line and REPL. Sponsors are described as funding development, maintenance, releases and documentation. The original adonis-framework package and the scoped @adonisjs/core package are both on npm, and the core repository carries an MIT LICENSE.md.",
+    "alternatives": [
+      "nestjs",
+      "express",
+      "fastify",
+      "laravel",
+      "rails",
+      "django"
+    ],
+    "example_code": {
+      "language": "typescript",
+      "caption": "Route group, middleware and resource routes from the AdonisJS home page.",
+      "code": "import { middleware } from '#start/kernel'\nimport router from '@adonisjs/core/services/router'\nimport { controllers } from '#generated/controllers'\n\nrouter.group(() => {\n  router.get('login', [controllers.Session, 'create'])\n  router.post('login', [controllers.Session, 'store'])\n}).use(middleware.guest())\n\nrouter.resource('posts', controllers.Posts)"
+    },
+    "configuration_example": {
+      "file": "post_validator.ts",
+      "language": "typescript",
+      "caption": "A VineJS validator declaration shown on the AdonisJS home page.",
+      "code": "import vine from '@vinejs/vine'\n\nexport const createPostValidator = vine.create({\n  title: vine.string().minLength(3).maxLength(255),\n  content: vine.string().minLength(10),\n})"
+    },
+    "learning_resources": [
+      {
+        "title": "AdonisJS home",
+        "url": "https://adonisjs.com/"
+      },
+      {
+        "title": "AdonisJS introduction",
+        "url": "https://docs.adonisjs.com/guides/introduction"
+      },
+      {
+        "title": "@adonisjs/core npm metadata",
+        "url": "https://registry.npmjs.org/@adonisjs/core"
+      },
+      {
+        "title": "adonis-framework npm metadata",
+        "url": "https://registry.npmjs.org/adonis-framework"
+      }
+    ],
+    "meta": {
+      "first_release": "2015-09-11",
+      "maintenance_status": "active",
+      "license": "MIT",
+      "primary_language": "TypeScript",
+      "official_url": "https://adonisjs.com/",
+      "documentation_url": "https://docs.adonisjs.com/guides/introduction",
+      "repository_url": "https://github.com/adonisjs/core",
+      "deployment_models": [
+        "Node.js application in ESM mode",
+        "full-stack application using controllers and views"
+      ]
+    },
+    "versions": [],
+    "as_of": "2026-12-06",
+    "sources": [
+      {
+        "title": "AdonisJS home",
+        "url": "https://adonisjs.com/",
+        "kind": "official",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "AdonisJS introduction",
+        "url": "https://docs.adonisjs.com/guides/introduction",
+        "kind": "official",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "@adonisjs/core npm registry metadata",
+        "url": "https://registry.npmjs.org/@adonisjs/core",
+        "kind": "other",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "adonis-framework npm registry metadata",
+        "url": "https://registry.npmjs.org/adonis-framework",
+        "kind": "other",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "AdonisJS core LICENSE.md",
+        "url": "https://raw.githubusercontent.com/adonisjs/core/main/LICENSE.md",
+        "kind": "repository",
+        "accessed": "2026-12-06"
+      }
+    ],
+    "uncertain": [
+      "current version not verified",
+      "The 2015 date comes from the first published version of the original adonis-framework npm package; the scoped @adonisjs/core package first appeared in 2019."
+    ]
+  },
+  {
+    "slug": "elysia",
+    "name": "Elysia",
+    "category": "backend",
+    "subcategory": "type-safe TypeScript web framework optimised for Bun",
+    "summary": "Elysia is an ergonomic TypeScript backend framework optimised for Bun, built around schema-driven validation, lifecycle hooks, plugins and end-to-end type safety.",
+    "description": "Elysia is an ergonomic web framework for building backend servers with Bun, as the at-glance guide states, with extensive TypeScript support and optimisation for that runtime. The site calls it a backend TypeScript framework with end-to-end type safety, and its central design idea is a single source of truth: a schema drives request validation, type inference, OpenAPI documentation and client-server communication. Handlers are chained from an Elysia instance with methods such as .get, .post and .ws; the at-glance hello world returns a string for '/', reads params for '/user/:id' and returns the body for '/form', then calls .listen(3000). Route handlers can return strings, numbers or JSON directly, send files with the file helper, stream responses with generator functions, and open WebSocket routes with .ws. Validation uses Elysia.t, a schema builder based on TypeBox, supplied as the third argument of a route definition with keys such as body, query, params and response; the validation guide says it provides runtime and compile-time type safety plus OpenAPI schema generation, and that Standard Schema validators such as Zod and Valibot can also be used. Request handling is divided into ordered lifecycle events (request, parse, transform, beforeHandle, handler, afterHandle and later stages), and functions intercepting those events are hooks, either local to a route or interceptors registered on an instance with .on-prefixed methods. Plugins are decoupled Elysia instances that can run independently or be used with .use() in another instance, and documentation describes an internal JIT compiler and static code analysis that generate optimised code.",
+    "origin_history": "The npm registry records the elysia package as created on 4 December 2022, with the first published version 0.0.0-experimental.56 on that date and the 0.1.0 release candidates following on 6 December 2022; the package declares MIT and its author is listed as saltyAom. The repository LICENSE carries a 2022 copyright line for saltyAom. The home page and docs describe Elysia as a framework supercharged by Bun, with bun create elysia app as the project starter, and the docs mention an internal JIT compiler, a Cloudflare Worker adapter and runtime adapters configurable in the constructor. The site says documentation is also available as optimised Markdown for language models (/llms.txt and /llms-full.txt), and the sidebar lists plugins for Bearer, CORS, cron, GraphQL, HTML, JWT, OpenAPI, OpenTelemetry, server timing and static plugins, plus Eden for typed client communication. Registry metadata shows continued publication activity in 2026.",
+    "core_concepts": [
+      {
+        "term": "Single source of truth schema",
+        "explanation": "A route's schema drives validation, TypeScript inference, OpenAPI documentation and client-server types from one declaration."
+      },
+      {
+        "term": "Elysia.t",
+        "explanation": "The schema builder based on TypeBox, used for body, query, params and response schemas as the third argument to a route."
+      },
+      {
+        "term": "Lifecycle events and hooks",
+        "explanation": "Handling is split into ordered stages such as request, parse, transform, beforeHandle, handler and afterHandle; hooks are local or instance-wide interceptors."
+      },
+      {
+        "term": "Plugins",
+        "explanation": "A plugin is a decoupled Elysia instance, able to run independently or be attached to another instance with .use()."
+      },
+      {
+        "term": "Chained route API",
+        "explanation": "new Elysia().get(...).post(...).listen(port) defines routes and starts the server, with helpers for files, streams and WebSockets."
+      },
+      {
+        "term": "Runtime adapters",
+        "explanation": "Configuration docs say an adapter lets Elysia run in different environments, with BunAdapter and an experimental CloudflareAdapter documented."
+      },
+      {
+        "term": "Eden",
+        "explanation": "The documentation sidebar lists Eden Treaty and Eden Fetch for type-safe client-server communication derived from Elysia models."
+      }
+    ],
+    "architecture": "An Elysia application is an instance built by chaining route registrations, hooks and plugins. Each route pairs an HTTP verb and path with a handler and an optional schema object; the handler receives a Context containing params, query, body, set and other derived values, and its return value is normalised into a response. The lifecycle separates parsing, transformation, validation, handling and response mapping into distinct events, and hooks attach to those events either on one route or on every route of an instance registered afterwards. Schema types infer handler types at compile time and validate input at runtime, and can generate OpenAPI documents and typed client definitions. Plugins are separate instances that can extend context or add routes, and the configuration object selects an adapter, a route prefix and normalisation behaviour. The docs describe static code analysis and an internal JIT compiler that generate optimised code for the handlers.",
+    "how_it_works": "A project is created with bun create elysia app and an instance is configured in the constructor (for example with prefix or an adapter). Routes are registered with .get/.post/.ws, and .listen starts the server. For each request Elysia moves through its ordered lifecycle: notification of a new request, parsing the body into Context.body, transforming the context, custom validation before the handler, the handler itself, and after-handling stages that can map or inspect the response. Hooks registered with .on-prefixed methods or inline in a route act at those stages, for example setting a Content-Type header when the response is HTML. Schemas declared with Elysia.t validate and normalise incoming data and infer the TypeScript types seen by the handler; Standard Schema libraries can replace them. Plugins extend an instance with .use(), and configuration such as prefix, normalize and adapter changes how routes and runtime integration behave.",
+    "applications": [
+      "Type-safe JSON APIs on Bun with schema validation",
+      "Real-time services using built-in WebSocket routes",
+      "Servers streaming responses or returning files directly from handlers",
+      "Backend services sharing inferred types with a typed client such as Eden"
+    ],
+    "advantages": [
+      "One schema declaration covers validation, type inference, OpenAPI documentation and client types",
+      "A small chainable API for routes, files, streams and WebSocket handlers",
+      "Ordered lifecycle events with local and interceptor hooks keep cross-cutting concerns separate",
+      "Plugins are independent instances that can be composed with .use()"
+    ],
+    "limitations": [
+      "The framework is optimised for Bun, and non-Bun runtimes depend on documented adapters such as an experimental Cloudflare Worker adapter",
+      "Type inference and schema builders add TypeScript complexity to handler declarations",
+      "Lifecycle ordering and local versus interceptor hook scope must be understood to predict when a hook runs",
+      "Eden-based client type sharing is an additional part of the documented stack"
+    ],
+    "ecosystem": "The documentation covers at-glance and quick start guides, key concepts, essential route, handler, plugin, lifecycle and validation chapters, patterns for configuration, cookies, deployment, error handling, extending context, macros, mounting, OpenAPI, OpenTelemetry tracing, TypeBox, TypeScript, unit tests and WebSockets, plus Eden Treaty and Eden Fetch for typed clients. Plugins listed include Bearer, CORS, cron, GraphQL Apollo and Yoga, HTML, JWT, OpenAPI, OpenTelemetry, server timing and static. Integration guides cover Cloudflare Worker, Deno, Drizzle, Prisma, Next.js, Nuxt, SvelteKit, Astro, Vercel, Netlify, Expo, React Email and others; the Drizzle guide explains converting Drizzle schemas into Elysia validation models via drizzle-typebox. The site publishes /llms.txt and Markdown versions of docs, and the package is distributed on npm with an MIT LICENSE in the repository.",
+    "alternatives": [
+      "hono",
+      "fastify",
+      "express",
+      "koa",
+      "fiber-go"
+    ],
+    "example_code": {
+      "language": "typescript",
+      "caption": "Hello world with a path parameter, from the at-glance guide.",
+      "code": "import { Elysia } from 'elysia'\n\nnew Elysia()\n  .get('/', 'Hello Elysia')\n  .get('/user/:id', ({ params: { id } }) => id)\n  .post('/form', ({ body }) => body)\n  .listen(3000)"
+    },
+    "configuration_example": {
+      "file": "index.ts",
+      "language": "typescript",
+      "caption": "Constructor configuration from the Elysia configuration guide.",
+      "code": "import { Elysia } from 'elysia'\n\nnew Elysia({ prefix: '/v1', normalize: true })"
+    },
+    "learning_resources": [
+      {
+        "title": "Elysia home",
+        "url": "https://elysiajs.com/"
+      },
+      {
+        "title": "Elysia at a glance",
+        "url": "https://elysiajs.com/at-glance"
+      },
+      {
+        "title": "Validation guide (Markdown)",
+        "url": "https://elysiajs.com/essential/validation.md"
+      },
+      {
+        "title": "Lifecycle guide (Markdown)",
+        "url": "https://elysiajs.com/essential/life-cycle.md"
+      },
+      {
+        "title": "Configuration guide (Markdown)",
+        "url": "https://elysiajs.com/patterns/configuration.md"
+      }
+    ],
+    "meta": {
+      "first_release": "2022-12-04",
+      "maintenance_status": "active",
+      "license": "MIT",
+      "primary_language": "TypeScript",
+      "official_url": "https://elysiajs.com/",
+      "documentation_url": "https://elysiajs.com/at-glance",
+      "repository_url": "https://github.com/elysiajs/elysia",
+      "deployment_models": [
+        "Bun server process",
+        "server using a runtime adapter such as Cloudflare Worker"
+      ]
+    },
+    "versions": [],
+    "as_of": "2026-12-06",
+    "sources": [
+      {
+        "title": "Elysia home",
+        "url": "https://elysiajs.com/",
+        "kind": "official",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "Elysia at a glance",
+        "url": "https://elysiajs.com/at-glance",
+        "kind": "official",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "Validation guide (Markdown)",
+        "url": "https://elysiajs.com/essential/validation.md",
+        "kind": "official",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "Lifecycle guide (Markdown)",
+        "url": "https://elysiajs.com/essential/life-cycle.md",
+        "kind": "official",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "Configuration guide (Markdown)",
+        "url": "https://elysiajs.com/patterns/configuration.md",
+        "kind": "official",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "Elysia npm registry metadata",
+        "url": "https://registry.npmjs.org/elysia",
+        "kind": "other",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "Elysia LICENSE",
+        "url": "https://raw.githubusercontent.com/elysiajs/elysia/main/LICENSE",
+        "kind": "repository",
+        "accessed": "2026-12-06"
+      }
+    ],
+    "uncertain": [
+      "current version not verified",
+      "The 2022-12-04 first_release date is the first experimental version in npm metadata; the first stable release date was not fetched."
+    ]
+  }
+]

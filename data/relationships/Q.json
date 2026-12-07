@@ -1,0 +1,695 @@
+[
+  {
+    "source": "koa",
+    "target": "nodejs",
+    "type": "RUNS_ON",
+    "requirement": "required",
+    "confidence": "verified",
+    "evidence": "https://koajs.com/",
+    "description": "The Koa site and README require Node.js 18 or higher for ES2015 and async function support, and app.listen wraps Node server behaviour."
+  },
+  {
+    "source": "koa",
+    "target": "javascript",
+    "type": "BUILT_WITH",
+    "requirement": "required",
+    "confidence": "verified",
+    "evidence": "https://raw.githubusercontent.com/koajs/koa/master/package.json",
+    "description": "The package manifest gives lib/application.js as the entry, and the documented API and examples are JavaScript."
+  },
+  {
+    "source": "koa",
+    "target": "express",
+    "type": "INSPIRED_BY",
+    "requirement": "historical",
+    "confidence": "documented",
+    "evidence": "https://koajs.com/",
+    "description": "The Koa site says it was designed by the team behind Express, aiming at a smaller and more robust foundation; this is lineage, not a dependency."
+  },
+  {
+    "source": "koa",
+    "target": "http",
+    "type": "INTEGRATES_WITH",
+    "requirement": "optional",
+    "confidence": "verified",
+    "evidence": "https://koajs.com/",
+    "description": "The site says app.listen is sugar for http.createServer(app.callback()), so an application can be mounted on a Node HTTP server explicitly."
+  },
+  {
+    "source": "koa",
+    "target": "fastify",
+    "type": "ALTERNATIVE_TO",
+    "requirement": "conceptual",
+    "confidence": "conceptual",
+    "evidence": "https://koajs.com/",
+    "description": "Both are JavaScript HTTP frameworks for Node.js; Koa offers a minimal middleware core while teams choose a fuller framework for other needs."
+  },
+  {
+    "source": "koa",
+    "target": "hapi",
+    "type": "ALTERNATIVE_TO",
+    "requirement": "conceptual",
+    "confidence": "conceptual",
+    "evidence": "https://koajs.com/",
+    "description": "Both serve as foundations for Node.js web applications and APIs; Koa bundles no middleware whereas hapi documents an extensive built-in feature set."
+  },
+  {
+    "source": "hapi",
+    "target": "nodejs",
+    "type": "RUNS_ON",
+    "requirement": "required",
+    "confidence": "verified",
+    "evidence": "https://hapi.dev/",
+    "description": "hapi.dev presents a Node framework installed with npm, and the API reference examples require the @hapi/hapi module from Node.js."
+  },
+  {
+    "source": "hapi",
+    "target": "javascript",
+    "type": "BUILT_WITH",
+    "requirement": "required",
+    "confidence": "verified",
+    "evidence": "https://raw.githubusercontent.com/hapijs/hapi/master/API.md",
+    "description": "The API reference defines servers, routes and plugins as JavaScript objects and functions using require('@hapi/hapi')."
+  },
+  {
+    "source": "hapi",
+    "target": "redis",
+    "type": "INTEGRATES_WITH",
+    "requirement": "optional",
+    "confidence": "documented",
+    "evidence": "https://raw.githubusercontent.com/hapijs/hapi/master/API.md",
+    "description": "The API reference documents catbox cache strategies including a Redis client used when methods or plugins store state in the server cache."
+  },
+  {
+    "source": "hapi",
+    "target": "memcached",
+    "type": "INTEGRATES_WITH",
+    "requirement": "optional",
+    "confidence": "documented",
+    "evidence": "https://raw.githubusercontent.com/hapijs/hapi/master/API.md",
+    "description": "The API reference names Memcached among the storage solutions supported by catbox cache strategies for the server cache."
+  },
+  {
+    "source": "hapi",
+    "target": "express",
+    "type": "ALTERNATIVE_TO",
+    "requirement": "conceptual",
+    "confidence": "conceptual",
+    "evidence": "https://hapi.dev/",
+    "description": "Both are Node.js HTTP frameworks; the hapi site contrasts its plugin and request-lifecycle model with middleware-based approaches."
+  },
+  {
+    "source": "hapi",
+    "target": "koa",
+    "type": "ALTERNATIVE_TO",
+    "requirement": "conceptual",
+    "confidence": "conceptual",
+    "evidence": "https://hapi.dev/",
+    "description": "Both are Node.js web frameworks; hapi provides a fixed lifecycle and official plugins where Koa leaves middleware selection to the application."
+  },
+  {
+    "source": "actix-web",
+    "target": "rust",
+    "type": "BUILT_WITH",
+    "requirement": "required",
+    "confidence": "verified",
+    "evidence": "https://actix.rs/docs/whatis/",
+    "description": "The official guide says Actix Web runs on stable Rust and describes handlers, extractors and state as Rust types."
+  },
+  {
+    "source": "actix-web",
+    "target": "tokio",
+    "type": "INTEGRATES_WITH",
+    "requirement": "optional",
+    "confidence": "verified",
+    "evidence": "https://actix.rs/docs/whatis/",
+    "description": "The What Is Actix Web guide says the framework works with the Tokio async ecosystem for its async handlers."
+  },
+  {
+    "source": "actix-web",
+    "target": "haproxy",
+    "type": "INTEGRATES_WITH",
+    "requirement": "optional",
+    "confidence": "verified",
+    "evidence": "https://actix.rs/docs/whatis/",
+    "description": "The guide says applications can serve requests directly or be put behind a reverse proxy such as HAProxy or Caddy."
+  },
+  {
+    "source": "actix-web",
+    "target": "caddy",
+    "type": "INTEGRATES_WITH",
+    "requirement": "optional",
+    "confidence": "verified",
+    "evidence": "https://actix.rs/docs/whatis/",
+    "description": "The guide names Caddy alongside HAProxy as a reverse proxy option in front of the native Actix Web executable."
+  },
+  {
+    "source": "actix-web",
+    "target": "http2",
+    "type": "COMPATIBLE_WITH",
+    "requirement": "common-combination",
+    "confidence": "verified",
+    "evidence": "https://actix.rs/docs/whatis/",
+    "description": "The guide states that Actix Web supports HTTP/1.1, HTTP/2 and TLS, with HTTP/2 covered in a dedicated documentation section."
+  },
+  {
+    "source": "actix-web",
+    "target": "websocket",
+    "type": "INTEGRATES_WITH",
+    "requirement": "optional",
+    "confidence": "verified",
+    "evidence": "https://actix.rs/docs/whatis/",
+    "description": "The guide lists real-time services using WebSockets and names actix-ws as a first-party crate for WebSocket connections."
+  },
+  {
+    "source": "actix-web",
+    "target": "axum",
+    "type": "ALTERNATIVE_TO",
+    "requirement": "conceptual",
+    "confidence": "conceptual",
+    "evidence": "https://actix.rs/docs/whatis/",
+    "description": "Both are Rust web frameworks; the guide describes Actix Web as a framework with routing, extractors, middleware and an HTTP server."
+  },
+  {
+    "source": "rocket-rs",
+    "target": "rust",
+    "type": "BUILT_WITH",
+    "requirement": "required",
+    "confidence": "verified",
+    "evidence": "https://rocket.rs/guide/v0.6-rc/",
+    "description": "The programming guide lists Installing Rust in its quickstart and all route, guard and configuration examples are Rust."
+  },
+  {
+    "source": "rocket-rs",
+    "target": "serde",
+    "type": "COMPATIBLE_WITH",
+    "requirement": "common-combination",
+    "confidence": "verified",
+    "evidence": "https://rocket.rs/",
+    "description": "The home page says deriving Deserialize or Serialize is enough to receive or return JSON, with body data handled through the FromData trait."
+  },
+  {
+    "source": "rocket-rs",
+    "target": "http3",
+    "type": "COMPATIBLE_WITH",
+    "requirement": "common-combination",
+    "confidence": "verified",
+    "evidence": "https://rocket.rs/guide/v0.6-rc/",
+    "description": "The v0.6-rc guide upgrade notes list HTTP/3 among the notable new features for that release line."
+  },
+  {
+    "source": "rocket-rs",
+    "target": "tls",
+    "type": "INTEGRATES_WITH",
+    "requirement": "optional",
+    "confidence": "verified",
+    "evidence": "https://rocket.rs/guide/v0.6-rc/configuration/",
+    "description": "The configuration guide documents TLS, mutual TLS and proxied TLS settings, with TlsConfig as one of the Config values."
+  },
+  {
+    "source": "rocket-rs",
+    "target": "axum",
+    "type": "ALTERNATIVE_TO",
+    "requirement": "conceptual",
+    "confidence": "conceptual",
+    "evidence": "https://rocket.rs/guide/v0.6-rc/overview/",
+    "description": "Both are Rust web frameworks; Rocket declares routes through attributes and typed signatures rather than a chained router."
+  },
+  {
+    "source": "rocket-rs",
+    "target": "actix-web",
+    "type": "ALTERNATIVE_TO",
+    "requirement": "conceptual",
+    "confidence": "conceptual",
+    "evidence": "https://rocket.rs/guide/v0.6-rc/overview/",
+    "description": "Both are Rust web frameworks with routing and request handling; the Rocket guide centres on route attributes and the request lifecycle."
+  },
+  {
+    "source": "fiber-go",
+    "target": "go",
+    "type": "BUILT_WITH",
+    "requirement": "required",
+    "confidence": "verified",
+    "evidence": "https://raw.githubusercontent.com/gofiber/fiber/main/README.md",
+    "description": "The README requires Go 1.26 or higher and installs the module github.com/gofiber/fiber/v3 with go get."
+  },
+  {
+    "source": "fiber-go",
+    "target": "express",
+    "type": "INSPIRED_BY",
+    "requirement": "historical",
+    "confidence": "verified",
+    "evidence": "https://gofiber.io/",
+    "description": "The Fiber site calls it an Express-inspired web framework written in Go, and shows Express-style method, path and parameter routing."
+  },
+  {
+    "source": "fiber-go",
+    "target": "gin",
+    "type": "ALTERNATIVE_TO",
+    "requirement": "conceptual",
+    "confidence": "conceptual",
+    "evidence": "https://gofiber.io/",
+    "description": "Both are Go web frameworks; Fiber is Express-inspired and built on Fasthttp, with its own fiber.Ctx handler API."
+  },
+  {
+    "source": "fiber-go",
+    "target": "echo-go",
+    "type": "ALTERNATIVE_TO",
+    "requirement": "conceptual",
+    "confidence": "conceptual",
+    "evidence": "https://gofiber.io/",
+    "description": "Both are Go web frameworks with routers and middleware; Fiber uses Fasthttp while Echo is built on net/http."
+  },
+  {
+    "source": "fiber-go",
+    "target": "http",
+    "type": "IMPLEMENTS",
+    "requirement": "conceptual",
+    "confidence": "verified",
+    "evidence": "https://gofiber.io/",
+    "description": "Fiber implements HTTP routing and responses on top of Fasthttp, which the site calls the HTTP engine for Go."
+  },
+  {
+    "source": "fiber-go",
+    "target": "chi",
+    "type": "ALTERNATIVE_TO",
+    "requirement": "conceptual",
+    "confidence": "conceptual",
+    "evidence": "https://gofiber.io/",
+    "description": "Both are Go HTTP frameworks; Fiber ships built-in middleware and an Express-style routing API instead of a minimal router."
+  },
+  {
+    "source": "echo-go",
+    "target": "go",
+    "type": "BUILT_WITH",
+    "requirement": "required",
+    "confidence": "verified",
+    "evidence": "https://echo.labstack.com/guide/quickstart/",
+    "description": "The quickstart requires Go 1.25 or newer, creates a module with go mod init and installs github.com/labstack/echo/v5."
+  },
+  {
+    "source": "echo-go",
+    "target": "http",
+    "type": "COMPATIBLE_WITH",
+    "requirement": "common-combination",
+    "confidence": "documented",
+    "evidence": "https://raw.githubusercontent.com/labstack/echo/master/README.md",
+    "description": "The README says Echo is built on Go standard net/http and interoperates through echo.WrapHandler and echo.WrapMiddleware."
+  },
+  {
+    "source": "echo-go",
+    "target": "http2",
+    "type": "INTEGRATES_WITH",
+    "requirement": "optional",
+    "confidence": "verified",
+    "evidence": "https://echo.labstack.com/",
+    "description": "The home page says HTTP/2 works over TLS by default and lists an HTTP/2 cookbook; the README names TLS and HTTP/2 features."
+  },
+  {
+    "source": "echo-go",
+    "target": "tls",
+    "type": "INTEGRATES_WITH",
+    "requirement": "optional",
+    "confidence": "verified",
+    "evidence": "https://echo.labstack.com/",
+    "description": "The home page documents StartConfig.StartTLS serving HTTPS from certificate files, or a supplied TLSConfig with Start."
+  },
+  {
+    "source": "echo-go",
+    "target": "opentelemetry",
+    "type": "INTEGRATES_WITH",
+    "requirement": "optional",
+    "confidence": "verified",
+    "evidence": "https://echo.labstack.com/",
+    "description": "The home page lists echo-otel, an official package providing OpenTelemetry tracing and metrics middleware."
+  },
+  {
+    "source": "echo-go",
+    "target": "prometheus",
+    "type": "INTEGRATES_WITH",
+    "requirement": "optional",
+    "confidence": "verified",
+    "evidence": "https://echo.labstack.com/",
+    "description": "The home page lists echo-prometheus as an official middleware package for Prometheus metrics."
+  },
+  {
+    "source": "echo-go",
+    "target": "fiber-go",
+    "type": "ALTERNATIVE_TO",
+    "requirement": "conceptual",
+    "confidence": "conceptual",
+    "evidence": "https://echo.labstack.com/",
+    "description": "Both are minimalist Go web frameworks with routers and middleware; Echo builds on net/http while Fiber uses Fasthttp."
+  },
+  {
+    "source": "symfony",
+    "target": "php",
+    "type": "BUILT_WITH",
+    "requirement": "required",
+    "confidence": "verified",
+    "evidence": "https://en.wikipedia.org/wiki/Symfony",
+    "description": "Wikipedia lists PHP as the implementation language, and the routing guide shows PHP controller classes with #[Route] attributes."
+  },
+  {
+    "source": "symfony",
+    "target": "laravel",
+    "type": "COMPATIBLE_WITH",
+    "requirement": "common-combination",
+    "confidence": "documented",
+    "evidence": "https://en.wikipedia.org/wiki/Symfony",
+    "description": "Wikipedia says Symfony components are used in other PHP frameworks including Laravel; symfony.com also names Laravel as a component user."
+  },
+  {
+    "source": "symfony",
+    "target": "stimulus",
+    "type": "INTEGRATES_WITH",
+    "requirement": "optional",
+    "confidence": "verified",
+    "evidence": "https://symfony.com/",
+    "description": "The Symfony site says interfaces can be built with Symfony UX, Turbo and Stimulus alongside API Platform."
+  },
+  {
+    "source": "symfony",
+    "target": "spring-boot",
+    "type": "INSPIRED_BY",
+    "requirement": "historical",
+    "confidence": "documented",
+    "evidence": "https://en.wikipedia.org/wiki/Symfony",
+    "description": "Wikipedia says Symfony was heavily inspired by the Spring Framework; Spring Boot is the registry's Spring-based backend framework."
+  },
+  {
+    "source": "symfony",
+    "target": "rails",
+    "type": "ALTERNATIVE_TO",
+    "requirement": "conceptual",
+    "confidence": "conceptual",
+    "evidence": "https://symfony.com/doc/current/index.html",
+    "description": "Both are full-stack MVC web frameworks with routing, templates and database integration; the Symfony docs index lists those layers."
+  },
+  {
+    "source": "symfony",
+    "target": "aspnet-core",
+    "type": "ALTERNATIVE_TO",
+    "requirement": "conceptual",
+    "confidence": "conceptual",
+    "evidence": "https://symfony.com/doc/current/index.html",
+    "description": "Both are general-purpose backend web frameworks; Symfony is PHP-based and documents its kernel, services and bundles."
+  },
+  {
+    "source": "dotnet",
+    "target": "csharp",
+    "type": "BUILT_WITH",
+    "requirement": "required",
+    "confidence": "verified",
+    "evidence": "https://learn.microsoft.com/en-us/dotnet/core/introduction",
+    "description": "The introduction says .NET can run programs written in multiple languages with C# the most popular, and the compiler turns C# into runtime executable code."
+  },
+  {
+    "source": "dotnet",
+    "target": "f-sharp",
+    "type": "COMPATIBLE_WITH",
+    "requirement": "common-combination",
+    "confidence": "verified",
+    "evidence": "https://en.wikipedia.org/wiki/.NET",
+    "description": "Wikipedia says .NET uses the Common Language Infrastructure and fully supports C# and F#."
+  },
+  {
+    "source": "dotnet",
+    "target": "aspnet-core",
+    "type": "INTEGRATES_WITH",
+    "requirement": "optional",
+    "confidence": "verified",
+    "evidence": "https://learn.microsoft.com/en-us/dotnet/core/introduction",
+    "description": "The introduction lists ASP.NET Core as one of the app stacks built on the shared runtime, libraries and languages."
+  },
+  {
+    "source": "dotnet",
+    "target": "opentelemetry",
+    "type": "INTEGRATES_WITH",
+    "requirement": "optional",
+    "confidence": "verified",
+    "evidence": "https://learn.microsoft.com/en-us/dotnet/core/introduction",
+    "description": "The Microsoft Learn introduction says industry standards like OpenTelemetry and gRPC are favored over bespoke solutions."
+  },
+  {
+    "source": "dotnet",
+    "target": "grpc",
+    "type": "INTEGRATES_WITH",
+    "requirement": "optional",
+    "confidence": "verified",
+    "evidence": "https://learn.microsoft.com/en-us/dotnet/core/introduction",
+    "description": "The introduction names gRPC among the industry standards favored by the platform rather than bespoke alternatives."
+  },
+  {
+    "source": "dotnet",
+    "target": "windows",
+    "type": "RUNS_ON",
+    "requirement": "common-combination",
+    "confidence": "verified",
+    "evidence": "https://dotnet.microsoft.com/",
+    "description": "The .NET site states the platform is supported on Windows, Linux and macOS."
+  },
+  {
+    "source": "dotnet",
+    "target": "macos",
+    "type": "RUNS_ON",
+    "requirement": "common-combination",
+    "confidence": "verified",
+    "evidence": "https://dotnet.microsoft.com/",
+    "description": "The .NET site states the platform is supported on Windows, Linux and macOS and lists cloud and Docker deployment areas."
+  },
+  {
+    "source": "play-framework",
+    "target": "java",
+    "type": "BUILT_WITH",
+    "requirement": "required",
+    "confidence": "verified",
+    "evidence": "https://www.playframework.com/",
+    "description": "The site says Play is for Java and Scala and runs on the JVM; the documentation provides separate Java and Scala APIs."
+  },
+  {
+    "source": "play-framework",
+    "target": "scala",
+    "type": "BUILT_WITH",
+    "requirement": "required",
+    "confidence": "verified",
+    "evidence": "https://en.wikipedia.org/wiki/Play_Framework",
+    "description": "Wikipedia says the framework is written in Scala and that the 2.0 core was rewritten in Scala with SBT and Scala templates."
+  },
+  {
+    "source": "play-framework",
+    "target": "akka",
+    "type": "INTEGRATES_WITH",
+    "requirement": "optional",
+    "confidence": "verified",
+    "evidence": "https://www.playframework.com/",
+    "description": "The site says Play 3 is built on Pekko while Play 2 is built on Akka, with Pekko/Akka HTTP or Netty as the server layer."
+  },
+  {
+    "source": "play-framework",
+    "target": "spring-boot",
+    "type": "ALTERNATIVE_TO",
+    "requirement": "conceptual",
+    "confidence": "conceptual",
+    "evidence": "https://en.wikipedia.org/wiki/Play_Framework",
+    "description": "Both are JVM web frameworks; Wikipedia notes Play avoids Java EE constraints and uses a stateless, asynchronous model."
+  },
+  {
+    "source": "play-framework",
+    "target": "rails",
+    "type": "INSPIRED_BY",
+    "requirement": "historical",
+    "confidence": "documented",
+    "evidence": "https://en.wikipedia.org/wiki/Play_Framework",
+    "description": "Wikipedia says Play is heavily inspired by ASP.NET MVC, Ruby on Rails and Django and follows the same family of MVC conventions."
+  },
+  {
+    "source": "play-framework",
+    "target": "django",
+    "type": "INSPIRED_BY",
+    "requirement": "historical",
+    "confidence": "documented",
+    "evidence": "https://en.wikipedia.org/wiki/Play_Framework",
+    "description": "Wikipedia lists Django among Play's influences and describes Play as following the model-view-controller pattern."
+  },
+  {
+    "source": "vertx",
+    "target": "java",
+    "type": "BUILT_WITH",
+    "requirement": "required",
+    "confidence": "verified",
+    "evidence": "https://en.wikipedia.org/wiki/Vert.x",
+    "description": "Wikipedia says Vert.x runs on the Java virtual machine and is written in Java, with polyglot APIs exposed to other languages."
+  },
+  {
+    "source": "vertx",
+    "target": "nodejs",
+    "type": "INSPIRED_BY",
+    "requirement": "historical",
+    "confidence": "documented",
+    "evidence": "https://en.wikipedia.org/wiki/Vert.x",
+    "description": "Wikipedia says Tim Fox first named the project Node.x as a play on Node.js, with the x denoting a polyglot project."
+  },
+  {
+    "source": "vertx",
+    "target": "kotlin",
+    "type": "COMPATIBLE_WITH",
+    "requirement": "common-combination",
+    "confidence": "verified",
+    "evidence": "https://vertx.io/",
+    "description": "The Vert.x home page shows equivalent Java and Kotlin examples and lists Kotlin coroutines among the supported asynchronous models."
+  },
+  {
+    "source": "vertx",
+    "target": "kafka",
+    "type": "INTEGRATES_WITH",
+    "requirement": "optional",
+    "confidence": "verified",
+    "evidence": "https://vertx.io/docs/",
+    "description": "The documentation lists a Kafka client among the reactive messaging modules of the Vert.x stack."
+  },
+  {
+    "source": "vertx",
+    "target": "postgresql",
+    "type": "INTEGRATES_WITH",
+    "requirement": "optional",
+    "confidence": "verified",
+    "evidence": "https://vertx.io/docs/",
+    "description": "The documentation lists a PostgreSQL client in the database modules alongside MySQL, DB2, Oracle and MSSQL clients."
+  },
+  {
+    "source": "vertx",
+    "target": "grpc",
+    "type": "INTEGRATES_WITH",
+    "requirement": "optional",
+    "confidence": "verified",
+    "evidence": "https://vertx.io/docs/",
+    "description": "The documentation lists a gRPC event bus bridge and gRPC service support among the integration modules."
+  },
+  {
+    "source": "vertx",
+    "target": "opentelemetry",
+    "type": "INTEGRATES_WITH",
+    "requirement": "optional",
+    "confidence": "verified",
+    "evidence": "https://vertx.io/docs/",
+    "description": "The documentation lists OpenTelemetry in the monitoring modules alongside Zipkin, Dropwizard Metrics and Micrometer."
+  },
+  {
+    "source": "adonisjs",
+    "target": "nodejs",
+    "type": "RUNS_ON",
+    "requirement": "required",
+    "confidence": "verified",
+    "evidence": "https://docs.adonisjs.com/guides/introduction",
+    "description": "The introduction describes AdonisJS as a backend-first framework for building web applications with Node.js and TypeScript."
+  },
+  {
+    "source": "adonisjs",
+    "target": "typescript",
+    "type": "BUILT_WITH",
+    "requirement": "required",
+    "confidence": "verified",
+    "evidence": "https://docs.adonisjs.com/guides/introduction",
+    "description": "The introduction says every AdonisJS application is written in TypeScript, runs in ESM mode and offers end-to-end type safety."
+  },
+  {
+    "source": "adonisjs",
+    "target": "laravel",
+    "type": "INSPIRED_BY",
+    "requirement": "conceptual",
+    "confidence": "documented",
+    "evidence": "https://docs.adonisjs.com/guides/introduction",
+    "description": "The introduction says developers coming from Laravel will recognise the MVC patterns and conventions AdonisJS uses."
+  },
+  {
+    "source": "adonisjs",
+    "target": "rails",
+    "type": "INSPIRED_BY",
+    "requirement": "conceptual",
+    "confidence": "documented",
+    "evidence": "https://docs.adonisjs.com/guides/introduction",
+    "description": "The introduction names Rails alongside Laravel and Django as frameworks whose MVC conventions AdonisJS users will recognise."
+  },
+  {
+    "source": "adonisjs",
+    "target": "nestjs",
+    "type": "ALTERNATIVE_TO",
+    "requirement": "conceptual",
+    "confidence": "conceptual",
+    "evidence": "https://docs.adonisjs.com/guides/introduction",
+    "description": "Both are structured TypeScript Node.js backends; the introduction positions AdonisJS between Express-like minimalism and enterprise ceremony."
+  },
+  {
+    "source": "adonisjs",
+    "target": "express",
+    "type": "ALTERNATIVE_TO",
+    "requirement": "conceptual",
+    "confidence": "conceptual",
+    "evidence": "https://docs.adonisjs.com/guides/introduction",
+    "description": "The introduction says AdonisJS is for developers needing more structure than Express, with conventions and first-party subsystems."
+  },
+  {
+    "source": "elysia",
+    "target": "bun",
+    "type": "RUNS_ON",
+    "requirement": "required",
+    "confidence": "verified",
+    "evidence": "https://elysiajs.com/at-glance",
+    "description": "The at-glance guide calls Elysia a web framework for backend servers with Bun, optimised for Bun, and the home page uses bun create elysia app."
+  },
+  {
+    "source": "elysia",
+    "target": "typescript",
+    "type": "BUILT_WITH",
+    "requirement": "required",
+    "confidence": "verified",
+    "evidence": "https://elysiajs.com/at-glance",
+    "description": "The guide says Elysia has extensive TypeScript support, and the home page calls it a backend TypeScript framework with end-to-end type safety."
+  },
+  {
+    "source": "elysia",
+    "target": "zod",
+    "type": "COMPATIBLE_WITH",
+    "requirement": "optional",
+    "confidence": "verified",
+    "evidence": "https://elysiajs.com/essential/validation.md",
+    "description": "The validation guide says Standard Schema support lets Zod, Valibot and other validation libraries be used in route schemas."
+  },
+  {
+    "source": "elysia",
+    "target": "openapi",
+    "type": "INTEGRATES_WITH",
+    "requirement": "optional",
+    "confidence": "verified",
+    "evidence": "https://elysiajs.com/essential/validation.md",
+    "description": "The validation guide says Elysia.t provides OpenAPI schema generation from the same single source of truth used for validation."
+  },
+  {
+    "source": "elysia",
+    "target": "cloudflare",
+    "type": "INTEGRATES_WITH",
+    "requirement": "optional",
+    "confidence": "verified",
+    "evidence": "https://elysiajs.com/integrations/cloudflare-worker.md",
+    "description": "The integration guide documents an experimental Cloudflare Worker adapter with wrangler and a compatibility_date setting."
+  },
+  {
+    "source": "elysia",
+    "target": "drizzle-orm",
+    "type": "INTEGRATES_WITH",
+    "requirement": "optional",
+    "confidence": "verified",
+    "evidence": "https://elysiajs.com/integrations/drizzle.md",
+    "description": "The Drizzle integration guide describes converting Drizzle schemas into Elysia validation models with drizzle-typebox for typed validation."
+  },
+  {
+    "source": "elysia",
+    "target": "hono",
+    "type": "ALTERNATIVE_TO",
+    "requirement": "conceptual",
+    "confidence": "conceptual",
+    "evidence": "https://elysiajs.com/at-glance",
+    "description": "The at-glance performance table lists Hono on Bun alongside Elysia, both Bun-based TypeScript web frameworks."
+  }
+]

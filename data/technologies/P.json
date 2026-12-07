@@ -1,0 +1,1740 @@
+[
+ {
+  "slug": "qwik",
+  "name": "Qwik",
+  "category": "frontend",
+  "subcategory": "resumable web framework",
+  "summary": "Qwik is a JavaScript web framework that serializes listeners and state into server-rendered HTML so the browser can resume execution without hydration.",
+  "description": "Qwik is a web framework built around resumability. In a conventional server-rendered single-page framework, the client downloads component code and re-executes templates during hydration to reconstruct event listeners, the component tree and application state. The Qwik documentation describes a different arrangement: the server serializes listener locations, component boundaries, store-to-component subscriptions and application state into the HTML, so the browser can continue from where the server stopped without replaying the application. Event listeners are written as attributes such as on:click=\"./chunk.js#handler_symbol\"; a small script called Qwikloader installs one global listener and uses that attribute to fetch only the code chunk and symbol an interaction needs. The framework's Optimizer is a code transformation that runs as part of rollup: it looks for the $ suffix (component$, onClick$, useTask$, routeLoader$) and extracts the following expression into a lazy-loadable QRL symbol in a separate chunk. The documentation says the Optimizer is written in Rust and available as WASM. Qwik City is the accompanying meta-framework, with directory-based routing, route loaders, form actions and layouts. Applications are written in TSX with signals for reactive state; the getting-started guide lists Node.js 18.17 or newer as a prerequisite, and the npm package declares Vite as a peer dependency and rollup as a dependency.",
+  "origin_history": "The @builder.io/qwik package was first published to the npm registry on 2021-06-01 (version 0.0.6), with Misko Hevery named as the author of that first version. The repository's MIT license carries copyright lines for BuilderIO (2021) and QwikDev (2024), and the npm package's repository field points to the QwikDev/qwik monorepo. The main branch README says it is the branch for Qwik v2, in beta at the time of reading, with v1 on a separate branch; the documentation site is labelled Qwik v2. The design rationale is documented on the resumability page: avoid the eager download and re-execution of component templates that hydration requires. A fuller project chronology was not checked against a primary source.",
+  "core_concepts": [
+   {
+    "term": "Resumability",
+    "explanation": "Pausing execution on the server and resuming it in the browser without replaying application logic or hydrating the component tree."
+   },
+   {
+    "term": "QRL and the $ suffix",
+    "explanation": "A qualified reference to a lazy-loadable symbol: the Optimizer extracts the expression following a $ marker into an importable chunk."
+   },
+   {
+    "term": "Qwikloader",
+    "explanation": "The small client script that sets up a single global listener and loads the code chunk named in a serialized event attribute."
+   },
+   {
+    "term": "Serialization",
+    "explanation": "The framework writes listeners, component boundaries, subscriptions and state into HTML; circular references, Dates, URLs, Maps and Sets are supported, while class instances and streams are not."
+   },
+   {
+    "term": "Signals",
+    "explanation": "Reactive values such as useSignal whose changes mark the components that need re-rendering; the subscription information is serialized."
+   },
+   {
+    "term": "Qwik City",
+    "explanation": "The meta-framework layer that adds directory-based routing, layouts, route loaders, actions and endpoints to a Qwik application."
+   }
+  ],
+  "architecture": "A Qwik project is built by the Optimizer on top of rollup and Vite. The Optimizer splits source into many small chunks and replaces $ expressions with QRL references; the server render then writes those references, component-boundary markers and serialized state into HTML. Qwik City sits above the core renderer as the routing and data-loading layer: route directories contain index.tsx files that export a default component$, routeLoader$ functions load data on the server, and routeAction$ handles form submissions. At runtime the browser holds the HTML plus Qwikloader; only the chunks needed for an interaction are fetched. The npm package declares vite >=5 <8 as a peer dependency and rollup as a runtime dependency.",
+  "how_it_works": "During a build the Optimizer rewrites each $-suffixed expression into a separate module and a QRL pointing at its chunk and exported symbol. Server-side rendering or static generation emits HTML that carries serialized listeners (on:click attributes), component boundaries, store subscriptions and state. Qwikloader registers one global event listener, so no component code is needed at startup; when a user acts, the attribute values tell it which chunk to import and which symbol to call, and Qwik's event processing handles the asynchronous loading of closures. State is restored from the serialized form, and the subscription map tells the framework which components must re-render on a signal change. Qwik City route loaders run eagerly on the server before components render and expose their results as hooks.",
+  "applications": [
+   "Server-rendered sites and applications where the amount of JavaScript executed at startup matters",
+   "Content sites and commerce pages with many mostly-static components and a few interaction points",
+   "Applications using Qwik City directory-based routing, route loaders and form actions"
+  ],
+  "advantages": [
+   "The documented design removes the hydration step: no eager download or re-execution of component templates",
+   "Fine-grained lazy loading is a consequence of the build transformation rather than a manual code-splitting task",
+   "Serialized state supports circular references, Dates, URLs, Maps and Sets, per the resumability documentation",
+   "Qwik City supplies routing, loaders, actions and layouts in the same toolchain"
+  ],
+  "limitations": [
+   "Applications must be written with serializability in mind; class instances, streams and client-only code cannot be resumed from serialized state",
+   "The programming model ($ markers, QRLs, signals, DOM-centric design) differs from hydration-based frameworks and requires learning its constraints",
+   "Interactions that need a not-yet-loaded chunk incur a network fetch at that moment; the docs note that speculative module fetching and preloading exist to mitigate this",
+   "The main branch is Qwik v2 in beta with v1 on a separate branch, so documentation and package lines differ"
+  ],
+  "ecosystem": "The Qwik CLI (npm create qwik) scaffolds Qwik and Qwik City projects; the integrations page lists CLI-addable integrations for Astro, React, Tailwind CSS, Storybook, Playwright, Vitest, Prisma, Drizzle, Nx monorepos, Bootstrap and PostCSS, among others. Deployment guides cover Node, static site output, Cloudflare Pages and Workers, Netlify Edge, Vercel Edge, Deno and Bun. Vite is the build tool (declared as a peer dependency) and rollup is a declared dependency that the Optimizer plugs into. The docs also carry Qwik City routing, cookbook and advanced sections; community conventions beyond the listed integrations were not checked.",
+  "alternatives": [
+   "nextjs",
+   "astro",
+   "react"
+  ],
+  "example_code": {
+   "language": "tsx",
+   "caption": "A route component in the Qwik getting-started guide; the $ suffix marks a lazy-loadable symbol.",
+   "code": "import { component$ } from '@builder.io/qwik';\n\nexport default component$(() => {\n  return <section class=\"section bright\">A Joke!</section>;\n});"
+  },
+  "learning_resources": [
+   {
+    "title": "Qwik documentation",
+    "url": "https://qwik.dev/docs/"
+   },
+   {
+    "title": "Resumable vs. hydration",
+    "url": "https://qwik.dev/docs/concepts/resumable/"
+   },
+   {
+    "title": "Optimizer",
+    "url": "https://qwik.dev/docs/advanced/optimizer/"
+   },
+   {
+    "title": "Getting started Qwikly",
+    "url": "https://qwik.dev/docs/getting-started/"
+   }
+  ],
+  "meta": {
+   "first_release": "2021-06-01",
+   "maintenance_status": "active",
+   "license": "MIT",
+   "primary_language": "TypeScript",
+   "official_url": "https://qwik.dev/",
+   "documentation_url": "https://qwik.dev/docs/",
+   "repository_url": "https://github.com/QwikDev/qwik",
+   "deployment_models": [
+    "server-side rendered application",
+    "static site generation",
+    "edge or serverless deployment"
+   ]
+  },
+  "sources": [
+   {
+    "title": "@builder.io/qwik on the npm registry",
+    "url": "https://registry.npmjs.org/@builder.io/qwik",
+    "kind": "other",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Qwik repository README",
+    "url": "https://raw.githubusercontent.com/QwikDev/qwik/main/README.md",
+    "kind": "repository",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Qwik MIT license",
+    "url": "https://raw.githubusercontent.com/QwikDev/qwik/main/LICENSE",
+    "kind": "repository",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Qwik documentation overview",
+    "url": "https://qwik.dev/docs/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Resumable vs. hydration",
+    "url": "https://qwik.dev/docs/concepts/resumable/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Optimizer",
+    "url": "https://qwik.dev/docs/advanced/optimizer/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Qwik integrations",
+    "url": "https://qwik.dev/docs/integrations/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Getting started Qwikly",
+    "url": "https://qwik.dev/docs/getting-started/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   }
+  ],
+  "uncertain": [
+   "current version not verified",
+   "Primary implementation language (TypeScript) is inferred from the TSX documentation examples, not from a source-tree listing; the Optimizer is documented as Rust/WASM.",
+   "The main branch README describes Qwik v2 as beta while the v1 branch holds the previous line; which line a given npm dist-tag belongs to was not checked."
+  ],
+  "versions": [],
+  "as_of": "2026-12-06",
+  "configuration_example": null
+ },
+ {
+  "slug": "lit",
+  "name": "Lit",
+  "category": "frontend",
+  "subcategory": "web component library",
+  "summary": "Lit is a small library for building standard web components, providing a reactive base class, declarative templates and scoped styles on top of browser custom elements.",
+  "description": "Lit is a library for authoring web components, the browser's native custom element model. The documentation says every Lit component is a standard web component, so the resulting elements can be used in plain HTML, inside another web component, or from a framework component. At its core is the LitElement base class, an extension of HTMLElement, which adds reactive properties, scoped styles and a declarative template system based on JavaScript tagged template literals (the html tag). A component's render() method returns a TemplateResult; Lit parses the static HTML once and on updates changes only the dynamic expression parts of the DOM rather than rebuilding and diffing a virtual tree. Updates are batched asynchronously at microtask timing, so setting several reactive properties produces one update cycle. Lit uses shadow DOM by default to encapsulate the DOM and CSS a component renders, and it does not require a compilation or build step during development, although production tooling for localization and template minification is documented. The project is a monorepo of packages: lit (the user-facing package), lit-element, lit-html, @lit/reactive-element and additional libraries such as @lit/react, @lit/context, @lit/task and @lit/localize.",
+  "origin_history": "The earliest npm publish in the Lit line read here is lit-html 0.1.0 on 2017-06-30, credited to The Polymer Authors; the BSD 3-Clause license carries a 2017 Google LLC copyright line alongside The Lit Project Contributors. The lit-html and lit-element packages were later folded into the lit/lit monorepo, whose README lists the 2.x and lit-html-1.x branches for older source. The combined lit package has a complicated namespace history: its first registry version in 2012 is an unrelated 'literate' tool, and the first Lit-project versions on that name are the 2.0.0-pre line in 2021. The documentation site is now under the OpenJS Foundation. A detailed chronology of the Polymer-to-Lit transition was not checked.",
+  "core_concepts": [
+   {
+    "term": "LitElement",
+    "explanation": "The component base class extending the native HTMLElement that provides reactive state, scoped styles and declarative rendering."
+   },
+   {
+    "term": "Reactive properties",
+    "explanation": "Declared properties that form a component's public API or internal state; changing one schedules an asynchronous update and re-render."
+   },
+   {
+    "term": "Templates and TemplateResult",
+    "explanation": "Tagged template literals written with the html tag produce TemplateResult objects, which render() returns and Lit updates incrementally."
+   },
+   {
+    "term": "Shadow DOM",
+    "explanation": "Lit renders into a shadow root by default, isolating the component's DOM tree and styles from the rest of the document."
+   },
+   {
+    "term": "Directives and controllers",
+    "explanation": "Built-in directives extend template expressions, while reactive controllers are plain objects that hook into a component's lifecycle."
+   },
+   {
+    "term": "Monorepo packages",
+    "explanation": "lit-html (rendering), lit-element (base class) and @lit/reactive-element (low-level reactive lifecycle) are separate packages bundled by lit."
+   }
+  ],
+  "architecture": "Lit is layered: @lit/reactive-element provides the low-level reactive update lifecycle; lit-html renders templates by tracking the dynamic parts of the HTML and updating them in place; lit-element combines the two into a component base class with scoped styles; the lit package re-exports the primary API. Optional packages sit alongside: @lit/react wraps custom elements as React components, @lit/context passes data through a tree with browser events, @lit/task handles asynchronous work, @lit/localize adds localization, and @lit-labs/ssr renders templates on the server. A component is registered as a custom element, and its shadow root holds the rendered template and styles.",
+  "how_it_works": "A developer defines a class extending LitElement, declares reactive properties and implements render() with an html tagged template containing expressions. When the element is added to the DOM, Lit creates the static HTML once, records the positions of the expressions and inserts the current values. Changing a reactive property calls requestUpdate; updates are batched so several property assignments cause one asynchronous update at microtask timing. During the update Lit reevaluates the template and writes only the expression parts whose values changed. Because the output lives in a shadow root, the component's CSS selectors are scoped. Templates can compose other templates, DOM nodes, arrays and the nothing/noChange sentinels; directives customize how individual expressions are applied.",
+  "applications": [
+   "Shareable component libraries and design systems used across applications built with different frameworks",
+   "Progressively enhancing static or server-rendered HTML pages with interactive custom elements",
+   "Building full interactive applications from web components"
+  ],
+  "advantages": [
+   "Every component is a standard web component, so it works in any HTML environment with or without a framework",
+   "No compilation or build step is required during development, according to the documentation",
+   "Only the dynamic parts of a template are updated, with batched asynchronous update cycles",
+   "Scoped styles and shadow DOM keep selectors simple and isolate component CSS"
+  ],
+  "limitations": [
+   "Shadow DOM encapsulation complicates global styling and some testing setups; the docs cover shadow DOM working practices",
+   "Framework interoperability can need adapters: @lit/react exists because React's handling of custom elements differs, and the README lists a Next.js server-rendering plugin as a labs package",
+   "Server-side rendering is provided through @lit-labs/ssr rather than being part of the core component API",
+   "The lit npm name was previously used by an unrelated package, so registry history before 2021 is not a reliable guide to the project"
+  ],
+  "ecosystem": "The monorepo README lists core packages (lit, lit-element, lit-html, @lit/reactive-element), additional libraries (@lit/localize, @lit/react, @lit/task, @lit/context), labs packages for server rendering, Eleventy and Next.js plugins, a router, motion directives, testing utilities, a virtualizer and a template compiler, plus TypeScript and JavaScript starter kits. The documentation covers components, templates, composition, data context, tools and workflows, server rendering, React integration and localization. The project publishes under the OpenJS Foundation; community conventions beyond these packages were not checked.",
+  "alternatives": [
+   "stencil",
+   "react",
+   "vue"
+  ],
+  "example_code": {
+   "language": "js",
+   "caption": "A Lit element with a reactive property and an html template.",
+   "code": "import { LitElement, html } from 'lit';\n\nclass MyGreeting extends LitElement {\n  static properties = { name: {} };\n  render() { return html`<p>Hello, ${this.name ?? 'World'}!</p>`; }\n}\ncustomElements.define('my-greeting', MyGreeting);"
+  },
+  "learning_resources": [
+   {
+    "title": "What is Lit?",
+    "url": "https://lit.dev/docs/"
+   },
+   {
+    "title": "Rendering",
+    "url": "https://lit.dev/docs/components/rendering/"
+   },
+   {
+    "title": "React integration",
+    "url": "https://lit.dev/docs/frameworks/react/"
+   },
+   {
+    "title": "Lit monorepo README",
+    "url": "https://raw.githubusercontent.com/lit/lit/main/README.md"
+   }
+  ],
+  "meta": {
+   "first_release": "2017-06-30",
+   "maintenance_status": "active",
+   "license": "BSD-3-Clause",
+   "primary_language": "JavaScript",
+   "official_url": "https://lit.dev/",
+   "documentation_url": "https://lit.dev/docs/",
+   "repository_url": "https://github.com/lit/lit",
+   "deployment_models": [
+    "library bundled into a browser application",
+    "web component distributed as a package",
+    "progressively enhanced HTML page"
+   ]
+  },
+  "sources": [
+   {
+    "title": "lit on the npm registry",
+    "url": "https://registry.npmjs.org/lit",
+    "kind": "other",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "lit-html on the npm registry",
+    "url": "https://registry.npmjs.org/lit-html",
+    "kind": "other",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Lit repository README",
+    "url": "https://raw.githubusercontent.com/lit/lit/main/README.md",
+    "kind": "repository",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Lit BSD 3-Clause license",
+    "url": "https://raw.githubusercontent.com/lit/lit/main/LICENSE",
+    "kind": "repository",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "What is Lit?",
+    "url": "https://lit.dev/docs/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Rendering",
+    "url": "https://lit.dev/docs/components/rendering/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "React frameworks page",
+    "url": "https://lit.dev/docs/frameworks/react/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   }
+  ],
+  "uncertain": [
+   "current version not verified",
+   "first_release 2017-06-30 is the first publish of lit-html by The Polymer Authors; the first public release of the combined lit package was not separately verified.",
+   "Primary implementation language (JavaScript) is inferred from the documentation, which says Lit works in vanilla JavaScript and TypeScript is optional; no source-tree language listing was read."
+  ],
+  "versions": [],
+  "as_of": "2026-12-06",
+  "configuration_example": null
+ },
+ {
+  "slug": "ember",
+  "name": "Ember.js",
+  "category": "frontend",
+  "subcategory": "full-featured web application framework",
+  "summary": "Ember.js is a JavaScript framework for building web applications with URL-driven routing, HTML-first components, services and a built-in data layer.",
+  "description": "Ember.js is a JavaScript application framework that ships the pieces of a web application as a coherent whole rather than as separately chosen libraries: a router, HTML-driven component templates, services, a data layer (Ember Data), build tooling and an addon ecosystem. The guides describe routing as the answer to questions about application state: the URL determines which route handlers run, and a handler can render a template, load a model, redirect or handle actions. Components are written with the .gjs (Glimmer JavaScript) template tag format, so a component file can contain both JavaScript and a <template> section of valid, semantic HTML. The README lists autotracking as Ember's reactivity model, Ember Data as the default data management tool with pluggable adapters and serializers for any backend, and strong conventions that aim for zero-configuration applications. It also describes regular LTS releases, a 30-week window of security fixes, and support for modern JavaScript features such as classes, decorators and generators. The current guides are labelled version 7.4; the ember-source npm package declares Node.js 20.19 or newer in its engines field and @babel/core among its dependencies.",
+  "origin_history": "Wikipedia records the release of Ember.js in December 2011, when SproutCore 2.0 was renamed to Ember.js to reduce confusion with the SproutCore 1.0 widget library, and names Yehuda Katz, who had worked on jQuery, Ruby on Rails and SproutCore, as the framework's creator. The repository's MIT license is copyrighted 2011 by Yehuda Katz, Tom Dale and Ember.js contributors. Wikipedia describes Ember as an early adopter of JavaScript and web standards such as promises, web components and ES6 syntax. The npm package ember-source, which distributes the framework today, was first published on 2016-10-07 (2.10.0-alpha.1), long after the 2011 framework release; the README notes that applications built on the first version of Ember are still in use.",
+  "core_concepts": [
+   {
+    "term": "Router and route handlers",
+    "explanation": "The URL maps to one or more route handlers that can render templates, load models, redirect and handle actions."
+   },
+   {
+    "term": "Components and templates",
+    "explanation": "UI is defined in component templates; the .gjs template tag format places JavaScript and a <template> section of HTML in one file."
+   },
+   {
+    "term": "Autotracking",
+    "explanation": "Ember's reactivity model determines which parts of a template automatically update when tracked state changes."
+   },
+   {
+    "term": "Services",
+    "explanation": "Long-lived objects the guides cover for sharing state and functionality across routes and components."
+   },
+   {
+    "term": "Ember Data",
+    "explanation": "The data management layer included in Ember applications by default, with adapters and serializers that can target any backend stack."
+   },
+   {
+    "term": "Addons",
+    "explanation": "The ecosystem of installable packages for Ember applications; the README points to Ember Observer for searching addons by source code."
+   }
+  ],
+  "architecture": "An Ember application is organized around its router: the URL picks route handlers, which supply models to templates. Templates form a component tree in the Glimmer rendering system, with .gjs files holding both the template markup and its JavaScript. Services and Ember Data sit below the UI as shared state and data access, and Ember Data communicates with a backend through adapters and serializers. Build tooling (Ember CLI) assembles the application; ember-source is distributed as an npm package that lists @babel/core and a set of build and routing helper libraries as dependencies and @glimmer/component as a peer dependency. Ember Inspector is the documented browser developer tool, and the guides include dedicated sections for testing, TypeScript and build tooling.",
+  "how_it_works": "When a URL is entered, followed or changed by an in-app link, the Ember router matches it against the route map and activates the corresponding route handlers. A route handler can load a model asynchronously, redirect to another route or render a template; the guides document loading and error substates and query parameters for these transitions. Templates render as HTML-first components; autotracking records which tracked values each template reads so the rendering layer can update only what depends on changed state. Ember Data requests records through adapters, normalizes them with serializers and exposes them to routes and components. Convention-based file names and a CLI build step tie the pieces together, with addons extending the pipeline.",
+  "applications": [
+   "Large single-page web applications that need routing, data handling and conventions in one framework",
+   "Long-lived business applications that value LTS releases and documented upgrade paths",
+   "Applications backed by an existing HTTP API through Ember Data adapters and serializers"
+  ],
+  "advantages": [
+   "Routing, components, services, a data layer and build tooling are documented as parts of one framework",
+   "URL-driven application state with loading, error and redirect handling in the router",
+   "HTML-first templates in the .gjs format keep semantic markup central",
+   "The README describes regular LTS releases and a 30-week security-fix window"
+  ],
+  "limitations": [
+   "The framework's strong conventions and included data layer are a larger commitment than assembling a small library stack",
+   "The current ember-source package requires Node.js 20.19 or newer in its engines field",
+   "Upgrading across major versions needs the documented upgrade guides; the guides carry a dedicated upgrading section",
+   "TypeScript support is documented as an opt-in section rather than the default authoring format"
+  ],
+  "ecosystem": "The guides cover components, routing, services, EmberData, testing, accessibility, TypeScript, developer tools, build tooling and addons/dependencies. The README links the Ember website, API docs, releases, community, blog, builds and Ember Observer, a site for finding and rating addons. Ember Inspector is documented as the browser extension for inspecting applications, and the framework has a documented LTS release process with security fixes. Community conventions outside these official materials were not checked.",
+  "alternatives": [
+   "react",
+   "vue",
+   "angular"
+  ],
+  "example_code": {
+   "language": "gjs",
+   "caption": "A component template in the Glimmer JavaScript template tag format described in the Ember guides.",
+   "code": "<template>\n  <div class=\"messages\">\n    <h4 class=\"username\">Hello, {{@name}}!</h4>\n  </div>\n</template>"
+  },
+  "learning_resources": [
+   {
+    "title": "Ember.js Guides",
+    "url": "https://guides.emberjs.com/release/"
+   },
+   {
+    "title": "Routing introduction",
+    "url": "https://guides.emberjs.com/release/routing/"
+   },
+   {
+    "title": "Templates are HTML",
+    "url": "https://guides.emberjs.com/release/components/"
+   },
+   {
+    "title": "Ember.js README",
+    "url": "https://raw.githubusercontent.com/emberjs/ember.js/main/README.md"
+   }
+  ],
+  "meta": {
+   "first_release": "2011",
+   "maintenance_status": "active",
+   "license": "MIT",
+   "primary_language": "JavaScript",
+   "official_url": "https://emberjs.com/",
+   "documentation_url": "https://guides.emberjs.com/release/",
+   "repository_url": "https://github.com/emberjs/ember.js",
+   "deployment_models": [
+    "client-side single-page application",
+    "static assets served by a web server"
+   ]
+  },
+  "sources": [
+   {
+    "title": "ember-source on the npm registry",
+    "url": "https://registry.npmjs.org/ember-source",
+    "kind": "other",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Ember.js README",
+    "url": "https://raw.githubusercontent.com/emberjs/ember.js/main/README.md",
+    "kind": "repository",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Ember.js MIT license",
+    "url": "https://raw.githubusercontent.com/emberjs/ember.js/main/LICENSE",
+    "kind": "repository",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Ember.js on Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Ember.js",
+    "kind": "wikipedia",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Ember.js Guides",
+    "url": "https://guides.emberjs.com/release/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Routing introduction",
+    "url": "https://guides.emberjs.com/release/routing/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Templates are HTML",
+    "url": "https://guides.emberjs.com/release/components/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   }
+  ],
+  "uncertain": [
+   "current version not verified",
+   "first_release 2011 is the year Wikipedia gives for the SproutCore 2.0 to Ember.js rename; the first npm publish of ember-source was 2016-10-07.",
+   "Maintenance activity is judged from the npm publish time of ember-source; commit history was not read."
+  ],
+  "versions": [],
+  "as_of": "2026-12-06",
+  "configuration_example": null
+ },
+ {
+  "slug": "mithril",
+  "name": "Mithril",
+  "category": "frontend",
+  "subcategory": "client-side JavaScript framework",
+  "summary": "Mithril is a small client-side JavaScript framework with a virtual DOM, hyperscript or JSX views, routing and XHR utilities in one package.",
+  "description": "Mithril is a client-side JavaScript framework for single-page applications. Its README describes it as small (8.93 KB gzipped) and notes that routing and XHR utilities are included in the box rather than installed separately. Views are described with the m() hyperscript function, which takes a selector, attributes and children; the same function can express DOM elements, components and fragments, and the documentation notes that JSX is available as an alternative for authors who prefer HTML-like syntax. Components are plain objects (or classes) with a view function and lifecycle methods. The framework's API is compact and exposed through the m namespace: m.render writes a vnode tree into a DOM element, m.mount attaches a component with automatic redraw, m.route maps URL paths to components, m.request performs XHR/JSON requests, and m.redraw triggers a redraw manually. The routing documentation describes route resolvers with onmatch and render, parameter slots, a configurable prefix such as #!, history state and route cancellation. The autoredraw system is listed among the key concepts of the guide, so event handlers in a mounted component normally do not need to call the renderer by hand.",
+  "origin_history": "The mithril npm package was first published on 2014-04-02 (version 0.1.2), with Leo Horie as the author of that version and the package homepage pointing at the lhorie/mithril repository; the MIT license is copyrighted 2017 by Leo Horie. The current repository is MithrilJS/mithril.js, whose README calls the project Mithril.js and lists Zulip and Stack Overflow as community channels. The documentation site labels the current line v2.3.6 and keeps a link to the v1 documentation. Detailed design history and the reasons for the v1-to-v2 API changes were not checked against a primary source; the origin statement here rests on the registry, license and README.",
+  "core_concepts": [
+   {
+    "term": "Vnodes and hyperscript",
+    "explanation": "The m() function describes DOM nodes, attributes and children as virtual node objects; JSX is an optional alternative syntax."
+   },
+   {
+    "term": "Components",
+    "explanation": "Plain objects or classes with a view method plus lifecycle methods such as oninit, forming the unit of reusable UI."
+   },
+   {
+    "term": "m.mount and m.render",
+    "explanation": "m.render draws a vnode tree once into an element; m.mount attaches a component and sets up the autoredraw system."
+   },
+   {
+    "term": "Autoredraw",
+    "explanation": "The framework redraws mounted components after events it handles, and m.redraw() is available for manual triggering."
+   },
+   {
+    "term": "m.route",
+    "explanation": "Routing maps URL paths to components or route resolvers; m.route.set, m.route.get, m.route.param and m.route.Link support navigation."
+   },
+   {
+    "term": "m.request",
+    "explanation": "The built-in XHR/JSON request utility with URL parameter interpolation, documented alongside query-string and pathname helpers."
+   }
+  ],
+  "architecture": "Mithril is a single small library exposing the m namespace rather than a compiler-driven framework. A view function returns a vnode tree; the renderer diffs it against the previous tree and applies minimal DOM updates. m.mount associates a component with a DOM root and wires the autoredraw system, while m.route adds a router above the mount point, with route resolvers able to preload data or split code before rendering. m.request is a standalone utility in the same package, so data fetching needs no extra dependency. The README states TypeScript definitions are distributed separately as @types/mithril, and the docs list an optional Stream module and the Ospec testing tool under tooling.",
+  "how_it_works": "A developer calls m.mount(document.body, Component) (or m.render for a one-off tree). The component's view returns vnodes built with m(\"selector\", attrs, children); event handlers such as onclick modify plain JavaScript state. Because the component is mounted, Mithril's autoredraw system schedules a redraw after the event, recomputes the vnode tree and updates only the DOM differences. With m.route(root, defaultRoute, routes), the URL selects a component or RouteResolver; resolvers can run onmatch and render, and m.route.set changes the path using the history API (with options for replace and state). m.request performs an HTTP call with URL parameter interpolation and returns a promise-like result; outside managed events m.redraw() forces a redraw.",
+  "applications": [
+   "Small single-page applications that want routing and HTTP utilities without a large dependency tree",
+   "Projects where a compact download size and a hyperscript view API are acceptable",
+   "Applications that need a client-side router with parameter slots and route resolvers"
+  ],
+  "advantages": [
+   "The README documents a small gzipped size and includes routing and XHR utilities in the package",
+   "A compact API surface: most everyday use is m(), m.mount, m.route and m.request",
+   "Views can be written as hyperscript or with optional JSX, and TypeScript definitions are available",
+   "The autoredraw system removes explicit render calls from ordinary event handlers"
+  ],
+  "limitations": [
+   "The ecosystem is smaller than that of the major frameworks; the README points to Zulip and Stack Overflow for help and @types/mithril for types",
+   "TypeScript definitions come from DefinitelyTyped as a separate package rather than shipping with the library",
+   "The docs list browser support for Firefox ESR and the last two versions of Firefox, Edge, Safari and Chrome; older browsers need the legacy guidance",
+   "Plain-object components and the autoredraw convention are a different model from hook-based frameworks"
+  ],
+  "ecosystem": "The documentation site contains a guide, API reference, cheatsheet, tutorial, examples, testing and animation pages, a framework comparison, and pages for JSX, ES6 on legacy browsers, third-party integration and path handling. The API page lists an optional Stream module and Ospec under tooling. The README documents CDN and npm installation, @types/mithril for TypeScript definitions, and Zulip, Stack Overflow and OpenCollective as community channels. It names Vimeo, Nike and Lichess as users; that usage list is the project's own statement, not independently checked.",
+  "alternatives": [
+   "react",
+   "vue",
+   "angular",
+   "inferno"
+  ],
+  "example_code": {
+   "language": "js",
+   "caption": "A counter component mounted with m.mount, adapted from the Mithril API page.",
+   "code": "var state = { count: 0, inc: function() { state.count++ } }\nvar Counter = {\n  view: function() { return m(\"div\", {onclick: state.inc}, state.count) }\n}\nm.mount(document.body, Counter)"
+  },
+  "learning_resources": [
+   {
+    "title": "Mithril.js introduction",
+    "url": "https://mithril.js.org/"
+   },
+   {
+    "title": "Mithril API",
+    "url": "https://mithril.js.org/api.html"
+   },
+   {
+    "title": "route(root, defaultRoute, routes)",
+    "url": "https://mithril.js.org/route.html"
+   },
+   {
+    "title": "Mithril.js README",
+    "url": "https://raw.githubusercontent.com/MithrilJS/mithril.js/main/README.md"
+   }
+  ],
+  "meta": {
+   "first_release": "2014-04-02",
+   "maintenance_status": "community-maintained",
+   "license": "MIT",
+   "primary_language": "JavaScript",
+   "official_url": "https://mithril.js.org/",
+   "documentation_url": "https://mithril.js.org/",
+   "repository_url": "https://github.com/MithrilJS/mithril.js",
+   "deployment_models": [
+    "client-side single-page application",
+    "script included from a CDN"
+   ]
+  },
+  "sources": [
+   {
+    "title": "mithril on the npm registry",
+    "url": "https://registry.npmjs.org/mithril",
+    "kind": "other",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Mithril.js README",
+    "url": "https://raw.githubusercontent.com/MithrilJS/mithril.js/main/README.md",
+    "kind": "repository",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Mithril.js MIT license",
+    "url": "https://raw.githubusercontent.com/MithrilJS/mithril.js/main/LICENSE",
+    "kind": "repository",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Mithril.js introduction",
+    "url": "https://mithril.js.org/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Mithril API",
+    "url": "https://mithril.js.org/api.html",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Mithril routing API",
+    "url": "https://mithril.js.org/route.html",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   }
+  ],
+  "uncertain": [
+   "current version not verified",
+   "maintenance_status community-maintained is conservative: the npm 'latest' publish read was 2025-11-08 and no commit history was inspected.",
+   "Primary implementation language (JavaScript) is inferred from the README and API documentation, not from a source-tree listing."
+  ],
+  "versions": [],
+  "as_of": "2026-12-06",
+  "configuration_example": null
+ },
+ {
+  "slug": "stimulus",
+  "name": "Stimulus",
+  "category": "frontend",
+  "subcategory": "HTML-annotation JavaScript framework",
+  "summary": "Stimulus is a small JavaScript framework that connects controller classes to existing or server-rendered HTML through data attributes instead of rendering templates.",
+  "description": "Stimulus is a JavaScript framework with a deliberately narrow scope: it does not render HTML. The handbook says it enhances static or server-rendered HTML by connecting JavaScript objects called controllers to elements on the page with data attributes. The package description calls it a modest framework for the HTML you already have. An element with data-controller is bound to a controller class; data-action connects DOM events to controller methods; targets locate significant elements inside the controller's scope; values read, write and observe data attributes; and outlets and CSS classes are further reference concepts in the reference guide. The framework continuously monitors the page so controllers connect and disconnect as their attributes appear or disappear, whether the DOM changed through a full page load, a Turbo page change or an Ajax request. Controller files follow a naming convention ([identifier]_controller.js) and export a default class extending Controller. Lifecycle callbacks, action parameters, values and TypeScript usage are documented in the reference. Installation can be an npm import, a module script tag, Stimulus for Rails with an import map, or explicit registration with other build systems.",
+  "origin_history": "The npm package stimulus was first published on 2017-05-04 (0.3.0) by Basecamp, LLC, with David Heinemeier Hansson, Javan Makhmali and Sam Stephenson listed as contributors of that version. The current scoped package @hotwired/stimulus first appeared on the registry on 2021-08-30 (3.0.0-beta.1), also attributed to Basecamp, LLC; the MIT license is copyrighted 2021 by Basecamp, LLC. The README calls Stimulus MIT-licensed open-source software from Basecamp, the creators of Ruby on Rails, and links an essay called The Origin of Stimulus; that essay was not read here. The handbook site carries a 2026 copyright for 37signals. Detailed release history between 2017 and 2021 was not checked.",
+  "core_concepts": [
+   {
+    "term": "Controller",
+    "explanation": "A JavaScript class extending Controller, exported as the default of a module, that is instantiated for each matching data-controller element."
+   },
+   {
+    "term": "Identifier",
+    "explanation": "The name in data-controller that maps to a controller module; filenames such as date_picker_controller.js map to identifiers such as date-picker."
+   },
+   {
+    "term": "Actions",
+    "explanation": "data-action attributes connect DOM events to controller methods; the handbook describes them as the bridge between HTML events and JavaScript."
+   },
+   {
+    "term": "Targets and values",
+    "explanation": "Targets locate child elements within a controller's scope; values expose typed data attributes that can be read, written and observed."
+   },
+   {
+    "term": "Scope and lifecycle",
+    "explanation": "A controller's scope is its element plus children; lifecycle callbacks run as Stimulus connects and disconnects controllers while monitoring the DOM."
+   },
+   {
+    "term": "Application instance",
+    "explanation": "Application.start() creates the Stimulus application; controller registration can be automatic (Rails import map or webpack helpers) or explicit."
+   }
+  ],
+  "architecture": "Stimulus is a runtime library that observes the document rather than owning a render tree. An Application instance holds a router-like mapping of identifiers to controller constructors and watches for data-controller attributes. Each matching element gets a controller instance whose element, identifier and application are properties, and whose scope is the element plus its descendants. The attribute schema (data-controller, data-action, data-target and others) is configurable: the installing guide shows overriding actionAttribute with a customSchema passed to Application.start. Error handling wraps calls into application code in try/catch and can be replaced with a custom Application#handleError. Bundling is external: the package works as an npm import, a module script, or via Rails import maps and webpack helpers.",
+  "how_it_works": "On startup, Application.start() registers the known controller definitions and begins watching the DOM. When an element with data-controller appears, Stimulus resolves the identifier to a controller class, constructs an instance bound to that element, and invokes lifecycle callbacks such as connect. Within that scope, data-action attributes register event listeners that call controller methods; static targets and values declarations generate accessors for named elements and attribute-backed properties. When the element or its attribute disappears, Stimulus disconnects the controller and cleans up. With Rails import maps or @hotwired/stimulus-webpack-helpers, controller files in app/javascript/controllers or a webpack require.context are auto-loaded; other bundlers need explicit Application.load calls.",
+  "applications": [
+   "Adding small interactive behaviors to server-rendered HTML pages",
+   "Rails applications that use import maps and the controllers/ directory convention",
+   "Pages whose DOM is replaced by Turbo page changes or Ajax requests"
+  ],
+  "advantages": [
+   "No template rendering: existing HTML remains the source of the document structure",
+   "Controllers connect and disconnect automatically as the DOM changes, according to the README and handbook",
+   "Can be used with no build step via a module script tag, or with Rails import maps and webpack helpers",
+   "The attribute schema and error handling can be overridden when creating the Application"
+  ],
+  "limitations": [
+   "It does not render HTML, so applications that need client-side templating need another approach or a companion tool",
+   "Controller registration with build systems other than Rails import maps or webpack helpers requires explicit loading and registration",
+   "Stimulus 3+ does not support Internet Explorer 11, per the installing guide's browser-support section",
+   "Behavior is spread across HTML attributes and controller files, which can make the flow harder to follow in complex interfaces"
+  ],
+  "ecosystem": "The handbook covers the origin, introduction, hello-world example, resilience, state, external resources and installation; the reference documents controllers, lifecycle callbacks, actions, targets, outlets, values, CSS classes and TypeScript. The README points to Turbo for page navigation and the Hotwire Discourse forum. The installing guide documents Stimulus for Rails with import maps, @hotwired/stimulus-webpack-helpers for webpack, and explicit controller registration for other build systems. The npm package stimulus depends on @hotwired/stimulus and the webpack helpers package. Community conventions beyond those documented were not checked.",
+  "alternatives": [
+   "alpinejs",
+   "htmx",
+   "react"
+  ],
+  "example_code": {
+   "language": "js",
+   "caption": "A controller with targets and an action method, adapted from the Stimulus README.",
+   "code": "import { Controller } from \"@hotwired/stimulus\"\nexport default class extends Controller {\n  static targets = [\"name\", \"output\"]\n  greet() { this.outputTarget.textContent = `Hello, ${this.nameTarget.value}!` }\n}"
+  },
+  "configuration_example": {
+   "file": "src/application.js",
+   "language": "js",
+   "caption": "Overriding the action attribute with a custom schema, from the installing guide.",
+   "code": "import { Application, defaultSchema } from \"@hotwired/stimulus\"\nconst customSchema = {\n  ...defaultSchema,\n  actionAttribute: 'data-stimulus-action'\n}\nwindow.Stimulus = Application.start(document.documentElement, customSchema)"
+  },
+  "learning_resources": [
+   {
+    "title": "Stimulus Handbook: Introduction",
+    "url": "https://stimulus.hotwired.dev/handbook/introduction"
+   },
+   {
+    "title": "Stimulus Reference: Controllers",
+    "url": "https://stimulus.hotwired.dev/reference/controllers"
+   },
+   {
+    "title": "Installing Stimulus in Your Application",
+    "url": "https://stimulus.hotwired.dev/handbook/installing"
+   },
+   {
+    "title": "Stimulus README",
+    "url": "https://raw.githubusercontent.com/hotwired/stimulus/main/README.md"
+   }
+  ],
+  "meta": {
+   "first_release": "2017-05-04",
+   "maintenance_status": "community-maintained",
+   "license": "MIT",
+   "primary_language": "JavaScript",
+   "official_url": "https://stimulus.hotwired.dev",
+   "documentation_url": "https://stimulus.hotwired.dev/handbook/introduction",
+   "repository_url": "https://github.com/hotwired/stimulus",
+   "deployment_models": [
+    "script or bundle loaded in a server-rendered HTML page",
+    "Rails application with import maps"
+   ]
+  },
+  "sources": [
+   {
+    "title": "@hotwired/stimulus on the npm registry",
+    "url": "https://registry.npmjs.org/@hotwired/stimulus",
+    "kind": "other",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "stimulus on the npm registry",
+    "url": "https://registry.npmjs.org/stimulus",
+    "kind": "other",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Stimulus README",
+    "url": "https://raw.githubusercontent.com/hotwired/stimulus/main/README.md",
+    "kind": "repository",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Stimulus MIT license",
+    "url": "https://raw.githubusercontent.com/hotwired/stimulus/main/LICENSE.md",
+    "kind": "repository",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Stimulus Handbook: Introduction",
+    "url": "https://stimulus.hotwired.dev/handbook/introduction",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Stimulus Reference: Controllers",
+    "url": "https://stimulus.hotwired.dev/reference/controllers",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Installing Stimulus",
+    "url": "https://stimulus.hotwired.dev/handbook/installing",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   }
+  ],
+  "uncertain": [
+   "current version not verified",
+   "first_release 2017-05-04 is the first publish of the original stimulus npm package; the scoped @hotwired/stimulus package began in 2021.",
+   "maintenance_status community-maintained is conservative: no new release of @hotwired/stimulus has been published since 2023, and repository commit activity was not inspected."
+  ],
+  "versions": [],
+  "as_of": "2026-12-06"
+ },
+ {
+  "slug": "stencil",
+  "name": "Stencil",
+  "category": "frontend",
+  "subcategory": "web component compiler",
+  "summary": "Stencil is a build-time compiler that turns TypeScript and JSX components into standards-based custom elements and optional framework wrappers.",
+  "description": "Stencil is a compiler, not a runtime framework: it takes components written in TypeScript, JSX and CSS and produces Web Components (specifically Custom Elements) that browsers understand without a framework. The introduction says it combines concepts from popular frameworks into a simple build-time tool, adding a virtual DOM, JSX, async rendering, prerendering and objects-as-properties on top of the Custom Elements APIs. Decorators such as @Component, @Prop, @State, @Watch, @Event and @Listen are used at authoring time to collect metadata about tags, properties, attributes, methods and events; the API docs state that all decorators are removed from the output so they carry no runtime overhead. Lifecycle hooks include componentWillLoad, componentDidLoad, componentWillRender, componentDidRender and render(). Stencil's primary documented objective is design systems and component libraries: the same generated components work across frameworks, and output targets can emit a distribution for npm, a website, or a vanilla custom-elements bundle. Framework wrappers can emit Angular, React and Vue libraries (and an Ember wrapper maintained by the community), so consumers get a framework-native experience. The compiler includes a dev server with live reload, documentation generation, static site generation and testing support; configuration lives in stencil.config.ts.",
+  "origin_history": "The @stencil/core package was first published on the npm registry on 2017-07-06 (0.0.1); its description is 'A Compiler for Web Components and Progressive Web Apps', and its MIT license carries the Drifty Co. copyright from 2019 to the present. The documentation's History of Stencil section says the compiler was originally created by the Ionic Framework team to build faster components that worked across every major framework. It describes two pressures behind the design: Progressive Web Apps demanding lower latency and smaller code size than Ionic's classic framework bundling could deliver, and framework fragmentation making components built for one framework unusable in another. Web Components offered a standards-based target, and Stencil brought framework features such as a virtual DOM and JSX to that target. The current docs site is branded as an OutSystems Company product.",
+  "core_concepts": [
+   {
+    "term": "Custom Elements output",
+    "explanation": "The compiler emits standards-compliant web components that browsers register as custom elements without a Stencil runtime framework."
+   },
+   {
+    "term": "Decorators as metadata",
+    "explanation": "@Component, @Prop, @State, @Watch, @Event and @Listen declare component metadata; the API docs say they are removed from the compiled output."
+   },
+   {
+    "term": "JSX and the h() factory",
+    "explanation": "Templates are written in TSX; the docs list h() as the primitive that turns JSX into virtual DOM elements, with Fragment support."
+   },
+   {
+    "term": "Output targets",
+    "explanation": "Build configurations such as dist (distribution), www (website) and dist-custom-elements (custom elements bundle); a project can configure several at once."
+   },
+   {
+    "term": "Framework wrappers",
+    "explanation": "Generated bindings that emit Angular, React and Vue libraries, plus a community Ember wrapper, so components feel native in each framework."
+   },
+   {
+    "term": "Lifecycle hooks",
+    "explanation": "Methods like componentWillLoad, componentDidLoad, componentDidRender and render() that the compiler calls during a component's life."
+   }
+  ],
+  "architecture": "The @stencil/core CLI/compiler reads a stencil.config.ts file and a src directory of TSX components. It parses decorators to collect component metadata, then generates one or more output targets: a lazy-loaded distribution with automatic component loading, a www web application, or a dist-custom-elements bundle. The config docs expose options such as srcDir, namespace, outputTargets, plugins, testing, devServer and rollupConfig (which passes options down to rollup). Framework wrappers are configured like output targets and emit native libraries for Angular, React and Vue. A dev server with live reload, documentation generation, prerendering/static site generation and a testing config are part of the toolchain. The npm package declares Node.js 16 or newer and npm 7.10 or newer in its engines field.",
+  "how_it_works": "A developer writes a class with an @Component({ tag: ... }) decorator, declares @Prop() properties and implements render() with JSX. On build, the compiler collects that metadata, strips decorators, and emits a custom element class plus lazy-loading chunks or a single custom-elements bundle, depending on output targets. The compiled component uses a virtual DOM to update its host element and can render into shadow DOM; the docs cover async rendering, task queues and prerendering. For consumers, the generated custom element can be used directly in HTML or through a framework wrapper that maps properties and events to the framework's conventions. The www target bundles a runnable web app with a dev server; dist produces a package suitable for npm distribution.",
+  "applications": [
+   "Design systems and component libraries shared across applications built with different frameworks",
+   "Progressive web apps where code size and lazy loading of components matter",
+   "Publishing custom elements to npm with framework-specific wrapper packages"
+  ],
+  "advantages": [
+   "Output is a standard custom element that works with frameworks or without one",
+   "Decorators are compile-time metadata and are removed from the shipped output, per the API docs",
+   "Several output targets and framework wrappers can be generated from one source tree",
+   "The compiler includes a dev server, documentation generation, prerendering and testing support"
+  ],
+  "limitations": [
+   "It introduces a compile step and a config file, unlike writing Custom Elements APIs directly",
+   "Framework wrappers exist because direct web-component integration in frameworks can be awkward; the docs call this out explicitly",
+   "The npm package requires Node.js 16 or newer and npm 7.10 or newer for the build toolchain",
+   "The Ember framework wrapper is labelled a community integration rather than an officially generated one"
+  ],
+  "ecosystem": "The documentation covers the component API (decorators, lifecycle methods, events, properties, styling, JSX), framework integrations for Angular, Ember, JavaScript, React and Vue, static site generation, config, output targets, documentation generation, testing, the core compiler API and the CLI. The npm package's keywords place it in the Ionic and Progressive Web App orbit, and the docs site lists Ionic Framework and Capacitor as sibling open-source products. Config options such as rollupConfig show that rollup is used for bundling. Community conventions outside the official docs were not checked.",
+  "alternatives": [
+   "lit",
+   "react",
+   "vue"
+  ],
+  "example_code": {
+   "language": "tsx",
+   "caption": "A Stencil component using decorators and JSX as described in the component API docs.",
+   "code": "import { Component, Prop, h } from '@stencil/core';\n\n@Component({ tag: 'my-greeting', shadow: true })\nexport class MyGreeting {\n  @Prop() name: string = 'World';\n  render() { return <div>Hello, {this.name}!</div>;\n  }\n}"
+  },
+  "configuration_example": {
+   "file": "stencil.config.ts",
+   "language": "ts",
+   "caption": "Two output targets in a Stencil config, from the output targets documentation.",
+   "code": "import { Config } from '@stencil/core';\nexport const config: Config = {\n  outputTargets: [{ type: 'dist' }, { type: 'www' }]\n};"
+  },
+  "learning_resources": [
+   {
+    "title": "Stencil introduction",
+    "url": "https://stenciljs.com/docs/introduction"
+   },
+   {
+    "title": "Component API",
+    "url": "https://stenciljs.com/docs/api"
+   },
+   {
+    "title": "Framework Integration",
+    "url": "https://stenciljs.com/docs/overview"
+   },
+   {
+    "title": "Output Targets",
+    "url": "https://stenciljs.com/docs/output-targets"
+   },
+   {
+    "title": "Config",
+    "url": "https://stenciljs.com/docs/config"
+   }
+  ],
+  "meta": {
+   "first_release": "2017-07-06",
+   "maintenance_status": "active",
+   "license": "MIT",
+   "primary_language": "TypeScript",
+   "official_url": "https://stenciljs.com/",
+   "documentation_url": "https://stenciljs.com/docs/introduction",
+   "repository_url": "https://github.com/stenciljs/core",
+   "deployment_models": [
+    "compile-time tool producing a browser bundle",
+    "web components distributed as an npm package"
+   ]
+  },
+  "sources": [
+   {
+    "title": "@stencil/core on the npm registry",
+    "url": "https://registry.npmjs.org/@stencil/core",
+    "kind": "other",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Stencil MIT license",
+    "url": "https://raw.githubusercontent.com/ionic-team/stencil/main/LICENSE",
+    "kind": "repository",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Stencil introduction",
+    "url": "https://stenciljs.com/docs/introduction",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Stencil Component API",
+    "url": "https://stenciljs.com/docs/api",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Framework Integration",
+    "url": "https://stenciljs.com/docs/overview",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Output Targets",
+    "url": "https://stenciljs.com/docs/output-targets",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Config",
+    "url": "https://stenciljs.com/docs/config",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   }
+  ],
+  "uncertain": [
+   "current version not verified",
+   "The npm repository field points to github.com/stenciljs/core while the fetched license came from the ionic-team/stencil path; repository ownership history was not checked.",
+   "The example component's shadow option and Prop syntax follow the documented decorator API; a full component tutorial page was not read."
+  ],
+  "versions": [],
+  "as_of": "2026-12-06"
+ },
+ {
+  "slug": "inferno",
+  "name": "Inferno",
+  "category": "frontend",
+  "subcategory": "React-like UI rendering library",
+  "summary": "Inferno is a React-like JavaScript library for building user interfaces on the client and server, with a virtual DOM and compile-time JSX optimizations.",
+  "description": "Inferno is a JavaScript library for building user interfaces on both the client and the server. Its README states that the project's main objective is runtime performance for web applications, especially real-time data views and large DOM trees, and that it provides a React-like API, concepts and component lifecycle events. The library uses a virtual DOM with one-way data flow and a partially synthetic event system (it delegates only certain events, such as onClick); vnodes are tagged with bitwise flags during the diffing process so child normalization happens only when needed. A distinctive feature is compile-time optimization: Inferno's own JSX compilers emit monomorphic newVNode calls instead of createElement calls, with plugins for SWC, Babel and the TypeScript compiler. The README lists isomorphic rendering through inferno-server, lifecycle events on functional components, controlled components for inputs, createPortal, createRef/forwardRef APIs, fragments, linkEvent for event callbacks, and inferno-compat for React compatibility (including camelCase style names). JSX is optional: hyperscript or createElement packages are also available. Inferno's website documents differences from React and Preact, including the lack of React Native support and of a fully synthetic event system.",
+  "origin_history": "The inferno npm package has a 0.0.1 entry dated 2013-08-25 with no author metadata; the first clearly identifiable release of the project is 0.1.2 on 2015-07-20, authored by Dominic Gannaway with the description 'A framework for building lightning fast user interfaces' and an InfernoJS repository. The MIT license is copyrighted 2015-2022 by Dominic Gannaway. The current npm description calls it an extremely fast, React-like JavaScript library for building modern user interfaces, and the package's repository field points at infernojs/inferno (packages/inferno). The website and README document performance-oriented design decisions but do not provide a detailed founding narrative; that history was not checked against other sources.",
+  "core_concepts": [
+   {
+    "term": "React-like API",
+    "explanation": "Components, one-way data flow and lifecycle events similar to React, with inferno-compat easing migration from React code."
+   },
+   {
+    "term": "VNode flags",
+    "explanation": "Bitwise flags memoize the shape of virtual nodes during diffing, so child nodes are normalized only when needed."
+   },
+   {
+    "term": "JSX compilers",
+    "explanation": "SWC, Babel and TypeScript plugins compile JSX/TSX to monomorphic newVNode calls instead of createElement calls."
+   },
+   {
+    "term": "Partial synthetic events",
+    "explanation": "Inferno delegates only certain events for cross-browser normalization rather than using a fully synthetic event system."
+   },
+   {
+    "term": "Isomorphic rendering",
+    "explanation": "inferno-server renders the same components on the server, and the site mentions fast-booting from server-side renders."
+   },
+   {
+    "term": "linkEvent",
+    "explanation": "A helper that passes data into event callbacks, removing the need for arrow functions or bound callbacks in render."
+   }
+  ],
+  "architecture": "Inferno is a set of npm packages rather than a single framework binary: the core inferno package contains the renderer and component API, inferno-server handles server rendering, inferno-compat supplies React-compatible behaviour, and separate packages provide hyperscript, createElement, animation and portals. The JSX/TSX source is transformed by one of the documented compiler plugins into newVNode calls, so the runtime receives vnodes whose shapes are already known; the renderer diffs vnodes against the DOM using flag-based shape information. The npm package's declared dependencies are small (csstype, inferno-vnode-flags, opencollective-postinstall); there are no declared peer dependencies.",
+  "how_it_works": "A developer writes components as ES6 classes extending Component or as functional components and calls render() from inferno with a vnode tree and a DOM element. JSX is compiled ahead of time into monomorphic newVNode calls carrying vnode flags; on updates the renderer walks the previous and next trees and uses those flags to skip unnecessary normalization, applying only the required DOM changes. Events are partly delegated: the library normalizes selected events such as onClick while leaving others as native DOM events. Functional components can declare lifecycle hooks, controlled inputs are handled by the library, and inferno-server produces HTML for the same component definitions on the server. The README notes runtime requirements such as Promise and String.prototype methods for the v9 line.",
+  "applications": [
+   "Interfaces that render large DOM trees or frequently changing real-time data",
+   "Applications migrating from React that want a similar component API with inferno-compat",
+   "Isomorphic applications that render components on both client and server"
+  ],
+  "advantages": [
+   "Compile-time JSX transformations produce monomorphic vnode creation calls, documented as a runtime optimization",
+   "React-like API, lifecycle events and inferno-compat reduce the cost of switching",
+   "Server-side rendering is provided by inferno-server in the same project",
+   "Lifecycle events on functional components and linkEvent reduce boilerplate in event handling"
+  ],
+  "limitations": [
+   "It does not support React Native and was designed for the browser/server DOM, per the website's differences section",
+   "Styles use CSS property names rather than camelCase unless inferno-compat is used; the site lists this as a difference from React",
+   "Compile-time optimizations are available only for JSX, not for the optional hyperscript or createElement APIs",
+   "The ecosystem of compatible packages is narrower than React's; the README lists its own companion packages and plugins"
+  ],
+  "ecosystem": "The README lists companion packages (inferno-server, inferno-compat, inferno-hyperscript, inferno-create-element, inferno-animation, inferno-vnode-flags) and compiler plugins for SWC, Babel and TSC. The website documents differences from React and Preact, Discord as the community channel, and OpenCollective for backers and sponsors. The npm package uses an opencollective postinstall dependency. The website states it is built with Inferno using create-inferno-app. No broader package ecosystem was surveyed beyond the project's own listed tools.",
+  "alternatives": [
+   "react",
+   "preact",
+   "solidjs"
+  ],
+  "example_code": {
+   "language": "jsx",
+   "caption": "Rendering a simple tree with Inferno, adapted from the README quickstart.",
+   "code": "import { render } from 'inferno';\nconst message = \"Hello world\";\nrender(<div>{message}</div>, document.getElementById(\"app\"));"
+  },
+  "learning_resources": [
+   {
+    "title": "Inferno website",
+    "url": "https://infernojs.org/"
+   },
+   {
+    "title": "Inferno README",
+    "url": "https://raw.githubusercontent.com/infernojs/inferno/master/README.md"
+   }
+  ],
+  "meta": {
+   "first_release": "2015-07-20",
+   "maintenance_status": "active",
+   "license": "MIT",
+   "primary_language": "JavaScript",
+   "official_url": "https://infernojs.org/",
+   "documentation_url": "https://infernojs.org/",
+   "repository_url": "https://github.com/infernojs/inferno",
+   "deployment_models": [
+    "library bundled into a browser application",
+    "server-side rendering in a Node.js application"
+   ]
+  },
+  "sources": [
+   {
+    "title": "inferno on the npm registry",
+    "url": "https://registry.npmjs.org/inferno",
+    "kind": "other",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Inferno README",
+    "url": "https://raw.githubusercontent.com/infernojs/inferno/master/README.md",
+    "kind": "repository",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Inferno MIT license",
+    "url": "https://raw.githubusercontent.com/infernojs/inferno/master/LICENSE.md",
+    "kind": "repository",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Inferno website",
+    "url": "https://infernojs.org/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   }
+  ],
+  "uncertain": [
+   "current version not verified",
+   "first_release 2015-07-20 is the first registry version with project-identifying author and repository metadata; an earlier 0.0.1 from 2013 has no such metadata.",
+   "documentation_url points at the repository README on github.com, which was not fetched as HTML; the fetched raw README is listed in sources.",
+   "Benchmark numbers and comparative performance claims were not verified and are not reported."
+  ],
+  "versions": [],
+  "as_of": "2026-12-06",
+  "configuration_example": null
+ },
+ {
+  "slug": "material-ui",
+  "name": "MUI (Material UI)",
+  "category": "frontend",
+  "subcategory": "React component library",
+  "summary": "Material UI is an open-source React component library implementing Google's Material Design, with prebuilt components, theming and Emotion-based styling.",
+  "description": "Material UI (the @mui/material package) is a component library for React that implements Google's Material Design. The documentation says it includes a comprehensive collection of prebuilt components ready for production and customization options for building a custom design system on top of them; the overview states that the library supports Material Design 2. Installation requires the React and react-dom peer dependencies plus the Emotion packages (@emotion/react and @emotion/styled), which the installation guide calls Material UI's default styling engine. An alternative styled-engine package (@mui/styled-engine-sc) allows styled-components, with a documented caveat for server-rendered projects. Components are imported individually (for example @mui/material/Button) and the usage guide notes that they are built to function in isolation without globally scoped styles, while recommending a responsive meta tag and CssBaseline for a consistent baseline. The README points to MUI X, a separate suite of more complex components for advanced use cases, and links documentation for several older major versions (v0.x through v5.x) plus migration guides between them. The overview says the project's history stretches back to 2014.",
+  "origin_history": "The legacy npm package material-ui was first published on 2014-10-06 (0.1.0) by the Call-em-all Engineering Team, with the description 'React Components that Implement Google's Material Design'; the repository's MIT license is copyrighted 2014 by Call-Em-All. The Material UI overview likewise says its history stretches back to 2014. When the project was renamed to MUI, the core package became @mui/material, first published on the registry on 2021-09-02 (5.0.0-rc.0) from the mui/material-ui monorepo. The current package's description still names Google's Material Design as the implemented design system. A detailed account of the rename and earlier version history was not checked against a primary source.",
+  "core_concepts": [
+   {
+    "term": "Material Design implementation",
+    "explanation": "Prebuilt React components following Google's Material Design system; the overview states that Material Design 2 is supported."
+   },
+   {
+    "term": "Styling engine",
+    "explanation": "Emotion is the default engine, installed through @emotion/react and @emotion/styled; @mui/styled-engine-sc substitutes styled-components."
+   },
+   {
+    "term": "Peer dependencies",
+    "explanation": "React and react-dom must be installed separately; the installation guide lists the supported React 17, 18 and 19 ranges."
+   },
+   {
+    "term": "Theming and customization",
+    "explanation": "The overview documents extensive customization options and design resources for building a custom design system on the components."
+   },
+   {
+    "term": "Component isolation",
+    "explanation": "The usage guide says components work in isolation without global styles, and recommends a responsive meta tag and CssBaseline as global setup."
+   },
+   {
+    "term": "MUI X",
+    "explanation": "A separate suite of complex components for advanced use cases that extends the core functionality, according to the README."
+   }
+  ],
+  "architecture": "Material UI is a set of React packages: @mui/material contains the components, @mui/system and @mui/utils are declared dependencies, and @emotion/react, @emotion/styled and @mui/material-pigment-css are peer dependencies for styling. Components are distributed as individually importable modules so a bundler includes only what is used; the usage guide notes that a CDN build is possible but recommends against it for production because it loads the entire library. Theming is applied through React context and style-engine-generated CSS rather than a global stylesheet. The npm package also declares react-is, prop-types, clsx, react-transition-group and @popperjs/core among its dependencies, which cover element type checks, class names, transitions and positioned elements.",
+  "how_it_works": "After installing @mui/material with Emotion and the React peers, an application imports a component module and renders it as a React element, passing props such as variant. The component uses the styling engine to generate scoped CSS from its theme-derived styles at render time (or through the pigment-css option), so no global stylesheet is required for it to appear correctly. React context supplies the theme and direction; the usage guide recommends adding a responsive viewport meta tag and CssBaseline to normalize browser defaults. For React 18 or below, the installation guide requires a react-is resolution/override matching the installed React version to avoid runtime prop-type check errors; styled-components can replace Emotion through @mui/styled-engine-sc, with documented SSR limitations.",
+  "applications": [
+   "React admin panels and business applications that need a large set of ready-made components",
+   "Products that want a Material Design look with a configurable theme",
+   "Teams extending a component set into their own design system with MUI X for advanced components"
+  ],
+  "advantages": [
+   "A comprehensive set of production-ready components with documented customization options",
+   "Emotion-based styling generates scoped styles; components do not require globally scoped styles",
+   "The installation guide documents supported React 17 to 19 ranges and an alternative styled-components engine",
+   "The overview notes a long project history and a large contributor base"
+  ],
+  "limitations": [
+   "It is tied to React: react and react-dom are peer dependencies, and the CDN approach is discouraged for production by the docs",
+   "Emotion packages must be installed alongside the library; SSR projects are advised to use Emotion rather than styled-components",
+   "React 18 and below need a react-is resolution/override to match the installed React version, per the installation guide",
+   "Being a design-system implementation, it carries the visual language of Material Design 2; the overview points to a GitHub issue for future design updates"
+  ],
+  "ecosystem": "The README lists the documentation site, MUI X for complex components, examples of integration projects, premium templates in the MUI Store, a changelog and a roadmap, and documentation for older major versions with migration guides. The docs cover installation, usage, customization, accessibility, supported components and platforms, integrations and experimental APIs; design kits for design tools are mentioned in the overview. The installation guide covers Fontsource or Google Fonts for the default Roboto font and @mui/icons-material for SVG icons. Community conventions beyond these official pages were not checked.",
+  "alternatives": [
+   "chakra-ui",
+   "ant-design",
+   "bootstrap",
+   "daisyui"
+  ],
+  "example_code": {
+   "language": "jsx",
+   "caption": "The Button quickstart from the Material UI usage guide.",
+   "code": "import Button from '@mui/material/Button';\nexport default function ButtonUsage() {\n  return <Button variant=\"contained\">Hello world</Button>;\n}"
+  },
+  "learning_resources": [
+   {
+    "title": "Material UI overview",
+    "url": "https://mui.com/material-ui/getting-started/"
+   },
+   {
+    "title": "Installation",
+    "url": "https://mui.com/material-ui/getting-started/installation/"
+   },
+   {
+    "title": "Usage",
+    "url": "https://mui.com/material-ui/getting-started/usage/"
+   },
+   {
+    "title": "Material UI README",
+    "url": "https://raw.githubusercontent.com/mui/material-ui/master/README.md"
+   }
+  ],
+  "meta": {
+   "first_release": "2014-10-06",
+   "maintenance_status": "active",
+   "license": "MIT",
+   "primary_language": "TypeScript",
+   "official_url": "https://mui.com/material-ui/",
+   "documentation_url": "https://mui.com/material-ui/getting-started/",
+   "repository_url": "https://github.com/mui/material-ui",
+   "deployment_models": [
+    "React component library in a bundled client application",
+    "server-rendered React application"
+   ]
+  },
+  "sources": [
+   {
+    "title": "@mui/material on the npm registry",
+    "url": "https://registry.npmjs.org/@mui/material",
+    "kind": "other",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "material-ui on the npm registry",
+    "url": "https://registry.npmjs.org/material-ui",
+    "kind": "other",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Material UI README",
+    "url": "https://raw.githubusercontent.com/mui/material-ui/master/README.md",
+    "kind": "repository",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "MUI MIT license",
+    "url": "https://raw.githubusercontent.com/mui/material-ui/master/LICENSE",
+    "kind": "repository",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Material UI overview",
+    "url": "https://mui.com/material-ui/getting-started/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Installation",
+    "url": "https://mui.com/material-ui/getting-started/installation/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Usage",
+    "url": "https://mui.com/material-ui/getting-started/usage/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   }
+  ],
+  "uncertain": [
+   "current version not verified",
+   "first_release 2014-10-06 is the first publish of the legacy material-ui package; the current @mui/material package name began in 2021.",
+   "Primary implementation language (TypeScript) is inferred from the documentation's typed examples and the package's type declarations, not from a source-tree listing."
+  ],
+  "versions": [],
+  "as_of": "2026-12-06",
+  "configuration_example": null
+ },
+ {
+  "slug": "chakra-ui",
+  "name": "Chakra UI",
+  "category": "frontend",
+  "subcategory": "React component system and design system toolkit",
+  "summary": "Chakra UI is a React component system with accessible components, style props, theming, generated snippets and Emotion-based runtime styling.",
+  "description": "Chakra UI is a component system for building React applications and design systems. The README describes accessible React components and notes that it works with Next.js React Server Components. The npm package @chakra-ui/react declares React 18 or newer, react-dom and @emotion/react as peer dependencies, and the installation guide's first step is to install @chakra-ui/react together with @emotion/react. The current installation flow adds prebuilt snippets with the @chakra-ui/cli (npx @chakra-ui/cli snippet add) and wraps the application in a generated Provider that composes ChakraProvider for the styling system with ThemeProvider from next-themes for color mode. TypeScript or JavaScript projects need the documented compilerOptions (module, moduleResolution, skipLibCheck and a path alias). The installation page states a styling roadmap: Chakra UI uses Emotion at runtime today, with a long-term direction of zero-runtime styling inspired by Panda CSS, rolled out in phases. The docs have framework guides for Next.js (App and Pages), Vite, Remix, Storybook and TanStack Router, and environment notes for Shadow DOM and iframe contexts. The minimum Node.js version stated there is 20.x. The package's declared dependencies include @ark-ui/react, @emotion/utils and @pandacss/is-valid-prop; the specific role of each was not verified.",
+  "origin_history": "The @chakra-ui/react package was first published on 2020-11-13 (version 1.0.0), with Segun Adebayo named as the author of that version; the repository's MIT license is copyrighted 2019 by Chakra Systems Inc. The README keeps documentation links for v0, v1 and v2 alongside the current site, and the installation docs include a migration page and a CLI changelog. The current line has a documented styling roadmap away from runtime Emotion toward a zero-runtime model inspired by Panda CSS, and the installation guide requires Node.js 20.x. Detailed release history between the first version and the current line was not checked against a primary source.",
+  "core_concepts": [
+   {
+    "term": "Provider",
+    "explanation": "A generated root component that composes ChakraProvider for the styling system and ThemeProvider from next-themes for color mode."
+   },
+   {
+    "term": "Snippets",
+    "explanation": "Prebuilt components added to a project with @chakra-ui/cli snippet add, used together with the primitive components of the library."
+   },
+   {
+    "term": "Emotion-based styling",
+    "explanation": "The installation guide states Chakra UI uses Emotion at runtime today and lists @emotion/react as an installation requirement."
+   },
+   {
+    "term": "Accessible primitives",
+    "explanation": "The README describes the components as accessible; the npm package also declares @ark-ui/react among its dependencies."
+   },
+   {
+    "term": "Theme and color mode",
+    "explanation": "Theming and light/dark mode are handled through the provider composition documented in the installation guide."
+   },
+   {
+    "term": "Framework guides",
+    "explanation": "Installation instructions exist for Next.js App and Pages routers, Vite, Remix, Storybook and TanStack Router."
+   }
+  ],
+  "architecture": "Chakra UI is a React package plus a CLI. The library exports primitive components (such as Button and HStack) and a ChakraProvider that supplies the theme and styling system; Emotion generates styles at runtime, and @ark-ui/react is among the declared dependencies. The CLI adds higher-level snippet components into the project's own source tree under components/ui, so teams own that code. The root Provider composes ChakraProvider with next-themes' ThemeProvider for color mode, and the docs include tsconfig/jsconfig options for module resolution and the @/* path alias. Framework-specific guides adapt the provider setup to Next.js (including RSC), Vite, Remix, Storybook and TanStack Router, and there are environment notes for Shadow DOM and iframes.",
+  "how_it_works": "After installing the package and Emotion, the CLI generates snippets and the application wraps its root in the generated Provider. Components imported from @chakra-ui/react read tokens and style rules from that provider's theme and use Emotion to produce CSS as they render; next-themes manages color-mode state. Snippets are ordinary project files that compose primitives, so application code can modify them directly. The tsconfig options (module ESNext, moduleResolution Bundler, skipLibCheck and the @/* path alias) let the generated component imports resolve. The styling roadmap describes moving this runtime CSS generation toward a zero-runtime approach in phases so existing applications can upgrade.",
+  "applications": [
+   "React applications that need accessible components and a theming system",
+   "Design systems that want generated, ownable snippet components",
+   "Next.js, Vite or Remix projects using the documented framework setup guides"
+  ],
+  "advantages": [
+   "Accessible components and a provider-based theme with color-mode support are documented",
+   "Generated snippets let teams own and adapt the component source in their project",
+   "Step-by-step framework guides cover Next.js, Vite, Remix, Storybook and TanStack Router",
+   "The styling roadmap states a phased migration so existing applications can keep upgrading"
+  ],
+  "limitations": [
+   "React, react-dom and @emotion/react are required peers; the minimum Node.js version is 20.x per the installation guide",
+   "Current styling is Emotion at runtime; the zero-runtime direction is described as a long-term roadmap, not the present behavior",
+   "Manual setup requires provider composition, snippet generation and tsconfig/jsconfig changes",
+   "The documented provider composition includes ThemeProvider from next-themes, so projects following that setup use that color-mode library"
+  ],
+  "ecosystem": "The documentation site covers get-started, components, charts, styling, theming, an installation migration page, a CLI, Figma resources, a changelog and playground, plus framework guides for Next.js App/Pages, Remix, Storybook, TanStack Router and Vite and environment guides for Shadow DOM and iframe contexts. It also lists AI-oriented resources (an MCP server, LLMs.txt and AI skills). The README keeps documentation for older major versions and links a contributing guide. Community conventions beyond these official materials were not checked.",
+  "alternatives": [
+   "material-ui",
+   "ant-design",
+   "radix-ui",
+   "shadcn-ui"
+  ],
+  "example_code": {
+   "language": "jsx",
+   "caption": "The Button and HStack example from the Chakra UI installation guide.",
+   "code": "import { Button, HStack } from \"@chakra-ui/react\"\nconst Demo = () => {\n  return (\n    <HStack>\n      <Button>Click me</Button>\n      <Button>Click me</Button>\n    </HStack>\n  )\n}"
+  },
+  "configuration_example": {
+   "file": "tsconfig.json",
+   "language": "json",
+   "caption": "The compilerOptions recommended by the installation guide when using TypeScript.",
+   "code": "{\n  \"compilerOptions\": {\n    \"module\": \"ESNext\",\n    \"moduleResolution\": \"Bundler\",\n    \"skipLibCheck\": true,\n    \"paths\": { \"@/*\": [\"./src/*\"] }\n  }\n}"
+  },
+  "learning_resources": [
+   {
+    "title": "Chakra UI installation",
+    "url": "https://chakra-ui.com/docs/get-started/installation"
+   },
+   {
+    "title": "Next.js App Router guide",
+    "url": "https://chakra-ui.com/docs/get-started/frameworks/next-app"
+   },
+   {
+    "title": "Chakra UI README",
+    "url": "https://raw.githubusercontent.com/chakra-ui/chakra-ui/main/README.md"
+   }
+  ],
+  "meta": {
+   "first_release": "2020-11-13",
+   "maintenance_status": "active",
+   "license": "MIT",
+   "primary_language": "TypeScript",
+   "official_url": "https://chakra-ui.com/",
+   "documentation_url": "https://chakra-ui.com/docs/get-started/installation",
+   "repository_url": "https://github.com/chakra-ui/chakra-ui",
+   "deployment_models": [
+    "React component library in a bundled client application",
+    "Next.js application including React Server Components"
+   ]
+  },
+  "sources": [
+   {
+    "title": "@chakra-ui/react on the npm registry",
+    "url": "https://registry.npmjs.org/@chakra-ui/react",
+    "kind": "other",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Chakra UI README",
+    "url": "https://raw.githubusercontent.com/chakra-ui/chakra-ui/main/README.md",
+    "kind": "repository",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Chakra UI MIT license",
+    "url": "https://raw.githubusercontent.com/chakra-ui/chakra-ui/main/LICENSE",
+    "kind": "repository",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Installation",
+    "url": "https://chakra-ui.com/docs/get-started/installation",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Next.js App Router guide",
+    "url": "https://chakra-ui.com/docs/get-started/frameworks/next-app",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   }
+  ],
+  "uncertain": [
+   "current version not verified",
+   "Primary implementation language (TypeScript) is inferred from the documented TypeScript setup and package types, not from a source-tree listing.",
+   "The styling roadmap's zero-runtime target is a stated direction; no release date for it was verified."
+  ],
+  "versions": [],
+  "as_of": "2026-12-06"
+ },
+ {
+  "slug": "ant-design",
+  "name": "Ant Design",
+  "category": "frontend",
+  "subcategory": "React UI design language and component library",
+  "summary": "Ant Design is a design language with a React implementation, antd, that provides TypeScript components, design tokens, theming and internationalization.",
+  "description": "Ant Design is a UI design language and a React component library (the antd npm package) that implements it. The introduction page says the library follows the Ant Design specification and contains high-quality components and demos for building rich, interactive user interfaces. The README lists enterprise-class UI for web applications, a set of React components, TypeScript with static types, design and development resources, internationalization for dozens of languages and theme customization based on CSS-in-JS. The docs list environment support for modern browsers, server-side rendering and Electron, and say that React 16/17 support was dropped after antd 6.0. Theming is token-based: the customize-theme guide says design tokens (seed, map and alias tokens) can be adjusted by passing a theme to ConfigProvider, that preset algorithms include default, dark and compact, and that since 5.0 CSS-in-JS replaced the less variables of 4.x, enabling dynamic theme switching and multiple themes. The npm package declares React 18 or newer and react-dom 18 or newer as peers, and depends on @ant-design/cssinjs, @ant-design/icons, dayjs and a set of @rc-component packages. The docs include usage guides for Vite and Next.js and mention non-React implementations of the design language.",
+  "origin_history": "The antd npm package was first published on 2015-06-23 (0.0.1); the repository's MIT license is copyrighted 2015 to the present by Ant UED. The docs site credits Ant Group and the Ant Design Community, and the README describes the project as an enterprise-class UI design language and React UI library. The introduction says the React library was developed following the Ant Design specification. The customize-theme guide notes that version 5.0 replaced the less and CSS-variable theming of 4.x with CSS-in-JS, and the environment-support notes record successive drops of older browser and React versions. A detailed founding narrative was not checked against a primary source.",
+  "core_concepts": [
+   {
+    "term": "Design language and antd",
+    "explanation": "Ant Design is the specification; antd is the documented React UI library that implements it."
+   },
+   {
+    "term": "Design tokens",
+    "explanation": "Seed, map and alias tokens are the smallest theme elements; modifying a token changes derived tokens and component appearance."
+   },
+   {
+    "term": "ConfigProvider",
+    "explanation": "A React context provider that receives a theme object; the guide warns it does not affect static methods that create React entities outside its context."
+   },
+   {
+    "term": "Preset algorithms",
+    "explanation": "theme.defaultAlgorithm, theme.darkAlgorithm and theme.compactAlgorithm are the three documented preset algorithms selectable in ConfigProvider."
+   },
+   {
+    "term": "CSS-in-JS theming",
+    "explanation": "Since 5.0, theming uses CSS-in-JS instead of less variables, allowing dynamic theme switching and multiple themes."
+   },
+   {
+    "term": "Internationalization",
+    "explanation": "The README lists support for dozens of languages, and the docs have an internationalization section."
+   }
+  ],
+  "architecture": "antd is a React component package whose components are written in TypeScript and whose styles are generated through CSS-in-JS (@ant-design/cssinjs is a declared dependency). React and react-dom are peer dependencies at version 18 or newer; @ant-design/icons supplies icons, dayjs handles dates, and a family of @rc-component packages underlies the component implementations. ConfigProvider wraps an application to provide theme tokens, algorithms, component configuration and locale through React context. Bundling is external: the docs recommend npm, yarn, pnpm or bun and provide usage guides for Vite and Next.js, plus server-side rendering guidance. The package supports ES module tree shaking by default according to the introduction page.",
+  "how_it_works": "An application installs antd, imports components such as DatePicker and renders them inside a React tree. If a theme is required, a ConfigProvider is placed above the components with a theme object; token values there feed through map and alias tokens into generated CSS-in-JS styles, and the preset algorithm (default, dark or compact) determines how those tokens are computed. Because theme values live in React context, static methods that create separate React roots (message.xxx, Modal.xxx, notification.xxx) do not see them; the guide recommends Modal.useModal or the App component for those cases. The docs also document importing react, react-dom and dayjs before using a browser bundle, and note that components can be imported modularly for tree shaking.",
+  "applications": [
+   "Enterprise and admin web applications built with React",
+   "Interfaces that need many form, table, date and navigation components with consistent design tokens",
+   "Applications that require internationalization and configurable light, dark or compact themes"
+  ],
+  "advantages": [
+   "A large set of React components implementing a documented design specification",
+   "TypeScript types are built in; the introduction says @types/antd is not needed",
+   "Token-based CSS-in-JS theming supports dynamic switching, multiple themes and preset algorithms",
+   "Internationalization and server-side rendering are documented features"
+  ],
+  "limitations": [
+   "React 18 or newer and react-dom 18 or newer are required peers in the current package",
+   "ConfigProvider theme settings do not apply to static message, Modal and notification methods that create separate React roots",
+   "The current theming model differs from the less/CSS-variable approach of 4.x, so upgrading older applications needs the documented migration guide",
+   "The docs note dropped support for older browsers and React versions across major releases"
+  ],
+  "ecosystem": "The docs site lists getting-started guides for Vite, Next.js, Umi, Rsbuild, Farm and Refine, advanced sections for theme customization, CSS compatibility, SSR, custom date libraries, internationalization and common props, and a migration guide from v5 to v6. Its resource list names Ant Design X, Ant Design Charts, Ant Design Pro, Pro Components, Ant Design Mobile, Ant Design Mini, Umi, dumi and qiankun, plus a theme editor and community channels. The README notes non-React implementations of the design language. Community conventions outside these official lists were not checked.",
+  "alternatives": [
+   "material-ui",
+   "chakra-ui",
+   "bootstrap"
+  ],
+  "example_code": {
+   "language": "jsx",
+   "caption": "The basic usage example from the Ant Design of React introduction page.",
+   "code": "import React from 'react';\nimport { DatePicker } from 'antd';\nconst App = () => { return <DatePicker />; };\nexport default App;"
+  },
+  "learning_resources": [
+   {
+    "title": "Ant Design of React introduction",
+    "url": "https://ant.design/docs/react/introduce"
+   },
+   {
+    "title": "Customize Theme",
+    "url": "https://ant.design/docs/react/customize-theme"
+   },
+   {
+    "title": "Ant Design README",
+    "url": "https://raw.githubusercontent.com/ant-design/ant-design/master/README.md"
+   }
+  ],
+  "meta": {
+   "first_release": "2015-06-23",
+   "maintenance_status": "active",
+   "license": "MIT",
+   "primary_language": "TypeScript",
+   "official_url": "https://ant.design",
+   "documentation_url": "https://ant.design/docs/react/introduce",
+   "repository_url": "https://github.com/ant-design/ant-design",
+   "deployment_models": [
+    "React component library in a bundled client application",
+    "server-rendered React application"
+   ]
+  },
+  "sources": [
+   {
+    "title": "antd on the npm registry",
+    "url": "https://registry.npmjs.org/antd",
+    "kind": "other",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Ant Design README",
+    "url": "https://raw.githubusercontent.com/ant-design/ant-design/master/README.md",
+    "kind": "repository",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Ant Design MIT license",
+    "url": "https://raw.githubusercontent.com/ant-design/ant-design/master/LICENSE",
+    "kind": "repository",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Ant Design of React",
+    "url": "https://ant.design/docs/react/introduce",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Customize Theme",
+    "url": "https://ant.design/docs/react/customize-theme",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   }
+  ],
+  "uncertain": [
+   "current version not verified",
+   "The @rc-component packages are declared dependencies; their internal roles were inferred from their names rather than read from a dedicated source.",
+   "Which non-React implementations exist was not checked; the docs only link to a list of them."
+  ],
+  "versions": [],
+  "as_of": "2026-12-06",
+  "configuration_example": null
+ },
+ {
+  "slug": "daisyui",
+  "name": "daisyUI",
+  "category": "frontend",
+  "subcategory": "Tailwind CSS component class plugin",
+  "summary": "daisyUI is a Tailwind CSS plugin that adds component classes such as btn and card, plus configurable themes, on top of Tailwind utilities.",
+  "description": "daisyUI is a component library distributed as a Tailwind CSS plugin. The installation guide says Node.js and Tailwind CSS are required, shows installing the package as a development dependency (npm i -D daisyui@latest), and adds it to the stylesheet with @import \"tailwindcss\"; followed by @plugin \"daisyui\";. Once installed, the use guide explains that instead of composing a button from many utility classes, authors write a component class such as btn, optionally with a modifier such as btn-primary, and can further adjust it with Tailwind utilities such as w-64 or rounded-full. Configuration lives in the CSS file: the config guide says to replace the plugin semicolon with braces and set options there. The documented defaults are themes: light --default, dark --prefersdark; root: \":root\"; logs: true; and empty include, exclude and prefix. Themes can be enabled selectively, set to all or disabled with false, and marked --default or --prefersdark; data-theme attributes select a named theme at runtime. The install page lists framework setup tutorials for Vite, Astro, SvelteKit, Next.js, Qwik, Lit, Stimulus, Ember, React, Vue, Nuxt and many others. The npm package's description calls it The Tailwind CSS Component Library, and the README calls daisyUI 5 a component library for Tailwind CSS.",
+  "origin_history": "The daisyui npm package was first published on 2020-12-07 (0.1.0) by Pouya Saadeghi; that first version's homepage pointed at a repository named ivyui, and its license field was ISC. The current repository's MIT license is copyrighted 2020 by Pouya Saadeghi. The current docs site presents daisyUI 5 and keeps release notes, an upgrade guide and documentation for versions 1 through 4, so the package has passed through several major versions with changes to installation (the current line uses the Tailwind CSS @plugin directive). A detailed chronology of those changes was not read; the origin statement here rests on the registry, license and official docs.",
+  "core_concepts": [
+   {
+    "term": "Tailwind plugin",
+    "explanation": "daisyUI is loaded from CSS with @plugin \"daisyui\"; after @import \"tailwindcss\"; rather than as a separate component framework."
+   },
+   {
+    "term": "Component classes",
+    "explanation": "Named classes such as btn, card and btn-primary provide preassembled component styles that can be mixed with utility classes."
+   },
+   {
+    "term": "Themes",
+    "explanation": "Named color themes (light, dark, cupcake, nord and others) with --default and --prefersdark flags, selected in markup with data-theme."
+   },
+   {
+    "term": "CSS-based configuration",
+    "explanation": "Options such as themes, root, include, exclude, prefix and logs are set inside the @plugin block in the CSS file."
+   },
+   {
+    "term": "Node package and CDN",
+    "explanation": "The install guide documents both installing the npm package and a CDN page, plus framework-specific setup tutorials."
+   }
+  ],
+  "architecture": "daisyUI is a build-time plugin for Tailwind CSS rather than a JavaScript component runtime. A stylesheet imports Tailwind CSS and then declares @plugin \"daisyui\" (with an optional configuration block); the plugin contributes component classes and theme definitions to the generated CSS. Themes are expressed as CSS custom properties scoped to :root by default, and data-theme attributes select them in the browser; --default and --prefersdark flags decide the default and dark-mode themes. Node.js and Tailwind CSS are prerequisites for the npm installation path; the docs also list a CDN option and framework tutorials for many build tools. The npm package declares no runtime dependencies or peer dependencies in its latest version.",
+  "how_it_works": "During the CSS build, Tailwind CSS loads the daisyUI plugin named in the @plugin directive. The plugin adds component class rules (btn, card, and modifiers like btn-primary) and emits theme variables for the enabled themes into the output stylesheet. An author writes HTML with those classes and can add utility classes for layout tweaks. Setting themes: all enables every documented theme; themes: false disables built-in themes so custom ones can be added with @plugin \"daisyui/theme\"; flags like --default and --prefersdark control which theme applies initially and in dark mode. The root, prefix, include, exclude and logs options adjust the selector root, class prefix, filtering and build logging.",
+  "applications": [
+   "Tailwind CSS projects that want named component classes in addition to utilities",
+   "Sites that need several switchable color themes without writing component CSS by hand",
+   "Framework projects using one of the documented setup tutorials, such as Vite, Astro or SvelteKit"
+  ],
+  "advantages": [
+   "Component classes shorten markup compared with repeating long utility-class strings, as shown in the use guide",
+   "Configuration and themes are declared in CSS with the @plugin directive",
+   "Named themes can be enabled selectively, set to all, or disabled; dark mode has a --prefersdark flag",
+   "The install guide lists setup tutorials for a wide range of frameworks and build tools"
+  ],
+  "limitations": [
+   "It requires Tailwind CSS and Node.js for the documented npm installation path; it is a plugin, not a standalone CSS framework",
+   "Customization is bound to the Tailwind CSS @plugin syntax and the documented config options",
+   "Component classes are CSS only; interactive behavior such as opening a modal must come from the application or HTML",
+   "Major-version changes matter: the docs keep separate versioned documentation and an upgrade guide"
+  ],
+  "ecosystem": "The docs site covers introduction, install, CDN, use, MCP servers, an agent skill, config, colors, themes, base style, utilities and variables, layout and typography, and an FAQ, plus a components catalog, templates, charts, a Figma library, a theme generator and a playground. The install page lists framework tutorials for Vite, Astro, SvelteKit, Next.js, Qwik, Lit, Stimulus, Ember, React, Vue, Nuxt, Laravel, Rails, Django, Angular and others. The README points to Discord and OpenCollective. Community conventions beyond these official pages were not checked.",
+  "alternatives": [
+   "bootstrap",
+   "bulma",
+   "material-ui"
+  ],
+  "example_code": {
+   "language": "html",
+   "caption": "Component class and modifier from the daisyUI use guide.",
+   "code": "<button class=\"btn\">Button</button>\n<button class=\"btn btn-primary\">Button</button>\n<button class=\"btn w-64 rounded-full\">Button</button>"
+  },
+  "configuration_example": {
+   "file": "app.css",
+   "language": "css",
+   "caption": "Loading the plugin and selecting themes, from the install and config guides.",
+   "code": "@import \"tailwindcss\";\n@plugin \"daisyui\" {\n  themes: light --default, dark --prefersdark, cupcake;\n}"
+  },
+  "learning_resources": [
+   {
+    "title": "Install daisyUI as a Tailwind plugin",
+    "url": "https://daisyui.com/docs/install/"
+   },
+   {
+    "title": "Add component classes to your HTML",
+    "url": "https://daisyui.com/docs/use/"
+   },
+   {
+    "title": "Config",
+    "url": "https://daisyui.com/docs/config/"
+   },
+   {
+    "title": "daisyUI README",
+    "url": "https://raw.githubusercontent.com/saadeghi/daisyui/master/README.md"
+   }
+  ],
+  "meta": {
+   "first_release": "2020-12-07",
+   "maintenance_status": "active",
+   "license": "MIT",
+   "primary_language": "JavaScript",
+   "official_url": "https://daisyui.com/",
+   "documentation_url": "https://daisyui.com/docs/install/",
+   "repository_url": "https://github.com/saadeghi/daisyui",
+   "deployment_models": [
+    "CSS generated at build time in a Tailwind CSS project",
+    "prebuilt CSS loaded from a CDN"
+   ]
+  },
+  "sources": [
+   {
+    "title": "daisyui on the npm registry",
+    "url": "https://registry.npmjs.org/daisyui",
+    "kind": "other",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "daisyUI README",
+    "url": "https://raw.githubusercontent.com/saadeghi/daisyui/master/README.md",
+    "kind": "repository",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "daisyUI MIT license",
+    "url": "https://raw.githubusercontent.com/saadeghi/daisyui/master/LICENSE",
+    "kind": "repository",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Install daisyUI as a Tailwind plugin",
+    "url": "https://daisyui.com/docs/install/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Add component classes to your HTML",
+    "url": "https://daisyui.com/docs/use/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Config",
+    "url": "https://daisyui.com/docs/config/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   }
+  ],
+  "uncertain": [
+   "current version not verified",
+   "Primary implementation language (JavaScript) is inferred from the npm Node package and @plugin usage, not from a source-tree listing.",
+   "The first published version used an ISC license field and a different repository homepage; the current LICENSE is MIT."
+  ],
+  "versions": [],
+  "as_of": "2026-12-06"
+ },
+ {
+  "slug": "bulma",
+  "name": "Bulma",
+  "category": "frontend",
+  "subcategory": "CSS framework",
+  "summary": "Bulma is a CSS-only, Flexbox-based framework that provides responsive component classes, CSS variables, themes and Sass sources for customization.",
+  "description": "Bulma is a CSS framework based on Flexbox. The overview says it is a CSS library that provides classes to style HTML and that only one CSS file is needed; the README states that Bulma contains no JavaScript and that its sole output is a single CSS file. It can be consumed as a precompiled .css file from a CDN or npm package, or as .scss sources to build a custom version. The documentation lists CSS variables, themes, automatic dark mode, color palettes, skeleton loaders, Sass mixins (responsive and form-control mixins), modular Sass imports and a list of Sass variables for customization. The CSS library is divided into elements (button, box, notification, table, tag, title), components (card, dropdown, menu, message, modal, navbar, pagination, panel, tabs), form controls, columns, grid, layout, and CSS helpers for color, spacing, typography, visibility and Flexbox. The docs describe Bulma as mobile-first and say that correct behavior requires the HTML5 doctype and a responsive viewport meta tag. Since version 1, the main build works in RTL contexts through logical properties, so a separate RTL build is no longer produced, according to the installation page.",
+  "origin_history": "The bulma npm package was first published on 2016-01-27 (0.0.4), authored by jgthms; the current repository's MIT license is copyrighted 2023 by Jeremy Thomas, whom the documentation credits as Bulma's author. The npm description calls it a modern CSS framework based on Flexbox. The docs include a migrating-to-v1 page and the installation page says the main version has worked in RTL contexts since the v1 release thanks to logical properties. Earlier history (the initial announcement, version 0.x design decisions) was not checked against a primary source; this account rests on the registry, license and official documentation.",
+  "core_concepts": [
+   {
+    "term": "CSS-only library",
+    "explanation": "The README says Bulma ships no JavaScript and its only output is a CSS file; behavior such as opening a menu comes from the application."
+   },
+   {
+    "term": "Flexbox columns",
+    "explanation": "Columns are described as the power of Flexbox in a simple interface, with sizes, responsiveness, nesting and gap options."
+   },
+   {
+    "term": "Modifiers and component classes",
+    "explanation": "Elements and components are styled through classes and alternative styles documented under Syntax and Modularity."
+   },
+   {
+    "term": "CSS variables and themes",
+    "explanation": "The docs list CSS variables, themes, automatic dark mode and color palettes as features of the current line."
+   },
+   {
+    "term": "Sass customization",
+    "explanation": "Authors can install the .scss sources, use Sass variables and mixins, or import only the modules they need."
+   },
+   {
+    "term": "Responsive prerequisites",
+    "explanation": "The overview requires an HTML5 doctype and a viewport meta tag with width=device-width, initial-scale=1."
+   }
+  ],
+  "architecture": "Bulma is a static stylesheet, not a runtime. Its Sass sources are organized into elements, components, form, columns, grid, layout, helpers and themes; a build compiles them to bulma.css, which applications load with a <link> or @import. Customization happens either at compile time through Sass variables, mixins and modular imports, or in the browser through CSS variables documented in the current line. Because no JavaScript is included, interactive components such as navbar menus or modals need application code to toggle classes. The docs note that the main version supports RTL through logical properties.",
+  "how_it_works": "An application includes the compiled CSS file (from a CDN, the npm package via npm install bulma, or a custom Sass build) and adds Bulma classes to HTML elements. The stylesheet's selectors apply layout, spacing, typography and component styles; responsive rules and Flexbox columns adapt to viewport width when the HTML5 doctype and viewport meta tag are present. To customize, a team can install the .scss files, set Sass variables and use mixins or extends to generate its own CSS, or use the documented CSS variables and theme settings on the precompiled file. Class-based modifiers switch sizes and colors; CSS helper classes handle common color, spacing and visibility adjustments.",
+  "applications": [
+   "Static sites and server-rendered pages that need a ready-made responsive CSS foundation",
+   "Projects that want to customize a design system through Sass variables and mixins",
+   "Applications that provide their own JavaScript and only need styled component classes"
+  ],
+  "advantages": [
+   "The single CSS file and no-JavaScript design keep integration simple across backends and frameworks",
+   "Flexbox-based columns, elements, components, form controls, grid, layout and helpers are documented in one library",
+   "Customization is possible both with Sass sources and with CSS variables in the current line",
+   "The docs list automatic dark mode, themes, color palettes and RTL support through logical properties"
+  ],
+  "limitations": [
+   "No JavaScript is included, so interactive components need application code to add or remove classes",
+   "It is class-based CSS: teams that prefer utility-only or scoped component styles may find the global class model less suitable",
+   "Correct responsive behavior requires the documented HTML5 doctype and viewport meta tag",
+   "Migrating from earlier versions needs the documented migrating-to-v1 guide"
+  ],
+  "ecosystem": "The official documentation covers start, features, Sass utilities, customization concepts and a CSS library organized into elements, components, form, columns, grid, layout and helpers; it also lists alternative versions and a playground. The README documents npm, Yarn and Bower installation, a CSS @import snippet, a jsDelivr CDN link, Sass source files for customization, Gitter as a community channel and backers. The docs site credits Jeremy Thomas and points to Bulma Extensions; community conventions outside these official pages were not checked.",
+  "alternatives": [
+   "bootstrap",
+   "tailwindcss",
+   "daisyui"
+  ],
+  "example_code": {
+   "language": "html",
+   "caption": "A section using Bulma's container and title classes, from the starter template.",
+   "code": "<section class=\"section\">\n  <div class=\"container\">\n    <h1 class=\"title\">Hello World</h1>\n    <p class=\"subtitle\">My first website with Bulma!</p>\n  </div>\n</section>"
+  },
+  "configuration_example": {
+   "file": "app.css",
+   "language": "css",
+   "caption": "Importing the compiled Bulma CSS file, from the README.",
+   "code": "@import 'bulma/css/bulma.css';"
+  },
+  "learning_resources": [
+   {
+    "title": "Official Bulma Documentation",
+    "url": "https://bulma.io/documentation/"
+   },
+   {
+    "title": "Overview of Bulma",
+    "url": "https://bulma.io/documentation/start/overview/"
+   },
+   {
+    "title": "How to install Bulma",
+    "url": "https://bulma.io/documentation/start/installation/"
+   },
+   {
+    "title": "Bulma README",
+    "url": "https://raw.githubusercontent.com/jgthms/bulma/master/README.md"
+   }
+  ],
+  "meta": {
+   "first_release": "2016-01-27",
+   "maintenance_status": "unknown",
+   "license": "MIT",
+   "primary_language": "CSS",
+   "official_url": "https://bulma.io/",
+   "documentation_url": "https://bulma.io/documentation/",
+   "repository_url": "https://github.com/jgthms/bulma",
+   "deployment_models": [
+    "compiled CSS file loaded by a web page",
+    "Sass sources compiled into an application build"
+   ]
+  },
+  "sources": [
+   {
+    "title": "bulma on the npm registry",
+    "url": "https://registry.npmjs.org/bulma",
+    "kind": "other",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Bulma README",
+    "url": "https://raw.githubusercontent.com/jgthms/bulma/master/README.md",
+    "kind": "repository",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Bulma MIT license",
+    "url": "https://raw.githubusercontent.com/jgthms/bulma/master/LICENSE",
+    "kind": "repository",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Official Bulma Documentation",
+    "url": "https://bulma.io/documentation/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Overview of Bulma",
+    "url": "https://bulma.io/documentation/start/overview/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "How to install Bulma",
+    "url": "https://bulma.io/documentation/start/installation/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   }
+  ],
+  "uncertain": [
+   "current version not verified",
+   "maintenance_status unknown: the last npm publish read was 2025-04-19 and repository commit activity was not checked.",
+   "Primary implementation language (CSS) reflects the shipped output; the Sass sources are the customization layer.",
+   "The docs' CDN snippet contains an obfuscated version placeholder, so no CDN version string is reported."
+  ],
+  "versions": [],
+  "as_of": "2026-12-06"
+ }
+]

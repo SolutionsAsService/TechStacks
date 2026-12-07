@@ -1,0 +1,614 @@
+[
+ {
+  "source": "qwik",
+  "target": "vite",
+  "type": "BUNDLES_WITH",
+  "description": "The @builder.io/qwik package declares vite >=5 <8 as a peer dependency, and the docs have a Vite section for the build setup.",
+  "requirement": "required",
+  "evidence": "https://registry.npmjs.org/@builder.io/qwik",
+  "confidence": "verified"
+ },
+ {
+  "source": "qwik",
+  "target": "rollup",
+  "type": "DEPENDS_ON",
+  "description": "@builder.io/qwik declares rollup as a runtime dependency; the optimizer documentation says its code transformation runs as part of rollup.",
+  "requirement": "required",
+  "evidence": "https://qwik.dev/docs/advanced/optimizer/",
+  "confidence": "verified"
+ },
+ {
+  "source": "qwik",
+  "target": "nodejs",
+  "type": "RUNS_ON",
+  "description": "The getting-started guide lists Node.js v18.17 or higher as a prerequisite, and the npm package declares supported Node.js engine ranges.",
+  "requirement": "required",
+  "evidence": "https://qwik.dev/docs/getting-started/",
+  "confidence": "verified"
+ },
+ {
+  "source": "qwik",
+  "target": "typescript",
+  "type": "INTEGRATES_WITH",
+  "description": "Qwik components are authored in TSX files with typed route loaders and actions in the getting-started tutorial; TypeScript is the documented authoring format.",
+  "requirement": "common-combination",
+  "evidence": "https://qwik.dev/docs/getting-started/",
+  "confidence": "documented"
+ },
+ {
+  "source": "qwik",
+  "target": "react",
+  "type": "INTEGRATES_WITH",
+  "description": "The Qwik CLI integrations list includes React, and the docs carry a React integration and a React cheat sheet; use of React components is optional.",
+  "requirement": "optional",
+  "evidence": "https://qwik.dev/docs/integrations/",
+  "confidence": "verified"
+ },
+ {
+  "source": "qwik",
+  "target": "astro",
+  "type": "INTEGRATES_WITH",
+  "description": "Astro appears in the documented list of Qwik CLI integrations, available via the qwik add command.",
+  "requirement": "optional",
+  "evidence": "https://qwik.dev/docs/integrations/",
+  "confidence": "verified"
+ },
+ {
+  "source": "qwik",
+  "target": "tailwindcss",
+  "type": "INTEGRATES_WITH",
+  "description": "Tailwind is listed among the CLI-addable Qwik integrations, so styling with it is an optional setup choice.",
+  "requirement": "optional",
+  "evidence": "https://qwik.dev/docs/integrations/",
+  "confidence": "verified"
+ },
+ {
+  "source": "lit",
+  "target": "javascript",
+  "type": "BUILT_WITH",
+  "description": "The Lit documentation says components are written in JavaScript tagged template literals and that Lit works great in vanilla JavaScript.",
+  "requirement": "required",
+  "evidence": "https://lit.dev/docs/",
+  "confidence": "verified"
+ },
+ {
+  "source": "lit",
+  "target": "typescript",
+  "type": "INTEGRATES_WITH",
+  "description": "The introduction says TypeScript can be used for better ergonomics with decorators and type declarations, so it is optional rather than required.",
+  "requirement": "optional",
+  "evidence": "https://lit.dev/docs/",
+  "confidence": "verified"
+ },
+ {
+  "source": "lit",
+  "target": "react",
+  "type": "INTEGRATES_WITH",
+  "description": "The lit.dev React page documents @lit/react's createComponent wrapper, which maps custom element properties and events to React props.",
+  "requirement": "optional",
+  "evidence": "https://lit.dev/docs/frameworks/react/",
+  "confidence": "verified"
+ },
+ {
+  "source": "lit",
+  "target": "nextjs",
+  "type": "INTEGRATES_WITH",
+  "description": "The monorepo README lists @lit-labs/nextjs, a plugin enabling deep server rendering of Lit components with Lit SSR in Next.js.",
+  "requirement": "optional",
+  "evidence": "https://raw.githubusercontent.com/lit/lit/main/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "lit",
+  "target": "stencil",
+  "type": "ALTERNATIVE_TO",
+  "description": "Both produce standard web components; Lit is a runtime base class that needs no compilation, whereas Stencil is documented as a build-time compiler.",
+  "requirement": "conceptual",
+  "evidence": "https://lit.dev/docs/",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "lit",
+  "target": "vue",
+  "type": "COMPATIBLE_WITH",
+  "description": "The Lit introduction states every component is a standard web component usable with any framework or none, which includes Vue applications.",
+  "requirement": "optional",
+  "evidence": "https://lit.dev/docs/",
+  "confidence": "documented"
+ },
+ {
+  "source": "ember",
+  "target": "javascript",
+  "type": "BUILT_WITH",
+  "description": "Ember.js is a JavaScript framework; the README describes modern JavaScript features such as classes, decorators and generators as part of authoring.",
+  "requirement": "required",
+  "evidence": "https://raw.githubusercontent.com/emberjs/ember.js/main/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "ember",
+  "target": "nodejs",
+  "type": "RUNS_ON",
+  "description": "The ember-source npm package declares Node.js >= 20.19 in its engines field for the build toolchain.",
+  "requirement": "required",
+  "evidence": "https://registry.npmjs.org/ember-source",
+  "confidence": "verified"
+ },
+ {
+  "source": "ember",
+  "target": "typescript",
+  "type": "INTEGRATES_WITH",
+  "description": "The Ember guides have a Using TypeScript section alongside the default JavaScript guides, so typed authoring is an option.",
+  "requirement": "optional",
+  "evidence": "https://guides.emberjs.com/release/",
+  "confidence": "documented"
+ },
+ {
+  "source": "ember",
+  "target": "babel",
+  "type": "DEPENDS_ON",
+  "description": "The ember-source package declares @babel/core ^7.24.4 among its dependencies, used by the framework's build pipeline.",
+  "requirement": "required",
+  "evidence": "https://registry.npmjs.org/ember-source",
+  "confidence": "verified"
+ },
+ {
+  "source": "ember",
+  "target": "react",
+  "type": "ALTERNATIVE_TO",
+  "description": "Ember is a full application framework with its own router, templates and data layer; React is a component library, so a team picks one approach for the UI layer.",
+  "requirement": "conceptual",
+  "evidence": "https://raw.githubusercontent.com/emberjs/ember.js/main/README.md",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "mithril",
+  "target": "javascript",
+  "type": "BUILT_WITH",
+  "description": "The README calls Mithril a modern client-side JavaScript framework, and its API uses plain JavaScript objects and functions.",
+  "requirement": "required",
+  "evidence": "https://raw.githubusercontent.com/MithrilJS/mithril.js/main/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "mithril",
+  "target": "typescript",
+  "type": "INTEGRATES_WITH",
+  "description": "The README says TypeScript type definitions are available from DefinitelyTyped and can be installed with @types/mithril.",
+  "requirement": "optional",
+  "evidence": "https://raw.githubusercontent.com/MithrilJS/mithril.js/main/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "mithril",
+  "target": "react",
+  "type": "ALTERNATIVE_TO",
+  "description": "The Mithril guide has a framework comparison section that compares Mithril with React, Vue and Angular for the same single-page application role.",
+  "requirement": "conceptual",
+  "evidence": "https://mithril.js.org/",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "mithril",
+  "target": "vue",
+  "type": "ALTERNATIVE_TO",
+  "description": "Vue is one of the frameworks compared with Mithril in the documented download-size and performance comparison and framework comparison material.",
+  "requirement": "conceptual",
+  "evidence": "https://mithril.js.org/",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "mithril",
+  "target": "angular",
+  "type": "ALTERNATIVE_TO",
+  "description": "Angular appears alongside Mithril in the introduction's framework size comparison and the guide's framework comparison section.",
+  "requirement": "conceptual",
+  "evidence": "https://mithril.js.org/",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "stimulus",
+  "target": "javascript",
+  "type": "BUILT_WITH",
+  "description": "The handbook defines Stimulus as a JavaScript framework that connects JavaScript controller classes to elements using data attributes.",
+  "requirement": "required",
+  "evidence": "https://stimulus.hotwired.dev/handbook/introduction",
+  "confidence": "verified"
+ },
+ {
+  "source": "stimulus",
+  "target": "rails",
+  "type": "INTEGRATES_WITH",
+  "description": "The installing guide documents Stimulus for Rails with an import map, which autoloads controllers from app/javascript/controllers.",
+  "requirement": "common-combination",
+  "evidence": "https://stimulus.hotwired.dev/handbook/installing",
+  "confidence": "verified"
+ },
+ {
+  "source": "stimulus",
+  "target": "webpack",
+  "type": "BUNDLES_WITH",
+  "description": "The installing guide describes @hotwired/stimulus-webpack-helpers for webpack users to autoload controller definitions from require.context.",
+  "requirement": "optional",
+  "evidence": "https://stimulus.hotwired.dev/handbook/installing",
+  "confidence": "verified"
+ },
+ {
+  "source": "stimulus",
+  "target": "typescript",
+  "type": "INTEGRATES_WITH",
+  "description": "The Stimulus reference site has a Using Typescript chapter, so controllers can be typed; plain JavaScript is the documented default.",
+  "requirement": "optional",
+  "evidence": "https://stimulus.hotwired.dev/reference/controllers",
+  "confidence": "documented"
+ },
+ {
+  "source": "stencil",
+  "target": "typescript",
+  "type": "BUILT_WITH",
+  "description": "The introduction states Stencil uses TypeScript, JSX and CSS to create standards-compliant web components.",
+  "requirement": "required",
+  "evidence": "https://stenciljs.com/docs/introduction",
+  "confidence": "verified"
+ },
+ {
+  "source": "stencil",
+  "target": "nodejs",
+  "type": "RUNS_ON",
+  "description": "The @stencil/core package declares Node.js >=16.0.0 and npm >=7.10.0 in its engines field for the compiler.",
+  "requirement": "required",
+  "evidence": "https://registry.npmjs.org/@stencil/core",
+  "confidence": "verified"
+ },
+ {
+  "source": "stencil",
+  "target": "react",
+  "type": "INTEGRATES_WITH",
+  "description": "The framework integration docs say Stencil can emit React wrapper libraries as output targets for its components.",
+  "requirement": "optional",
+  "evidence": "https://stenciljs.com/docs/overview",
+  "confidence": "verified"
+ },
+ {
+  "source": "stencil",
+  "target": "angular",
+  "type": "INTEGRATES_WITH",
+  "description": "Angular is one of the framework wrappers the integration docs say Stencil bindings can emit.",
+  "requirement": "optional",
+  "evidence": "https://stenciljs.com/docs/overview",
+  "confidence": "verified"
+ },
+ {
+  "source": "stencil",
+  "target": "vue",
+  "type": "INTEGRATES_WITH",
+  "description": "Vue wrapper libraries are listed among the framework bindings Stencil can generate from one component source.",
+  "requirement": "optional",
+  "evidence": "https://stenciljs.com/docs/overview",
+  "confidence": "verified"
+ },
+ {
+  "source": "stencil",
+  "target": "ember",
+  "type": "INTEGRATES_WITH",
+  "description": "The framework integration page lists an Ember wrapper explicitly marked as a community integration.",
+  "requirement": "optional",
+  "evidence": "https://stenciljs.com/docs/overview",
+  "confidence": "verified"
+ },
+ {
+  "source": "stencil",
+  "target": "rollup",
+  "type": "BUNDLES_WITH",
+  "description": "The config reference documents a rollupConfig option that passes custom configuration down to rollup, which the compiler uses for bundling.",
+  "requirement": "required",
+  "evidence": "https://stenciljs.com/docs/config",
+  "confidence": "verified"
+ },
+ {
+  "source": "inferno",
+  "target": "javascript",
+  "type": "BUILT_WITH",
+  "description": "Inferno is distributed as a JavaScript library with a React-like API; its README examples are plain JavaScript with optional JSX.",
+  "requirement": "required",
+  "evidence": "https://raw.githubusercontent.com/infernojs/inferno/master/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "inferno",
+  "target": "react",
+  "type": "ALTERNATIVE_TO",
+  "description": "The README documents a React-like API, concepts and lifecycle events and an inferno-compat package to ease switching from React.",
+  "requirement": "conceptual",
+  "evidence": "https://raw.githubusercontent.com/infernojs/inferno/master/README.md",
+  "confidence": "documented"
+ },
+ {
+  "source": "inferno",
+  "target": "preact",
+  "type": "ALTERNATIVE_TO",
+  "description": "The website has a Differences from Preact section, and the README contrasts Inferno with Preact on controlled components and functional component lifecycles.",
+  "requirement": "conceptual",
+  "evidence": "https://infernojs.org/",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "inferno",
+  "target": "babel",
+  "type": "INTEGRATES_WITH",
+  "description": "The README lists a Babel plugin for Inferno that compiles JSX into the library's optimized vnode calls.",
+  "requirement": "optional",
+  "evidence": "https://raw.githubusercontent.com/infernojs/inferno/master/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "inferno",
+  "target": "swc",
+  "type": "INTEGRATES_WITH",
+  "description": "The README lists an SWC plugin for Inferno that can compile TSX and JSX, one of several optional compiler integrations.",
+  "requirement": "optional",
+  "evidence": "https://raw.githubusercontent.com/infernojs/inferno/master/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "inferno",
+  "target": "typescript",
+  "type": "INTEGRATES_WITH",
+  "description": "The README lists a TS plugin for the TypeScript compiler and describes TSX compilation through the SWC plugin.",
+  "requirement": "optional",
+  "evidence": "https://raw.githubusercontent.com/infernojs/inferno/master/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "material-ui",
+  "target": "react",
+  "type": "DEPENDS_ON",
+  "description": "The installation guide lists react and react-dom as peer dependencies that must be installed first, and @mui/material declares them as peers.",
+  "requirement": "required",
+  "evidence": "https://mui.com/material-ui/getting-started/installation/",
+  "confidence": "verified"
+ },
+ {
+  "source": "material-ui",
+  "target": "typescript",
+  "type": "INTEGRATES_WITH",
+  "description": "The @mui/material package declares @types/react as an optional peer dependency and the docs use typed component examples; typed authoring is optional.",
+  "requirement": "optional",
+  "evidence": "https://registry.npmjs.org/@mui/material",
+  "confidence": "verified"
+ },
+ {
+  "source": "material-ui",
+  "target": "chakra-ui",
+  "type": "ALTERNATIVE_TO",
+  "description": "Material UI is a React component library implementing Material Design, while Chakra UI is another React component system; projects normally pick one design system.",
+  "requirement": "conceptual",
+  "evidence": "https://mui.com/material-ui/getting-started/",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "material-ui",
+  "target": "ant-design",
+  "type": "ALTERNATIVE_TO",
+  "description": "Both are comprehensive React component libraries with their own design language; Material UI implements Material Design 2 per its overview.",
+  "requirement": "conceptual",
+  "evidence": "https://mui.com/material-ui/getting-started/",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "chakra-ui",
+  "target": "react",
+  "type": "DEPENDS_ON",
+  "description": "@chakra-ui/react declares react >=18 and react-dom >=18 as peer dependencies, and the install command requires @emotion/react alongside the package.",
+  "requirement": "required",
+  "evidence": "https://registry.npmjs.org/@chakra-ui/react",
+  "confidence": "verified"
+ },
+ {
+  "source": "chakra-ui",
+  "target": "typescript",
+  "type": "INTEGRATES_WITH",
+  "description": "The installation guide gives compilerOptions for TypeScript projects and says to create jsconfig.json instead when using JavaScript.",
+  "requirement": "optional",
+  "evidence": "https://chakra-ui.com/docs/get-started/installation",
+  "confidence": "verified"
+ },
+ {
+  "source": "chakra-ui",
+  "target": "nextjs",
+  "type": "INTEGRATES_WITH",
+  "description": "The docs provide Next.js App and Pages framework guides, and the README says Chakra UI works with Next.js React Server Components.",
+  "requirement": "common-combination",
+  "evidence": "https://chakra-ui.com/docs/get-started/installation",
+  "confidence": "verified"
+ },
+ {
+  "source": "chakra-ui",
+  "target": "vite",
+  "type": "INTEGRATES_WITH",
+  "description": "The installation page's framework guides include a Vite setup, so a Vite React project is a documented option.",
+  "requirement": "optional",
+  "evidence": "https://chakra-ui.com/docs/get-started/installation",
+  "confidence": "verified"
+ },
+ {
+  "source": "chakra-ui",
+  "target": "storybook",
+  "type": "INTEGRATES_WITH",
+  "description": "Storybook is listed among the framework guides in the Chakra UI documentation navigation.",
+  "requirement": "optional",
+  "evidence": "https://chakra-ui.com/docs/get-started/installation",
+  "confidence": "documented"
+ },
+ {
+  "source": "chakra-ui",
+  "target": "material-ui",
+  "type": "ALTERNATIVE_TO",
+  "description": "Both are React component systems with theming; Chakra UI's README describes accessible components for web apps and design systems.",
+  "requirement": "conceptual",
+  "evidence": "https://raw.githubusercontent.com/chakra-ui/chakra-ui/main/README.md",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "chakra-ui",
+  "target": "ant-design",
+  "type": "ALTERNATIVE_TO",
+  "description": "Chakra UI's provider-and-snippet component system and antd's design-token component library address the same React UI layer.",
+  "requirement": "conceptual",
+  "evidence": "https://raw.githubusercontent.com/chakra-ui/chakra-ui/main/README.md",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "ant-design",
+  "target": "react",
+  "type": "DEPENDS_ON",
+  "description": "The antd package declares react >=18.0.0 and react-dom >=18.0.0 as peer dependencies; the introduction shows React component usage.",
+  "requirement": "required",
+  "evidence": "https://registry.npmjs.org/antd",
+  "confidence": "verified"
+ },
+ {
+  "source": "ant-design",
+  "target": "typescript",
+  "type": "BUILT_WITH",
+  "description": "The README says the library is written in TypeScript with predictable static types, and the introduction says built-in type definitions make @types/antd unnecessary.",
+  "requirement": "required",
+  "evidence": "https://raw.githubusercontent.com/ant-design/ant-design/master/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "ant-design",
+  "target": "vite",
+  "type": "INTEGRATES_WITH",
+  "description": "The Ant Design of React docs have a Usage with Vite guide in the basic usage section.",
+  "requirement": "optional",
+  "evidence": "https://ant.design/docs/react/introduce",
+  "confidence": "verified"
+ },
+ {
+  "source": "ant-design",
+  "target": "nextjs",
+  "type": "INTEGRATES_WITH",
+  "description": "The documentation navigation includes a Usage with Next.js guide for antd applications.",
+  "requirement": "optional",
+  "evidence": "https://ant.design/docs/react/introduce",
+  "confidence": "verified"
+ },
+ {
+  "source": "ant-design",
+  "target": "material-ui",
+  "type": "ALTERNATIVE_TO",
+  "description": "antd implements the Ant Design specification as a React library; Material UI implements Material Design, so they are competing design systems for the same layer.",
+  "requirement": "conceptual",
+  "evidence": "https://ant.design/docs/react/introduce",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "ant-design",
+  "target": "chakra-ui",
+  "type": "ALTERNATIVE_TO",
+  "description": "Both supply themed React components; antd's introduction documents its specification, tokens and component set as a complete UI layer.",
+  "requirement": "conceptual",
+  "evidence": "https://ant.design/docs/react/introduce",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "daisyui",
+  "target": "tailwindcss",
+  "type": "DEPENDS_ON",
+  "description": "The install guide says Node.js and Tailwind CSS are needed and shows @import \"tailwindcss\"; followed by @plugin \"daisyui\"; in the CSS file.",
+  "requirement": "required",
+  "evidence": "https://daisyui.com/docs/install/",
+  "confidence": "verified"
+ },
+ {
+  "source": "daisyui",
+  "target": "nodejs",
+  "type": "RUNS_ON",
+  "description": "The installation guide states that Node.js and Tailwind CSS must be installed for the npm package install path.",
+  "requirement": "required",
+  "evidence": "https://daisyui.com/docs/install/",
+  "confidence": "verified"
+ },
+ {
+  "source": "daisyui",
+  "target": "vite",
+  "type": "INTEGRATES_WITH",
+  "description": "Vite is listed among the framework install tutorials for setting up daisyUI with Tailwind CSS.",
+  "requirement": "optional",
+  "evidence": "https://daisyui.com/docs/install/",
+  "confidence": "verified"
+ },
+ {
+  "source": "daisyui",
+  "target": "astro",
+  "type": "INTEGRATES_WITH",
+  "description": "Astro appears in the documented list of framework install tutorials for daisyUI.",
+  "requirement": "optional",
+  "evidence": "https://daisyui.com/docs/install/",
+  "confidence": "verified"
+ },
+ {
+  "source": "daisyui",
+  "target": "sveltekit",
+  "type": "INTEGRATES_WITH",
+  "description": "SvelteKit is one of the framework install tutorials listed on the daisyUI install page.",
+  "requirement": "optional",
+  "evidence": "https://daisyui.com/docs/install/",
+  "confidence": "verified"
+ },
+ {
+  "source": "daisyui",
+  "target": "qwik",
+  "type": "INTEGRATES_WITH",
+  "description": "Qwik is listed among the framework install tutorials, so daisyUI's CSS classes can be used in a Qwik project.",
+  "requirement": "optional",
+  "evidence": "https://daisyui.com/docs/install/",
+  "confidence": "verified"
+ },
+ {
+  "source": "bulma",
+  "target": "sass",
+  "type": "INTEGRATES_WITH",
+  "description": "Bulma ships .scss sources; the README says to download them to customize variables, and the docs list Sass mixins, extends and a list of Sass variables.",
+  "requirement": "optional",
+  "evidence": "https://raw.githubusercontent.com/jgthms/bulma/master/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "bulma",
+  "target": "npm",
+  "type": "MANAGED_BY",
+  "description": "The installation page and README document npm install bulma as one way to obtain the CSS package, alongside CDN and a GitHub release archive.",
+  "requirement": "convention",
+  "evidence": "https://bulma.io/documentation/start/installation/",
+  "confidence": "verified"
+ },
+ {
+  "source": "bulma",
+  "target": "bootstrap",
+  "type": "ALTERNATIVE_TO",
+  "description": "Bulma is a CSS framework of component classes; Wikipedia describes Bootstrap as a CSS front-end framework too, so they occupy the same layer.",
+  "requirement": "conceptual",
+  "evidence": "https://en.wikipedia.org/wiki/Bootstrap_(front-end_framework)",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "bulma",
+  "target": "daisyui",
+  "type": "ALTERNATIVE_TO",
+  "description": "Bulma provides prebuilt component classes from one CSS file, while daisyUI provides component classes as a Tailwind CSS plugin; both style HTML through classes.",
+  "requirement": "conceptual",
+  "evidence": "https://bulma.io/documentation/start/overview/",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "bulma",
+  "target": "tailwindcss",
+  "type": "ALTERNATIVE_TO",
+  "description": "Bulma's class-based CSS library and Tailwind CSS's utility-first approach are two different ways to style the same HTML, as a conceptual comparison.",
+  "requirement": "conceptual",
+  "evidence": "https://bulma.io/documentation/",
+  "confidence": "conceptual"
+ }
+]

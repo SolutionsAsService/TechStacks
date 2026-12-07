@@ -1,0 +1,1634 @@
+[
+ {
+  "slug": "opensuse",
+  "name": "openSUSE",
+  "category": "os",
+  "subcategory": "Linux distribution",
+  "summary": "openSUSE is a community-developed Linux distribution sponsored by SUSE, offered as the rolling Tumbleweed release and the stable Leap release, with RPM/ZYpp packages and YaST tooling.",
+  "description": "openSUSE is a free and open-source Linux distribution developed by the openSUSE Project and sponsored by SUSE. Wikipedia describes two main variants: Tumbleweed, an upstream rolling release, and Leap, a stable release sourced from SUSE Linux Enterprise. The project site also lists immutable variants such as Leap Micro and MicroOS, and installer choices including KDE, GNOME and XFCE desktops, full disk encryption, Btrfs with snapshots, LVM partitioning and Secure Boot. Packages are RPM files managed by the ZYpp library, with zypper as the command-line front end and YaST as a graphical or curses configuration front end; the documentation lists an Agama Installer Guide for recent Leap releases. The distribution also maintains tooling used beyond its own images: the Open Build Service, openQA for automated testing, Snapper for filesystem snapshots, KIWI for image building and the Uyuni management project. Wikipedia lists supported platforms including x86-64, several ARM variants, IBM Z and S390, RISC-V and PowerPC, and gives the licence as free software licences, mainly the GNU GPL.",
+  "origin_history": "According to Wikipedia, the German company SUSE released the first version as SUSE Linux in March 1994, making it one of the oldest commercial distributions, and was known for the YaST configuration tool. Novell acquired the company in 2004; development was opened to the community in 2005, which marked the creation of openSUSE, and the first release under the openSUSE name is dated 7 December 2006 in the article infobox. The project is sponsored by SUSE and developed by the openSUSE Project, and Wikipedia describes its focus as a stable, user-friendly RPM-based operating system for workstations and servers. SUSE Linux itself was originally derived from Slackware, as noted in the Slackware article.",
+  "core_concepts": [
+   {
+    "term": "Leap and Tumbleweed",
+    "explanation": "Leap is the stable, roughly annual fixed release sourced from SUSE Linux Enterprise; Tumbleweed is the upstream rolling release."
+   },
+   {
+    "term": "ZYpp, Zypper and YaST",
+    "explanation": "ZYpp is the package management library, Zypper the command-line front end, and YaST a graphical or curses front end for system configuration."
+   },
+   {
+    "term": "Open Build Service",
+    "explanation": "The project build system that builds packages for multiple distributions and architectures; build.opensuse.org is listed as the project repository."
+   },
+   {
+    "term": "openQA",
+    "explanation": "An automated testing tool maintained by the project and used for testing distribution builds and images."
+   },
+   {
+    "term": "Btrfs snapshots and Snapper",
+    "explanation": "The installer offers Btrfs with snapshots, and the project maintains Snapper, a tool for managing filesystem snapshots."
+   },
+   {
+    "term": "Factory",
+    "explanation": "Wikipedia describes the Factory project as the development tree from which the rolling Tumbleweed release is built."
+   }
+  ],
+  "architecture": "openSUSE is a distribution assembled from the Linux kernel, GNU userland, an init system, desktop environments and an RPM package archive. Two release channels come from the same project: Factory feeds the rolling Tumbleweed, while Leap is a fixed release built on SUSE Linux Enterprise sources. The package stack is layered: RPM is the low-level format, ZYpp resolves dependencies, and Zypper or YaST drives it. Configuration and installation are handled by YaST or the newer Agama installer, with Snapper used for Btrfs snapshot management and openQA used to test built images before release.",
+  "how_it_works": "Source packages are submitted to the Open Build Service, which builds them for the supported architectures into repositories. On an installed system Zypper reads repository metadata, resolves dependencies through ZYpp and installs or removes RPM packages; the official reference gives commands such as \"sudo zypper install PACKAGE_NAME\", \"zypper search -t pattern\" and \"sudo zypper refresh\". Tumbleweed users receive continuous repository updates as a rolling release, while Leap users receive a fixed release roughly once a year with maintenance updates. The installer can place the root filesystem on Btrfs and enable snapshots, so Snapper can roll back changes to system files.",
+  "applications": [
+   "Desktop and workstation systems with KDE, GNOME or XFCE",
+   "Servers and development machines using the stable Leap release",
+   "Rolling-release development systems using Tumbleweed",
+   "Immutable server hosts with MicroOS or Leap Micro"
+  ],
+  "advantages": [
+   "Two well-defined release models in one project: a tested fixed release and a rolling release",
+   "Integrated configuration and package tooling: YaST, Zypper, Agama and Snapper",
+   "Open Build Service and openQA provide public package build and test infrastructure",
+   "Installer options include full disk encryption, Btrfs snapshots and Secure Boot"
+  ],
+  "limitations": [
+   "Leap and Tumbleweed have different upgrade cadences, so tooling and support assumptions differ",
+   "The number of variants and tools (YaST, Agama, MicroOS, Leap Micro) makes the project harder to summarise than a single-release distribution",
+   "Opt-in proprietary codecs and drivers are available but are not part of the default free-software set",
+   "RPM/ZYpp tooling differs from the apt and pacman conventions documented for other distributions"
+  ],
+  "ecosystem": "Documentation is published at doc.opensuse.org for administrators and desktop users, including Release Notes, Startup, Reference, Security and Virtualization guides for Leap releases and the Agama Installer Guide. The project site links the Build Service, Bugzilla, openQA, Weblate, forums, wiki, mailing lists and IRC channels, and describes the project as industry-backed and community-supported. Wikipedia lists YaST, ZYpp, the Open Build Service, openQA, Snapper, Portus, KIWI and OSEM as tools created by the project; using Snapper with Btrfs snapshots is a documented community convention.",
+  "alternatives": [
+   "fedora",
+   "debian",
+   "ubuntu",
+   "arch-linux",
+   "slackware"
+  ],
+  "example_code": {
+   "language": "bash",
+   "caption": "Refresh repositories, install a package and list configured repositories.",
+   "code": "sudo zypper refresh\nsudo zypper install mplayer\nzypper repos -d"
+  },
+  "configuration_example": null,
+  "learning_resources": [
+   {
+    "title": "openSUSE home",
+    "url": "https://www.opensuse.org/"
+   },
+   {
+    "title": "openSUSE Documentation",
+    "url": "https://doc.opensuse.org/"
+   },
+   {
+    "title": "Zypper chapter of the Leap Reference Guide",
+    "url": "https://doc.opensuse.org/documentation/leap/reference/html/book-reference/cha-sw-cl.html"
+   }
+  ],
+  "meta": {
+   "first_release": "2006-12-07",
+   "maintenance_status": "active",
+   "license": "Free software licences (mainly GNU GPL)",
+   "primary_language": null,
+   "official_url": "https://www.opensuse.org/",
+   "documentation_url": "https://doc.opensuse.org/",
+   "repository_url": null,
+   "deployment_models": [
+    "bare metal",
+    "virtual machine",
+    "container image",
+    "cloud image"
+   ]
+  },
+  "sources": [
+   {
+    "title": "openSUSE (Wikipedia)",
+    "url": "https://en.wikipedia.org/wiki/OpenSUSE",
+    "kind": "wikipedia",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "openSUSE home",
+    "url": "https://www.opensuse.org/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "openSUSE Documentation",
+    "url": "https://doc.opensuse.org/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Zypper usage in the Leap Reference Guide",
+    "url": "https://doc.opensuse.org/documentation/leap/reference/html/book-reference/cha-sw-cl.html",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   }
+  ],
+  "uncertain": [
+   "current version not verified",
+   "The first release field uses the date of the first release under the openSUSE name; the earlier SUSE Linux lineage dates to 1994."
+  ],
+  "as_of": "2026-12-06",
+  "versions": []
+ },
+ {
+  "slug": "gentoo",
+  "name": "Gentoo Linux",
+  "category": "os",
+  "subcategory": "source-based Linux distribution",
+  "summary": "Gentoo Linux is a source-based Linux distribution built around the Portage package system, local compilation, ebuilds and USE flags for per-system configuration.",
+  "description": "Gentoo Linux is a Linux distribution built using the Portage package management system. Wikipedia says that unlike a binary distribution, source code is compiled locally according to the user preferences and is often optimised for the specific computer, though precompiled binaries are available for some packages. The Gentoo project site calls it a highly flexible, source-based distribution and a \"metadistribution\" because nearly every installation can have a unique set of packages and options. Portage works from an ebuild repository of scripts; the project says the repository holds more than 19,000 packages. USE flags select optional features globally or per package, and the resulting dependency set is computed automatically. Wikipedia describes Portage as designed to be modular, portable and flexible, based originally on the BSD ports system, and notes that a single emerge invocation can sync the repository, search for a package, or download, compile and install a package and its dependencies. Users can choose between systemd and OpenRC as the default init system, and can build a tailored kernel. Gentoo supports a wide range of processor architectures.",
+  "origin_history": "Wikipedia says Gentoo was initially created by Daniel Robbins as the Enoch Linux distribution, with at least one Enoch release (0.75) in December 1999, and was renamed Gentoo after experiments with the EGCS fork of GCC. Robbins briefly paused development, switched to FreeBSD for several months, and later added features inspired by FreeBSD to the autobuild system that became Portage. Gentoo Linux 1.0 was released on 31 March 2002. In 2004 Robbins set up the non-profit Gentoo Foundation, transferred copyrights and trademarks to it and stepped down as chief architect. The Gentoo site describes an elected seven-member council that decides global issues and policies, and Wikipedia describes a five-member board of trustees for the Foundation.",
+  "core_concepts": [
+   {
+    "term": "Portage and ebuilds",
+    "explanation": "Portage is the software distribution system; the ebuild repository holds scripts used to build and install each package."
+   },
+   {
+    "term": "emerge",
+    "explanation": "The Portage command-line tool; emerge --sync refreshes the repository and emerge package builds and installs the named package."
+   },
+   {
+    "term": "USE flags",
+    "explanation": "Keywords that enable or disable optional package features, set globally in /etc/portage/make.conf or per package in /etc/portage/package.use."
+   },
+   {
+    "term": "Profiles and @world",
+    "explanation": "A profile supplies base settings; @world is the set of explicitly installed packages that emerge -uD @world updates."
+   },
+   {
+    "term": "Metadistribution",
+    "explanation": "The project term for a system adaptable enough that individual installations differ substantially in their package sets and configuration."
+   },
+   {
+    "term": "OpenRC and systemd choice",
+    "explanation": "Wikipedia notes users can choose between OpenRC and systemd as the default init system; the Gentoo Handbook documents OpenRC."
+   }
+  ],
+  "architecture": "Gentoo is organised around a source repository rather than a fixed binary archive. The ebuild repository supplies build scripts and metadata; Portage resolves dependencies and USE-flag constraints, then invokes the build for each package on the target machine. Configuration is layered: a chosen profile sets defaults, /etc/portage/make.conf sets global build options such as USE flags, and /etc/portage/package.use overrides flags for individual packages. The kernel, init system (OpenRC or systemd), C library and desktop environment are chosen by the administrator, so the installed system is assembled from independent components rather than shipped as one fixed image.",
+  "how_it_works": "An administrator first syncs the ebuild repository with emerge --sync. To install software, emerge evaluates the requested package atom, the profile defaults and the effective USE flags, computes the dependency graph, and can show the plan with --ask or --pretend. It then downloads sources and compiles them with the configured compiler flags, installing the result under Portage control so it can be upgraded or removed; emerge -uD @world updates the complete installed set. The Gentoo Handbook shows that a global USE variable is set in /etc/portage/make.conf and per-package flags in /etc/portage/package.use. Binary packages are offered for some large builds, which trades away per-package feature selection for build time.",
+  "applications": [
+   "Highly customised desktops and workstations",
+   "Servers where unused features and services are deliberately omitted",
+   "Development and testing of package builds across many architectures",
+   "Systems where local compiler optimisation is a requirement"
+  ],
+  "advantages": [
+   "Fine control over optional features, dependencies and kernel configuration through USE flags and ebuilds",
+   "Source-based builds allow packages to be compiled for the specific machine",
+   "Large ebuild repository and a documented handbook for many architectures",
+   "Choice of OpenRC or systemd rather than a fixed init system"
+  ],
+  "limitations": [
+   "Compiling packages locally takes substantially longer than installing binaries",
+   "USE-flag combinations create configurations that are hard to reproduce or support across machines",
+   "Installation and maintenance require familiarity with ebuilds, profiles and build options",
+   "Binary packages offered for some large applications do not allow the same per-package feature selection"
+  ],
+  "ecosystem": "The Gentoo Handbook is the central installation and administration document, with per-architecture sections and chapters on Portage, OpenRC and networking. The project site links a package database, security advisories (GLSA), USE flag reference, rsync mirrors, forums, mailing lists, IRC channels, a bug tracker and the Gentoo Wiki. Community conventions include sharing ebuild repositories (\"overlays\"), reading repository news items before upgrades, and resolving USE-flag conflicts with package.use entries. The site states that site documentation is licensed CC-BY-SA-4.0 and names the Gentoo Foundation as trademark holder.",
+  "alternatives": [
+   "arch-linux",
+   "void-linux",
+   "slackware",
+   "nixos",
+   "alpine-linux"
+  ],
+  "example_code": {
+   "language": "bash",
+   "caption": "Sync the ebuild repository, preview an install and update the world set.",
+   "code": "emerge --sync\nemerge --ask --tree --verbose app-editors/vim\nemerge -uD @world"
+  },
+  "configuration_example": {
+   "file": "/etc/portage/make.conf",
+   "language": "sh",
+   "caption": "Global USE setting from the Gentoo Handbook USE flags chapter.",
+   "code": "USE=\"-kde -qt5 ldap\""
+  },
+  "learning_resources": [
+   {
+    "title": "Gentoo home",
+    "url": "https://www.gentoo.org/"
+   },
+   {
+    "title": "About Gentoo and Portage",
+    "url": "https://www.gentoo.org/get-started/about/"
+   },
+   {
+    "title": "Gentoo Handbook",
+    "url": "https://wiki.gentoo.org/wiki/Handbook:Main_Page"
+   },
+   {
+    "title": "Handbook: USE flags",
+    "url": "https://wiki.gentoo.org/wiki/Handbook:AMD64/Working/USE"
+   },
+   {
+    "title": "Gentoo Wiki: emerge",
+    "url": "https://wiki.gentoo.org/wiki/Emerge"
+   }
+  ],
+  "meta": {
+   "first_release": "2002-03-31",
+   "maintenance_status": "active",
+   "license": "Free software licences (per package)",
+   "primary_language": null,
+   "official_url": "https://www.gentoo.org/",
+   "documentation_url": "https://wiki.gentoo.org/wiki/Handbook:Main_Page",
+   "repository_url": null,
+   "deployment_models": [
+    "bare metal",
+    "virtual machine",
+    "embedded",
+    "container image"
+   ]
+  },
+  "sources": [
+   {
+    "title": "Gentoo Linux (Wikipedia)",
+    "url": "https://en.wikipedia.org/wiki/Gentoo_Linux",
+    "kind": "wikipedia",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Gentoo home",
+    "url": "https://www.gentoo.org/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "About Gentoo",
+    "url": "https://www.gentoo.org/get-started/about/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Gentoo Handbook main page",
+    "url": "https://wiki.gentoo.org/wiki/Handbook:Main_Page",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Gentoo Handbook: USE flags",
+    "url": "https://wiki.gentoo.org/wiki/Handbook:AMD64/Working/USE",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Gentoo Wiki: emerge",
+    "url": "https://wiki.gentoo.org/wiki/Emerge",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   }
+  ],
+  "uncertain": [
+   "current version not verified",
+   "Gentoo is a rolling release, so there is no single current version number to verify."
+  ],
+  "as_of": "2026-12-06",
+  "versions": []
+ },
+ {
+  "slug": "slackware",
+  "name": "Slackware",
+  "category": "os",
+  "subcategory": "Linux distribution",
+  "summary": "Slackware is a Linux distribution created by Patrick Volkerding in 1993 that keeps upstream packages close to their original form and uses plain text files and shell scripts for configuration.",
+  "description": "Slackware is a Linux distribution created by Patrick Volkerding in 1993 and originally based on the Softlanding Linux System. Wikipedia describes its aims as design stability, simplicity and being the most Unix-like Linux distribution: it makes as few modifications as possible to upstream software, provides no graphical installation procedure and no automatic dependency resolution for packages, and uses plain text files and a small set of shell scripts for configuration and administration. Without further modification it boots into a command-line interface. Wikipedia lists pkgtool and slackpkg as the package management tools and describes the project as having no formal bug tracker or public code repository, with releases announced periodically by Volkerding, who is the primary contributor. The official 15.0 README describes a \"complete distribution of the Linux operating system\" and shows the release tree: package series (a, ap, d, e, f, k, kde, l, n, t, tcl, x, xap, xfce, y), a source directory with corresponding build sources, kernels, installers, checksums and GPG keys. Wikipedia gives the GNU GPL as the licence and lists IA-32, x86-64 and ARM as supported platforms.",
+  "origin_history": "Wikipedia says Volkerding started with the Softlanding Linux System (SLS) after needing a LISP interpreter for a school project at Moorhead State University, then made notes on fixes that he and his professor applied to new installations. At the request of his professor he adjusted the install disks, then continued fixing bugs, upgrading software and automating installation of shared libraries and the kernel image until about half of the SLS packages had been upgraded. After an FTP posting asking \"Anyone want an SLS-like 0.99pl11A system?\" drew positive responses, he uploaded the result to the university FTP server; Slackware 1.00 was distributed on 17 July 1993 as twenty-four floppy images. Wikipedia says Slackware became the basis for many other distributions, most notably the first versions of SUSE Linux, and is the oldest Linux distribution still maintained.",
+  "core_concepts": [
+   {
+    "term": "SLS lineage",
+    "explanation": "Slackware began as a set of fixes and upgrades to the Softlanding Linux System rather than as a fork of a modern distribution family."
+   },
+   {
+    "term": "Minimal upstream changes",
+    "explanation": "Packages are kept close to upstream sources; the distribution avoids anticipating use cases or precluding user decisions."
+   },
+   {
+    "term": "pkgtool and slackpkg",
+    "explanation": "Wikipedia lists pkgtool and slackpkg as the package tools; the Slackware-HOWTO documents installpkg and pkgtool for installing packages on a running system."
+   },
+   {
+    "term": "Package series",
+    "explanation": "The release tree groups packages into lettered series such as a (base), n (networking), x (X Window System) and kde, with matching source directories."
+   },
+   {
+    "term": "Text configuration",
+    "explanation": "System administration is done with plain text files and a small set of shell scripts rather than a central configuration database."
+   },
+   {
+    "term": "KISS-style stability",
+    "explanation": "Wikipedia characterises the distribution as conservative and simple, with no automatic dependency resolution, which suits technically inclined users."
+   }
+  ],
+  "architecture": "Slackware is a conventional Linux distribution: a monolithic Linux kernel, GNU userland, a shell, an X11/KDE/Xfce desktop set and a collection of prebuilt binary packages. The official 15.0 README lists major component versions (for example Linux 5.15.19, GCC 11.2.0 and glibc 2.33) and describes the mirrored directory tree with package series, source directories, precompiled kernels, installers and checksum files. There is no dependency-solving package layer: installpkg, pkgtool and slackpkg work on the package files and the installed package database, while rc scripts and text configuration files start and configure services.",
+  "how_it_works": "A release is published as a directory tree of binary packages and matching sources. The installer sets up the system from those packages; on a running system the Slackware-HOWTO says an administrator can mount the media, change to the package series directory and run installpkg or pkgtool, with man pages documenting each tool. Because dependencies are not resolved automatically, the administrator selects the packages needed by an application. Configuration is edited directly in text files and shell scripts under /etc, and the init scripts in /etc/rc.d start services at boot. New releases are announced by Volkerding rather than delivered as continuous rolling updates.",
+  "applications": [
+   "Unix-like servers and workstations where manual configuration is preferred",
+   "Learning Linux internals through a simple, unmodified package set",
+   "Base for derivative distributions and historical distribution comparisons",
+   "Systems where an administrator wants to control every installed package"
+  ],
+  "advantages": [
+   "One of the simplest mainstream distributions to inspect, with upstream packages left largely unmodified",
+   "Conservative design and long-lived releases",
+   "Plain text configuration and shell scripts are portable and easy to audit",
+   "Full source tree and checksums/GPG key are published with the packages"
+  ],
+  "limitations": [
+   "No automatic dependency resolution, so installing software can require manual tracking of libraries",
+   "No graphical installation procedure and a command-line default environment",
+   "No formal bug tracker or public code repository, and one primary contributor to releases",
+   "Fewer convenience tools than distributions with a central configuration and update framework"
+  ],
+  "ecosystem": "The official mirror at mirrors.slackware.com hosts release directories going back to slackware-1.01, plus the current development tree. Each release includes documentation such as Slackware-HOWTO, CHANGES_AND_HINTS.TXT, UPGRADE.TXT, README.initrd and topic guides for UEFI, LVM and encrypted installs, alongside PACKAGES.TXT and checksums. Wikipedia names pkgtool and slackpkg as the package tools, and notes that early SUSE releases were based on Slackware. Community conventions centre on the release ChangeLog, third-party package repositories and manual package building with SlackBuild scripts; the project site and documentation wiki were not reachable for this record.",
+  "alternatives": [
+   "debian",
+   "arch-linux",
+   "void-linux",
+   "gentoo",
+   "opensuse"
+  ],
+  "example_code": {
+   "language": "bash",
+   "caption": "Install a package from the release tree and inspect the documented tools.",
+   "code": "cd /mnt/cdrom/slackware/xap\ninstallpkg package-name.txz\nman installpkg\nman pkgtool"
+  },
+  "configuration_example": null,
+  "learning_resources": [
+   {
+    "title": "Slackware release tree mirror",
+    "url": "https://mirrors.slackware.com/slackware/"
+   },
+   {
+    "title": "Slackware 15.0 README",
+    "url": "https://mirrors.slackware.com/slackware/slackware64-15.0/README.TXT"
+   },
+   {
+    "title": "Slackware-HOWTO",
+    "url": "https://mirrors.slackware.com/slackware/slackware64-15.0/Slackware-HOWTO"
+   }
+  ],
+  "meta": {
+   "first_release": "1993-07-17",
+   "maintenance_status": "active",
+   "license": "GNU GPL",
+   "primary_language": null,
+   "official_url": "https://mirrors.slackware.com/slackware/",
+   "documentation_url": "https://mirrors.slackware.com/slackware/slackware64-15.0/Slackware-HOWTO",
+   "repository_url": null,
+   "deployment_models": [
+    "bare metal",
+    "virtual machine"
+   ]
+  },
+  "sources": [
+   {
+    "title": "Slackware (Wikipedia)",
+    "url": "https://en.wikipedia.org/wiki/Slackware",
+    "kind": "wikipedia",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Slackware release tree",
+    "url": "https://mirrors.slackware.com/slackware/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Slackware 15.0 README.TXT",
+    "url": "https://mirrors.slackware.com/slackware/slackware64-15.0/README.TXT",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Slackware-HOWTO",
+    "url": "https://mirrors.slackware.com/slackware/slackware64-15.0/Slackware-HOWTO",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   }
+  ],
+  "uncertain": [
+   "current version not verified",
+   "www.slackware.com and docs.slackware.com returned HTTP 403 and were not used; the official mirror was used instead."
+  ],
+  "as_of": "2026-12-06",
+  "versions": []
+ },
+ {
+  "slug": "void-linux",
+  "name": "Void Linux",
+  "category": "os",
+  "subcategory": "independent rolling-release Linux distribution",
+  "summary": "Void Linux is an independent, volunteer-developed rolling-release Linux distribution with the XBPS package manager, the runit init system and a choice of glibc or musl.",
+  "description": "Void Linux is an independent Linux distribution developed entirely by volunteers. The project site says it is not a modification of an existing distribution and that its package manager and build system were written from scratch: XBPS (the X Binary Package System) for binary packages and xbps-src for building from source. The Void Handbook calls it a rolling release focused on stability rather than being bleeding-edge, and describes several distinctive features: XBPS checks for incompatible shared-library changes when updating, musl has first-class support alongside glibc, and runit is used for init and service supervision. Wikipedia says the distribution uses the monolithic Linux kernel, supports glibc or musl userlands, and was influenced by NetBSD; the project site lists glibc and musl as the two supported C library implementations and notes that xbps-src builds packages in containers using Linux namespaces, without root privileges, and can cross-compile. Void offers base and Xfce \"flavor\" images, and Wikipedia notes an official non-free repository for proprietary software while the base install is free software excluding binary kernel blobs.",
+  "origin_history": "Wikipedia states that Void Linux was created in 2008 by Juan Romero Pardines, a former NetBSD developer, as a test bed for the XBPS package manager, and that the native source build system xbps-src was likely inspired by pkgsrc and other BSD ports collections. The infobox gives 2008 as the initial release year. Wikipedia says the project switched from systemd to runit in 2014 and that in May 2018 the core team moved the project to a new website and code repository after the project leader had not been heard from for several months. It also records that Void was the first distribution to use LibreSSL as the default cryptography library and switched back to OpenSSL in 2021. The project site describes development as spare-time work by a handful of developers.",
+  "core_concepts": [
+   {
+    "term": "XBPS",
+    "explanation": "The native binary package manager, written from scratch under a 2-clause BSD licence; xbps-install installs and updates while xbps-query searches."
+   },
+   {
+    "term": "xbps-src",
+    "explanation": "The source package builder; builds in containers using Linux namespaces, needs no root and can cross-compile for other architectures."
+   },
+   {
+    "term": "runit",
+    "explanation": "The init system and service supervisor; each service has a directory containing an executable run script."
+   },
+   {
+    "term": "Service directories",
+    "explanation": "Package-provided service directories live in /etc/sv and are enabled by symlinking them into /var/service."
+   },
+   {
+    "term": "glibc and musl",
+    "explanation": "Two C library variants with separate repositories and installation media; musl support is first class."
+   },
+   {
+    "term": "Rolling release",
+    "explanation": "A continuously built system updated from binary repositories rather than upgraded between point releases."
+   }
+  ],
+  "architecture": "Void combines the Linux kernel with either a glibc or musl userland, the runit supervision suite and the XBPS package database. The Handbook describes a runsvdir of symlinks in /etc/runit/runsvdir, exposed on a running system as /var/service, where each service directory contains at least an executable run file and optionally check, finish, conf and log entries. Repositories of signed binary packages are built continuously from the void-packages source templates by xbps-src in isolated containers. Base and Xfce flavour images are the two documented installation media.",
+  "how_it_works": "The Handbook documents \"xbps-install -Su\" to update the system, \"xbps-query -Rs <pattern>\" to search repositories and \"xbps-query -f <package>\" to list a package files; XBPS resolves dependencies and refuses changes that would break shared-library compatibility. XBPS does not restart services after an update, so the administrator does that explicitly. To enable a service, the Handbook gives \"ln -s /etc/sv/<service> /var/service/\"; \"sv up\", \"sv down\", \"sv status\" and \"sv restart\" manage it. Source packages are defined as templates in the void-packages repository and built by xbps-src in a clean chroot-like container, then pushed as binary packages.",
+  "applications": [
+   "Minimal rolling-release desktops and laptops",
+   "Servers with runit service supervision",
+   "musl-based or statically linked builds and cross-compilation work",
+   "Package development and testing with xbps-src templates"
+  ],
+  "advantages": [
+   "XBPS and xbps-src were designed together and are documented as fast and self-contained",
+   "Choice of glibc or musl for repositories and installation media",
+   "Small, auditable runit service supervision with simple service directories",
+   "Rolling release with continuous binary builds from source templates"
+  ],
+  "limitations": [
+   "The project is developed by a small volunteer team in spare time, so support and package coverage are limited",
+   "XBPS does not restart services after updates, leaving orchestration to the administrator",
+   "runit service directories differ from systemd units and require different administration habits",
+   "musl builds can expose incompatibilities in software written primarily for glibc"
+  ],
+  "ecosystem": "The Void Handbook is the main documentation and covers installation, runit services, repositories, XBPS, firmware, graphical sessions, containers and contributing. The project site links news, downloads, a package search, manual pages, mirrors, GitHub and a build-server console; community channels include IRC on libera.chat and a subreddit. Wikipedia notes Flatpak support and that source packages are maintained on GitHub. Community conventions include using xlocate from the xtools package to find which package owns a file and holding kernel or firmware packages when a manual intervention is needed.",
+  "alternatives": [
+   "arch-linux",
+   "gentoo",
+   "alpine-linux",
+   "slackware",
+   "debian"
+  ],
+  "example_code": {
+   "language": "bash",
+   "caption": "Update the system, search the repositories and list the files of a package.",
+   "code": "xbps-install -Su\nxbps-query -Rs curl\nxbps-query -f curl"
+  },
+  "configuration_example": {
+   "file": "/etc/sv/sshd/conf",
+   "language": "sh",
+   "caption": "A per-service conf file, the mechanism the Void Handbook describes for passing options to a runit service.",
+   "code": "OPTS=\"--value ...\""
+  },
+  "learning_resources": [
+   {
+    "title": "Void Linux home",
+    "url": "https://voidlinux.org/"
+   },
+   {
+    "title": "Void Handbook",
+    "url": "https://docs.voidlinux.org/"
+   },
+   {
+    "title": "Void Handbook: XBPS Package Manager",
+    "url": "https://docs.voidlinux.org/xbps/"
+   },
+   {
+    "title": "Void Handbook: Services and Daemons - runit",
+    "url": "https://docs.voidlinux.org/config/services/"
+   },
+   {
+    "title": "void-packages README",
+    "url": "https://raw.githubusercontent.com/void-linux/void-packages/master/README.md"
+   }
+  ],
+  "meta": {
+   "first_release": "2008",
+   "maintenance_status": "active",
+   "license": "Various licences; Void-made software mostly BSD 2-clause",
+   "primary_language": null,
+   "official_url": "https://voidlinux.org/",
+   "documentation_url": "https://docs.voidlinux.org/",
+   "repository_url": "https://github.com/void-linux/void-packages",
+   "deployment_models": [
+    "bare metal",
+    "virtual machine",
+    "embedded",
+    "container image"
+   ]
+  },
+  "sources": [
+   {
+    "title": "Void Linux (Wikipedia)",
+    "url": "https://en.wikipedia.org/wiki/Void_Linux",
+    "kind": "wikipedia",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Void Linux home",
+    "url": "https://voidlinux.org/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Void Handbook",
+    "url": "https://docs.voidlinux.org/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Void Handbook: XBPS",
+    "url": "https://docs.voidlinux.org/xbps/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Void Handbook: Services and Daemons",
+    "url": "https://docs.voidlinux.org/config/services/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "void-packages README",
+    "url": "https://raw.githubusercontent.com/void-linux/void-packages/master/README.md",
+    "kind": "repository",
+    "accessed": "2026-12-06"
+   }
+  ],
+  "uncertain": [
+   "current version not verified (rolling release)",
+   "The project site states that XBPS and xbps-src are 2-clause BSD licensed; the licences of all third-party packages were not checked."
+  ],
+  "as_of": "2026-12-06",
+  "versions": []
+ },
+ {
+  "slug": "linux-mint",
+  "name": "Linux Mint",
+  "category": "os",
+  "subcategory": "desktop Linux distribution",
+  "summary": "Linux Mint is a community-developed desktop Linux distribution based on Ubuntu, with the Cinnamon desktop, APT/dpkg packages and its own Update Manager and system tools.",
+  "description": "Linux Mint is a community-developed Linux distribution for x86-64 systems, based on Ubuntu according to Wikipedia, while the project site says it is based on Debian and Ubuntu. It is aimed at desktop and laptop users: the official site describes it as designed to work out of the box, with a bundled set of applications and a configurable but pre-tuned desktop. Wikipedia lists Cinnamon as the default desktop environment, developed by the Linux Mint team, with MATE and Xfce as alternatives, and gives APT (dpkg) and Flatpak as package managers plus a Software Manager, Update Manager and Synaptic as graphical front ends. A separate Debian-based edition, Linux Mint Debian Edition (LMDE), is documented. Wikipedia says the licence is mainly the GPL and other free software licences with minor additions of proprietary software, matching the official statement that almost all components are open source. The distribution maintains its own \"MintTools\" utilities and a centralised software update and system snapshot mechanism, described on the project site as centralised software updates and a unique Update Manager.",
+  "origin_history": "Wikipedia dates the initial release to 27 August 2006 and names Clement Lefebvre with the Linux Mint Teams and community as developers. It says the 1.0 beta \"Ada\" was based on Kubuntu with a KDE interface and that 2.0 \"Barbara\" was the first release to use Ubuntu as its codebase and its GNOME interface. In 2008 the project adopted the Ubuntu release cycle, dropped its minor version number, and from version 6 built each release completely on the latest Ubuntu release roughly one month later. Linux Mint Debian Edition was released in 2010 as a rolling release based directly on Debian, and Wikipedia says the original rolling LMDE was later replaced by long-term-support releases. The project site lists current main and LMDE releases and describes the team as community-centric.",
+  "core_concepts": [
+   {
+    "term": "Ubuntu base",
+    "explanation": "Wikipedia says each main edition is built directly from the latest Ubuntu release and uses its package repositories, keeping the two bases almost identical."
+   },
+   {
+    "term": "LMDE",
+    "explanation": "Linux Mint Debian Edition is a separate edition based directly on Debian rather than Ubuntu, so it is not tied to Ubuntu releases."
+   },
+   {
+    "term": "Cinnamon, MATE and Xfce",
+    "explanation": "Cinnamon is the default desktop developed by the Mint team; MATE and Xfce are offered as alternative editions."
+   },
+   {
+    "term": "APT/dpkg and Flatpak",
+    "explanation": "Wikipedia lists APT over dpkg and Flatpak for packages, with Software Manager, Update Manager and Synaptic as graphical tools."
+   },
+   {
+    "term": "Update Manager and snapshots",
+    "explanation": "The official site describes centralised software updates, system snapshots and an Update Manager as part of the desktop maintenance model."
+   },
+   {
+    "term": "LTS release rhythm",
+    "explanation": "Wikipedia says the project adopted Ubuntu six-month cycles in 2008 and labels every fourth release a long-term support version."
+   }
+  ],
+  "architecture": "Linux Mint is an Ubuntu-based distribution: it uses the Ubuntu package repositories and the Linux kernel, and adds its own desktop environment, configuration defaults, bundled applications and management tools. Cinnamon is the primary desktop, with MATE and Xfce editions. The package layer is APT/dpkg plus Flatpak, fronted by the Mint Software Manager, Update Manager and Synaptic. LMDE is a parallel variant that substitutes Debian for Ubuntu as the package base while keeping the Mint desktop tooling. Wikipedia describes the codebase as almost identical to Ubuntu, so compatibility with Ubuntu packages is a design property rather than an optional add-on.",
+  "how_it_works": "A release is assembled from the corresponding Ubuntu package base, with Mint packages and the Cinnamon desktop layered on top; updates come through the same APT repositories and are presented by the Update Manager, which the project site describes as centralised. System snapshots are offered as a recovery mechanism alongside updates. Administrators can use apt on the command line, or the graphical Software Manager and Synaptic, and Flatpak supplies applications from upstream repositories. LMDE follows the same desktop and tooling model but draws its packages from Debian. Releases are numbered versions with long-term support designations on every fourth release.",
+  "applications": [
+   "Desktop and laptop computers for users coming from Windows",
+   "General-purpose home and office systems with bundled applications",
+   "Systems needing a curated update and snapshot workflow",
+   "Debian-based desktops through the LMDE edition"
+  ],
+  "advantages": [
+   "Out-of-the-box desktop with bundled applications and sensible defaults",
+   "Ubuntu package compatibility and a large software selection",
+   "Cinnamon desktop and Mint-specific update, Software Manager and snapshot tools",
+   "LMDE provides a Debian-based option without Ubuntu release coupling"
+  ],
+  "limitations": [
+   "Wikipedia lists minor additions of proprietary software; the official site says almost all components are open source",
+   "Main edition release timing and package versions depend on the Ubuntu base",
+   "Wikipedia lists x86-64 only as a supported platform",
+   "Most of the distribution value is in desktop integration, so it is less suited to minimal server builds"
+  ],
+  "ecosystem": "The project publishes installation, user, troubleshooting, translation and developer guides from its documentation page, and links forums, chat rooms, a community website, GitHub, mirrors, sponsors and donors on the home page. Wikipedia lists the Update Manager, Software Manager, Synaptic and Flatpak alongside APT/dpkg. Community conventions include the \"MintTools\" family of utilities and forum-based support; the official site notes that many users arrive from Windows and that community feedback shapes releases. The current releases listed on the site at fetch time were Linux Mint 22.3 and LMDE 7.",
+  "alternatives": [
+   "ubuntu",
+   "debian",
+   "fedora",
+   "opensuse",
+   "arch-linux"
+  ],
+  "example_code": {
+   "language": "bash",
+   "caption": "Update package indexes and install a package with APT on a Mint system.",
+   "code": "sudo apt update\nsudo apt install curl\napt-cache policy curl"
+  },
+  "configuration_example": null,
+  "learning_resources": [
+   {
+    "title": "Linux Mint home",
+    "url": "https://linuxmint.com/"
+   },
+   {
+    "title": "Linux Mint documentation",
+    "url": "https://linuxmint.com/documentation.php"
+   }
+  ],
+  "meta": {
+   "first_release": "2006-08-27",
+   "maintenance_status": "active",
+   "license": "Mainly GPL and other free software licences; minor proprietary additions",
+   "primary_language": null,
+   "official_url": "https://linuxmint.com/",
+   "documentation_url": "https://linuxmint.com/documentation.php",
+   "repository_url": "https://github.com/linuxmint",
+   "deployment_models": [
+    "bare metal",
+    "virtual machine",
+    "live USB"
+   ]
+  },
+  "sources": [
+   {
+    "title": "Linux Mint (Wikipedia)",
+    "url": "https://en.wikipedia.org/wiki/Linux_Mint",
+    "kind": "wikipedia",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Linux Mint home",
+    "url": "https://linuxmint.com/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Linux Mint documentation",
+    "url": "https://linuxmint.com/documentation.php",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   }
+  ],
+  "uncertain": [
+   "current version not verified",
+   "The repository_url points to the GitHub organisation named in the Wikipedia infobox; the individual source repositories were not read."
+  ],
+  "as_of": "2026-12-06",
+  "versions": []
+ },
+ {
+  "slug": "openbsd",
+  "name": "OpenBSD",
+  "category": "os",
+  "subcategory": "BSD Unix-like operating system",
+  "summary": "OpenBSD is a security-focused, free 4.4BSD-based Unix-like operating system developed by volunteers, delivering kernel, userland and portable subsystems such as OpenSSH together.",
+  "description": "OpenBSD is a free, multi-platform, 4.4BSD-based Unix-like operating system produced by the OpenBSD project. Its site and FAQ state goals of portability, standardisation, correctness, proactive security and integrated cryptography, and Wikipedia adds that Theo de Raadt created it in 1995 by forking NetBSD 1.0. Unlike a Linux distribution, the kernel, userland utilities, documentation and associated daemons are developed together as one base system; additional applications arrive as packages built from the ports tree. The FAQ lists third-party software in the base system (X.org, LLVM/Clang, GCC, Perl, NSD, Unbound, ncurses and others) and notes that man pages are the authoritative documentation, with developers expected to update them alongside code changes. Wikipedia describes the base licence as BSD, ISC and other permissive licences, and the project copyright policy says OpenBSD strives to provide code that anyone can freely use, copy, modify and distribute. The project also maintains portable subsystems used elsewhere, including OpenSSH, OpenBGPD, OpenNTPD, OpenSMTPD, OpenIKED, LibreSSL, rpki-client and mandoc.",
+  "origin_history": "Wikipedia says de Raadt, a founding member of NetBSD, was asked to resign from the NetBSD core team in December 1994 and founded OpenBSD in October 1995 as a fork of NetBSD 1.0. The initial release, OpenBSD 1.2, appeared in July 1996, followed by 2.0 in October of the same year; since then the project has issued a release about every six months, each supported for one year. The FAQ confirms the six-month cycle with target release dates in May and November. Wikipedia records the formation of the Canadian non-profit OpenBSD Foundation on 25 July 2007 as a legal point of contact for supporters, and the project site says development is entirely by volunteers with events and infrastructure funded through the Foundation.",
+  "core_concepts": [
+   {
+    "term": "Base system",
+    "explanation": "Kernel, userland, documentation and daemons developed and released as one coherent system, separate from third-party packages."
+   },
+   {
+    "term": "Packages and ports",
+    "explanation": "The FAQ describes pkg_add, pkg_delete, pkg_info and pkg_check; ports are the source collection from which packages are built."
+   },
+   {
+    "term": "Proactive security",
+    "explanation": "The project site names correctness, proactive security and integrated cryptography among its goals; the FAQ cites an ongoing source code audit."
+   },
+   {
+    "term": "Permissive licensing",
+    "explanation": "Wikipedia lists BSD, ISC and other permissive licences; the copyright policy prefers Berkeley-style terms that allow broad reuse."
+   },
+   {
+    "term": "Six-month releases",
+    "explanation": "The FAQ says a new release is made approximately every six months with target dates in May and November, each supported for one year."
+   },
+   {
+    "term": "Portable subsystems",
+    "explanation": "The project site lists OpenSSH, OpenBGPD, OpenNTPD, OpenSMTPD, OpenIKED, LibreSSL and mandoc as associated portable projects."
+   }
+  ],
+  "architecture": "OpenBSD is an integrated BSD system: a monolithic kernel, a BSD userland, X11 through Xenocara, and the rc system that starts services configured in text files. The FAQ describes the base system as including selected third-party components that the team patches for security or quality, plus home-grown software. Additional software is built as .tgz-style packages from the ports tree and recorded in /var/db/pkg. Wikipedia describes supported platforms from amd64 and i386 to arm64, riscv64, sparc64, macppc and hppa, and notes that many subsystems are shipped as portable packages for other operating systems.",
+  "how_it_works": "At boot the kernel initialises hardware and the rc scripts start the base-system daemons. The FAQ explains that pkg_add reads its package location from the installurl(5) file (/etc/installurl) or the PKG_PATH environment variable, fetches dependencies automatically, checks for conflicts and records package information in /var/db/pkg; pkg_info -aQ searches available packages and pkg_delete removes them. The project emphasises that ports and packages do not receive the same security audit as the base system, and recommends packages over building from ports. syspatch applies binary security and reliability updates and sysupgrade upgrades to the next release. Every change to a command is expected to be accompanied by a man page update.",
+  "applications": [
+   "Firewalls, routers, VPN gateways and other network appliances",
+   "Mail, web, DNS and FTP servers",
+   "Source code for portable security tools such as OpenSSH and LibreSSL",
+   "Desktop and laptop systems where a small audited base is preferred"
+  ],
+  "advantages": [
+   "Kernel, userland and documentation released as one audited base system",
+   "Permissive copyright policy that permits broad reuse of the code",
+   "Clear six-month release cadence with authoritative, maintained man pages",
+   "Integrated cryptography and a small set of home-grown network daemons"
+  ],
+  "limitations": [
+   "The FAQ says ports and packages do not get the same thorough security audit as the base system",
+   "Hardware and driver support is narrower than mainstream Linux distributions",
+   "Wikipedia notes the project does not publish usage statistics, so deployment scale is hard to judge",
+   "The copyright policy says material with copyright terms more restrictive than the Berkeley copyright cannot be part of the main tree"
+  ],
+  "ecosystem": "The OpenBSD FAQ and the man pages at man.openbsd.org are the primary documentation, with syspatch, sysupgrade, doas, tmux and afterboot described as everyday tools. The project site links downloads, AnonCVS, CVSWeb, a GitHub mirror, a changelog, patches, mailing lists and hackathons, and lists associated portable projects. Wikipedia notes that OpenBSD code has been reused in macOS PF firewall code, Android Bionic, LLVM regular expressions and OpenSSH on Windows. Community conventions include reading the man pages before asking on the misc mailing list and sending bug reports with sendbug.",
+  "alternatives": [
+   "freebsd",
+   "netbsd",
+   "linux-kernel",
+   "debian",
+   "alpine-linux"
+  ],
+  "example_code": {
+   "language": "bash",
+   "caption": "Search available packages, install one and check the installed package database.",
+   "code": "pkg_info -aQ unzip\ndoas pkg_add rsync\ndoas syspatch"
+  },
+  "configuration_example": null,
+  "learning_resources": [
+   {
+    "title": "OpenBSD home",
+    "url": "https://www.openbsd.org/"
+   },
+   {
+    "title": "OpenBSD FAQ: Introduction",
+    "url": "https://www.openbsd.org/faq/faq1.html"
+   },
+   {
+    "title": "OpenBSD FAQ: Package Management",
+    "url": "https://www.openbsd.org/faq/faq15.html"
+   },
+   {
+    "title": "OpenBSD manual pages",
+    "url": "https://man.openbsd.org/"
+   },
+   {
+    "title": "OpenBSD copyright policy",
+    "url": "https://www.openbsd.org/policy.html"
+   }
+  ],
+  "meta": {
+   "first_release": "1996-07",
+   "maintenance_status": "active",
+   "license": "BSD, ISC and other permissive licences",
+   "primary_language": "C",
+   "official_url": "https://www.openbsd.org/",
+   "documentation_url": "https://www.openbsd.org/faq/faq1.html",
+   "repository_url": null,
+   "deployment_models": [
+    "bare metal",
+    "virtual machine",
+    "embedded",
+    "network appliance"
+   ]
+  },
+  "sources": [
+   {
+    "title": "OpenBSD (Wikipedia)",
+    "url": "https://en.wikipedia.org/wiki/OpenBSD",
+    "kind": "wikipedia",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "OpenBSD home",
+    "url": "https://www.openbsd.org/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "OpenBSD FAQ: Introduction",
+    "url": "https://www.openbsd.org/faq/faq1.html",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "OpenBSD FAQ: Package Management",
+    "url": "https://www.openbsd.org/faq/faq15.html",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "OpenBSD copyright policy",
+    "url": "https://www.openbsd.org/policy.html",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   }
+  ],
+  "uncertain": [
+   "current version not verified",
+   "The primary language C is taken from the Wikipedia infobox; the licence description was read from the project copyright policy."
+  ],
+  "as_of": "2026-12-06",
+  "versions": []
+ },
+ {
+  "slug": "netbsd",
+  "name": "NetBSD",
+  "category": "os",
+  "subcategory": "BSD Unix-like operating system",
+  "summary": "NetBSD is a free, permissively licensed BSD operating system known for portability across many hardware platforms and for the pkgsrc package collection.",
+  "description": "NetBSD is a free and open-source Unix-like operating system in the BSD family. Wikipedia says it was the first open-source BSD descendant officially released after 386BSD was forked, derived from 4.3BSD-Reno via the Net/2 release and 386BSD, and that the project focuses on code clarity, careful design and portability. It supports over 59 hardware platforms across 16 instruction set architectures, helped by a hardware abstraction layer that splits machine-independent and machine-dependent driver code. The official about page says NetBSD is a complete operating system rather than a distribution, ships fully reproducible binaries, and offers releases cut from stable branches, NetBSD-stable nightlies and NetBSD-current development builds. It lists pkgsrc with quarterly stable branches and a rolling branch plus pkgin as a binary package front end, and describes security features (PaX MPROTECT/W^X, veriexec, securelevels, NPF), modern storage (ZFS, RAIDframe, cgd), NVMM and Xen virtualisation. Wikipedia gives the licence as the 2-clause BSD licence and lists C as the implementation language.",
+  "origin_history": "Wikipedia says the NetBSD project began from frustration in the 386BSD community with the pace and direction of development. Its four founders, Chris Demetriou, Theo de Raadt, Adam Glass and Charles Hannum, wanted a more open development model centred on portable, clean, correct code and a unified multi-platform BSD system. The source repository was established on 21 March 1993 and the first official release, NetBSD 0.8, on 19 April 1993; NetBSD 1.0 in October 1994 was the first multi-platform release. The official about page says the \"Net\" in the name honours the Internet that enabled collaboration. Wikipedia says de Raadt was removed from the project in 1994 and later founded OpenBSD from NetBSD 1.0, and that pkgsrc was introduced in NetBSD 1.3 in 1998. The NetBSD Foundation, a tax-exempt non-profit, holds the project intellectual property and trademarks.",
+  "core_concepts": [
+   {
+    "term": "Portability",
+    "explanation": "Wikipedia describes machine-independent driver components and a hardware abstraction layer that let one driver work on multiple platforms."
+   },
+   {
+    "term": "pkgsrc",
+    "explanation": "The package collection introduced in NetBSD 1.3; the official about page says it has quarterly stable branches and a rolling branch and is used on other systems."
+   },
+   {
+    "term": "pkgin",
+    "explanation": "A user-friendly binary package manager for pkgsrc, named alongside the source-based pkgsrc on the official about page."
+   },
+   {
+    "term": "Releases, stable and current",
+    "explanation": "The official about page distinguishes periodic releases from stable branches, nightly NetBSD-stable builds and the NetBSD-current development branch."
+   },
+   {
+    "term": "rc.conf",
+    "explanation": "The NetBSD Guide says /etc/rc.conf determines what runs at boot and overrides defaults from /etc/defaults/rc.conf."
+   },
+   {
+    "term": "Security and storage features",
+    "explanation": "The official about page lists PaX MPROTECT, veriexec, securelevels and NPF alongside ZFS, RAIDframe and cgd encryption."
+   }
+  ],
+  "architecture": "NetBSD is an integrated BSD system: a monolithic kernel with dynamically loadable modules and a rump kernel facility, a BSD userland, the rc system and the pkgsrc package collection. Wikipedia notes that machine-dependent code is separated from machine-independent driver logic, which is the basis of its wide platform support. The base system and third-party packages are updated separately; pkgsrc has its own quarterly release schedule independent of NetBSD base releases, and pkgin installs binary packages from it. The NetBSD Guide describes /etc/defaults/rc.conf as the file of defaults and /etc/rc.conf as the administrator override.",
+  "how_it_works": "After installation the kernel boots and /etc/rc.conf decides which services and network settings are applied; the NetBSD Guide shows setting rc_configured=YES, dhcpcd=YES and a defaultroute value there. Software is installed either from pkgsrc source or as binary packages through pkgin; the about page says official package builds are not produced for NetBSD-current. Base releases are cut from stable branches after testing and supported for several years, with nightly -stable builds carrying fixes that will appear in the next point release, while -current carries new features and experimental changes. The about page also describes reproducible binaries and a single image supporting a wide range of ARM hardware.",
+  "applications": [
+   "Servers and network appliances on x86 and ARM hardware",
+   "Embedded and vintage hardware across many CPU architectures",
+   "Research and teaching on portable operating system design",
+   "Package building with pkgsrc on NetBSD and other operating systems"
+  ],
+  "advantages": [
+   "Very wide hardware and architecture support with long-term backwards compatibility",
+   "Clean, portable source tree and a permissive 2-clause BSD licence",
+   "pkgsrc works on NetBSD and other platforms and has its own stable release branches",
+   "Reproducible binaries and documented security, storage and virtualisation features"
+  ],
+  "limitations": [
+   "Supporting many old platforms increases the maintenance surface of the base system",
+   "Wikipedia and the about page describe a smaller ecosystem than mainstream Linux distributions",
+   "Official binary package builds are not produced for the -current development branch",
+   "Some features such as ZFS and NVMM require administrator familiarity with BSD-specific tooling"
+  ],
+  "ecosystem": "The NetBSD Guide is the main documentation and covers boot, rc.conf, networking, packages and system administration; the project site also links manual pages, a wiki, FAQ, mailing lists, CVSWeb, a cross-reference browser and release engineering pages. The about page says pkgsrc has been adopted in high-performance scientific computing including at NASA, and that SmartOS and MINIX 3 also use it. Wikipedia lists MINIX 3 and Void Linux as influenced by NetBSD. Community conventions include quarterly pkgsrc branches, cross-compiling builds, and discussions on project mailing lists.",
+  "alternatives": [
+   "freebsd",
+   "openbsd",
+   "linux-kernel",
+   "debian",
+   "illumos"
+  ],
+  "example_code": {
+   "language": "bash",
+   "caption": "Update the binary package index and install a package with pkgin, then read rc.conf documentation.",
+   "code": "pkgin update\npkgin install nginx\nman rc.conf"
+  },
+  "configuration_example": {
+   "file": "/etc/rc.conf",
+   "language": "sh",
+   "caption": "Basic boot configuration from the NetBSD Guide chapter on first steps.",
+   "code": "rc_configured=YES\ndhcpcd=YES\ndefaultroute=192.168.1.1"
+  },
+  "learning_resources": [
+   {
+    "title": "NetBSD home",
+    "url": "https://www.netbsd.org/"
+   },
+   {
+    "title": "About NetBSD",
+    "url": "https://www.netbsd.org/about/"
+   },
+   {
+    "title": "The NetBSD Guide",
+    "url": "https://www.netbsd.org/docs/guide/en/"
+   },
+   {
+    "title": "NetBSD Guide: first steps and rc.conf",
+    "url": "https://www.netbsd.org/docs/guide/en/chap-boot.html"
+   }
+  ],
+  "meta": {
+   "first_release": "1993-04-19",
+   "maintenance_status": "active",
+   "license": "BSD-2-Clause",
+   "primary_language": "C",
+   "official_url": "https://www.netbsd.org/",
+   "documentation_url": "https://www.netbsd.org/docs/guide/en/",
+   "repository_url": null,
+   "deployment_models": [
+    "bare metal",
+    "virtual machine",
+    "embedded"
+   ]
+  },
+  "sources": [
+   {
+    "title": "NetBSD (Wikipedia)",
+    "url": "https://en.wikipedia.org/wiki/NetBSD",
+    "kind": "wikipedia",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "About NetBSD",
+    "url": "https://www.netbsd.org/about/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "The NetBSD Guide",
+    "url": "https://www.netbsd.org/docs/guide/en/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "NetBSD Guide: first steps",
+    "url": "https://www.netbsd.org/docs/guide/en/chap-boot.html",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   }
+  ],
+  "uncertain": [
+   "current version not verified",
+   "The licence and primary language come from the Wikipedia infobox."
+  ],
+  "as_of": "2026-12-06",
+  "versions": []
+ },
+ {
+  "slug": "illumos",
+  "name": "illumos",
+  "category": "os",
+  "subcategory": "Unix (SVR4) operating system core",
+  "summary": "illumos is an open-source Unix operating system core derived from OpenSolaris that supplies a kernel, drivers, libraries and utilities to downstream distributions.",
+  "description": "illumos is a partly free and open-source Unix operating system developed since 2010 and based on OpenSolaris, according to Wikipedia. It comprises a kernel, device drivers, system libraries and system administration utilities; Wikipedia says its core is the base for many illumos distributions in the same way the Linux kernel is used by Linux distributions, and describes the OS family as Unix System V Release 4. The project site calls illumos a Unix operating system providing features for downstream distributions, including advanced system debugging, a next-generation filesystem, networking and virtualisation options, and recommends OmniOS, OpenIndiana and Tribblix as starting points. The official features page documents OpenZFS (pooled storage, snapshots, clones, checksumming and send/receive streams), Zones and LX-branded zones for Linux binaries, KVM and bhyve virtualisation, DTrace and the MDB modular debugger, the Service Management Facility (SMF), ipfilter firewalling and dladm virtual NICs. Wikipedia gives the licences as CDDL, BSD and MIT, lists x86-64 and SPARC64 as supported platforms and describes the source model as open source with binary blobs.",
+  "origin_history": "Wikipedia says illumos was announced by webinar on 3 August 2010 as a community effort by core Solaris engineers to produce a truly open-source Solaris by replacing closed-source parts of OpenSolaris. The original plan was that illumos would be neither a distribution nor a fork, but after Oracle discontinued OpenSolaris the project forked the final Solaris ON kernel and evolved into a kernel of its own. Early work focused on libc, the NFS lock manager, the crypto module and device drivers; by 2012 the project was moving from the Studio compiler to GCC and building userland with GNU make. Wikipedia names Garrett D'Amore as the founder with a Developers' Council, and says that the main development project, illumos-gate, derives from the Solaris OS/Net consolidation. The project site says it is developed by volunteers and companies that build products on top of it.",
+  "core_concepts": [
+   {
+    "term": "illumos-gate",
+    "explanation": "Wikipedia describes this as the primary development project, derived from the Solaris OS/Net kernel with drivers, core libraries and basic utilities."
+   },
+   {
+    "term": "Downstream distributions",
+    "explanation": "The project site recommends OmniOS, OpenIndiana and Tribblix; the core is consumed through distributions rather than installed alone."
+   },
+   {
+    "term": "OpenZFS",
+    "explanation": "The official features page describes pooled storage, checksums, snapshots, writable clones, delegated administration and network send of snapshots."
+   },
+   {
+    "term": "Zones and LX",
+    "explanation": "Lightweight OS-level virtualisation; LX-branded zones provide the Linux system call interface for unmodified Linux binaries in several distributions."
+   },
+   {
+    "term": "DTrace and MDB",
+    "explanation": "System-wide dynamic tracing and a modular debugger that inspect kernel and userland state, described on the official features page."
+   },
+   {
+    "term": "SMF",
+    "explanation": "The Service Management Facility tracks service dependencies, supervises and restarts processes, and disables repeatedly crashing applications."
+   }
+  ],
+  "architecture": "illumos is a monolithic Unix kernel plus the core libraries, drivers and utilities derived from Solaris OS/Net, on top of which distributions add their own packaging, installer and userland. The official features page describes stacked subsystems: OpenZFS for storage, Zones and LX-branded zones plus KVM/bhyve for virtualisation, SMF for service supervision, ipfilter for firewalling and dladm for virtual networking. DTrace, MDB and CTF data provide introspection into both the kernel and userland. Wikipedia notes that illumos is not itself a distribution and that a distribution layer is needed for a complete installable system.",
+  "how_it_works": "The illumos-gate source tree is built into a kernel, drivers, libraries and utilities; downstream distributions such as OmniOS, OpenIndiana and Tribblix assemble those into an installable system. At run time SMF starts and supervises services, handling dependencies and restarts. ZFS presents pooled storage as datasets that can be snapshotted, cloned and sent as a byte stream; the official features page describes online checksumming and self-healing of bad data with good. Zones isolate applications in lightweight operating-system-level environments and LX-branded zones offer the Linux system call interface. dladm creates virtual NICs and bridges, and ipfilter applies firewall rules to the host as well as to zones and virtualised systems.",
+  "applications": [
+   "Storage servers and appliances built on OpenZFS",
+   "Virtualisation hosts using Zones, KVM or bhyve",
+   "Base for distributions such as OmniOS, OpenIndiana and Tribblix",
+   "Production debugging and tracing with DTrace and MDB"
+  ],
+  "advantages": [
+   "Mature ZFS storage with checksumming, snapshots and send/receive",
+   "Lightweight OS-level virtualisation through native and LX-branded zones",
+   "DTrace and MDB give system-wide introspection of kernel and applications",
+   "SMF provides dependency-aware service supervision and restart behaviour"
+  ],
+  "limitations": [
+   "illumos is a core rather than a complete distribution, so users must choose a downstream distribution",
+   "Wikipedia lists the source model as open source with binary blobs and supported platforms as x86-64 and SPARC64",
+   "The project documentation notes that ZFS and illumos features have been ported to other systems, so the ecosystem is split across platforms",
+   "The CDDL/BSD/MIT licence mix differs from the GPL used by Linux kernels"
+  ],
+  "ecosystem": "The project site links a source repository on Gerrit, a read-only GitHub mirror, an OpenGrok browser, manual pages, online books, a bug tracker, mailing lists, an IRC channel, a code of conduct and a contribution guide. The documentation site includes features, distributions, history, a user guide, debugging and development sections. Wikipedia lists distributions including DilOS, NexentaStor, OmniOS Community Edition, OpenIndiana, SmartOS, Helios, Tribblix, v9os and XStreamOS, and notes that pkgsrc is used by SmartOS. Community conventions include IPD (illumos Project Discussions), flag days for coordinated changes and Gerrit code review.",
+  "alternatives": [
+   "freebsd",
+   "netbsd",
+   "linux-kernel",
+   "debian",
+   "openbsd"
+  ],
+  "example_code": {
+   "language": "bash",
+   "caption": "Inspect ZFS pools and datasets and list virtual network interfaces with dladm.",
+   "code": "zpool status\nzfs list\ndladm show-link"
+  },
+  "configuration_example": null,
+  "learning_resources": [
+   {
+    "title": "illumos home",
+    "url": "https://illumos.org/"
+   },
+   {
+    "title": "illumos documentation",
+    "url": "https://illumos.org/docs/"
+   },
+   {
+    "title": "illumos features",
+    "url": "https://illumos.org/docs/about/features/"
+   }
+  ],
+  "meta": {
+   "first_release": "2010",
+   "maintenance_status": "active",
+   "license": "CDDL, BSD, MIT",
+   "primary_language": "C",
+   "official_url": "https://illumos.org/",
+   "documentation_url": "https://illumos.org/docs/",
+   "repository_url": null,
+   "deployment_models": [
+    "bare metal",
+    "virtual machine",
+    "storage appliance"
+   ]
+  },
+  "sources": [
+   {
+    "title": "illumos (Wikipedia)",
+    "url": "https://en.wikipedia.org/wiki/Illumos",
+    "kind": "wikipedia",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "illumos home",
+    "url": "https://illumos.org/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "illumos documentation",
+    "url": "https://illumos.org/docs/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "illumos features",
+    "url": "https://illumos.org/docs/about/features/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   }
+  ],
+  "uncertain": [
+   "current version not verified",
+   "The primary language C, licence set and initial release year come from the Wikipedia infobox."
+  ],
+  "as_of": "2026-12-06",
+  "versions": []
+ },
+ {
+  "slug": "haiku",
+  "name": "Haiku",
+  "category": "os",
+  "subcategory": "BeOS-compatible desktop operating system",
+  "summary": "Haiku is an open-source, community-developed operating system inspired by and largely reimplementing BeOS, aimed at personal computing with its own kernel, API and hpkg packages.",
+  "description": "Haiku, originally called OpenBeOS, is a free and open-source operating system for personal computers. Wikipedia describes it as a community-driven continuation of BeOS that aims to be binary-compatible with it, but says it is largely a reimplementation with the exception of certain components such as the Deskbar; it is not a Linux distribution or a BSD derivative. The official about page says one team writes everything from the kernel, drivers, userland services, toolkit and graphics stack to the desktop applications, and lists a custom kernel designed for responsiveness, a fully threaded design for multiprocessor systems, a rich object-oriented API, a database-like filesystem (BFS) with indexed metadata, and a unified interface. Wikipedia gives the kernel type as hybrid and says the kernel derives from a fork of NewOS. Package management uses the hpkg format with pkgman and HaikuDepot; Wikipedia says Beta1 in 2018 was the first official release with full package management. The licence is given as the MIT License and the Be Sample Code License, and the project remains in beta with R1 Beta 6 released in August 2026.",
+  "origin_history": "Wikipedia says Palm, Inc. announced the purchase of Be, Inc. on 17 August 2001, ending BeOS development, and Michael Phipps started the OpenBeOS project the next day to support the BeOS user community with an open-source, backward-compatible replacement. Because Palm refused to license the BeOS code to a third party, the project had to be reverse-engineered. Phipps founded the non-profit Haiku, Inc. in 2003 to support development financially; in 2004 OpenBeOS was renamed Haiku to avoid infringing Palm trademarks. Wikipedia dates the initial release to 15 February 2002, describing the first project as a stop-gap update for BeOS 5.0.3, and says the NewOS kernel was forked that same year. Later milestones include an alpha release in 2009, package management in 2013, Beta1 in 2018 and the official R1 Beta 6 release on 26 August 2026.",
+  "core_concepts": [
+   {
+    "term": "BeOS compatibility",
+    "explanation": "Wikipedia says Haiku aims for binary compatibility with BeOS while being largely a reimplementation rather than a copy of its source."
+   },
+   {
+    "term": "Hybrid kernel from NewOS",
+    "explanation": "Wikipedia lists a hybrid kernel and says the NewOS kernel was forked in 2002 and has been the basis of Haiku since."
+   },
+   {
+    "term": "BFS",
+    "explanation": "The official about page calls the filesystem database-like, with support for indexed metadata, a distinguishing feature of the BeOS design."
+   },
+   {
+    "term": "Fully threaded design",
+    "explanation": "The about page describes a fully threaded architecture intended to use multiprocessor and multi-core CPUs efficiently."
+   },
+   {
+    "term": "hpkg and pkgman",
+    "explanation": "Wikipedia lists hpkg as the package format and pkgman plus Software Updater / HaikuDepot as the update mechanism."
+   },
+   {
+    "term": "Single integrated team",
+    "explanation": "The official about page says one team writes kernel, drivers, services, toolkit, graphics stack and included applications, giving a consistent API."
+   }
+  ],
+  "architecture": "Haiku is an integrated desktop operating system: a hybrid kernel (forked from NewOS), its own device drivers and userland services, a C++ object-oriented API and toolkit, an app_server-based graphics stack with the Tracker and Deskbar, and the BFS filesystem with indexed metadata. Wikipedia notes that the modular design of BeOS let teams replace individual components in relative isolation. Package management arrived later than the core system: Wikipedia says Beta1 in 2018 was the first release with full package management, using hpkg packages, PackageFS, HaikuDepot and pkgman. Ports of third-party software and a WebPositive browser are part of the desktop environment.",
+  "how_it_works": "The kernel boots an integrated userland in which services and applications communicate through the Haiku API and messaging model; the about page highlights a fully threaded design so work is spread across CPU cores, and BFS indexes file metadata so queries can use those attributes. Applications are distributed as hpkg packages; the official R1 Beta 6 page documents using pkgman add-repo to register the release and HaikuPorts repositories and pkgman full-sync to perform a full package upgrade, with SoftwareUpdater as the graphical equivalent. That page also documents verifying release images with sha256sum and minisign, and running them as live USB or DVD media or in virtual machines such as QEMU, VMware and VirtualBox.",
+  "applications": [
+   "Personal desktop computing on x86 and x86-64 hardware",
+   "Experimenting with BeOS-style APIs, BFS attributes and threaded application design",
+   "Running legacy BeOS software where compatibility allows",
+   "Testing and developing an independent open-source desktop OS"
+  ],
+  "advantages": [
+   "Coherent, single-team design from kernel to included desktop applications",
+   "Responsive custom kernel with a fully threaded architecture",
+   "BFS with indexed metadata and a database-like filesystem model",
+   "Simple hpkg/pkgman package workflow and live bootable release images"
+  ],
+  "limitations": [
+   "Wikipedia lists the working state as beta, so R1 is not a finished release",
+   "Software and driver selection is much smaller than on Linux or BSD systems",
+   "BeOS binary compatibility is an aim and Wikipedia says the system is largely a reimplementation",
+   "The MIT and Be Sample Code licence mix limits reuse of some components under other terms"
+  ],
+  "ecosystem": "The project maintains a user guide, API documentation at api.haiku-os.org, a development site, mailing lists, IRC channels, forums and an issue tracker; the source ReadMe points to HaikuPorts for contributed software ports and to nightly and release images. Wikipedia notes an annual BeGeistert conference in Germany and a project history of Google Summer of Code work, plus a Wine port in 2022. Community conventions include HaikuDepot for browsing packages, pkgman for command-line repository operations and the Deskbar as the application menu. The Beta 6 release page lists donated mirrors for x86 32-bit and x86_64 images.",
+  "alternatives": [
+   "linux-kernel",
+   "freebsd",
+   "windows",
+   "macos",
+   "chromeos"
+  ],
+  "example_code": {
+   "language": "bash",
+   "caption": "Register the release repositories and perform a full package sync, as documented on the Beta 6 page.",
+   "code": "pkgman add-repo https://eu.hpkg.haiku-os.org/haiku/r1beta6/ $( getarch ) /current\npkgman full-sync"
+  },
+  "configuration_example": null,
+  "learning_resources": [
+   {
+    "title": "Haiku home",
+    "url": "https://www.haiku-os.org/"
+   },
+   {
+    "title": "About Haiku",
+    "url": "https://www.haiku-os.org/about/"
+   },
+   {
+    "title": "Get Haiku R1/beta6",
+    "url": "https://www.haiku-os.org/get-haiku/r1beta6/"
+   },
+   {
+    "title": "Haiku source ReadMe",
+    "url": "https://raw.githubusercontent.com/haiku/haiku/master/ReadMe.md"
+   },
+   {
+    "title": "Haiku user guide: LegacyPackageInstaller",
+    "url": "https://www.haiku-os.org/docs/userguide/en/applications/packageinstaller.html"
+   }
+  ],
+  "meta": {
+   "first_release": "2002-02-15",
+   "maintenance_status": "active",
+   "license": "MIT License and Be Sample Code License",
+   "primary_language": "C++",
+   "official_url": "https://www.haiku-os.org/",
+   "documentation_url": "https://www.haiku-os.org/docs/userguide/en/applications/packageinstaller.html",
+   "repository_url": null,
+   "deployment_models": [
+    "bare metal",
+    "virtual machine",
+    "live USB"
+   ]
+  },
+  "sources": [
+   {
+    "title": "Haiku (operating system) (Wikipedia)",
+    "url": "https://en.wikipedia.org/wiki/Haiku_(operating_system)",
+    "kind": "wikipedia",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Haiku home",
+    "url": "https://www.haiku-os.org/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "About Haiku",
+    "url": "https://www.haiku-os.org/about/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Get Haiku R1/beta6",
+    "url": "https://www.haiku-os.org/get-haiku/r1beta6/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Haiku source ReadMe",
+    "url": "https://raw.githubusercontent.com/haiku/haiku/master/ReadMe.md",
+    "kind": "repository",
+    "accessed": "2026-12-06"
+   }
+  ],
+  "uncertain": [
+   "current version not verified beyond the R1 Beta 6 release stated on the official release page",
+   "The Wikipedia infobox lists C and C++ as implementation languages; C++ was chosen for primary_language on the basis of the object-oriented API described by the project."
+  ],
+  "as_of": "2026-12-06",
+  "versions": []
+ },
+ {
+  "slug": "android",
+  "name": "Android",
+  "category": "os",
+  "subcategory": "mobile and embedded operating system",
+  "summary": "Android is a Google-developed operating system based on a modified Linux kernel, distributed as the open-source Android Open Source Project and, on most devices, with proprietary Google services.",
+  "description": "Android is an operating system developed by Google for smartphones, tablets and, later, TVs, cars, watches and other device types. Wikipedia says it is based on a modified version of the Linux kernel and other open-source software, with Bionic libc, mksh and Toybox in userland and an APK-based package format. The AOSP architecture overview describes a stack of Android apps, the Android framework of Java classes and APIs, modular system services such as system_server, SurfaceFlinger and MediaService, the Android runtime (ART), a hardware abstraction layer (HAL) with standard interfaces for hardware vendors, native daemons and libraries (init, healthd, logd, storaged, libc, libbinder, libselinux), and a kernel split where possible into hardware-agnostic and vendor-specific modules. ART translates app bytecode into processor-specific instructions; Wikipedia says it uses ahead-of-time compilation and replaced Dalvik as the only runtime from Android 5.0. AOSP is free and open-source software, with the official licences page saying Google chose Apache 2.0 for AOSP code, while Wikipedia gives GPL-2.0-only for the Linux kernel. Wikipedia also states that most devices ship a proprietary Android variant with Google Mobile Services, including Google Play and Play Services, and that Google restricts Android branding on uncertified products.",
+  "origin_history": "Wikipedia says Android Inc. was founded in Palo Alto in October 2003 by Andy Rubin and Chris White, with Rich Miner and Nick Sears joining later; the company initially worked on an operating system for digital cameras, pivoted to phones in April 2004, and was acquired by Google in July 2005. At Google the team led by Rubin built a mobile platform powered by the Linux kernel, marketed to handset makers and carriers as a flexible, upgradeable system, and the first commercial Android 1.0 device appeared in 2008; the infobox dates Android 1.0 to 23 September 2008. Wikipedia records later changes such as Android 4.4 introducing ART as an experimental runtime, Android 10 ending dessert names in 2019, Project Mainline in Android 10 delivering core OS component updates through the Play Store, and a 2025 plan to consolidate development internally while still publishing source. The AOSP site documents a compatibility programme built on the Compatibility Definition Document and Compatibility Test Suite.",
+  "core_concepts": [
+   {
+    "term": "AOSP",
+    "explanation": "The Android Open Source Project is the publicly available and modifiable source code implementing the platform; the official overview says anyone can download and modify it."
+   },
+   {
+    "term": "ART",
+    "explanation": "The AOSP-provided Java runtime that translates app bytecode into processor instructions; Wikipedia says it uses ahead-of-time compilation."
+   },
+   {
+    "term": "HAL",
+    "explanation": "A hardware abstraction layer with standard interfaces for vendors, letting the framework stay independent of lower-level driver implementations."
+   },
+   {
+    "term": "System services and framework",
+    "explanation": "Framework code runs inside an app process and communicates with modular system services to reach underlying hardware."
+   },
+   {
+    "term": "APK",
+    "explanation": "Wikipedia lists an APK-based package manager; the AOSP overview notes apps are commonly found through Google Play but other stores exist."
+   },
+   {
+    "term": "Compatibility programme",
+    "explanation": "AOSP defines AOSP compatibility and Android compatibility using the CDD, VSR and tests such as CTS and VTS."
+   }
+  ],
+  "architecture": "The AOSP architecture overview describes a layered software stack. At the top are Android apps using the public Android API, privileged apps using system APIs, and device manufacturer apps with access to framework internals. The Android framework exposes those APIs and runs in app processes; it talks to modular system services for hardware access. ART executes application bytecode, HALs give vendors a stable interface, native daemons and libraries talk directly to the kernel, and the kernel is split into hardware-agnostic and vendor-specific modules where possible. Wikipedia adds Bionic libc, mksh, Toybox and a modified Linux kernel based on long-term support branches; the exact kernel depends on the device.",
+  "how_it_works": "Applications are written against the Android API, compiled to bytecode, packaged as APKs and installed on the device, where ART translates the bytecode into processor instructions. Framework calls pass through system services to HAL interfaces implemented by the device vendor, which reach the kernel drivers. Wikipedia notes an over-the-air update model, and describes Project Mainline as allowing core OS components to be updated through the Play Store instead of only through full OS updates. The official AOSP overview says compatible devices must satisfy the CDD and tests such as the CTS; the official Getting Started page says Android-compatible devices may license Google Mobile Services and use Android branding, while anyone may use the AOSP source. Developers connect to devices with adb, documented on developer.android.com.",
+  "applications": [
+   "Smartphones and tablets",
+   "Smart TVs, cars, watches and XR headsets through platform variants",
+   "Custom AOSP-based firmware and device ports",
+   "Mobile application platforms built on the Android SDK"
+  ],
+  "advantages": [
+   "AOSP source is publicly available and modifiable under Apache-2.0 terms for user space",
+   "HAL and compatibility programmes give vendors a route to port the platform to varied hardware",
+   "Large app ecosystem with documented SDK, tooling and multiple distribution stores",
+   "ART, system services and a modular kernel split separate app code from hardware-specific code"
+  ],
+  "limitations": [
+   "Most shipped devices include proprietary Google Mobile Services that are not part of AOSP",
+   "Wikipedia notes the exact kernel version varies by device and that the kernel is developed independently",
+   "Update delivery depends on device makers and carriers; Project Mainline only covers selected core components",
+   "Android-compatible branding requires conformance to Google compatibility requirements"
+  ],
+  "ecosystem": "AOSP documentation covers getting started, downloading and building source, architecture, security, compatibility, automotive and reference material; developer.android.com covers the public SDK, NDK and tools such as adb. The Getting Started page describes the required terms and states that AOSP source is published in Q2 and Q4 under a trunk-stable model. Wikipedia lists platform variants including Android TV, Wear OS, Android Automotive and Android XR, and notes distributions without Google Mobile Services such as LineageOS and Amazon Fire OS. Community conventions include sideloading APKs, using alternative app stores, and vendor-customised interfaces such as One UI.",
+  "alternatives": [
+   "chromeos",
+   "windows",
+   "macos",
+   "linux-kernel",
+   "freebsd"
+  ],
+  "example_code": {
+   "language": "bash",
+   "caption": "List connected devices and install an APK with the Android debug bridge.",
+   "code": "adb devices\nadb install path_to_apk"
+  },
+  "configuration_example": null,
+  "learning_resources": [
+   {
+    "title": "Android Open Source Project",
+    "url": "https://source.android.com/"
+   },
+   {
+    "title": "AOSP overview",
+    "url": "https://source.android.com/docs/setup/about"
+   },
+   {
+    "title": "AOSP architecture overview",
+    "url": "https://source.android.com/docs/core/architecture"
+   },
+   {
+    "title": "AOSP licences",
+    "url": "https://source.android.com/docs/setup/about/licenses"
+   },
+   {
+    "title": "Android Debug Bridge",
+    "url": "https://developer.android.com/tools/adb"
+   }
+  ],
+  "meta": {
+   "first_release": "2008-09-23",
+   "maintenance_status": "active",
+   "license": "Apache-2.0 (AOSP user space), GPL-2.0-only (Linux kernel); proprietary Google Mobile Services on most devices",
+   "primary_language": null,
+   "official_url": "https://source.android.com/",
+   "documentation_url": "https://source.android.com/docs/setup/about",
+   "repository_url": null,
+   "deployment_models": [
+    "mobile device firmware",
+    "embedded device",
+    "emulator",
+    "virtual device"
+   ]
+  },
+  "sources": [
+   {
+    "title": "Android (operating system) (Wikipedia)",
+    "url": "https://en.wikipedia.org/wiki/Android_(operating_system)",
+    "kind": "wikipedia",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Android Open Source Project",
+    "url": "https://source.android.com/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "AOSP overview",
+    "url": "https://source.android.com/docs/setup/about",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "AOSP architecture overview",
+    "url": "https://source.android.com/docs/core/architecture",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "AOSP licences",
+    "url": "https://source.android.com/docs/setup/about/licenses",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Android Debug Bridge",
+    "url": "https://developer.android.com/tools/adb",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   }
+  ],
+  "uncertain": [
+   "current version not verified",
+   "No single primary implementation language is given: the Wikipedia infobox lists Java, Kotlin, C, C++, Rust and assembly, so primary_language is null.",
+   "The exact licence terms of Google Mobile Services were not read; Wikipedia describes them as proprietary."
+  ],
+  "as_of": "2026-12-06",
+  "versions": []
+ },
+ {
+  "slug": "chromeos",
+  "name": "ChromeOS",
+  "category": "os",
+  "subcategory": "Linux-based web-centric operating system",
+  "summary": "ChromeOS is Google's proprietary Linux-based operating system derived from ChromiumOS, using the Chrome browser as its main interface and shipping on Chromebooks.",
+  "description": "ChromeOS is a proprietary operating system designed and developed by Google, according to Wikipedia, which says it is derived from the open-source ChromiumOS and uses the Google Chrome web browser as its principal user interface. Google announced the project in July 2009 as a system where applications and user data would reside in the cloud, and the OS first shipped with Chromebooks in 2011; Wikipedia dates the initial release to 15 June 2011. Wikipedia gives a monolithic Linux kernel, a rolling update model, ARM and x86 platforms, and Portage as the listed package manager, noting that running Portage requires developer mode, which removes filesystem integrity checking. The userland is described as the Aura Shell (Ash) with Ozone, and the article says ChromeOS supports progressive web applications, Android apps from Google Play and Linux applications. Since 2020 an installable variant called ChromeOS Flex is offered. The Chromium Projects site hosts the ChromiumOS Developer Library and design documents covering software architecture, verified boot, firmware, disk format, developer mode, file system and autoupdate, kernel and user-land boot design, and platform security. Wikipedia lists the licence as proprietary (closed source with open-source components).",
+  "origin_history": "Wikipedia says the project was announced in July 2009 and that an early internal concept came from Google employee Jeff Nelson in 2006, initially codenamed \"Google OS\" as a Linux distribution focused on speed; early versions used Firefox before switching to Chrome in 2007. The ChromiumOS development team switched to Gentoo Linux in February 2010 because Portage was more flexible, and Wikipedia says the build environment is no longer restricted to one distribution. Google released the Cr-48 Chromebook pilot in 2010, announced Acer and Samsung Chromebooks at Google I/O on 11 May 2011, and shipped the Samsung model on 15 June 2011. Wikipedia says Canonical was an early engineering partner and that ChromeOS Flex became available as an installable distribution in 2020. The article also records a 2025 announcement that ChromeOS would merge with Android in a new platform, with ChromeOS continuing to be supported on some devices until 2034.",
+  "core_concepts": [
+   {
+    "term": "ChromiumOS and ChromeOS",
+    "explanation": "Wikipedia says ChromeOS is the proprietary Google product derived from the open-source ChromiumOS project."
+   },
+   {
+    "term": "Chrome as user interface",
+    "explanation": "Wikipedia names the Google Chrome browser as the principal user interface, with the Aura Shell (Ash) and Ozone in the userland."
+   },
+   {
+    "term": "Verified boot and autoupdate",
+    "explanation": "The ChromiumOS design documents index covers verified boot, firmware boot and recovery, disk format and the filesystem/autoupdate design."
+   },
+   {
+    "term": "Developer mode",
+    "explanation": "Wikipedia notes that developer mode is needed to run Portage and removes integrity checking for the filesystem; the design documents have a dedicated developer mode section."
+   },
+   {
+    "term": "Crostini",
+    "explanation": "Wikipedia describes Linux application support through a crosvm virtual machine and a Termina VM with LXD containers, with a Debian container provided by default."
+   },
+   {
+    "term": "ChromeOS Flex",
+    "explanation": "Wikipedia says ChromeOS has been offered since 2020 as an installable Linux distribution under this name."
+   }
+  ],
+  "architecture": "At the bottom is the monolithic Linux kernel, with firmware and verified boot checking the system image; Wikipedia describes a rolling update model and the ChromiumOS design documents list filesystem/autoupdate, disk format and developer mode. Above the kernel, the userland uses the Aura Shell (Ash) and Ozone, with the Chrome browser as the main UI. Wikipedia notes that the ChromiumOS build environment was switched to Gentoo Linux in 2010 because Portage was more flexible, and that Portage can be run on ChromeOS only in developer mode. Android apps run through an environment Wikipedia describes as ARCVM using virtual machines, while Linux desktop apps run through Crostini, a crosvm virtual machine named Termina with LXD containers and a Debian container by default.",
+  "how_it_works": "The device boots a verified system image and updates on a rolling channel; Wikipedia quotes the developer-mode command \"update_engine_client -channel canary-channel -update\" to switch channels, and says crosh (the Chromium Shell) documents minimal functionality such as ping, with the crosh command \"shell\" opening a full bash shell in developer mode. Web applications and progressive web apps run in the browser, Android apps run in the ARCVM virtualised environment, and Linux applications run inside Crostini containers, which Wikipedia says can be used without enabling developer mode and therefore keep the security features of ChromeOS. User data and application state are described as cloud-centric in the original 2009 project announcement.",
+  "applications": [
+   "Chromebooks, Chromeboxes and other certified Google hardware",
+   "Web-first education and managed enterprise device fleets",
+   "Running selected Android apps and progressive web applications",
+   "Repurposing existing hardware with the installable ChromeOS Flex variant"
+  ],
+  "advantages": [
+   "Verified boot, rolling updates and a small browser-centred system reduce local maintenance",
+   "Supports web apps, Android apps and Linux applications on the same device",
+   "ChromeOS Flex provides an installable variant for existing machines",
+   "Developer mode and crosh give access to a bash shell for development work"
+  ],
+  "limitations": [
+   "Wikipedia gives the licence as proprietary, with closed-source code plus open-source components",
+   "The original design assumes cloud-resident applications and user data",
+   "Developer mode removes filesystem integrity checking, so many administrative operations weaken the security model",
+   "Wikipedia records a planned merger with the Android platform and support only until 2034 on some devices"
+  ],
+  "ecosystem": "The Chromium Projects site hosts the ChromiumOS Developer Library with getting started, reference, glossary, guides, training and contributing sections, and a set of design documents on security, verified boot, firmware, disk format, kernel, user-land boot, platform and autoupdate. Wikipedia notes that the build environment is no longer restricted to one Linux distribution and that quick-start guides use Debian/Ubuntu apt syntax. The article also documents developer and enterprise channels such as LTC and LTS, and a powerwash factory reset for returning to verified boot mode. ChromeOS hardware partners and the Chromebook form factor are the main distribution channel.",
+  "alternatives": [
+   "windows",
+   "macos",
+   "linux-mint",
+   "android",
+   "ubuntu"
+  ],
+  "example_code": {
+   "language": "shell",
+   "caption": "Commands entered in crosh; the developer-mode shell and channel update command are quoted in the Wikipedia article.",
+   "code": "ping example.com\nshell\nupdate_engine_client -channel canary-channel -update"
+  },
+  "configuration_example": null,
+  "learning_resources": [
+   {
+    "title": "ChromiumOS Developer Library",
+    "url": "https://www.chromium.org/chromium-os/"
+   },
+   {
+    "title": "Chromium OS design documents",
+    "url": "https://www.chromium.org/chromium-os/chromiumos-design-docs/"
+   }
+  ],
+  "meta": {
+   "first_release": "2011-06-15",
+   "maintenance_status": "active",
+   "license": "proprietary (with open-source components)",
+   "primary_language": null,
+   "official_url": "https://www.chromium.org/chromium-os/",
+   "documentation_url": "https://www.chromium.org/chromium-os/chromiumos-design-docs/",
+   "repository_url": null,
+   "deployment_models": [
+    "preinstalled device firmware",
+    "installable ChromeOS Flex image",
+    "virtual machine"
+   ]
+  },
+  "sources": [
+   {
+    "title": "ChromeOS (Wikipedia)",
+    "url": "https://en.wikipedia.org/wiki/ChromeOS",
+    "kind": "wikipedia",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "ChromiumOS Developer Library",
+    "url": "https://www.chromium.org/chromium-os/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "ChromiumOS design documents",
+    "url": "https://www.chromium.org/chromium-os/chromiumos-design-docs/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   }
+  ],
+  "uncertain": [
+   "current version not verified",
+   "The official_url points to the ChromiumOS developer library; a separate official ChromeOS product URL was not fetched successfully.",
+   "The licence and implementation-language fields follow the Wikipedia infobox; the built-in primary language was not stated in the sources read."
+  ],
+  "as_of": "2026-12-06",
+  "versions": []
+ },
+ {
+  "slug": "oracle-linux",
+  "name": "Oracle Linux",
+  "category": "os",
+  "subcategory": "enterprise Linux distribution",
+  "summary": "Oracle Linux is an enterprise Linux distribution from Oracle, built partly from Red Hat Enterprise Linux source code, with RPM/DNF packages and a choice of two kernels.",
+  "description": "Oracle Linux is a Linux distribution packaged and freely distributed by Oracle, available partially under the GNU GPL since late 2006, according to Wikipedia. It says the distribution is in part compiled from Red Hat Enterprise Linux (RHEL) source code with Red Hat branding replaced, is application binary compatible with RHEL, and is used by Oracle Cloud and Oracle engineered systems. Wikipedia describes two kernel options: the Red Hat Compatible Kernel (RHCK), identical to the kernel shipped in RHEL, and the Unbreakable Enterprise Kernel (UEK), based on newer mainline kernel versions with Oracle enhancements; the official documentation page says Oracle Linux with the UEK provides the latest features from Oracle and the mainline kernel community. Wikipedia lists RPM as the package manager and DNF (with PackageKit) as the update method, x86-64 and ARM64 as platforms, GNOME and KDE as selectable desktops, and \"GNU GPL & various others\" as the licence set. Oracle sells commercial support subscriptions: the official Linux page lists Premier Support with OS Management Hub, Oracle Clusterware, container runtimes, Ksplice zero-downtime patching, KVM virtualisation and Oracle Cloud Native Environment, so the freely downloadable distribution is surrounded by commercial management and support tooling.",
+  "origin_history": "Wikipedia dates the initial release to 26 October 2006 (version 4.5) and says the distribution was formerly known as Oracle Enterprise Linux or OEL, and is compiled in part from RHEL source code with Red Hat branding replaced. It says users can download, deploy and distribute Oracle Linux without cost, while the Oracle Linux Support program offers commercial technical support covering Oracle Linux and existing RHEL or CentOS installations. Wikipedia records that in August 2023 CIQ, Oracle and SUSE founded the Open Enterprise Linux Association (OpenELA) to collaborate on open Enterprise Linux source, and that OpenELA publicly released Enterprise Linux source code in November 2023. The official product page and documentation site describe the current release family, documentation for Oracle Linux 6 through 10, and the Unbreakable Enterprise Kernel release notes.",
+  "core_concepts": [
+   {
+    "term": "RHCK and UEK",
+    "explanation": "Wikipedia describes the Red Hat Compatible Kernel as identical to the RHEL kernel and the Unbreakable Enterprise Kernel as based on newer mainline kernels with Oracle enhancements."
+   },
+   {
+    "term": "RHEL compatibility",
+    "explanation": "Wikipedia says Oracle Linux is application binary compatible with RHEL and that existing applications run unchanged because application interfaces are identical."
+   },
+   {
+    "term": "RPM and DNF",
+    "explanation": "Wikipedia lists the RPM Package Manager as the package manager and DNF with PackageKit as the update method."
+   },
+   {
+    "term": "Ksplice",
+    "explanation": "The official Linux page lists zero-downtime patching with Ksplice as part of Premier Support, applying security fixes without rebooting."
+   },
+   {
+    "term": "OS Management Hub",
+    "explanation": "Oracle describes a management console in OCI for scheduling updates and patches from Oracle and non-Oracle repositories."
+   },
+   {
+    "term": "OpenELA",
+    "explanation": "Wikipedia says CIQ, Oracle and SUSE founded Open Enterprise Linux Association in 2023 to provide open Enterprise Linux source code."
+   }
+  ],
+  "architecture": "Oracle Linux follows the enterprise Linux distribution layout: a Linux kernel (RHCK or UEK), GNU userland, RPM packages resolved with DNF and selectable GNOME or KDE desktops. Wikipedia says it is built partly from RHEL source with branding changes, which is the basis of its application binary compatibility claim. Oracle-specific layers are optional and tied to support: Ksplice for zero-downtime patching, OS Management Hub for central patch management, Oracle Clusterware for high availability, KVM-based virtualisation and Oracle Cloud Native Environment for container workloads. The official documentation site lists separate documentation sets for each major release and for the UEK.",
+  "how_it_works": "Administrators install from release media or an image, then manage RPM packages with DNF from Oracle repositories (Wikipedia names the Oracle public Yum server in the context of the update method). The kernel choice is made at install or configuration time: RHCK tracks RHEL, while UEK tracks newer mainline kernels. Wikipedia notes the distribution is available on Oracle Cloud, Amazon EC2 and Microsoft Azure images, and through Windows Subsystem for Linux; the official site says Oracle Cloud powers its public cloud on Oracle Linux. Premier Support subscribers can use Ksplice to patch the running kernel and user-space libraries without downtime and OS Management Hub to schedule patches across fleets.",
+  "applications": [
+   "Enterprise servers running Oracle databases and applications",
+   "Cloud and virtual machine images in Oracle Cloud Infrastructure",
+   "RHEL-compatible migrations for existing enterprise workloads",
+   "KVM virtualisation and container hosts with Oracle Cloud Native Environment"
+  ],
+  "advantages": [
+   "Application binary compatibility with Red Hat Enterprise Linux, according to Wikipedia",
+   "Choice of a RHEL-identical kernel or the newer Unbreakable Enterprise Kernel",
+   "Freely downloadable and redistributable, with separately purchased commercial support",
+   "Ksplice and OS Management Hub add patching options for long-lived servers"
+  ],
+  "limitations": [
+   "Wikipedia says the distribution is only partially under the GNU GPL, and the official site sells proprietary-style management tooling as part of paid support",
+   "Advanced features such as Ksplice, OS Management Hub and Oracle Clusterware are tied to support subscriptions",
+   "RHEL compatibility means the release cadence and package set largely follow RHEL",
+   "The licences of individual Oracle management components were not published in the sources read"
+  ],
+  "ecosystem": "The official documentation site indexes release-specific documentation for Oracle Linux 6 through 10, Unbreakable Enterprise Kernel release notes, Oracle Linux Automation Manager, Virtualization Manager and Cloud Native Environment, plus training, tutorials, labs and a switch-from-CentOS guide. The product page links the Oracle Linux Yum Server, a community forum, an ISV catalog, a hardware certification list and GitHub community repositories. Wikipedia notes support for Podman, Buildah and Skopeo as OCI-compatible tools from Oracle Linux 8 onward, LXC in Oracle Linux 7, and container images on Oracle Container Registry, GitHub Container Registry and Docker Hub. Community conventions include OpenELA source collaboration and use of DNF for package updates.",
+  "alternatives": [
+   "rhel",
+   "rocky-linux",
+   "almalinux",
+   "centos-stream",
+   "ubuntu"
+  ],
+  "example_code": {
+   "language": "bash",
+   "caption": "Update the system and install a package with DNF on an RPM-based release.",
+   "code": "sudo dnf update\nsudo dnf install nginx\nrpm -q nginx"
+  },
+  "configuration_example": null,
+  "learning_resources": [
+   {
+    "title": "Oracle Linux product page",
+    "url": "https://www.oracle.com/linux/"
+   },
+   {
+    "title": "Oracle Linux documentation",
+    "url": "https://docs.oracle.com/en/operating-systems/oracle-linux/"
+   }
+  ],
+  "meta": {
+   "first_release": "2006-10-26",
+   "maintenance_status": "active",
+   "license": "GNU GPL & various others (per package)",
+   "primary_language": null,
+   "official_url": "https://www.oracle.com/linux/",
+   "documentation_url": "https://docs.oracle.com/en/operating-systems/oracle-linux/",
+   "repository_url": null,
+   "deployment_models": [
+    "bare metal",
+    "virtual machine",
+    "cloud image",
+    "container image"
+   ]
+  },
+  "sources": [
+   {
+    "title": "Oracle Linux (Wikipedia)",
+    "url": "https://en.wikipedia.org/wiki/Oracle_Linux",
+    "kind": "wikipedia",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Oracle Linux product page",
+    "url": "https://www.oracle.com/linux/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Oracle Linux documentation",
+    "url": "https://docs.oracle.com/en/operating-systems/oracle-linux/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   }
+  ],
+  "uncertain": [
+   "current version not verified",
+   "The exact licence of Oracle-proprietary support and management tooling was not stated in the sources read; those tools are described as included with paid support subscriptions."
+  ],
+  "as_of": "2026-12-06",
+  "versions": []
+ }
+]

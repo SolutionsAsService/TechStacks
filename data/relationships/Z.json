@@ -1,0 +1,614 @@
+[
+ {
+  "source": "bitcoin",
+  "target": "cpp",
+  "type": "BUILT_WITH",
+  "description": "Wikipedia's infobox lists C++ as the programming language of the Bitcoin implementation, whose reference client is Bitcoin Core.",
+  "requirement": "required",
+  "evidence": "https://en.wikipedia.org/wiki/Bitcoin",
+  "confidence": "documented"
+ },
+ {
+  "source": "bitcoin",
+  "target": "json-rpc",
+  "type": "COMMUNICATES_WITH",
+  "description": "Bitcoin Core exposes an RPC interface documented at developer.bitcoin.org, which applications drive with bitcoin-cli.",
+  "requirement": "optional",
+  "evidence": "https://developer.bitcoin.org/reference/rpc/index.html",
+  "confidence": "documented"
+ },
+ {
+  "source": "bitcoin",
+  "target": "ethereum",
+  "type": "ALTERNATIVE_TO",
+  "description": "Both are public blockchains, but Wikipedia lists Bitcoin under SHA-256 proof of work and Ethereum 1.0 under Ethash; they are conceptual alternatives.",
+  "requirement": "conceptual",
+  "evidence": "https://en.wikipedia.org/wiki/Bitcoin",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "lightning-network",
+  "target": "bitcoin",
+  "type": "DEPENDS_ON",
+  "description": "BOLT #0 calls Lightning a layer-2 protocol for off-chain bitcoin transfer that relies on on-chain transactions for enforcement.",
+  "requirement": "required",
+  "evidence": "https://raw.githubusercontent.com/lightning/bolts/master/00-introduction.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "lightning-network",
+  "target": "bitcoin",
+  "type": "COMMUNICATES_WITH",
+  "description": "Lightning nodes watch the Bitcoin chain and publish funding, commitment and penalty transactions there, as BOLT #5 describes.",
+  "requirement": "required",
+  "evidence": "https://raw.githubusercontent.com/lightning/bolts/master/05-onchain.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "lightning-network",
+  "target": "dns",
+  "type": "INTEGRATES_WITH",
+  "description": "BOLT #10 in the specification index covers DNS bootstrap and assisted node location for initial peer discovery.",
+  "requirement": "optional",
+  "evidence": "https://raw.githubusercontent.com/lightning/bolts/master/00-introduction.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "chainlink",
+  "target": "ethereum",
+  "type": "DEPENDS_ON",
+  "description": "The Chainlink README says running the node requires access to a running Ethereum node with an open websocket connection.",
+  "requirement": "required",
+  "evidence": "https://raw.githubusercontent.com/smartcontractkit/chainlink/develop/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "chainlink",
+  "target": "postgresql",
+  "type": "DEPENDS_ON",
+  "description": "The README's build steps list PostgreSQL (>= 15.x) as a requirement for running the Chainlink core node.",
+  "requirement": "required",
+  "evidence": "https://raw.githubusercontent.com/smartcontractkit/chainlink/develop/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "chainlink",
+  "target": "geth",
+  "type": "INTEGRATES_WITH",
+  "description": "The README lists Geth among the officially supported Ethereum execution clients for a Chainlink node.",
+  "requirement": "optional",
+  "evidence": "https://raw.githubusercontent.com/smartcontractkit/chainlink/develop/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "chainlink",
+  "target": "solidity",
+  "type": "INTEGRATES_WITH",
+  "description": "The Data Feeds guide shows Solidity consumer contracts that reference AggregatorV3Interface and call latestRoundData.",
+  "requirement": "common-combination",
+  "evidence": "https://docs.chain.link/data-feeds/using-data-feeds",
+  "confidence": "verified"
+ },
+ {
+  "source": "chainlink",
+  "target": "vyper",
+  "type": "INTEGRATES_WITH",
+  "description": "The Data Feeds guide also documents a Vyper path with an AggregatorV3Interface and a starter-kit consumer example.",
+  "requirement": "optional",
+  "evidence": "https://docs.chain.link/data-feeds/using-data-feeds",
+  "confidence": "documented"
+ },
+ {
+  "source": "chainlink",
+  "target": "ethers",
+  "type": "INTEGRATES_WITH",
+  "description": "Chainlink's Data Feeds documentation includes a guide titled Using MVR Feeds with ethers.js (JS).",
+  "requirement": "optional",
+  "evidence": "https://docs.chain.link/data-feeds",
+  "confidence": "documented"
+ },
+ {
+  "source": "chainlink",
+  "target": "viem",
+  "type": "INTEGRATES_WITH",
+  "description": "Chainlink's Data Feeds documentation includes a guide titled Using MVR Feeds with Viem (TS).",
+  "requirement": "optional",
+  "evidence": "https://docs.chain.link/data-feeds",
+  "confidence": "documented"
+ },
+ {
+  "source": "chainlink",
+  "target": "openzeppelin",
+  "type": "INTEGRATES_WITH",
+  "description": "The Chainlink documentation homepage's CCIP example imports OpenZeppelin's IERC20 and SafeERC20 components.",
+  "requirement": "optional",
+  "evidence": "https://docs.chain.link/",
+  "confidence": "documented"
+ },
+ {
+  "source": "the-graph",
+  "target": "graphql",
+  "type": "IMPLEMENTS",
+  "description": "A subgraph is queried via GraphQL and Graph Node serves the resulting data through a GraphQL API, with schema.graphql defining entities.",
+  "requirement": "required",
+  "evidence": "https://thegraph.com/docs/en/subgraphs/overview/",
+  "confidence": "verified"
+ },
+ {
+  "source": "the-graph",
+  "target": "postgresql",
+  "type": "STORES_DATA_IN",
+  "description": "The graph-node README requires PostgreSQL and shows a POSTGRES_URL connection string for storing indexed subgraph data.",
+  "requirement": "required",
+  "evidence": "https://raw.githubusercontent.com/graphprotocol/graph-node/master/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "the-graph",
+  "target": "ipfs",
+  "type": "DEPENDS_ON",
+  "description": "IPFS is listed among graph-node's prerequisites, and the run command takes an --ipfs address for subgraph definitions.",
+  "requirement": "required",
+  "evidence": "https://raw.githubusercontent.com/graphprotocol/graph-node/master/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "the-graph",
+  "target": "rust",
+  "type": "BUILT_WITH",
+  "description": "The graph-node README lists Rust (latest stable) as a prerequisite and says the code assumes the latest stable compiler.",
+  "requirement": "required",
+  "evidence": "https://raw.githubusercontent.com/graphprotocol/graph-node/master/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "the-graph",
+  "target": "json-rpc",
+  "type": "DEPENDS_ON",
+  "description": "Graph Node needs access to a network client via an EVM-compatible JSON-RPC API in order to index a network.",
+  "requirement": "required",
+  "evidence": "https://thegraph.com/docs/en/indexing/tooling/graph-node/",
+  "confidence": "verified"
+ },
+ {
+  "source": "the-graph",
+  "target": "ethereum",
+  "type": "INTEGRATES_WITH",
+  "description": "The graph-node README says Ethereum data can come from a local node or a provider, and Wikipedia says the protocol began with Ethereum indexing.",
+  "requirement": "common-combination",
+  "evidence": "https://raw.githubusercontent.com/graphprotocol/graph-node/master/README.md",
+  "confidence": "documented"
+ },
+ {
+  "source": "the-graph",
+  "target": "arbitrum",
+  "type": "INTEGRATES_WITH",
+  "description": "Wikipedia lists Arbitrum among networks The Graph expanded to support, and Graph CLI uses arbitrum-one as its default protocol network.",
+  "requirement": "optional",
+  "evidence": "https://en.wikipedia.org/wiki/The_Graph",
+  "confidence": "documented"
+ },
+ {
+  "source": "the-graph",
+  "target": "optimism",
+  "type": "INTEGRATES_WITH",
+  "description": "Wikipedia names Optimism among the blockchain networks The Graph expanded to support with its indexing tooling.",
+  "requirement": "optional",
+  "evidence": "https://en.wikipedia.org/wiki/The_Graph",
+  "confidence": "documented"
+ },
+ {
+  "source": "vyper",
+  "target": "ethereum",
+  "type": "RUNS_ON",
+  "description": "The Vyper documentation says the language targets the Ethereum Virtual Machine, where its compiled contracts execute.",
+  "requirement": "required",
+  "evidence": "https://docs.vyperlang.org/en/stable/",
+  "confidence": "verified"
+ },
+ {
+  "source": "vyper",
+  "target": "python",
+  "type": "BUILT_WITH",
+  "description": "The Vyper compiler is distributed as a Python package on PyPI and the repository's profiling instructions run Python modules.",
+  "requirement": "required",
+  "evidence": "https://pypi.org/pypi/vyper/json",
+  "confidence": "documented"
+ },
+ {
+  "source": "vyper",
+  "target": "solidity",
+  "type": "ALTERNATIVE_TO",
+  "description": "Vyper's own design rationale discusses Solidity constructs such as modifiers that it omits; both languages target the EVM.",
+  "requirement": "conceptual",
+  "evidence": "https://docs.vyperlang.org/en/stable/",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "vyper",
+  "target": "slither",
+  "type": "INTEGRATES_WITH",
+  "description": "The Slither README lists support for Vyper smart contracts alongside its Solidity analysis framework.",
+  "requirement": "optional",
+  "evidence": "https://raw.githubusercontent.com/crytic/slither/master/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "ethers",
+  "target": "typescript",
+  "type": "BUILT_WITH",
+  "description": "The README says the library is written in TypeScript with strict types, and its documentation describes typed APIs.",
+  "requirement": "required",
+  "evidence": "https://raw.githubusercontent.com/ethers-io/ethers.js/main/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "ethers",
+  "target": "nodejs",
+  "type": "COMPATIBLE_WITH",
+  "description": "The npm package's engines field requires Node.js 14 or newer; the README also documents a browser ESM bundle.",
+  "requirement": "optional",
+  "evidence": "https://registry.npmjs.org/ethers",
+  "confidence": "verified"
+ },
+ {
+  "source": "ethers",
+  "target": "json-rpc",
+  "type": "COMMUNICATES_WITH",
+  "description": "The README says ethers connects to Ethereum nodes over JSON-RPC and the getting-started guide constructs a JsonRpcProvider.",
+  "requirement": "required",
+  "evidence": "https://docs.ethers.org/v6/getting-started/",
+  "confidence": "verified"
+ },
+ {
+  "source": "ethers",
+  "target": "ethereum",
+  "type": "COMPATIBLE_WITH",
+  "description": "The documentation describes ethers as a library for interacting with the Ethereum blockchain and its ecosystem.",
+  "requirement": "required",
+  "evidence": "https://docs.ethers.org/v6/",
+  "confidence": "verified"
+ },
+ {
+  "source": "ethers",
+  "target": "viem",
+  "type": "ALTERNATIVE_TO",
+  "description": "Both are TypeScript libraries for Ethereum interaction; viem documents a migration guide from ethers v5 to viem.",
+  "requirement": "conceptual",
+  "evidence": "https://viem.sh/docs/getting-started",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "ethers",
+  "target": "optimism",
+  "type": "INTEGRATES_WITH",
+  "description": "The README lists an Optimism Utilities package among the project's extension packages.",
+  "requirement": "optional",
+  "evidence": "https://raw.githubusercontent.com/ethers-io/ethers.js/main/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "ethers",
+  "target": "hardhat",
+  "type": "INTEGRATES_WITH",
+  "description": "The getting-started guide shows getting signer access from local development environments such as Hardhat or Ganache.",
+  "requirement": "optional",
+  "evidence": "https://docs.ethers.org/v6/getting-started/",
+  "confidence": "documented"
+ },
+ {
+  "source": "viem",
+  "target": "typescript",
+  "type": "BUILT_WITH",
+  "description": "The documentation calls viem a TypeScript interface for Ethereum and the package ships generated type declarations.",
+  "requirement": "required",
+  "evidence": "https://viem.sh/docs/getting-started",
+  "confidence": "verified"
+ },
+ {
+  "source": "viem",
+  "target": "json-rpc",
+  "type": "COMMUNICATES_WITH",
+  "description": "The README lists abstractions over the JSON-RPC API as a feature, and transports turn actions into RPC requests.",
+  "requirement": "required",
+  "evidence": "https://raw.githubusercontent.com/wevm/viem/main/src/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "viem",
+  "target": "ethereum",
+  "type": "COMPATIBLE_WITH",
+  "description": "The docs describe low-level stateless primitives for interacting with Ethereum, with chain objects such as mainnet.",
+  "requirement": "required",
+  "evidence": "https://viem.sh/docs/getting-started",
+  "confidence": "verified"
+ },
+ {
+  "source": "viem",
+  "target": "hardhat",
+  "type": "INTEGRATES_WITH",
+  "description": "The README lists first-class support for Hardhat among development environments used with viem.",
+  "requirement": "optional",
+  "evidence": "https://raw.githubusercontent.com/wevm/viem/main/src/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "viem",
+  "target": "foundry",
+  "type": "INTEGRATES_WITH",
+  "description": "The README lists Anvil, Foundry's local node, among the development environments with first-class support.",
+  "requirement": "optional",
+  "evidence": "https://raw.githubusercontent.com/wevm/viem/main/src/README.md",
+  "confidence": "documented"
+ },
+ {
+  "source": "viem",
+  "target": "ethers",
+  "type": "ALTERNATIVE_TO",
+  "description": "Both are TypeScript libraries for Ethereum; viem's documentation carries a migration guide from ethers v5 to viem.",
+  "requirement": "conceptual",
+  "evidence": "https://viem.sh/docs/getting-started",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "openzeppelin",
+  "target": "solidity",
+  "type": "BUILT_WITH",
+  "description": "The README describes reusable Solidity components and shows a Solidity contract importing and inheriting from ERC721.",
+  "requirement": "required",
+  "evidence": "https://raw.githubusercontent.com/OpenZeppelin/openzeppelin-contracts/master/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "openzeppelin",
+  "target": "ethereum",
+  "type": "RUNS_ON",
+  "description": "The library's components are Solidity contracts compiled into bytecode for EVM chains, as its installation and usage docs describe.",
+  "requirement": "required",
+  "evidence": "https://docs.openzeppelin.com/contracts/",
+  "confidence": "documented"
+ },
+ {
+  "source": "openzeppelin",
+  "target": "hardhat",
+  "type": "INTEGRATES_WITH",
+  "description": "The README documents installation for Hardhat projects with npm install @openzeppelin/contracts.",
+  "requirement": "optional",
+  "evidence": "https://raw.githubusercontent.com/OpenZeppelin/openzeppelin-contracts/master/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "openzeppelin",
+  "target": "foundry",
+  "type": "INTEGRATES_WITH",
+  "description": "The README documents a Foundry git install and the remappings.txt entry needed to resolve imported contracts.",
+  "requirement": "optional",
+  "evidence": "https://raw.githubusercontent.com/OpenZeppelin/openzeppelin-contracts/master/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "openzeppelin",
+  "target": "chainlink",
+  "type": "INTEGRATES_WITH",
+  "description": "Chainlink's CCIP example imports OpenZeppelin's IERC20 interface and SafeERC20 utility from the library.",
+  "requirement": "optional",
+  "evidence": "https://docs.chain.link/",
+  "confidence": "documented"
+ },
+ {
+  "source": "slither",
+  "target": "python",
+  "type": "BUILT_WITH",
+  "description": "The README calls Slither a static analysis framework written in Python 3, and PyPI distributes it as slither-analyzer.",
+  "requirement": "required",
+  "evidence": "https://raw.githubusercontent.com/crytic/slither/master/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "slither",
+  "target": "solidity",
+  "type": "COMPATIBLE_WITH",
+  "description": "The README and paper describe converting Solidity contracts into the SlithIR intermediate representation.",
+  "requirement": "required",
+  "evidence": "https://arxiv.org/abs/1908.09878",
+  "confidence": "verified"
+ },
+ {
+  "source": "slither",
+  "target": "vyper",
+  "type": "INTEGRATES_WITH",
+  "description": "The README lists support for Vyper smart contracts and the PyPI summary names Solidity and Vyper.",
+  "requirement": "optional",
+  "evidence": "https://raw.githubusercontent.com/crytic/slither/master/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "slither",
+  "target": "hardhat",
+  "type": "INTEGRATES_WITH",
+  "description": "The README says Slither easily integrates into Hardhat builds and recommends running slither . on such projects.",
+  "requirement": "optional",
+  "evidence": "https://raw.githubusercontent.com/crytic/slither/master/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "slither",
+  "target": "foundry",
+  "type": "INTEGRATES_WITH",
+  "description": "The README names Foundry among supported compilation frameworks and says Slither relies on the underlying framework.",
+  "requirement": "optional",
+  "evidence": "https://raw.githubusercontent.com/crytic/slither/master/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "slither",
+  "target": "docker",
+  "type": "INTEGRATES_WITH",
+  "description": "The README documents running the eth-security-toolbox Docker image with a mounted share directory.",
+  "requirement": "optional",
+  "evidence": "https://raw.githubusercontent.com/crytic/slither/master/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "arbitrum",
+  "target": "ethereum",
+  "type": "RUNS_ON",
+  "description": "The Arbitrum introduction says Arbitrum runs on top of Ethereum, which settles results and keeps data available.",
+  "requirement": "required",
+  "evidence": "https://docs.arbitrum.io/get-started/arbitrum-introduction.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "arbitrum",
+  "target": "geth",
+  "type": "BUILT_WITH",
+  "description": "Inside Nitro names Geth at the core: go-ethereum's execution core is compiled in as a library for EVM compatibility.",
+  "requirement": "required",
+  "evidence": "https://docs.arbitrum.io/how-arbitrum-works/inside-arbitrum-nitro.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "arbitrum",
+  "target": "go",
+  "type": "BUILT_WITH",
+  "description": "The Nitro docs say almost all of Nitro is written in Go, as is go-ethereum, and ArbOS was rewritten in Go.",
+  "requirement": "required",
+  "evidence": "https://docs.arbitrum.io/how-arbitrum-works/inside-arbitrum-nitro.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "arbitrum",
+  "target": "webassembly",
+  "type": "COMPATIBLE_WITH",
+  "description": "Inside Nitro says the same source is compiled to WASM for fraud proving; the introduction also describes Stylus's additional virtual machine.",
+  "requirement": "required",
+  "evidence": "https://docs.arbitrum.io/how-arbitrum-works/inside-arbitrum-nitro.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "arbitrum",
+  "target": "solidity",
+  "type": "INTEGRATES_WITH",
+  "description": "The introduction says existing Ethereum libraries and tooling deploy contracts, and Stylus programs interoperate with Solidity contracts.",
+  "requirement": "common-combination",
+  "evidence": "https://docs.arbitrum.io/get-started/arbitrum-introduction.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "arbitrum",
+  "target": "rust",
+  "type": "COMPATIBLE_WITH",
+  "description": "The introduction says Stylus lets developers write contracts in Rust, C and C++ alongside the EVM.",
+  "requirement": "optional",
+  "evidence": "https://docs.arbitrum.io/get-started/arbitrum-introduction.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "arbitrum",
+  "target": "the-graph",
+  "type": "INTEGRATES_WITH",
+  "description": "The Graph's quickstart documents arbitrum-one as its default protocol network and the docs list an arbitrum-one supported-network page.",
+  "requirement": "optional",
+  "evidence": "https://thegraph.com/docs/en/subgraphs/quick-start/",
+  "confidence": "documented"
+ },
+ {
+  "source": "optimism",
+  "target": "ethereum",
+  "type": "RUNS_ON",
+  "description": "The OP Stack architecture describes an Ethereum parent chain storing transaction data and contracts that settle L2 state.",
+  "requirement": "required",
+  "evidence": "https://docs.optimism.io/op-stack/architecture.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "optimism",
+  "target": "go",
+  "type": "BUILT_WITH",
+  "description": "The architecture doc names op-node in Go as one of the two consensus-layer implementations, and the monorepo holds Go components.",
+  "requirement": "required",
+  "evidence": "https://docs.optimism.io/op-stack/architecture.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "optimism",
+  "target": "rust",
+  "type": "COMPATIBLE_WITH",
+  "description": "The architecture doc names kona-node in Rust as the other consensus-layer client for an OP Stack chain.",
+  "requirement": "optional",
+  "evidence": "https://docs.optimism.io/op-stack/architecture.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "optimism",
+  "target": "the-graph",
+  "type": "INTEGRATES_WITH",
+  "description": "Wikipedia names Optimism among the networks The Graph expanded to index with its subgraph tooling.",
+  "requirement": "optional",
+  "evidence": "https://en.wikipedia.org/wiki/The_Graph",
+  "confidence": "documented"
+ },
+ {
+  "source": "optimism",
+  "target": "ethers",
+  "type": "INTEGRATES_WITH",
+  "description": "The ethers.js README lists Optimism Utilities among its extension packages for the ecosystem.",
+  "requirement": "optional",
+  "evidence": "https://raw.githubusercontent.com/ethers-io/ethers.js/main/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "optimism",
+  "target": "json-rpc",
+  "type": "COMMUNICATES_WITH",
+  "description": "OP Mainnet publishes a public RPC endpoint for clients, and the protocol spec describes JSON-RPC clients of verifiers.",
+  "requirement": "optional",
+  "evidence": "https://docs.optimism.io/op-mainnet/network-information/connecting-to-op.md",
+  "confidence": "documented"
+ },
+ {
+  "source": "near-protocol",
+  "target": "rust",
+  "type": "BUILT_WITH",
+  "description": "Wikipedia lists Rust as the implementation language, the nearcore README names a Rust SDK, and docs say contracts are written in Rust.",
+  "requirement": "required",
+  "evidence": "https://en.wikipedia.org/wiki/NEAR_Protocol",
+  "confidence": "documented"
+ },
+ {
+  "source": "near-protocol",
+  "target": "webassembly",
+  "type": "COMPATIBLE_WITH",
+  "description": "The NEAR smart contract docs say contracts are written in Rust and compiled into WebAssembly for the runtime.",
+  "requirement": "required",
+  "evidence": "https://docs.near.org/smart-contracts/what-is.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "near-protocol",
+  "target": "json-rpc",
+  "type": "COMMUNICATES_WITH",
+  "description": "The protocol exposes a JSON-RPC 2.0 API with methods for status, query, transactions and blocks, one request per HTTP call.",
+  "requirement": "required",
+  "evidence": "https://docs.near.org/api/rpc/introduction.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "near-protocol",
+  "target": "typescript",
+  "type": "INTEGRATES_WITH",
+  "description": "The nearcore README lists a JavaScript/TypeScript SDK and a JS client library for building applications on NEAR.",
+  "requirement": "optional",
+  "evidence": "https://raw.githubusercontent.com/near/nearcore/master/README.md",
+  "confidence": "documented"
+ },
+ {
+  "source": "near-protocol",
+  "target": "ethereum",
+  "type": "INTEGRATES_WITH",
+  "description": "The NEAR account model says an account can control accounts on other chains such as Ethereum, a separate chain-abstraction feature.",
+  "requirement": "optional",
+  "evidence": "https://docs.near.org/protocol/accounts-contracts/account-model.md",
+  "confidence": "documented"
+ }
+]

@@ -1,0 +1,470 @@
+[
+  {
+    "source": "openssl",
+    "target": "tls",
+    "type": "IMPLEMENTS",
+    "description": "The README says libssl implements all TLS protocol versions up to TLSv1.3 (RFC 8446).",
+    "requirement": "required",
+    "evidence": "https://raw.githubusercontent.com/openssl/openssl/master/README.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "openssl",
+    "target": "quic",
+    "type": "IMPLEMENTS",
+    "description": "The same README lists a QUIC version 1 protocol implementation among libssl capabilities, citing RFC 9000.",
+    "requirement": "required",
+    "evidence": "https://raw.githubusercontent.com/openssl/openssl/master/README.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "openssl",
+    "target": "c",
+    "type": "BUILT_WITH",
+    "description": "Wikipedia says the core library is written in the C programming language, with assembly and Perl also listed.",
+    "requirement": "required",
+    "evidence": "https://en.wikipedia.org/wiki/OpenSSL",
+    "confidence": "documented"
+  },
+  {
+    "source": "gnupg",
+    "target": "ssh",
+    "type": "INTEGRATES_WITH",
+    "description": "The README says a built GnuPG 2 installation supports ssh-agent and smartcards in addition to OpenPGP and S/MIME.",
+    "requirement": "optional",
+    "evidence": "https://raw.githubusercontent.com/gpg/gnupg/master/README",
+    "confidence": "verified"
+  },
+  {
+    "source": "gnupg",
+    "target": "sqlite",
+    "type": "STORES_DATA_IN",
+    "description": "Since version 2.3.0 the keyboxd daemon can store public keys and X.509 certificates in an SQLite database instead of keyring.kbx.",
+    "requirement": "optional",
+    "evidence": "https://raw.githubusercontent.com/gpg/gnupg/master/README",
+    "confidence": "verified"
+  },
+  {
+    "source": "gnupg",
+    "target": "git",
+    "type": "INTEGRATES_WITH",
+    "description": "The Git book documents configuring user.signingkey and signing tags and commits with a GPG key.",
+    "requirement": "optional",
+    "evidence": "https://git-scm.com/book/en/v2/Git-Tools-Signing-Your-Work",
+    "confidence": "documented"
+  },
+  {
+    "source": "gnupg",
+    "target": "age",
+    "type": "ALTERNATIVE_TO",
+    "description": "Both are command-line file encryption tools with explicit keys; the two formats and key models are different.",
+    "requirement": "conceptual",
+    "evidence": "https://gnupg.org/",
+    "confidence": "conceptual"
+  },
+  {
+    "source": "gnupg",
+    "target": "c",
+    "type": "BUILT_WITH",
+    "description": "Wikipedia lists C as the implementation language of GnuPG.",
+    "requirement": "required",
+    "evidence": "https://en.wikipedia.org/wiki/GNU_Privacy_Guard",
+    "confidence": "documented"
+  },
+  {
+    "source": "lets-encrypt",
+    "target": "acme",
+    "type": "IMPLEMENTS",
+    "description": "Issuance uses an automated API based on ACME; Wikipedia describes Boulder as the Go implementation of the ACME server side.",
+    "requirement": "required",
+    "evidence": "https://letsencrypt.org/getting-started/",
+    "confidence": "verified"
+  },
+  {
+    "source": "lets-encrypt",
+    "target": "dns",
+    "type": "INTEGRATES_WITH",
+    "description": "The DNS-01 challenge asks the client to place a value in a TXT record at _acme-challenge.<domain>, and the CA queries DNS for it.",
+    "requirement": "common-combination",
+    "evidence": "https://letsencrypt.org/docs/challenge-types/",
+    "confidence": "verified"
+  },
+  {
+    "source": "lets-encrypt",
+    "target": "http",
+    "type": "INTEGRATES_WITH",
+    "description": "The HTTP-01 challenge requires a file under /.well-known/acme-challenge/ on port 80 and the CA retrieves it over HTTP.",
+    "requirement": "common-combination",
+    "evidence": "https://letsencrypt.org/docs/challenge-types/",
+    "confidence": "verified"
+  },
+  {
+    "source": "lets-encrypt",
+    "target": "tls",
+    "type": "INTEGRATES_WITH",
+    "description": "The CA issues X.509 domain-validated certificates whose stated purpose is enabling HTTPS (SSL/TLS) for websites.",
+    "requirement": "conceptual",
+    "evidence": "https://letsencrypt.org/about/",
+    "confidence": "documented"
+  },
+  {
+    "source": "lets-encrypt",
+    "target": "go",
+    "type": "BUILT_WITH",
+    "description": "Wikipedia says the certificate authority consists of Boulder, written in Go, implementing the server side of ACME.",
+    "requirement": "required",
+    "evidence": "https://en.wikipedia.org/wiki/Let%27s_Encrypt",
+    "confidence": "documented"
+  },
+  {
+    "source": "acme",
+    "target": "http",
+    "type": "COMMUNICATES_WITH",
+    "description": "RFC 8555 specifies JSON messages carried over HTTPS between an ACME client and an ACME server.",
+    "requirement": "required",
+    "evidence": "https://www.rfc-editor.org/rfc/rfc8555.txt",
+    "confidence": "verified"
+  },
+  {
+    "source": "acme",
+    "target": "tls",
+    "type": "DEPENDS_ON",
+    "description": "RFC 8555 states that use of HTTPS is required for ACME message transport, with TLS providing server authentication and confidentiality.",
+    "requirement": "required",
+    "evidence": "https://www.rfc-editor.org/rfc/rfc8555.txt",
+    "confidence": "verified"
+  },
+  {
+    "source": "acme",
+    "target": "dns",
+    "type": "INTEGRATES_WITH",
+    "description": "Section 8.4 of RFC 8555 defines the dns-01 challenge, in which the ACME server acts as a DNS client to validate a TXT record.",
+    "requirement": "optional",
+    "evidence": "https://www.rfc-editor.org/rfc/rfc8555.txt",
+    "confidence": "verified"
+  },
+  {
+    "source": "nmap",
+    "target": "lua",
+    "type": "BUILT_WITH",
+    "description": "The NSE chapter says scripts are written in the Lua programming language, version 5.4, and run in parallel with scans.",
+    "requirement": "required",
+    "evidence": "https://nmap.org/book/nse.html",
+    "confidence": "verified"
+  },
+  {
+    "source": "nmap",
+    "target": "tcp",
+    "type": "COMMUNICATES_WITH",
+    "description": "Wikipedia describes TCP/IP stack fingerprinting and TCP and UDP port scanning mechanisms using probes and responses.",
+    "requirement": "conceptual",
+    "evidence": "https://en.wikipedia.org/wiki/Nmap",
+    "confidence": "documented"
+  },
+  {
+    "source": "nmap",
+    "target": "ipv6",
+    "type": "COMPATIBLE_WITH",
+    "description": "Wikipedia records full IPv6 support in Nmap 6.00, including an IPv6 OS detection system.",
+    "requirement": "optional",
+    "evidence": "https://en.wikipedia.org/wiki/Nmap",
+    "confidence": "documented"
+  },
+  {
+    "source": "nmap",
+    "target": "openssl",
+    "type": "BUILT_WITH",
+    "description": "Wikipedia notes that Nmap 7.93 builds with OpenSSL 3.0; this is a build dependency, not a protocol requirement.",
+    "requirement": "optional",
+    "evidence": "https://en.wikipedia.org/wiki/Nmap",
+    "confidence": "documented"
+  },
+  {
+    "source": "zaproxy",
+    "target": "http",
+    "type": "COMMUNICATES_WITH",
+    "description": "Wikipedia says that as a proxy ZAP lets the user manipulate all passing traffic, including HTTPS encrypted traffic.",
+    "requirement": "required",
+    "evidence": "https://en.wikipedia.org/wiki/OWASP_ZAP",
+    "confidence": "documented"
+  },
+  {
+    "source": "zaproxy",
+    "target": "java",
+    "type": "BUILT_WITH",
+    "description": "Wikipedia lists Java as the programming language of ZAP.",
+    "requirement": "required",
+    "evidence": "https://en.wikipedia.org/wiki/OWASP_ZAP",
+    "confidence": "documented"
+  },
+  {
+    "source": "zaproxy",
+    "target": "openapi",
+    "type": "INTEGRATES_WITH",
+    "description": "The automation framework lists an openapi job for OpenAPI definition import supplied by the OpenAPI add-on.",
+    "requirement": "optional",
+    "evidence": "https://www.zaproxy.org/docs/automate/automation-framework/",
+    "confidence": "verified"
+  },
+  {
+    "source": "zaproxy",
+    "target": "graphql",
+    "type": "INTEGRATES_WITH",
+    "description": "The automation framework lists a graphql job for GraphQL schema import provided by the GraphQL add-on.",
+    "requirement": "optional",
+    "evidence": "https://www.zaproxy.org/docs/automate/automation-framework/",
+    "confidence": "verified"
+  },
+  {
+    "source": "zaproxy",
+    "target": "soap",
+    "type": "INTEGRATES_WITH",
+    "description": "The automation framework lists a soap job for SOAP WSDL import supplied by the SOAP add-on.",
+    "requirement": "optional",
+    "evidence": "https://www.zaproxy.org/docs/automate/automation-framework/",
+    "confidence": "verified"
+  },
+  {
+    "source": "zaproxy",
+    "target": "docker",
+    "type": "DEPLOYS_TO",
+    "description": "The baseline scan documentation runs ZAP as a container image from ghcr.io with zap-baseline.py.",
+    "requirement": "optional",
+    "evidence": "https://www.zaproxy.org/docs/docker/baseline-scan/",
+    "confidence": "verified"
+  },
+  {
+    "source": "falco",
+    "target": "linux-kernel",
+    "type": "DEPENDS_ON",
+    "description": "Falco parses Linux syscalls from the kernel at runtime and its drivers send a stream of kernel events.",
+    "requirement": "required",
+    "evidence": "https://falco.org/docs/",
+    "confidence": "verified"
+  },
+  {
+    "source": "falco",
+    "target": "kubernetes",
+    "type": "INTEGRATES_WITH",
+    "description": "The README says Falco enriches events with metadata from the container runtime and Kubernetes, and the docs list Kubernetes audit events.",
+    "requirement": "common-combination",
+    "evidence": "https://raw.githubusercontent.com/falcosecurity/falco/master/README.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "falco",
+    "target": "docker",
+    "type": "INTEGRATES_WITH",
+    "description": "The documentation lists deployment as a container and the README describes container runtime metadata enrichment.",
+    "requirement": "optional",
+    "evidence": "https://falco.org/docs/",
+    "confidence": "verified"
+  },
+  {
+    "source": "falco",
+    "target": "helm",
+    "type": "DEPLOYS_TO",
+    "description": "The site says Falco is deployable in Kubernetes with an official Helm chart, and the README lists a charts repository.",
+    "requirement": "optional",
+    "evidence": "https://falco.org/",
+    "confidence": "verified"
+  },
+  {
+    "source": "falco",
+    "target": "prometheus",
+    "type": "INTEGRATES_WITH",
+    "description": "The changelog mentions a fix for a race when Prometheus metrics are scraped while events are being processed.",
+    "requirement": "optional",
+    "evidence": "https://raw.githubusercontent.com/falcosecurity/falco/master/CHANGELOG.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "osquery",
+    "target": "sqlite",
+    "type": "BUILT_WITH",
+    "description": "The osqueryi documentation calls the console a modified version of the SQLite shell and points to SQL as understood by SQLite.",
+    "requirement": "required",
+    "evidence": "https://osquery.readthedocs.io/en/stable/introduction/using-osqueryi/",
+    "confidence": "documented"
+  },
+  {
+    "source": "osquery",
+    "target": "linux-kernel",
+    "type": "RUNS_ON",
+    "description": "The README lists Linux among supported platforms, and docs say osquery uses low-level operating system APIs and OS eventing APIs.",
+    "requirement": "optional",
+    "evidence": "https://raw.githubusercontent.com/osquery/osquery/master/README.md",
+    "confidence": "documented"
+  },
+  {
+    "source": "osquery",
+    "target": "windows",
+    "type": "RUNS_ON",
+    "description": "The README says osquery is available for Linux, macOS and Windows and lists one platform for monitoring complex OS state across infrastructure.",
+    "requirement": "optional",
+    "evidence": "https://osquery.readthedocs.io/en/stable/",
+    "confidence": "documented"
+  },
+  {
+    "source": "osquery",
+    "target": "macos",
+    "type": "RUNS_ON",
+    "description": "The README and documentation list macOS among the supported operating systems, with installation and daemon guidance for it.",
+    "requirement": "optional",
+    "evidence": "https://osquery.readthedocs.io/en/stable/",
+    "confidence": "documented"
+  },
+  {
+    "source": "syft",
+    "target": "grype",
+    "type": "INTEGRATES_WITH",
+    "description": "The README says Syft works seamlessly with Grype and is exceptional for vulnerability detection when used with a scanner like Grype.",
+    "requirement": "common-combination",
+    "evidence": "https://raw.githubusercontent.com/anchore/syft/main/README.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "syft",
+    "target": "docker",
+    "type": "INTEGRATES_WITH",
+    "description": "The README lists OCI and Docker among supported image formats and shows scanning container image references.",
+    "requirement": "common-combination",
+    "evidence": "https://raw.githubusercontent.com/anchore/syft/main/README.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "syft",
+    "target": "go",
+    "type": "BUILT_WITH",
+    "description": "The README describes Syft as a CLI tool and Go library, with Go build tags for the containers-storage feature.",
+    "requirement": "required",
+    "evidence": "https://raw.githubusercontent.com/anchore/syft/main/README.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "syft",
+    "target": "trivy",
+    "type": "ALTERNATIVE_TO",
+    "description": "Both tools can produce SBOM information for images and filesystems; Trivy lists OS packages and software dependencies (SBOM) among its scanners.",
+    "requirement": "conceptual",
+    "evidence": "https://raw.githubusercontent.com/aquasecurity/trivy/main/README.md",
+    "confidence": "conceptual"
+  },
+  {
+    "source": "grype",
+    "target": "syft",
+    "type": "INTEGRATES_WITH",
+    "description": "The README documents scanning a Syft SBOM with grype sbom:./sbom.json or piping an SBOM into Grype, but also scanning images directly.",
+    "requirement": "optional",
+    "evidence": "https://raw.githubusercontent.com/anchore/grype/main/README.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "grype",
+    "target": "docker",
+    "type": "INTEGRATES_WITH",
+    "description": "The README says Grype supports Docker, OCI and Singularity image formats and shows scanning container image references.",
+    "requirement": "common-combination",
+    "evidence": "https://raw.githubusercontent.com/anchore/grype/main/README.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "grype",
+    "target": "go",
+    "type": "BUILT_WITH",
+    "description": "The README carries a go.mod Go version badge and a Go Report Card badge for the project.",
+    "requirement": "required",
+    "evidence": "https://raw.githubusercontent.com/anchore/grype/main/README.md",
+    "confidence": "documented"
+  },
+  {
+    "source": "grype",
+    "target": "trivy",
+    "type": "ALTERNATIVE_TO",
+    "description": "Both are scanners for images and filesystems that report known vulnerabilities; Trivy lists known vulnerabilities (CVEs) among its scanners.",
+    "requirement": "conceptual",
+    "evidence": "https://raw.githubusercontent.com/aquasecurity/trivy/main/README.md",
+    "confidence": "conceptual"
+  },
+  {
+    "source": "age",
+    "target": "go",
+    "type": "BUILT_WITH",
+    "description": "The README describes age as a file encryption tool, format and Go library and documents go install filippo.io/age/cmd/...",
+    "requirement": "required",
+    "evidence": "https://raw.githubusercontent.com/FiloSottile/age/main/README.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "age",
+    "target": "ssh",
+    "type": "INTEGRATES_WITH",
+    "description": "age supports encrypting to ssh-rsa and ssh-ed25519 public keys and decrypting with the corresponding private key file.",
+    "requirement": "optional",
+    "evidence": "https://raw.githubusercontent.com/FiloSottile/age/main/README.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "age",
+    "target": "gnupg",
+    "type": "ALTERNATIVE_TO",
+    "description": "Both are command-line file encryption tools with explicit keys, but age uses a small recipient-stanza format and no trust model.",
+    "requirement": "conceptual",
+    "evidence": "https://raw.githubusercontent.com/FiloSottile/age/main/README.md",
+    "confidence": "conceptual"
+  },
+  {
+    "source": "age",
+    "target": "rust",
+    "type": "COMPATIBLE_WITH",
+    "description": "The README lists rage, an alternative interoperable Rust implementation of the age format.",
+    "requirement": "optional",
+    "evidence": "https://raw.githubusercontent.com/FiloSottile/age/main/README.md",
+    "confidence": "documented"
+  },
+  {
+    "source": "age",
+    "target": "typescript",
+    "type": "COMPATIBLE_WITH",
+    "description": "The README lists Typage, a TypeScript implementation that works in browsers, Node.js, Deno and Bun.",
+    "requirement": "optional",
+    "evidence": "https://raw.githubusercontent.com/FiloSottile/age/main/README.md",
+    "confidence": "documented"
+  },
+  {
+    "source": "modsecurity",
+    "target": "apache-http-server",
+    "type": "INTEGRATES_WITH",
+    "description": "Wikipedia says ModSecurity began as an Apache HTTP Server module; the v2.x line remains an Apache module under maintenance.",
+    "requirement": "common-combination",
+    "evidence": "https://raw.githubusercontent.com/owasp-modsecurity/ModSecurity/v3/master/README.md",
+    "confidence": "documented"
+  },
+  {
+    "source": "modsecurity",
+    "target": "nginx",
+    "type": "INTEGRATES_WITH",
+    "description": "The v3 README describes the ModSecurity-nginx connector project that supplies the Nginx connector for libmodsecurity.",
+    "requirement": "optional",
+    "evidence": "https://raw.githubusercontent.com/owasp-modsecurity/ModSecurity/v3/master/README.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "modsecurity",
+    "target": "cpp",
+    "type": "BUILT_WITH",
+    "description": "The v3 README says the library is written in C++ using the C++17 standard; Wikipedia lists C++ for 3.x.",
+    "requirement": "required",
+    "evidence": "https://raw.githubusercontent.com/owasp-modsecurity/ModSecurity/v3/master/README.md",
+    "confidence": "verified"
+  },
+  {
+    "source": "modsecurity",
+    "target": "http",
+    "type": "COMMUNICATES_WITH",
+    "description": "Wikipedia says the engine scans incoming and outgoing HTTP communications and filters them according to SecRules configuration.",
+    "requirement": "required",
+    "evidence": "https://en.wikipedia.org/wiki/ModSecurity",
+    "confidence": "documented"
+  }
+]

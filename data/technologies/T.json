@@ -1,0 +1,1843 @@
+[
+ {
+  "slug": "pulumi",
+  "name": "Pulumi",
+  "category": "infrastructure",
+  "subcategory": "infrastructure as code tool",
+  "summary": "Pulumi is an open-source infrastructure-as-code system whose programs are written in general-purpose languages and run by a CLI with a deployment engine and state backends.",
+  "description": "Pulumi is an infrastructure-as-code tool in which a program written in a general-purpose language declares cloud resources as objects. The Pulumi documentation describes three components: a language SDK that provides bindings for resource types, a command-line interface that drives deployment, and a deployment engine that computes the operations needed to move current state toward the desired state expressed by the program. A program lives in a project directory with metadata describing how to run it, and each deployment is a stack, an isolated instance of the program that usually corresponds to an environment such as development, staging or production. Resources expose output properties, so referencing one resource in another lets the engine infer dependencies and maximise parallelism while keeping ordering correct. Providers handle the create, read, update and delete calls to an external service; the README lists AWS, Azure, Google Cloud Platform and Kubernetes among the supported targets. The documented languages include TypeScript, JavaScript, Python, Go, C#/.NET, Java, YAML and HCL. State is kept as a checkpoint: Pulumi Cloud is the default managed backend, and do-it-yourself backends include Amazon S3, Azure Blob Storage, Google Cloud Storage and local files. The CLI and SDKs are open source under Apache 2.0; the managed service adds collaboration, history and policy features.",
+  "origin_history": "Wikipedia describes Pulumi Corporation as a Seattle-based company founded in 2017 by former Microsoft employees Joe Duffy and Eric Rudder; it develops open-source infrastructure-as-code software. The repository LICENSE file contains the Apache License 2.0 text, and the project README describes the CLI, SDKs and provider integrations. The Wikipedia article lists support for AWS, Azure, Google Cloud and Kubernetes and for Go, JavaScript, TypeScript, Python, Java, C# and YAML, along with an Automation API for provisioning infrastructure through programmatic workflows. The exact date of the first public release was not located in a source fetched here, so the 2017 founding year is used for first_release. A comparison page in the Pulumi documentation also records that the company supports HCL configurations and bridged Terraform providers.",
+  "core_concepts": [
+   {
+    "term": "Program",
+    "explanation": "Source code in a supported language that allocates resource objects whose properties describe the desired infrastructure."
+   },
+   {
+    "term": "Stack",
+    "explanation": "An isolated, independently configurable instance of a program, commonly used for development, staging or production."
+   },
+   {
+    "term": "Resource and outputs",
+    "explanation": "A declared resource with input properties; output values such as an ID may be referenced by other resources or exported from the stack."
+   },
+   {
+    "term": "Provider",
+    "explanation": "A component that maps resource types to an external service and performs create, read, update and delete operations."
+   },
+   {
+    "term": "State and backend",
+    "explanation": "A transactional checkpoint recording the last known state; stored in Pulumi Cloud or a do-it-yourself backend such as S3 or a local file."
+   },
+   {
+    "term": "Deployment engine",
+    "explanation": "The part of the CLI that plans the operations needed to bring current state into the desired state and runs them in dependency order."
+   }
+  ],
+  "architecture": "A Pulumi project contains program source plus a Pulumi.yaml project file and optional stack settings. Running the CLI starts a language host for the chosen SDK, which registers resource declarations with the deployment engine. The engine reads the stack checkpoint from the configured backend, compares it with the goal state from the program, builds a resource graph from output references and explicit resource options, and instructs provider plugins to perform the operations. Provider plugins are separate binaries; some wrap Terraform providers through a bridge, while native providers communicate directly with a service. The CLI can also be embedded through the Automation API, and the documentation lists continuous-delivery integrations including Argo CD and GitHub Actions. Secrets are encrypted with the stack's chosen encryption provider.",
+  "how_it_works": "The user writes a program and runs pulumi up from the project directory. The language host executes the program, resource registrations flow to the deployment engine, and the engine diffs them against the last checkpoint. It then runs creates, updates and deletes, parallelising independent resources while respecting dependencies inferred from output references. Resource IDs and other values are stored in the new checkpoint; exported values become stack outputs. pulumi preview shows the plan, pulumi refresh queries providers to bring recorded state closer to reality without changing the program, and pulumi destroy removes the stack's resources. State files are human-readable JSON and can be exported or imported. On a failed update Pulumi leaves a partially updated stack and reports what changed, so recovery is a roll-forward deployment rather than an automatic rollback.",
+  "applications": [
+   "Provisioning AWS, Azure, Google Cloud or Kubernetes resources from one codebase",
+   "Maintaining separate development, staging and production stacks of the same program",
+   "Building reusable infrastructure components with ordinary language packages and testing tools",
+   "Driving deployments from CI/CD systems or the Automation API"
+  ],
+  "advantages": [
+   "Uses loops, functions, classes and package management from general-purpose languages instead of a separate template language",
+   "Dependency inference from resource outputs lets independent operations run in parallel",
+   "State backends include a managed service and do-it-yourself options with secret encryption",
+   "Bridged and native providers plus the any-Terraform-provider feature give access to a large provider ecosystem"
+  ],
+  "limitations": [
+   "A team must choose and maintain a language SDK and runtime rather than learning only a template format",
+   "State still has to be stored and protected; do-it-yourself blob backends cannot transparently recover from every partial failure",
+   "Scheduled drift detection and remediation are Pulumi Cloud commercial features; the CLI workflow requires explicit refresh",
+   "On a failed update the stack can remain partially updated and recovery is a roll-forward deployment"
+  ],
+  "ecosystem": "The Pulumi Registry lists providers (the README mentions more than 300), and the any-Terraform-provider feature can adapt Terraform or OpenTofu providers into generated SDKs. Documentation covers the Automation API, stacks, secrets, testing, importing resources and migration from Terraform, AWS CloudFormation, Azure Resource Manager and Kubernetes YAML or Helm charts. Continuous-delivery guides cover Argo CD, GitHub Actions, GitLab CI/CD, Jenkins and CircleCI. The Kubernetes integration includes a provider, a Pulumi Kubernetes Operator and conversion of YAML manifests. Community conventions include keeping Pulumi.yaml and stack settings files in version control alongside application code.",
+  "alternatives": [
+   "terraform",
+   "opentofu",
+   "cloudformation",
+   "bicep",
+   "crossplane"
+  ],
+  "example_code": {
+   "language": "typescript",
+   "caption": "A Pulumi program declaring an AWS security group and exporting its ID (based on the concepts guide).",
+   "code": "import * as aws from \"@pulumi/aws\";\n\nconst group = new aws.ec2.SecurityGroup(\"web-sg\", {\n    description: \"Enable HTTP access\",\n    ingress: [{ protocol: \"tcp\", fromPort: 80, toPort: 80, cidrBlocks: [\"0.0.0.0/0\"] }],\n});\n\nexport const securityGroupId = group.id;"
+  },
+  "configuration_example": {
+   "file": "Pulumi.yaml",
+   "language": "yaml",
+   "caption": "A minimal Pulumi project file selecting the Node.js language runtime.",
+   "code": "name: web-infra\nruntime: nodejs\ndescription: A minimal Pulumi project"
+  },
+  "learning_resources": [
+   {
+    "title": "Pulumi documentation",
+    "url": "https://www.pulumi.com/docs/"
+   },
+   {
+    "title": "Pulumi concepts",
+    "url": "https://www.pulumi.com/docs/iac/concepts/"
+   },
+   {
+    "title": "State and backends",
+    "url": "https://www.pulumi.com/docs/iac/concepts/state-and-backends/"
+   },
+   {
+    "title": "Pulumi README",
+    "url": "https://raw.githubusercontent.com/pulumi/pulumi/master/README.md"
+   }
+  ],
+  "meta": {
+   "first_release": "2017",
+   "maintenance_status": "active",
+   "license": "Apache-2.0",
+   "primary_language": "Go",
+   "official_url": "https://www.pulumi.com",
+   "documentation_url": "https://www.pulumi.com/docs/",
+   "repository_url": "https://github.com/pulumi/pulumi",
+   "deployment_models": [
+    "CLI on a workstation or CI runner with the Pulumi Cloud backend",
+    "DIY state backend (Amazon S3, Azure Blob Storage, Google Cloud Storage or local files)",
+    "Automation API embedded in an application"
+   ]
+  },
+  "sources": [
+   {
+    "title": "Pulumi - Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Pulumi",
+    "kind": "wikipedia",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Pulumi documentation",
+    "url": "https://www.pulumi.com/docs/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Pulumi concepts",
+    "url": "https://www.pulumi.com/docs/iac/concepts/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Pulumi README",
+    "url": "https://raw.githubusercontent.com/pulumi/pulumi/master/README.md",
+    "kind": "repository",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Pulumi LICENSE (Apache 2.0)",
+    "url": "https://raw.githubusercontent.com/pulumi/pulumi/master/LICENSE",
+    "kind": "repository",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "State and backends",
+    "url": "https://www.pulumi.com/docs/iac/concepts/state-and-backends/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Pulumi SDK go.mod",
+    "url": "https://raw.githubusercontent.com/pulumi/pulumi/master/sdk/go.mod",
+    "kind": "repository",
+    "accessed": "2026-12-06"
+   }
+  ],
+  "uncertain": [
+   "current version not verified",
+   "Exact date of the first public Pulumi release was not verified; 2017 is the company founding year given by Wikipedia.",
+   "Go is listed as the primary language because the repository contains a Go SDK module; the CLI/engine implementation language was not separately verified."
+  ],
+  "versions": [],
+  "as_of": "2026-12-06"
+ },
+ {
+  "slug": "cloudformation",
+  "name": "AWS CloudFormation",
+  "category": "infrastructure",
+  "subcategory": "declarative infrastructure as code service",
+  "summary": "AWS CloudFormation is an AWS service that provisions and configures collections of AWS resources described in YAML or JSON templates called stacks.",
+  "description": "AWS CloudFormation is a service for modelling and setting up AWS resources. The user writes a YAML or JSON template describing the desired resources and their properties, and the service makes the underlying AWS API calls to provision and configure them; resources are managed as a single unit called a stack. The Resources section is required in every template and gives each resource a logical ID and type; optional sections cover Parameters, Outputs, Mappings, Conditions, Metadata, Rules and Transform. The Transform section can invoke macros such as the AWS Serverless Application Model. Before an update, a change set can be generated to show the proposed changes, for example that renaming a database instance will cause a replacement. The user needs AWS Identity and Access Management permissions for the resources the template declares. CloudFormation is available through the console, API, AWS CLI, AWS SDKs and integrations, and templates are text files that can be version-controlled. Wikipedia records YAML support added in 2016, drift detection in 2018, and the CloudFormation Registry and CLI for third-party and custom resource types in 2019. The service itself is proprietary; users pay for the resources it manages rather than for the service.",
+  "origin_history": "Wikipedia dates the launch of AWS CloudFormation to 25 February 2011, describing it as a service that lets users define and provision AWS infrastructure through a JSON- or YAML-formatted infrastructure-as-code template. The article's timeline records YAML template support in 2016, drift detection in 2018 and the CloudFormation Registry and CLI in 2019, which extended the service with third-party and custom resource types. The AWS user guide describes the current workflow of templates, stacks and change sets, and notes that templates may be stored locally or in Amazon S3. The service is a proprietary AWS offering; no source code repository for the service implementation was consulted here.",
+  "core_concepts": [
+   {
+    "term": "Template",
+    "explanation": "A YAML or JSON text file that declares AWS resources and their properties, plus optional parameters, conditions and outputs."
+   },
+   {
+    "term": "Stack",
+    "explanation": "The collection of resources created from one template; creating, updating or deleting the stack acts on all its resources together."
+   },
+   {
+    "term": "Resources and logical IDs",
+    "explanation": "The only required template section; each entry has a unique logical ID, a resource type such as AWS::EC2::Instance, and properties."
+   },
+   {
+    "term": "Change set",
+    "explanation": "A summary of the changes proposed by a stack update, reviewed before execution so replacements and deletions are visible."
+   },
+   {
+    "term": "Intrinsic functions",
+    "explanation": "Template functions such as !Ref, !GetAtt and Fn::FindInMap that reference parameters, resources and lookup tables."
+   },
+   {
+    "term": "Transform",
+    "explanation": "A section applying a macro during template processing, for example the AWS Serverless Application Model version or AWS::Include snippets."
+   }
+  ],
+  "architecture": "Templates are submitted through the console, API, CLI or SDKs; a local template is uploaded to an Amazon S3 bucket in the user's account, or an S3 URL is supplied directly. CloudFormation validates the template before provisioning, then calls the individual AWS service APIs declared by the template, using IAM permissions for the resources the template declares. Independent resources are provisioned in parallel and the stack completes when all are ready; if creation fails, the created resources are deleted in a rollback. Optional parameters supply values at stack creation, outputs return identifiers for other stacks, and the Transform section adds macro processing. Drift detection, described in the Wikipedia article, compares stack resources with their expected template configuration.",
+  "how_it_works": "An author writes a template with a Resources section and optional parameters and outputs. Creating a stack sends the template to CloudFormation, which runs pre-deployment validation for property syntax and resource name conflicts and then issues the declared AWS API calls, passing parameters supplied at creation time. The service tracks dependency order, provisions independent resources in parallel, and reports success once resources are ready; on failure it rolls back by deleting what it created. For changes, an update or a reviewed change set applies the new template to the stack; a replacement such as changing an RDS instance name creates a new resource and deletes the old one, which can lose data. Deleting the stack removes all its resources. Because templates are text, changes are commonly tracked in version control.",
+  "applications": [
+   "Provisioning a repeatable AWS environment with networking, compute and database resources",
+   "Replicating the same template into multiple AWS Regions",
+   "Reviewing risky updates through change sets before applying them",
+   "Extending the service with custom and third-party resource types through the registry"
+  ],
+  "advantages": [
+   "Manages a collection of resources as one stack that can be created, updated and deleted together",
+   "Templates are text files that can be version-controlled, shared and reused across Regions",
+   "Pre-deployment validation, change sets and automatic rollback on failed stack creation are built in",
+   "Independent resources are provisioned in parallel, and no separate agent or control plane needs to be operated"
+  ],
+  "limitations": [
+   "Only models AWS resources and AWS-specific template syntax",
+   "Stack operation time depends on how long resources such as databases, load balancers and NAT gateways take to stabilise",
+   "Change sets do not indicate whether an update will succeed, for example whether an account quota will be exceeded",
+   "A resource replacement can delete data, as in the documented RDS instance rename example"
+  ],
+  "ecosystem": "The service is driven by the AWS CLI, AWS SDKs, the console and its API; templates can live in Amazon S3 or in source control. The AWS Serverless Application Model and AWS::Include transforms extend template processing, while the CloudFormation Registry and CLI support custom resource types. Drift detection compares expected and actual configuration. Wikipedia's See also list names Terraform and the AWS Cloud Development Kit, and Pulumi documents migration from CloudFormation templates as well as reading or managing existing CloudFormation stacks from a Pulumi program.",
+  "alternatives": [
+   "terraform",
+   "pulumi",
+   "bicep",
+   "crossplane"
+  ],
+  "example_code": {
+   "language": "yaml",
+   "caption": "A minimal CloudFormation template with a parameter, an S3 bucket and an output (Wikipedia example).",
+   "code": "AWSTemplateFormatVersion: '2010-09-09'\nDescription: A simple AWS CloudFormation template for an Amazon S3 bucket.\nParameters:\n  BucketName:\n    Description: The name of the Amazon S3 bucket.\n    Type: String\nResources:\n  S3Bucket:\n    Type: 'AWS::S3::Bucket'\n    Properties:\n      BucketName: !Ref BucketName\nOutputs:\n  BucketARN:\n    Description: The Amazon S3 bucket ARN.\n    Value: !GetAtt S3Bucket.Arn"
+  },
+  "configuration_example": null,
+  "learning_resources": [
+   {
+    "title": "What is CloudFormation?",
+    "url": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/Welcome.html"
+   },
+   {
+    "title": "How CloudFormation works",
+    "url": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/cloudformation-overview.html"
+   },
+   {
+    "title": "CloudFormation template sections",
+    "url": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/template-anatomy.html"
+   },
+   {
+    "title": "AWS CloudFormation product page",
+    "url": "https://aws.amazon.com/cloudformation/"
+   }
+  ],
+  "meta": {
+   "first_release": "2011-02-25",
+   "maintenance_status": "active",
+   "license": "proprietary (hosted AWS service)",
+   "primary_language": null,
+   "official_url": "https://aws.amazon.com/cloudformation/",
+   "documentation_url": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/Welcome.html",
+   "repository_url": null,
+   "deployment_models": [
+    "AWS-managed service used through the console, API, CLI or SDKs"
+   ]
+  },
+  "sources": [
+   {
+    "title": "AWS CloudFormation - Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/AWS_CloudFormation",
+    "kind": "wikipedia",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "What is CloudFormation? (AWS User Guide)",
+    "url": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/Welcome.html",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "How CloudFormation works (AWS User Guide)",
+    "url": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/cloudformation-overview.html",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "CloudFormation template sections",
+    "url": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/template-anatomy.html",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "AWS CloudFormation product page",
+    "url": "https://aws.amazon.com/cloudformation/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   }
+  ],
+  "uncertain": [
+   "The service itself has no public version number; 2010-09-09 in templates is a template format version, not a product release.",
+   "The internal implementation language of the CloudFormation service was not verified."
+  ],
+  "versions": [],
+  "as_of": "2026-12-06"
+ },
+ {
+  "slug": "bicep",
+  "name": "Azure Bicep",
+  "category": "infrastructure",
+  "subcategory": "domain-specific infrastructure as code language",
+  "summary": "Azure Bicep is a declarative domain-specific language for deploying Azure resources that compiles to Azure Resource Manager JSON templates.",
+  "description": "Azure Bicep is a domain-specific language that uses declarative syntax to describe Azure resources. A Bicep file declares resources, parameters, variables and outputs; during deployment the Bicep CLI converts it into an Azure Resource Manager (ARM) JSON template, so resource types, API versions and properties valid in ARM templates are valid in Bicep. Microsoft Learn calls this a transparent abstraction over ARM template JSON, and the project README states that all state is stored in Azure, so there is no local state file to manage. Each resource has a symbolic name; when that name is used in another declaration, Bicep infers the dependency, so explicit dependsOn is usually unnecessary. Parameters, variables and outputs can be declared anywhere in the file, modules split code into reusable parts, and the what-if operation previews which resources would be created, updated or deleted. Azure CLI (2.20.0+) and the PowerShell Az module (v5.6.0+) have Bicep support: the tooling transpiles the file and sends the result to ARM, which orchestrates interdependent resources and deploys in parallel where possible. Bicep immediately supports preview and generally available Azure resource types and API versions, because it is a compile target for the same ARM API. The project is open source under the MIT license and is not a general-purpose programming language or a provider model for non-Azure services.",
+  "origin_history": "Microsoft's Azure DevOps Blog published \"Project Bicep Demo at Ignite 2020\" on 12 November 2020, describing Bicep as a domain-specific language that is a transparent abstraction of ARM templates and quoting the project FAQ: the 0.1 release was shipped quickly to gather feedback while breaking changes were still possible, with 0.3 planned for parity with ARM templates. The Microsoft Learn FAQ says Bicep is a revision of the ARM template language rather than a new runtime, and that from version 0.3 it is covered by Microsoft support plans. The README points to Azure Verified Modules, the Azure Quickstart Templates repository, a Bicep Playground and a VS Code extension. The repository LICENSE is the MIT License with a Microsoft Corporation copyright line, and CONTRIBUTING.md describes a .NET solution with the compiler in Bicep.Core and a language server for the VS Code extension.",
+  "core_concepts": [
+   {
+    "term": "Resource declaration",
+    "explanation": "A resource with a symbolic name, an Azure type and API version such as Microsoft.Storage/storageAccounts@2023-05-01, and a body of properties."
+   },
+   {
+    "term": "Parameters, variables and outputs",
+    "explanation": "Values supplied at deployment time, computed values used in the file, and values returned after deployment; they can be declared anywhere."
+   },
+   {
+    "term": "Module",
+    "explanation": "A separate Bicep file deployed as a unit; modules can be reused and their outputs read through the module object."
+   },
+   {
+    "term": "Transparent abstraction",
+    "explanation": "Bicep compiles to ARM template JSON at deployment, so the ARM API and its resource types define what Bicep can express."
+   },
+   {
+    "term": "Symbolic-name dependencies",
+    "explanation": "Referencing another resource by its symbolic name lets Bicep infer the deployment dependency automatically."
+   },
+   {
+    "term": "What-if",
+    "explanation": "A preview operation that reports which resources and properties a deployment would create, update or delete before anything is applied."
+   }
+  ],
+  "architecture": "The compiler and CLI are .NET/C# components: CONTRIBUTING.md names src/Bicep.Core for most compiler code and src/Bicep.LangServer for the language server used by the VS Code extension, built with a .NET solution. Azure CLI and PowerShell Az commands accept .bicep files and transpile them to ARM JSON on the user's behalf. Deployment is handled by Azure Resource Manager, which stores state in Azure and orchestrates operation ordering, including parallel deployment of resources without dependencies. The type validation in the editor is derived from Azure resource API definitions. No separate state backend or agent is installed; the user needs only the authoring tooling and an Azure deployment command.",
+  "how_it_works": "An author writes a .bicep file with resource declarations and optional parameters and modules. The Bicep CLI, directly or through Azure CLI/PowerShell, compiles it to an ARM JSON template; symbolic references become expression-based dependencies in that JSON. The deployment command sends the template to Azure Resource Manager with parameter values and a target scope such as a resource group. ARM compares the desired state with the current state, orders interdependent resources and deploys independent ones in parallel; because Bicep files are idempotent, deploying the same file again makes no change if properties already match. The what-if operation reads the current environment and reports the planned changes before deployment. Existing ARM JSON templates can be decompiled into Bicep files for migration.",
+  "applications": [
+   "Deploying Azure resource groups, storage accounts and networking from version-controlled files",
+   "Building reusable modules shared between teams and environments",
+   "Previewing production changes with the what-if operation",
+   "Migrating existing ARM JSON templates to a more concise syntax"
+  ],
+  "advantages": [
+   "Concise declarative syntax with symbolic names instead of bracketed ARM template expressions",
+   "Day-0 support for new Azure resource types and API versions because the ARM API is the compile target",
+   "No state files to manage or share; state is held in Azure",
+   "Editor type validation, modules, what-if previews and automatic dependency inference are part of the tooling"
+  ],
+  "limitations": [
+   "Limited to Azure infrastructure; the README lists a first-class provider model for non-Azure tasks as a non-goal",
+   "It is not a general-purpose language, so pre- or post-deployment work still needs a script or another language",
+   "What Bicep can do is bounded by the capabilities of ARM JSON templates",
+   "Deployments require Bicep tooling or Azure CLI/PowerShell support and an Azure deployment scope"
+  ],
+  "ecosystem": "The Bicep VS Code extension and its language server provide authoring and validation; the Bicep Playground shows Bicep and its JSON equivalent side by side. Azure Verified Modules, the bicep-registry-modules repository and Azure Quickstart Templates supply reusable modules and examples. Azure CLI and the PowerShell Az module handle deployment, while the decompiler converts ARM JSON back to Bicep. The README also lists a .bicepparam-based experimental testing framework for .NET tests and a Fundamentals of Bicep learning path.",
+  "alternatives": [
+   "terraform",
+   "pulumi",
+   "cloudformation"
+  ],
+  "example_code": {
+   "language": "bicep",
+   "caption": "A Bicep storage account declaration with parameters and an output (Microsoft Learn overview example).",
+   "code": "param location string = resourceGroup().location\nparam storageAccountName string = 'toylaunch${uniqueString(resourceGroup().id)}'\n\nresource storageAccount 'Microsoft.Storage/storageAccounts@2023-05-01' = {\n  name: storageAccountName\n  location: location\n  sku: {\n    name: 'Standard_LRS'\n  }\n  kind: 'StorageV2'\n}\n\noutput storageId string = storageAccount.id"
+  },
+  "configuration_example": {
+   "file": "deployment.sh",
+   "language": "bash",
+   "caption": "Deploy a Bicep file to a resource group using Azure CLI (project README).",
+   "code": "az deployment group create -f ./main.bicep -g my-rg"
+  },
+  "learning_resources": [
+   {
+    "title": "What is Bicep?",
+    "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/overview"
+   },
+   {
+    "title": "Bicep file structure",
+    "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/file"
+   },
+   {
+    "title": "Bicep modules",
+    "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/modules"
+   },
+   {
+    "title": "Bicep FAQ",
+    "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/frequently-asked-questions"
+   },
+   {
+    "title": "Azure Bicep README",
+    "url": "https://raw.githubusercontent.com/Azure/bicep/main/README.md"
+   }
+  ],
+  "meta": {
+   "first_release": "2020",
+   "maintenance_status": "active",
+   "license": "MIT",
+   "primary_language": "C#",
+   "official_url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/overview",
+   "documentation_url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/overview",
+   "repository_url": "https://github.com/Azure/bicep",
+   "deployment_models": [
+    "Bicep CLI and VS Code extension on a developer machine",
+    "Azure CLI or PowerShell Az module deploying to Azure Resource Manager"
+   ]
+  },
+  "sources": [
+   {
+    "title": "What is Bicep? (Microsoft Learn)",
+    "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/overview",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Azure Bicep README",
+    "url": "https://raw.githubusercontent.com/Azure/bicep/main/README.md",
+    "kind": "repository",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Azure Bicep LICENSE (MIT)",
+    "url": "https://raw.githubusercontent.com/Azure/bicep/main/LICENSE",
+    "kind": "repository",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Project Bicep Demo at Ignite 2020 (Azure DevOps Blog)",
+    "url": "https://devblogs.microsoft.com/devops/project-bicep-demo-at-ignite-2020-by-mark-russinovich/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Bicep FAQ (Microsoft Learn)",
+    "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/frequently-asked-questions",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Bicep CONTRIBUTING.md",
+    "url": "https://raw.githubusercontent.com/Azure/bicep/main/CONTRIBUTING.md",
+    "kind": "repository",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Bicep modules (Microsoft Learn)",
+    "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/modules",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   }
+  ],
+  "uncertain": [
+   "current version not verified",
+   "Exact date of the 0.1 public release was not verified; 2020 comes from the November 2020 Microsoft DevOps Blog post about Project Bicep."
+  ],
+  "versions": [],
+  "as_of": "2026-12-06"
+ },
+ {
+  "slug": "crossplane",
+  "name": "Crossplane",
+  "category": "infrastructure",
+  "subcategory": "Kubernetes control plane framework",
+  "summary": "Crossplane is a control plane framework built on Kubernetes that turns infrastructure providers and composition functions into declarative custom APIs.",
+  "description": "Crossplane is a framework for building cloud-native control planes without writing controllers. The documentation describes a control plane as software that exposes an API for desired state, configures other software, and corrects drift throughout its lifecycle. Crossplane extends Kubernetes with new custom resources, so users define the schema of the declarative API their platform exposes and avoid writing a Kubernetes controller for each abstraction. Four major components are documented: Composition, managed resources, Operations and a package manager. Composition builds custom APIs by configuring a pipeline of functions that return declarative configuration for Crossplane to apply; managed resources represent external infrastructure; and providers create new Kubernetes APIs that map to an external service such as AWS, Azure, GCP or Kubernetes itself. Providers watch desired managed resources and reconcile them, including drift correction. Crossplane installs into an existing Kubernetes cluster through a Helm chart and works with standard Kubernetes tooling. The project is a Cloud Native Computing Foundation graduated project under the Apache 2.0 license, and its core repository is a Go module.",
+  "origin_history": "The CNCF project page records a first commit on 8 September 2018, acceptance into the CNCF on 25 June 2020, promotion to Incubating on 14 September 2021 and graduation on 28 October 2025. The README calls Crossplane a framework for building cloud-native control planes without writing code, with an extensible backend and a configurable frontend that controls the schema of the declarative API; it also describes a community-driven project with regular meetings, special interest groups and a documented release cycle. The release table in the README lists v2.5 dated November 2026. The repository LICENSE is Apache License 2.0. The exact date of the first tagged public release was not verified here, so first_release uses the 2018 first-commit year listed by CNCF.",
+  "core_concepts": [
+   {
+    "term": "Control plane",
+    "explanation": "Software that exposes an API for desired state, configures other software and corrects drift when the actual state diverges."
+   },
+   {
+    "term": "Composite resource",
+    "explanation": "A custom API object defined by a CompositeResourceDefinition; creating one triggers the composition pipeline configured for it."
+   },
+   {
+    "term": "Composition functions",
+    "explanation": "A pipeline of functions that returns the declarative configuration Crossplane should apply, replacing a hand-written controller."
+   },
+   {
+    "term": "Managed resource",
+    "explanation": "A Kubernetes API object representing an external resource; providers reconcile it against the external service."
+   },
+   {
+    "term": "Provider",
+    "explanation": "An installed package whose pod creates Kubernetes APIs for an external service and maps them to create, read, update and delete calls."
+   },
+   {
+    "term": "Package manager",
+    "explanation": "The component that installs providers, functions and configuration packages into the control plane."
+   }
+  ],
+  "architecture": "Crossplane is installed into an existing Kubernetes cluster using its Helm chart, creating pods in the crossplane-system namespace. It extends the Kubernetes API with custom resource definitions; controllers and provider pods watch those objects and reconcile desired state. The composition engine runs a pipeline of functions that return declarative configuration, and the package manager installs providers, functions and configurations as packages. Providers define every external resource they can create as a Kubernetes API endpoint and run as their own pods. Because the state lives in Kubernetes API objects, standard tools such as kubectl, Helm and GitOps controllers can be used with the control plane; a documented guide covers installing and configuring Crossplane with Argo CD.",
+  "how_it_works": "A platform team installs Crossplane with Helm, then installs provider packages and defines a CompositeResourceDefinition and Compositions for the API it wants to expose. When a user creates a composite resource, the composition engine calls the configured functions, which return the set of managed resources or Kubernetes objects to apply. Provider controllers watch those managed resources, call the external service APIs to create or update infrastructure, and keep watching so out-of-band changes are reconciled back toward desired state. Connection details and outputs can be composed from resources, and the Crossplane CLI and documentation cover inspecting pods, metrics, upgrades and troubleshooting. Operations such as cron or watch operations are available as another component for scheduled or event-driven work.",
+  "applications": [
+   "Building an internal developer platform with team-defined self-service infrastructure APIs",
+   "Provisioning cloud resources from AWS, Azure or GCP providers through Kubernetes objects",
+   "Composing one abstraction into many managed resources without writing controllers",
+   "Integrating a control plane with GitOps tooling such as Argo CD"
+  ],
+  "advantages": [
+   "Custom APIs are defined by configuration and composition functions rather than hand-written Kubernetes controllers",
+   "Built on Kubernetes, so existing cluster tooling, RBAC and reconciliation patterns apply",
+   "Continuous observation of managed resources corrects drift from desired state",
+   "Provider, function and configuration packages form an extensible ecosystem"
+  ],
+  "limitations": [
+   "Requires an existing actively supported Kubernetes cluster; the documented installation also uses Helm v3.2.0 or later",
+   "Teams must understand Kubernetes custom resources, controllers and reconciliation to operate it",
+   "External coverage depends on which provider packages are installed and configured",
+   "Custom composition functions are separate packages to write, version and maintain (Go and Python guides exist)"
+  ],
+  "ecosystem": "The documentation covers providers (AWS, Azure, GCP, Kubernetes), composition functions, managed resources, operations, package formats and a Crossplane CLI. A guide covers Crossplane with Argo CD, and further guides show writing a composition function in Go or Python, metrics, import of existing resources and workload identity. The README describes the release cycle, community meetings, special interest groups, Slack and a public roadmap. The project is listed as a CNCF graduated project, and Helm chart installation is the documented path, with building from source also documented.",
+  "alternatives": [
+   "terraform",
+   "pulumi"
+  ],
+  "example_code": {
+   "language": "yaml",
+   "caption": "A Provider object installing the AWS S3 provider package (Crossplane providers documentation).",
+   "code": "apiVersion: pkg.crossplane.io/v1\nkind: Provider\nmetadata:\n  name: crossplane-contrib-provider-aws-s3-s3\nspec:\n  package: xpkg.crossplane.io/crossplane-contrib/provider-aws-s3:v2.0.0"
+  },
+  "configuration_example": {
+   "file": "install.sh",
+   "language": "bash",
+   "caption": "Install the Crossplane Helm chart into the crossplane-system namespace.",
+   "code": "helm repo add crossplane-stable https://charts.crossplane.io/stable\nhelm repo update\nhelm install crossplane \\\n  --namespace crossplane-system \\\n  --create-namespace crossplane-stable/crossplane"
+  },
+  "learning_resources": [
+   {
+    "title": "Crossplane documentation",
+    "url": "https://docs.crossplane.io/latest/"
+   },
+   {
+    "title": "What is Crossplane?",
+    "url": "https://docs.crossplane.io/latest/whats-crossplane/"
+   },
+   {
+    "title": "Providers",
+    "url": "https://docs.crossplane.io/latest/packages/providers/"
+   },
+   {
+    "title": "Install Crossplane",
+    "url": "https://docs.crossplane.io/latest/get-started/install/"
+   },
+   {
+    "title": "Crossplane README",
+    "url": "https://raw.githubusercontent.com/crossplane/crossplane/main/README.md"
+   }
+  ],
+  "meta": {
+   "first_release": "2018",
+   "maintenance_status": "active",
+   "license": "Apache-2.0",
+   "primary_language": "Go",
+   "official_url": "https://docs.crossplane.io/latest/",
+   "documentation_url": "https://docs.crossplane.io/latest/",
+   "repository_url": "https://github.com/crossplane/crossplane",
+   "deployment_models": [
+    "Helm chart installed into an existing Kubernetes cluster",
+    "installed from source code (documented guide)",
+    "provider, function and configuration packages installed into the control plane"
+   ]
+  },
+  "sources": [
+   {
+    "title": "What is Crossplane?",
+    "url": "https://docs.crossplane.io/latest/whats-crossplane/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Install Crossplane",
+    "url": "https://docs.crossplane.io/latest/get-started/install/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Crossplane providers",
+    "url": "https://docs.crossplane.io/latest/packages/providers/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Crossplane CNCF project page",
+    "url": "https://www.cncf.io/projects/crossplane/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Crossplane README",
+    "url": "https://raw.githubusercontent.com/crossplane/crossplane/main/README.md",
+    "kind": "repository",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Crossplane LICENSE (Apache 2.0)",
+    "url": "https://raw.githubusercontent.com/crossplane/crossplane/main/LICENSE",
+    "kind": "repository",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Crossplane go.mod",
+    "url": "https://raw.githubusercontent.com/crossplane/crossplane/main/go.mod",
+    "kind": "repository",
+    "accessed": "2026-12-06"
+   }
+  ],
+  "uncertain": [
+   "current version not verified",
+   "First release date is inferred from the first commit date (2018-09-08) on the CNCF project page; the exact first tagged release was not verified."
+  ],
+  "versions": [],
+  "as_of": "2026-12-06"
+ },
+ {
+  "slug": "packer",
+  "name": "HashiCorp Packer",
+  "category": "infrastructure",
+  "subcategory": "machine image build tool",
+  "summary": "HashiCorp Packer builds identical machine images for multiple platforms from a single source configuration using builders, provisioners and post-processor plugins.",
+  "description": "HashiCorp Packer is a tool for creating identical machine images for multiple platforms from a single source configuration. A machine image is a static unit containing a pre-configured operating system and installed software; its format differs by platform, with AMIs for EC2, VMDK/VMX files for VMware and OVF exports for VirtualBox given as examples in the introduction. Packer reads a template that declares which plugin components to use, how to configure them and in what order to run them. Builders create a machine image for one platform, provisioners install and configure software inside the running machine before it becomes a static artifact, post-processors transform the resulting artifact (for example by compressing or uploading it), and data sources fetch external values for use in the template. The result of a single build is an artifact, typically a set of IDs or files; multiple builds run in parallel. Templates can be written in HCL2 or JSON, and since v1.7.0 HCL2 is the official format. Plugins are standalone applications loaded from a plugins directory; the CLI launches one plugin process per component. Packer does not replace configuration management tools and can use tools such as Chef, Puppet or Ansible while building an image. HCP Packer is a registry for image metadata.",
+  "origin_history": "The Packer CHANGELOG in the repository dates version 0.1.0 to 28 June 2013, with frequent releases through the rest of that year. The HashiCorp releases index lists the sequence of published versions starting at 0.1.0. Wikipedia describes HashiCorp as founded in 2012 by Mitchell Hashimoto and Armon Dadgar and records IBM's completion of its acquisition of the company in February 2025. The current repository LICENSE contains the Business Source License 1.1 parameters with IBM as licensor, names \"Packer Version 1.10.0 or later\" as the Licensed Work and includes an Additional Use Grant limiting competing hosted offerings; the README carries a BUSL-1.1 license badge. Documentation now lives in the HashiCorp web-unified-docs repository according to the README, and official plugins are distributed from the HashiCorp release site.",
+  "core_concepts": [
+   {
+    "term": "Template",
+    "explanation": "An HCL2 or JSON configuration file declaring the plugins to use, their configuration and the order in which they run."
+   },
+   {
+    "term": "Builder",
+    "explanation": "A component that creates a machine image for a single platform, such as Amazon EC2, VMware or VirtualBox."
+   },
+   {
+    "term": "Provisioner",
+    "explanation": "A component that installs and configures software inside the running machine before the artifact is captured."
+   },
+   {
+    "term": "Post-processor",
+    "explanation": "A component that takes a builder or post-processor artifact and produces a new one, for example by compressing or uploading it."
+   },
+   {
+    "term": "Artifact",
+    "explanation": "The result of a single build: usually a set of IDs such as AMI IDs, or a directory of files for a virtual machine."
+   },
+   {
+    "term": "Plugin",
+    "explanation": "A standalone binary installed in the Packer plugins directory; Packer launches one process per plugin component in a build."
+   }
+  ],
+  "architecture": "The Packer binary includes a set of built-in components and communicates with external plugins over a plugin protocol, launching one plugin process for each component in the build. External plugins are installed with packer init or packer plugins install and stored in a per-user plugins directory; since August 2025 many official HashiCorp-maintained plugin sources moved to releases.hashicorp.com. A template in a .pkr.hcl or .pkr.json file declares sources and build blocks; block order at the top level is not significant, but the order of provisioners and post-processors inside a build is. HCP Packer can store metadata about built artifacts so their lifecycle can be tracked and referenced from other tools.",
+  "how_it_works": "A user writes a template declaring required plugins, builder sources, provisioners and post-processors, then runs packer init to install plugin binaries and packer build with a file or directory. Packer parses the HCL2 (or JSON) template, launches the plugin processes, and runs each configured build: a builder starts a temporary machine on the target platform, provisioners connect to it (shell scripts and configuration-management tools are common) and install software, the builder captures the machine as an image, and post-processors turn that artifact into the final output. Independent builds for different platforms run in parallel. Artifact IDs are printed so pipelines can consume them, and HCP Packer can record the metadata for later reference.",
+  "applications": [
+   "Producing golden AMIs, VMware images and VirtualBox OVF exports from one configuration",
+   "Building identical images for several clouds or hypervisors in parallel",
+   "Creating Vagrant boxes from built machine images",
+   "Supplying image references to Terraform or other deployment pipelines through HCP Packer"
+  ],
+  "advantages": [
+   "One source configuration can produce machine images for multiple platforms",
+   "HCL2 templates support variables, functions and modular configuration",
+   "The plugin architecture separates the core binary from builders, provisioners and post-processors",
+   "Builds for different platforms run in parallel, and artifacts are static units that can be reused"
+  ],
+  "limitations": [
+   "The current license is BUSL-1.1 source-available for version 1.10.0 and later, with an Additional Use Grant restriction on competing hosted offerings",
+   "External plugins must be installed, version-pinned and kept in sync with the core CLI",
+   "Machine images are static units, so software changes require rebuilding and redistributing the image",
+   "Builds depend on the credentials and platform tooling of the target builder"
+  ],
+  "ecosystem": "The Packer Integrations portal lists community and HashiCorp plugins; integration pages document the Ansible and Docker plugins with their required_plugins blocks and commands. The CLI provides commands such as init and build, and the terminology and templates references define HCL2 and JSON template structure. HCP Packer stores image metadata and the README points to HCP Packer tutorials that reference it from Terraform. Community conventions include keeping .pkr.hcl templates in version control and pinning plugin versions. The project README also documents an unmaintained-plugin policy for community plugins whose development slows.",
+  "alternatives": [],
+  "example_code": {
+   "language": "hcl",
+   "caption": "A minimal HCL2 source block in a .pkr.hcl file (syntax example from the Packer docs).",
+   "code": "source \"amazon-ebs\" \"main\" {\n  ami_name = \"main-ami\"\n}"
+  },
+  "configuration_example": {
+   "file": "plugins.pkr.hcl",
+   "language": "hcl",
+   "caption": "Declaring an Ansible provisioner plugin; packer init installs it (integration docs).",
+   "code": "packer {\n  required_plugins {\n    ansible = {\n      version = \"~> 1\"\n      source  = \"github.com/hashicorp/ansible\"\n    }\n  }\n}"
+  },
+  "learning_resources": [
+   {
+    "title": "Packer documentation",
+    "url": "https://developer.hashicorp.com/packer/docs"
+   },
+   {
+    "title": "Introduction to Packer",
+    "url": "https://developer.hashicorp.com/packer/docs/intro"
+   },
+   {
+    "title": "Packer terminology",
+    "url": "https://developer.hashicorp.com/packer/docs/terminology"
+   },
+   {
+    "title": "Packer templates reference",
+    "url": "https://developer.hashicorp.com/packer/docs/templates"
+   },
+   {
+    "title": "Packer plugins",
+    "url": "https://developer.hashicorp.com/packer/docs/plugins"
+   }
+  ],
+  "meta": {
+   "first_release": "2013-06-28",
+   "maintenance_status": "active",
+   "license": "BUSL-1.1 (source-available; Packer 1.10.0 or later per the LICENSE file)",
+   "primary_language": "Go",
+   "official_url": "https://developer.hashicorp.com/packer/docs",
+   "documentation_url": "https://developer.hashicorp.com/packer/docs",
+   "repository_url": "https://github.com/hashicorp/packer",
+   "deployment_models": [
+    "CLI on a workstation or CI runner",
+    "plugins installed into the Packer plugins directory",
+    "HCP Packer registry for image metadata"
+   ]
+  },
+  "sources": [
+   {
+    "title": "HashiCorp Packer README",
+    "url": "https://raw.githubusercontent.com/hashicorp/packer/main/README.md",
+    "kind": "repository",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Packer LICENSE (BUSL-1.1)",
+    "url": "https://raw.githubusercontent.com/hashicorp/packer/main/LICENSE",
+    "kind": "repository",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Introduction to Packer",
+    "url": "https://developer.hashicorp.com/packer/docs/intro",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Packer terminology",
+    "url": "https://developer.hashicorp.com/packer/docs/terminology",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Packer templates reference",
+    "url": "https://developer.hashicorp.com/packer/docs/templates",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Packer CHANGELOG",
+    "url": "https://raw.githubusercontent.com/hashicorp/packer/main/CHANGELOG.md",
+    "kind": "repository",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Packer go.mod",
+    "url": "https://raw.githubusercontent.com/hashicorp/packer/main/go.mod",
+    "kind": "repository",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Packer plugins documentation",
+    "url": "https://developer.hashicorp.com/packer/docs/plugins",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Packer HCL templates",
+    "url": "https://developer.hashicorp.com/packer/docs/templates/hcl_templates",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   }
+  ],
+  "uncertain": [
+   "current version not verified",
+   "Licensing of Packer versions before 1.10.0 was not verified; only the current LICENSE file was read."
+  ],
+  "versions": [],
+  "as_of": "2026-12-06"
+ },
+ {
+  "slug": "vagrant",
+  "name": "Vagrant",
+  "category": "infrastructure",
+  "subcategory": "development environment manager",
+  "summary": "Vagrant builds and distributes reproducible development environments from a Ruby-syntax Vagrantfile, a box image and a provider such as VirtualBox or Docker.",
+  "description": "Vagrant is a tool for building and distributing development environments. A project has one Vagrantfile, a file whose syntax is Ruby but whose content is mostly simple variable assignment, describing the machines required, their configuration and their provisioning. Boxes are the package format for Vagrant environments: a box is selected in the Vagrantfile and needs a provider, a virtualization product, to run. Providers shipped with Vagrant include VirtualBox, Hyper-V and Docker; VMware and AWS are supported through plugins, and the README mentions AWS, OpenStack, Docker and raw LXC as targets. Provisioners automatically install software and alter configuration during vagrant up, and synced folders share files between host and guest. The documentation also covers multi-machine setups, networking, plugins and command-line workflows. Vagrant runs on Windows, macOS and Linux and can bring up the same environment on each. The current repository LICENSE is the MIT License with a 2026 IBM copyright line; Wikipedia documents an earlier change to the Business Source License 1.1 in August 2023 and a reversion to MIT in November 2026.",
+  "origin_history": "Wikipedia says Vagrant began as a personal side project of Mitchell Hashimoto in January 2010, with the first version released in March 2010 and the first stable 1.0 release in March 2012. It was originally tied to VirtualBox; version 1.1 added other providers such as VMware, KVM and Amazon EC2, and version 1.6 added native Docker container support. In November 2012 Hashimoto formed HashiCorp to support full-time development of Vagrant. Wikipedia also records the August 2023 license change from MIT to Business Source License 1.1 and a reversion to MIT on 3 November 2026; the LICENSE file fetched from the repository is MIT text. The README notes that HCP Vagrant is being deprecated with limited features from November 2026, and explicitly says this does not apply to the Vagrant CLI.",
+  "core_concepts": [
+   {
+    "term": "Vagrantfile",
+    "explanation": "The project file describing machines, configuration and provisioning; written in Ruby syntax and intended to be committed to version control."
+   },
+   {
+    "term": "Box",
+    "explanation": "The package format for a base environment, versioned and shared through a box catalog; a box requires a provider to operate."
+   },
+   {
+    "term": "Provider",
+    "explanation": "The virtualization or container product that boots the machine; VirtualBox, Hyper-V and Docker ship with Vagrant, others are plugins."
+   },
+   {
+    "term": "Provisioner",
+    "explanation": "A component that installs software and changes configuration automatically as part of vagrant up."
+   },
+   {
+    "term": "Synced folder",
+    "explanation": "A documented feature that shares directories between the host and the guest machine."
+   },
+   {
+    "term": "Multi-machine",
+    "explanation": "A documented setup in which one Vagrantfile defines several machines that form a single environment."
+   }
+  ],
+  "architecture": "The CLI reads a Vagrantfile by walking up the directory tree from the current directory, then loads and merges a series of Vagrantfiles in a documented order so more specific settings override earlier ones. The Vagrantfile selects a box and provider, sets networking and synced folders, and declares provisioners. The provider plugin boots the machine from the box, and provisioners run inside it; the vagrant box subcommand manages the local box catalog. The CLI is the main interface, with commands such as init, up, ssh and destroy. Vagrant is written in Ruby, but the documentation says users do not need to know Ruby to modify simple variable assignments in a Vagrantfile.",
+  "how_it_works": "In a project directory, vagrant init creates a Vagrantfile for a box; README quick start uses vagrant init hashicorp/bionic64 followed by vagrant up. The up command downloads the box if it is not already present locally, asks the configured provider to create the machine, sets up networking and synced folders, and runs provisioners so the environment is ready without manual steps. Because box images are versioned and the Vagrantfile is committed, another developer can check out the project and run vagrant up to get the same environment. vagrant destroy and vagrant up recreate it from the same definition, which is why provisioning is described in the docs as making the workflow repeatable. The VAGRANT_CWD environment variable changes the starting directory for the Vagrantfile lookup.",
+  "applications": [
+   "Reproducible local development environments shared by a team",
+   "Testing software against multiple operating-system images or provider types",
+   "Local multi-machine topologies for distributed application testing",
+   "Onboarding developers with a single checked-in Vagrantfile"
+  ],
+  "advantages": [
+   "One file describes the machine, its box, networking, folders and provisioning",
+   "Boxes are versioned and portable across the platforms Vagrant supports",
+   "VirtualBox, Hyper-V and Docker provider support ships with the tool",
+   "The Vagrantfile uses simple Ruby assignments, so Ruby knowledge is not required for common changes"
+  ],
+  "limitations": [
+   "Boxes require a provider to be installed before they can run",
+   "Full virtual machines are heavier than containers; Wikipedia notes Docker containers can sometimes substitute for a fully virtualized OS",
+   "The Vagrant CLI requires bsdtar and curl on the system PATH according to the README",
+   "HCP Vagrant features are being deprecated from November 2026, though the README says this does not affect the Vagrant CLI"
+  ],
+  "ecosystem": "The documentation covers boxes, box versioning and file format, providers, provisioners, synced folders, networking, multi-machine setups, plugins and CLI commands. Vagrant Cloud is linked from the box documentation as a box catalog. VMware and AWS providers are community or plugin-based, and Wikipedia lists Puppet, Chef and Ansible among provisioners. The README points to HashiCorp Discuss for community support and notes that HashiCorp-maintained documentation has moved to a shared docs repository. Community conventions include committing the Vagrantfile to version control and publishing custom boxes.",
+  "alternatives": [
+   "docker"
+  ],
+  "example_code": {
+   "language": "ruby",
+   "caption": "A small Vagrantfile selecting a box, forwarding a port and running a shell provisioner.",
+   "code": "Vagrant.configure(\"2\") do |config|\n  config.vm.box = \"hashicorp/bionic64\"\n  config.vm.network \"forwarded_port\", guest: 80, host: 8080\n  config.vm.provision \"shell\", inline: \"echo hello\"\nend"
+  },
+  "configuration_example": {
+   "file": "commands.sh",
+   "language": "bash",
+   "caption": "Create and boot a development machine as in the Vagrant README quick start.",
+   "code": "vagrant init hashicorp/bionic64\nvagrant up"
+  },
+  "learning_resources": [
+   {
+    "title": "Vagrant documentation",
+    "url": "https://developer.hashicorp.com/vagrant/docs"
+   },
+   {
+    "title": "Vagrantfile",
+    "url": "https://developer.hashicorp.com/vagrant/docs/vagrantfile"
+   },
+   {
+    "title": "Vagrant boxes",
+    "url": "https://developer.hashicorp.com/vagrant/docs/boxes"
+   },
+   {
+    "title": "Vagrant providers",
+    "url": "https://developer.hashicorp.com/vagrant/docs/providers"
+   },
+   {
+    "title": "Vagrant provisioning",
+    "url": "https://developer.hashicorp.com/vagrant/docs/provisioning"
+   }
+  ],
+  "meta": {
+   "first_release": "2010-03-08",
+   "maintenance_status": "active",
+   "license": "MIT",
+   "primary_language": "Ruby",
+   "official_url": "https://developer.hashicorp.com/vagrant/docs",
+   "documentation_url": "https://developer.hashicorp.com/vagrant/docs",
+   "repository_url": "https://github.com/hashicorp/vagrant",
+   "deployment_models": [
+    "CLI on a developer workstation",
+    "local virtual machine provider (VirtualBox, Hyper-V, VMware)",
+    "Docker or raw LXC containers",
+    "cloud providers such as AWS or OpenStack via plugins"
+   ]
+  },
+  "sources": [
+   {
+    "title": "Vagrant (software) - Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Vagrant_(software)",
+    "kind": "wikipedia",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Vagrant documentation",
+    "url": "https://developer.hashicorp.com/vagrant/docs",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Vagrant README",
+    "url": "https://raw.githubusercontent.com/hashicorp/vagrant/main/README.md",
+    "kind": "repository",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Vagrant LICENSE (MIT)",
+    "url": "https://raw.githubusercontent.com/hashicorp/vagrant/main/LICENSE",
+    "kind": "repository",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Vagrantfile documentation",
+    "url": "https://developer.hashicorp.com/vagrant/docs/vagrantfile",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Vagrant providers",
+    "url": "https://developer.hashicorp.com/vagrant/docs/providers",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Vagrant boxes",
+    "url": "https://developer.hashicorp.com/vagrant/docs/boxes",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   }
+  ],
+  "uncertain": [
+   "current version not verified",
+   "Wikipedia reports the BUSL-1.1 license was reverted to MIT in November 2026; the MIT text in the current repository LICENSE file was read."
+  ],
+  "versions": [],
+  "as_of": "2026-12-06"
+ },
+ {
+  "slug": "openstack",
+  "name": "OpenStack",
+  "category": "infrastructure",
+  "subcategory": "open source cloud infrastructure platform",
+  "summary": "OpenStack is an Apache-2.0 licensed set of modular services that control compute, storage and networking pools as infrastructure as a service.",
+  "description": "OpenStack is a free, open-standard cloud computing platform, mostly deployed as infrastructure as a service in public and private clouds. Its software consists of interrelated components that control pools of processing, storage and networking hardware across a data centre; users manage them through a web dashboard, command-line tools or RESTful web services. The official OpenStack Map groups services by function: Nova for compute, Glance for images, Keystone for identity, Neutron for networking, Swift for object storage, Cinder for block storage, Heat for orchestration, Ironic for bare metal and Magnum for container orchestration engines, among others. Wikipedia describes Nova as a set of daemons on existing Linux servers, written in Python and designed for horizontal scalability, and notes that RabbitMQ is used for message passing between OpenStack services. The Nova documentation configures KVM as the default compute hypervisor through a libvirt driver. Heat exposes both a native REST API and a CloudFormation-compatible Query API. The project follows a six-month, time-based release cycle and is provided under the Apache 2.0 license; the official site lists 2026.2 \"Hibiscus\" as the latest release and describes on-premises, public cloud and edge deployments.",
+  "origin_history": "Wikipedia says OpenStack began in 2010 as a joint project of Rackspace Hosting and NASA, announced in July 2010; the community's first official release, code-named Austin, appeared on 21 October 2010 with Nova and Swift, with early code coming from NASA's Nebula platform and Rackspace's Cloud Files platform. The OpenStack Foundation was established in September 2012, and in 2020 it announced a rename to the Open Infrastructure Foundation for 2021. The Wikipedia article also records a six-month time-based release cycle with development milestones, Ubuntu adopting OpenStack from the Bexar release and commercial distributions from SUSE and Red Hat following later releases. The official site says the project is an OpenInfra Foundation project provided under the Apache 2.0 license, and the documentation landing page describes OpenStack as a cloud operating system managing large pools of compute, storage and networking resources.",
+  "core_concepts": [
+   {
+    "term": "Modular services",
+    "explanation": "OpenStack is broken into independently deployable projects with code names, so an operator can choose the components needed."
+   },
+   {
+    "term": "Nova compute",
+    "explanation": "The service that provisions compute instances as virtual machines or bare-metal servers; it runs as daemons on Linux servers."
+   },
+   {
+    "term": "Keystone identity",
+    "explanation": "The common authentication, service discovery and multi-tenant authorisation service that publishes the service catalog."
+   },
+   {
+    "term": "Neutron networking",
+    "explanation": "The networking-as-a-service component that implements the OpenStack Networking API for virtual network topologies."
+   },
+   {
+    "term": "Glance, Cinder and Swift",
+    "explanation": "Image discovery and retrieval, block storage volumes, and a distributed eventually consistent object store, respectively."
+   },
+   {
+    "term": "Heat orchestration",
+    "explanation": "A service orchestrating composite cloud applications from templates through a native REST API and a CloudFormation-compatible Query API."
+   }
+  ],
+  "architecture": "OpenStack is a collection of services exposing REST APIs rather than a single binary. Nova runs as a set of Python daemons and uses libraries such as Eventlet, Kombu (an AMQP framework) and SQLAlchemy; RabbitMQ is used for message passing between services. Keystone handles authentication and publishes a service catalog so clients can discover endpoints; Horizon is the web dashboard built on API abstractions. Compute nodes use a libvirt driver with KVM as the documented default hypervisor, while Neutron provides virtual networking, Glance stores and serves images, Cinder supplies block volumes and Swift provides object storage. Heat orchestrates composite applications, and Magnum exposes container orchestration engines such as Kubernetes as first-class resources.",
+  "how_it_works": "A user or service authenticates with Keystone, obtains endpoints from its service catalog and calls the relevant component API, for example Nova to create an instance. Nova schedules the request across compute nodes, coordinating with other services through the message queue; the libvirt driver on a compute node talks to KVM, while Glance supplies the machine image, Cinder attaches volumes and Neutron configures the virtual network interfaces. Clients can use the dashboard, CLI tools or REST calls directly. Heat accepts templates to orchestrate multiple resources as one application, and Magnum uses Heat to orchestrate images containing Docker and Kubernetes into clusters of virtual or bare-metal machines. Operators monitor the individual services, their logs and the message queue because each is a separate process.",
+  "applications": [
+   "Running a private infrastructure-as-a-service cloud in a data centre the operator controls",
+   "Offering public cloud compute, object storage and block storage services",
+   "Provisioning bare-metal machines through Ironic",
+   "Provisioning Kubernetes clusters through Magnum"
+  ],
+  "advantages": [
+   "Apache 2.0 licensed open source code with an open-standard API surface",
+   "Modular architecture lets operators select the services they need",
+   "Nova is designed for horizontal scalability by adding identically configured servers",
+   "Dashboard, CLI and REST APIs give several management paths"
+  ],
+  "limitations": [
+   "Operating a cloud means running and monitoring many services plus a message queue such as RabbitMQ",
+   "Six-month time-based releases require an ongoing upgrade process",
+   "The documented KVM hypervisor path needs hardware virtualisation support and host kernel modules",
+   "Service coverage and API behaviour depend on which components and release are deployed"
+  ],
+  "ecosystem": "The OpenInfra Foundation hosts the project, the documentation site, release notes, installation and deployment guides, an architecture guide and a Project Navigator component map. The site lists on-premises, public cloud and edge deployment models and a marketplace of providers and consultants. Wikipedia records distributions and integrations from Ubuntu, Debian, SUSE and Red Hat, and a six-month release cycle with design summits. Magnum makes Kubernetes, Docker Swarm and Apache Mesos available as first-class resources, while Heat offers a CloudFormation-compatible Query API. Community conventions include naming each release with a code name and tracking it in a release history table.",
+  "alternatives": [
+   "aws",
+   "azure",
+   "google-cloud",
+   "proxmox-ve"
+  ],
+  "example_code": {
+   "language": "ini",
+   "caption": "Nova compute configuration selecting the libvirt KVM driver (Nova hypervisor guide).",
+   "code": "[DEFAULT]\ncompute_driver = libvirt.LibvirtDriver\n[libvirt]\nvirt_type = kvm"
+  },
+  "configuration_example": {
+   "file": "kvm-check.sh",
+   "language": "bash",
+   "caption": "Check for and load KVM kernel modules as documented in the Nova KVM guide.",
+   "code": "lsmod | grep kvm\nmodprobe -a kvm"
+  },
+  "learning_resources": [
+   {
+    "title": "OpenStack documentation",
+    "url": "https://docs.openstack.org/"
+   },
+   {
+    "title": "OpenStack project navigator: components",
+    "url": "https://www.openstack.org/software/project-navigator/openstack-components"
+   },
+   {
+    "title": "Nova KVM hypervisor guide",
+    "url": "https://docs.openstack.org/nova/latest/admin/configuration/hypervisor-kvm.html"
+   },
+   {
+    "title": "OpenStack Architecture Design Guide",
+    "url": "https://docs.openstack.org/arch-design/"
+   },
+   {
+    "title": "OpenStack official site",
+    "url": "https://www.openstack.org/"
+   }
+  ],
+  "meta": {
+   "first_release": "2010-10-21",
+   "maintenance_status": "active",
+   "license": "Apache-2.0",
+   "primary_language": "Python",
+   "official_url": "https://www.openstack.org/",
+   "documentation_url": "https://docs.openstack.org/",
+   "repository_url": null,
+   "deployment_models": [
+    "private cloud on-premises",
+    "public cloud operated by a provider",
+    "edge and distributed deployments",
+    "selected service subsets installed from distribution packages"
+   ]
+  },
+  "sources": [
+   {
+    "title": "OpenStack - Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/OpenStack",
+    "kind": "wikipedia",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "OpenStack official site",
+    "url": "https://www.openstack.org/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "OpenStack documentation",
+    "url": "https://docs.openstack.org/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "OpenStack components map",
+    "url": "https://www.openstack.org/software/project-navigator/openstack-components",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Nova KVM hypervisor guide",
+    "url": "https://docs.openstack.org/nova/latest/admin/configuration/hypervisor-kvm.html",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   }
+  ],
+  "uncertain": [
+   "current version not verified",
+   "The 2026.2 release name and September 2026 documentation date were read from the official site; no complete release history was recorded."
+  ],
+  "versions": [],
+  "as_of": "2026-12-06"
+ },
+ {
+  "slug": "proxmox-ve",
+  "name": "Proxmox VE",
+  "category": "infrastructure",
+  "subcategory": "virtualization and container platform",
+  "summary": "Proxmox VE is an AGPL-3.0 Debian-based server virtualization platform that manages KVM virtual machines and LXC containers on clustered hosts.",
+  "description": "Proxmox Virtual Environment (Proxmox VE) is an open-source platform for running virtual machines and containers. The administration guide says it is based on Debian GNU/Linux and provides two virtualization technologies: Kernel-based Virtual Machine (KVM) for full hardware virtualization and Linux Containers (LXC) for lightweight system containers. Management is available through a web interface on every node, command-line tools and a REST API with JSON as its primary data format and a formal JSON Schema definition. Nodes can be joined into a cluster; every node can manage the whole cluster, and the Proxmox Cluster File System (pmxcfs) stores configuration files in a database replicated by Corosync. A high-availability manager can restart guests on other nodes, live migration moves running guests between nodes, and vzdump produces backups. A plugin-based storage subsystem supports local and shared back ends including directory, LVM, ZFS, NFS, Ceph RBD/CephFS and Proxmox Backup Server storage, while networking can use Linux bridges, VLANs and the software-defined networking stack. The platform is developed by Proxmox Server Solutions GmbH and licensed under the GNU Affero General Public License version 3; optional paid subscriptions provide enterprise repository access and support.",
+  "origin_history": "Wikipedia records the first public release, version 0.9, on 15 April 2008 and a first stable 1.0 in October 2008; the administration guide says the project started in 2007 with the first stable version in 2008, using OpenVZ for containers and KVM for virtual machines. Wikipedia describes Proxmox Server Solutions GmbH as founded in Vienna in 2005 by Martin Maurer and Dietmar Maurer. Version 2.0 (2012) introduced a Corosync-based cluster stack, a REST API and the change from GPLv2 to AGPLv3; later versions added Ceph integration and ZFS support. The administration guide calls the move from OpenVZ to LXC in version 4.0 one of the most notable changes, alongside a new high-availability manager. The guide also notes ZFS on Linux by default from 2014 and automated certificate management using ACME/Let's Encrypt during version 5 development.",
+  "core_concepts": [
+   {
+    "term": "KVM virtual machine",
+    "explanation": "A hardware-assisted guest with its own kernel, managed through QEMU/KVM and able to run Linux, Windows or other operating systems."
+   },
+   {
+    "term": "LXC system container",
+    "explanation": "A lightweight Linux guest sharing the host kernel, configurable with the same storage and network features as virtual machines."
+   },
+   {
+    "term": "pmxcfs",
+    "explanation": "The Proxmox Cluster File System: a database-backed filesystem holding VM and container configuration, replicated by Corosync to all nodes."
+   },
+   {
+    "term": "Multi-master cluster",
+    "explanation": "Every node can perform all management tasks, so there is no separate central management server."
+   },
+   {
+    "term": "REST API",
+    "explanation": "A RESTful API using JSON, formally defined with JSON Schema, that exposes the same administrative functions as the web interface and CLI."
+   },
+   {
+    "term": "Storage plugins",
+    "explanation": "A subsystem documented for back ends such as ZFS, LVM-thin, NFS, iSCSI, Ceph RBD/CephFS and Proxmox Backup Server storage."
+   }
+  ],
+  "architecture": "A node installs from an ISO as a complete Debian GNU/Linux system with a Proxmox-maintained kernel supporting KVM and LXC. Each node runs a web application (built with ExtJS according to the administration guide), command-line tools and the REST API. The cluster layer uses Corosync to replicate configuration files stored in pmxcfs, which keeps a persistent database on disk and a copy in RAM with a maximum size of 128 MiB. Guest configuration is stored as text files under /etc/pve, including qemu-server and lxc paths. The high-availability manager, vzdump backup jobs, storage plugins and optional software-defined networking run on top of this base; Ceph can be deployed and administered on the hypervisor nodes themselves for hyper-converged setups.",
+  "how_it_works": "An administrator installs a node, then joins nodes into a cluster so Corosync replicates pmxcfs configuration across them. Creating a VM or container writes a configuration file (for example /etc/pve/qemu-server/<VMID>.conf) that is automatically replicated. KVM/QEMU boots a virtual machine from a virtual disk on the chosen storage back end, while LXC starts a container that shares the host kernel; both can use the same network bridges, storage and firewall configuration. The web interface, CLI or REST API issues lifecycle operations such as start, stop, snapshot and migration. The HA manager watches configured guests and can restart them on another node after a failure; vzdump creates snapshot backups and scheduled jobs. Authentication realms can use the internal user database, PAM, LDAP, Active Directory or OpenID Connect, with role-based permissions and API tokens.",
+  "applications": [
+   "Running virtual machines and Linux containers on one on-premises platform",
+   "Building high-availability clusters with shared or replicated storage",
+   "Deploying hyper-converged Ceph storage on the hypervisor nodes",
+   "Migrating virtual machines from VMware ESXi using the integrated import wizard"
+  ],
+  "advantages": [
+   "Combines full virtualization and lightweight system containers in one management environment",
+   "No separate management node is needed; the web interface, CLI and REST API are on each node",
+   "The REST API is defined with JSON Schema, which simplifies third-party management integrations",
+   "Broad documented storage back-end support, including ZFS and Ceph"
+  ],
+  "limitations": [
+   "Installs as a complete Debian-based host system rather than as a package on an arbitrary Linux distribution",
+   "KVM full virtualization on x86 requires Intel VT or AMD-V capable hardware; LXC guests share the host kernel and are limited to Linux userspace",
+   "pmxcfs has a 128 MiB maximum configuration storage size",
+   "Enterprise package repository access and vendor support require a paid subscription, although the full feature set is available without one"
+  ],
+  "ecosystem": "Wikipedia lists companion products Proxmox Backup Server (deduplicated incremental backups), Proxmox Datacenter Manager for multiple clusters and Proxmox Offline Mirror for air-gapped APT repositories. The administration guide documents vzdump, Corosync, Ceph, ZFS, the HA manager and authentication realms including LDAP, Active Directory and OpenID Connect. Wikipedia also records software-defined networking features such as WireGuard- and BGP-based fabrics and OCI image templates for LXC containers from version 9.1. A public bug tracker, community forum and commercial training are documented; community conventions include publishing VM and container templates and answer files for unattended installation.",
+  "alternatives": [
+   "openstack"
+  ],
+  "example_code": {
+   "language": "bash",
+   "caption": "Create an LXC container from a template with the Proxmox VE CLI (administration guide example).",
+   "code": "pct create 999 local:vztmpl/debian-10.0-standard_10.0-1_amd64.tar.gz"
+  },
+  "configuration_example": {
+   "file": "100.conf",
+   "language": "ini",
+   "caption": "Example VM configuration file stored in the Proxmox cluster file system (administration guide).",
+   "code": "boot: order=virtio0;net0\ncores: 1\nsockets: 1\nmemory: 512\nname: webmail\nostype: l26\nnet0: e1000=EE:D2:28:5F:B6:3E,bridge=vmbr0\nvirtio0: local:vm-100-disk-1,size=32G"
+  },
+  "learning_resources": [
+   {
+    "title": "Proxmox VE Administration Guide",
+    "url": "https://pve.proxmox.com/pve-docs/pve-admin-guide.html"
+   },
+   {
+    "title": "Proxmox Virtual Environment overview",
+    "url": "https://www.proxmox.com/en/proxmox-virtual-environment/overview"
+   },
+   {
+    "title": "Proxmox Virtual Environment - Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Proxmox_Virtual_Environment"
+   }
+  ],
+  "meta": {
+   "first_release": "2008-04-15",
+   "maintenance_status": "active",
+   "license": "AGPL-3.0",
+   "primary_language": null,
+   "official_url": "https://www.proxmox.com/en/proxmox-virtual-environment/overview",
+   "documentation_url": "https://pve.proxmox.com/pve-docs/pve-admin-guide.html",
+   "repository_url": null,
+   "deployment_models": [
+    "bare-metal installation from ISO on a single node",
+    "multi-node cluster with Corosync and pmxcfs",
+    "cluster with shared Ceph, ZFS or NFS storage and high availability"
+   ]
+  },
+  "sources": [
+   {
+    "title": "Proxmox Virtual Environment - Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Proxmox_Virtual_Environment",
+    "kind": "wikipedia",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Proxmox VE Administration Guide",
+    "url": "https://pve.proxmox.com/pve-docs/pve-admin-guide.html",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Proxmox Virtual Environment overview",
+    "url": "https://www.proxmox.com/en/proxmox-virtual-environment/overview",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   }
+  ],
+  "uncertain": [
+   "current version not verified",
+   "Primary implementation language was not recorded: the administration guide describes the web interface as ExtJS JavaScript while Wikipedia mentions a Rust Git Tree."
+  ],
+  "versions": [],
+  "as_of": "2026-12-06"
+ },
+ {
+  "slug": "digitalocean",
+  "name": "DigitalOcean",
+  "category": "infrastructure",
+  "subcategory": "cloud hosting provider",
+  "summary": "DigitalOcean is a proprietary cloud platform offering Linux virtual machines called Droplets, managed Kubernetes, managed databases and storage products.",
+  "description": "DigitalOcean is a hosted cloud platform. Its Droplets are Linux-based virtual machines running on virtualized hardware, created either standalone or as part of a larger infrastructure; Wikipedia states that Droplets use KVM as the hypervisor. The documentation describes several product families: compute (VMs, managed containers, platform-as-a-service and serverless functions), S3-compatible Spaces object storage, network-based Volumes block storage and NFS-based Network File Storage, managed databases, VPC networking and load balancing, and container registries for Docker images. DigitalOcean Kubernetes (DOKS) is a Kubernetes service with a managed control plane, high availability and autoscaling that integrates with load balancers, volumes, CPU and GPU Droplets, the API and the CLI. Resources can be managed through the control panel, an HTTP API, the open-source doctl CLI and official Go, Python and TypeScript client libraries, plus a Terraform provider and an Ansible collection. The platform also runs App Platform for application deployment. It is a proprietary hosted service with no self-hosted distribution.",
+  "origin_history": "Wikipedia says the company was founded on 24 June 2011 by brothers Ben and Moisey Uretsky (with Mitch Wainer joining in 2012), launched a beta product in January 2012, and entered the TechStars 2012 accelerator in Boulder, ending the programme with 400 customers and around 10,000 cloud server instances. On 15 January 2013 it became one of the first cloud-hosting companies to offer SSD-based virtual machines; the first European data centre opened in Amsterdam in December 2013. A Kubernetes-based container service was announced in May 2018, Functions (based on the Nimbella acquisition and Apache OpenWhisk) was released in May 2022, and the company went public on the New York Stock Exchange in March 2021. The official documentation site and release notes show continued product changes through December 2026. The exact date of first public availability was not verified; 2012 is the beta launch year.",
+  "core_concepts": [
+   {
+    "term": "Droplet",
+    "explanation": "A Linux-based virtual machine on virtualized hardware, the basic compute unit of the platform, available in several size classes."
+   },
+   {
+    "term": "DigitalOcean Kubernetes",
+    "explanation": "A managed Kubernetes service with a fully managed control plane, high availability and autoscaling."
+   },
+   {
+    "term": "App Platform",
+    "explanation": "A platform-as-a-service product documented for deploying applications from a repository."
+   },
+   {
+    "term": "Managed database",
+    "explanation": "A managed database cluster with a choice of engine, avoiding manual setup and maintenance."
+   },
+   {
+    "term": "Spaces and Volumes",
+    "explanation": "S3-compatible object storage and network-attached block storage respectively; Network File Storage uses NFS."
+   },
+   {
+    "term": "API and doctl",
+    "explanation": "A conventional HTTP API wrapped by official client libraries and by the open-source doctl command-line interface."
+   }
+  ],
+  "architecture": "The control panel, API, doctl and SDKs all drive the same resource model. Droplets run on KVM virtualized hardware in the provider's data centre regions; managed Kubernetes clusters have a provider-operated control plane and integrate with the platform's load balancers, volumes and Droplet-based worker nodes. Storage is split into object (Spaces), block (Volumes), NFS file storage and container registry products, while VPC networking, traffic filtering, load balancing and monitoring sit alongside them. A Terraform provider and an Ansible collection are documented as automation paths, and release notes record product availability by region and changes to managed database plans.",
+  "how_it_works": "A user creates resources through the control panel, an HTTP request to the API, a doctl command, a Terraform configuration or the digitalocean.cloud Ansible collection. The API overview says client libraries wrap conventional HTTP requests and that a personal access token is used for authentication; Droplets can also query a metadata service at the link-local address 169.254.169.254 for their own ID, region and network data. For Kubernetes, the DOKS documentation states that the control plane is managed and the service integrates with standard Kubernetes toolchains, load balancers and volumes. Product release notes show a rolling programme of image updates, plan changes and new features, so availability can differ by region and account.",
+  "applications": [
+   "Hosting web applications and APIs on Linux virtual machines",
+   "Running managed Kubernetes clusters with provider-managed control planes",
+   "Using managed PostgreSQL or MySQL database clusters alongside application services",
+   "Automating infrastructure provisioning with Terraform or the Ansible collection"
+  ],
+  "advantages": [
+   "A simple virtual-machine abstraction plus managed higher-level products in one account",
+   "DOKS supplies a managed control plane with high availability and autoscaling",
+   "Official API clients, doctl, a Terraform provider and an Ansible collection are documented",
+   "Object, block and file storage products and private container registry are available"
+  ],
+  "limitations": [
+   "Proprietary hosted service with no self-hosted deployment option",
+   "Infrastructure is expressed in the resource model and APIs of the provider",
+   "Product availability and plan limits vary by data centre region and change through release notes",
+   "Managed database plans have documented limits, such as Standard Edition plan changes for PostgreSQL and MySQL"
+  ],
+  "ecosystem": "Official tooling includes doctl, Godo (Go), PyDo (Python) and DoTs (TypeScript), plus the DigitalOcean Terraform provider and the digitalocean.cloud Ansible collection. The documentation site has platform, product and reference sections, API reference material with cURL/Python/Go/Ruby samples, a changelog-style release notes feed and an MCP server for managing services. Wikipedia records a marketplace of one-click applications and the acquisition of CSS-Tricks and Cloudways. Community conventions include community tutorials for using Terraform with DigitalOcean and publishing quickstart images in the marketplace.",
+  "alternatives": [
+   "aws",
+   "azure",
+   "google-cloud",
+   "hetzner",
+   "fly-io",
+   "render"
+  ],
+  "example_code": {
+   "language": "bash",
+   "caption": "Query a Droplet public IPv4 address from the metadata service (DigitalOcean docs).",
+   "code": "curl http://169.254.169.254/metadata/v1/interfaces/public/0/ipv4/address"
+  },
+  "configuration_example": {
+   "file": "provider.tf",
+   "language": "hcl",
+   "caption": "Configure the DigitalOcean Terraform provider from the official getting-started guide.",
+   "code": "terraform {\n  required_providers {\n    digitalocean = {\n      source  = \"digitalocean/digitalocean\"\n      version = \"~> 2.0\"\n    }\n  }\n}\n\nvariable \"do_token\" {}\n\nprovider \"digitalocean\" {\n  token = var.do_token\n}"
+  },
+  "learning_resources": [
+   {
+    "title": "DigitalOcean Documentation",
+    "url": "https://docs.digitalocean.com/"
+   },
+   {
+    "title": "Droplets",
+    "url": "https://docs.digitalocean.com/products/droplets/"
+   },
+   {
+    "title": "DigitalOcean Kubernetes",
+    "url": "https://docs.digitalocean.com/products/kubernetes/"
+   },
+   {
+    "title": "Terraform reference",
+    "url": "https://docs.digitalocean.com/reference/terraform/"
+   },
+   {
+    "title": "Ansible reference",
+    "url": "https://docs.digitalocean.com/reference/ansible/"
+   },
+   {
+    "title": "API overview",
+    "url": "https://docs.digitalocean.com/reference/api/"
+   }
+  ],
+  "meta": {
+   "first_release": "2012",
+   "maintenance_status": "active",
+   "license": "proprietary (hosted service)",
+   "primary_language": null,
+   "official_url": "https://www.digitalocean.com/",
+   "documentation_url": "https://docs.digitalocean.com/",
+   "repository_url": null,
+   "deployment_models": [
+    "public cloud virtual machines (Droplets)",
+    "managed Kubernetes (DOKS)",
+    "App Platform PaaS",
+    "managed databases and object/block/file storage"
+   ]
+  },
+  "sources": [
+   {
+    "title": "DigitalOcean - Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/DigitalOcean",
+    "kind": "wikipedia",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "DigitalOcean Documentation",
+    "url": "https://docs.digitalocean.com/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Droplets",
+    "url": "https://docs.digitalocean.com/products/droplets/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "DigitalOcean Kubernetes",
+    "url": "https://docs.digitalocean.com/products/kubernetes/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Terraform reference",
+    "url": "https://docs.digitalocean.com/reference/terraform/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Ansible reference",
+    "url": "https://docs.digitalocean.com/reference/ansible/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "API overview (markdown)",
+    "url": "https://docs.digitalocean.com/reference/api/index.html.md",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Configure Terraform for DigitalOcean",
+    "url": "https://docs.digitalocean.com/reference/terraform/getting-started/index.html.md",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Access metadata from a Droplet",
+    "url": "https://docs.digitalocean.com/products/droplets/how-to/access-metadata/index.html.md",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   }
+  ],
+  "uncertain": [
+   "current version not verified",
+   "Exact date of first public availability was not verified; 2012 is the beta product launch year given by Wikipedia."
+  ],
+  "versions": [],
+  "as_of": "2026-12-06"
+ },
+ {
+  "slug": "fly-io",
+  "name": "Fly.io",
+  "category": "infrastructure",
+  "subcategory": "application hosting platform",
+  "summary": "Fly.io is a proprietary developer-focused public cloud that runs applications in Firecracker microVMs and routes traffic with BGP Anycast and a WireGuard backhaul.",
+  "description": "Fly.io is a hosted public cloud for deploying and running applications. Its architecture documentation states that code runs in Firecracker microVMs on dedicated physical servers, giving hardware-virtualization-based isolation between customers, and that IP ranges (both IPv4 and IPv6) are announced by BGP Anycast in all its data centres. When a connection arrives, fly-proxy matches it to a customer application, applies handlers such as TLS termination, and proxies the TCP connection to the closest available microVM; if the closest region has no available Machine, the proxy connects to a Machine in another region over a WireGuard tunnel used as backhaul. Fly Machines are fast-launching VMs that can be started and stopped at subsecond speeds, with control over count, lifecycle, resources and region placement through a REST Machines API or flyctl commands. The higher-level Fly Launch workflow detects a Dockerfile, builds it, writes a fly.toml configuration file and deploys the app; fly.toml covers app name, primary region, build settings, services, environment variables, mounts, VM size and checks. Managed Postgres is available as a separate managed database service. The platform is proprietary and operated by the provider.",
+  "origin_history": "The official about page calls Fly.io \"a new, developer-focused public cloud\" and says the team has been working on it since 2017; no founder names or exact launch date were found in the sources fetched here. The documentation has evolved around Fly Machines, the Machines API, flyctl and fly.toml, and now also documents Managed Postgres, Sprites, networking, monitoring and framework guides for Phoenix, Rails, Django, Laravel, Go, Rust and JavaScript. The architecture reference describes Firecracker microVMs, BGP Anycast, fly-proxy and WireGuard backhaul as the platform's core design. The docs home page and configuration reference were updated in 2026, and the Managed Postgres documentation records support for PostgreSQL 16, 17 and 18 clusters. Copyright notices on the site are dated 2026.",
+  "core_concepts": [
+   {
+    "term": "Fly Machine",
+    "explanation": "A fast-launching microVM with its own lifecycle, resource sizing and region placement, controlled through the Machines API or flyctl."
+   },
+   {
+    "term": "App and fly.toml",
+    "explanation": "An application managed by Fly Launch, configured in fly.toml with an app name, primary region, build settings and exposed services."
+   },
+   {
+    "term": "BGP Anycast",
+    "explanation": "Announcing the same IP ranges from all data centres so a connection lands at a nearby point of presence before being proxied."
+   },
+   {
+    "term": "fly-proxy",
+    "explanation": "The proxy accepting client connections, applying handlers such as TLS termination and routing to an available microVM."
+   },
+   {
+    "term": "WireGuard backhaul",
+    "explanation": "A tunnel between data centres used to reach a microVM in another region when traffic arrives somewhere the app has no local Machine."
+   },
+   {
+    "term": "Primary region",
+    "explanation": "The fly.toml option used by fly deploy to decide where new Machines are created, also exposed as PRIMARY_REGION inside Machines."
+   }
+  ],
+  "architecture": "The architecture reference describes dedicated physical servers hosting Firecracker microVMs, with the provider announcing IPv4 and IPv6 ranges via BGP Anycast across its data centres. fly-proxy accepts connections on those addresses, matches them to customer applications, applies handlers such as TLS termination and either forwards to a local microVM or uses a WireGuard tunnel to one in another data centre. Applications are composed of Machines; the Machines API and flyctl give low-level lifecycle control, while Fly Launch builds container images from Dockerfiles and generates fly.toml for app-wide configuration. Managed Postgres runs as a separate managed service with backups, high availability and automatic failover. The docs also cover Fly Volumes, monitoring, security and networking.",
+  "how_it_works": "The documented launch path starts with installing flyctl and running fly launch from a project directory: the command scans the source, detects a Dockerfile, creates an app, writes fly.toml with settings such as the primary region and internal port, then builds and deploys. fly deploy uses primary_region to decide where to create new Machines. For incoming traffic, BGP Anycast brings the connection into a nearby data centre, fly-proxy terminates TLS (unless that handler is disabled), matches the app and proxies the TCP connection to the closest available microVM, using WireGuard backhaul across data centres when needed. The http_service section controls ports, HTTP-to-HTTPS redirects and autostop/autostart behaviour, and the Machines API can create, update, start or stop Machines directly.",
+  "applications": [
+   "Deploying containerized web applications near users in several regions",
+   "Running services that need explicit control over Machine count, size and lifecycle",
+   "Hosting applications with a managed PostgreSQL database on the same platform",
+   "Building applications from a Dockerfile with a checked-in fly.toml configuration"
+  ],
+  "advantages": [
+   "Firecracker microVMs provide hardware-virtualization-based isolation on shared hardware",
+   "Anycast routing and fly-proxy select a nearby microVM, with WireGuard backhaul across regions",
+   "Fly Machines can be started and stopped at subsecond speeds according to the Machines docs",
+   "Dockerfile detection, fly.toml, flyctl, a Machines REST API and framework guides cover several deployment workflows"
+  ],
+  "limitations": [
+   "Proprietary hosted service; the underlying infrastructure is not self-hosted",
+   "fly.toml applies to apps managed by Fly Launch, while low-level Machines workflows are configured separately through the API or flyctl",
+   "Managed Postgres cannot be upgraded in place across major versions; a new cluster and pg_dump/psql copy are required",
+   "App deployment depends on provider-specific region codes and proxy configuration"
+  ],
+  "ecosystem": "flyctl is the CLI for launch, deploy, config show/save and Machine commands; the Machines API has an OpenAPI specification and is also used by Managed Postgres. The configuration reference documents fly.toml, JSON and YAML equivalents and IDE validation via TOML tooling. Framework guides cover Phoenix, Ruby on Rails, Django, Laravel, Go, Rust, JavaScript and Dockerfiles, and the docs cover Fly Volumes, networking, monitoring, security and Sprites. Managed Postgres documents extensions including pgvector and PostGIS. The documentation site publishes an llms.txt index and Markdown versions of pages, and a community forum and paid support plans are linked from the docs.",
+  "alternatives": [
+   "render",
+   "vercel",
+   "netlify",
+   "digitalocean",
+   "aws"
+  ],
+  "example_code": {
+   "language": "toml",
+   "caption": "A minimal fly.toml with app name, primary region and an HTTP service (configuration reference).",
+   "code": "app = \"restless-fire-6276\"\nprimary_region = \"ord\"\n\n[http_service]\n  internal_port = 8080\n  force_https = true\n  auto_stop_machines = \"stop\"\n  auto_start_machines = true"
+  },
+  "configuration_example": {
+   "file": "commands.sh",
+   "language": "bash",
+   "caption": "Install flyctl and launch an app as documented on the Fly.io docs home page.",
+   "code": "brew install flyctl\nfly launch\nfly deploy"
+  },
+  "learning_resources": [
+   {
+    "title": "Fly.io developer documentation",
+    "url": "https://fly.io/docs/"
+   },
+   {
+    "title": "Fly architecture reference",
+    "url": "https://fly.io/docs/reference/architecture/"
+   },
+   {
+    "title": "Fly Machines",
+    "url": "https://fly.io/docs/machines/"
+   },
+   {
+    "title": "fly.toml configuration reference",
+    "url": "https://fly.io/docs/reference/configuration/"
+   },
+   {
+    "title": "Deploy from a Dockerfile",
+    "url": "https://fly.io/docs/languages-and-frameworks/dockerfile/"
+   },
+   {
+    "title": "Managed Postgres",
+    "url": "https://fly.io/docs/postgres/"
+   }
+  ],
+  "meta": {
+   "first_release": "2017",
+   "maintenance_status": "active",
+   "license": "proprietary (hosted service)",
+   "primary_language": null,
+   "official_url": "https://fly.io/",
+   "documentation_url": "https://fly.io/docs/",
+   "repository_url": null,
+   "deployment_models": [
+    "hosted Firecracker microVMs (Fly Machines)",
+    "Dockerfile-based app deployment with Fly Launch",
+    "managed PostgreSQL clusters",
+    "Machines API and flyctl lifecycle control"
+   ]
+  },
+  "sources": [
+   {
+    "title": "Fly.io developer documentation",
+    "url": "https://fly.io/docs/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Fly.io architecture reference",
+    "url": "https://fly.io/docs/reference/architecture/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Fly Machines",
+    "url": "https://fly.io/docs/machines/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "fly.toml configuration reference",
+    "url": "https://fly.io/docs/reference/configuration/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Deploy an app from a Dockerfile",
+    "url": "https://fly.io/docs/languages-and-frameworks/dockerfile/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Managed Postgres",
+    "url": "https://fly.io/docs/postgres/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Fly.io about page",
+    "url": "https://fly.io/about/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   }
+  ],
+  "uncertain": [
+   "current version not verified",
+   "Exact date of first public availability was not verified; 2017 comes from the official about page saying work on the platform began in 2017."
+  ],
+  "versions": [],
+  "as_of": "2026-12-06"
+ },
+ {
+  "slug": "render",
+  "name": "Render",
+  "category": "infrastructure",
+  "subcategory": "hosted application platform",
+  "summary": "Render is a proprietary hosting platform for web services, static sites, background jobs, managed PostgreSQL and Redis-compatible Key Value instances.",
+  "description": "Render is a hosted cloud platform for deploying applications. Its documentation lists web services, static sites, private services, cron jobs, background workers and workflows as service types, alongside managed PostgreSQL databases and Render Key Value (a Redis-compatible in-memory store, with new instances running Valkey 8). Services can be built from a Dockerfile in the project repository or from a prebuilt image in a container registry such as Docker Hub; the platform also provides native language runtimes for Node.js, Python, Ruby, Go, Rust and Elixir that do not require Docker. Git providers GitHub, GitLab and Bitbucket can be connected so a push to a linked branch automatically redeploys the service, with pull request previews and provider-based sign-in. Blueprints are infrastructure-as-code files, by default render.yaml in the repository root, that define services, Postgres databases, environment groups and projects with environments. The Blueprint specification is served as JSON Schema from SchemaStore.org for IDE validation, and both the Render CLI and API can validate a Blueprint. Deploys are described as zero-downtime, and the dashboard provides logs, metrics, scaling, previews, rollbacks and monitoring. It is a proprietary hosted service without a self-hosted distribution.",
+  "origin_history": "The official \"Why Render\" blog post of 27 September 2021 describes the motivation for the platform in terms of the engineering effort spent on undifferentiated infrastructure work at Stripe and says the project \"started as a passion project in late 2017\". The about page names Anurag Goel as founder and CEO and says the company is headquartered in San Francisco with remote team members. The blog feed and changelog show continued product announcements and dated release entries through December 2026, including preview environments, workflows and managed database changes. The exact date of first public availability was not verified here, so first_release uses 2017 from the official blog post. No public source code repository or license for the platform itself was found in the sources fetched here.",
+  "core_concepts": [
+   {
+    "term": "Web service",
+    "explanation": "A long-running HTTP service built from a native runtime or a Docker image, with configurable scaling, environment variables and health checks."
+   },
+   {
+    "term": "Static site",
+    "explanation": "A documented service type for hosting static assets, configured separately from web services in the Blueprint specification."
+   },
+   {
+    "term": "Blueprint (render.yaml)",
+    "explanation": "A YAML file in the repository defining services, databases, environment groups, projects and preview-environment settings."
+   },
+   {
+    "term": "Managed Postgres",
+    "explanation": "A Render Postgres instance defined in the databases list of a Blueprint or created in the dashboard, with a chosen major version."
+   },
+   {
+    "term": "Key Value",
+    "explanation": "A Redis-compatible in-memory datastore for caches and job queues; newly created instances run Valkey 8, legacy ones Redis 6."
+   },
+   {
+    "term": "Git-based deploy",
+    "explanation": "A connected Git provider triggers a rebuild and redeploy on each push to the linked branch unless automatic deploys are disabled."
+   }
+  ],
+  "architecture": "A service is linked to a repository from a connected Git provider or to a container image in a registry. The build step uses a native language runtime or BuildKit to build the repository Dockerfile, and Render stores generated images in a private container registry. The blueprint specification describes the control-plane objects: services (including keyvalue instances), databases, envVarGroups, projects with environments, ungrouped resources and preview generation settings. Managed Postgres and Key Value instances are separate resources that services reference through environment variables and private networking; a private network and private services are documented. The dashboard, CLI, API and Blueprint sync are the management surfaces; the spec is published as JSON Schema for editor validation.",
+  "how_it_works": "A user connects a Git provider and creates a service from a repository, or supplies a prebuilt image from a registry. On each push to the linked branch the platform rebuilds the image (using the native runtime or the Dockerfile, BuildKit, and .dockerignore rules) and deploys it with zero-downtime behaviour; a custom Docker Command can override the image CMD. Environment variables, secret files, disks, scaling and health checks are configured in the dashboard or Blueprint. A render.yaml Blueprint sync creates or updates resources: the spec notes that naming an existing service attempts to apply the Blueprint configuration to it, and that existing environment variables are preserved even if omitted from the file. Preview environments can be generated automatically for pull requests, and the CLI or API can validate a Blueprint before sync.",
+  "applications": [
+   "Hosting web applications, APIs and static sites from a Git repository",
+   "Running cron jobs, background workers and private services alongside web services",
+   "Provisioning a whole stack of services and a Postgres database from render.yaml",
+   "Adding a Redis-compatible cache or job queue with Render Key Value"
+  ],
+  "advantages": [
+   "Several service types, native runtimes and Docker deploys are available in one platform",
+   "Automatic redeploys on Git pushes and pull request previews are built in",
+   "Blueprint YAML is versionable in the repository and validated through a published JSON Schema",
+   "Managed Postgres and Key Value instances avoid separate database operations"
+  ],
+  "limitations": [
+   "Proprietary hosted service; the platform cannot be deployed on infrastructure owned by the user",
+   "Blueprint sync preserves existing environment variables even when they are omitted from render.yaml",
+   "Disk-backed persistence for Key Value instances is available only on paid instances",
+   "Docker and native runtimes are alternative build paths with different configuration requirements, so a project must choose one"
+  ],
+  "ecosystem": "The documentation covers Blueprints, web services, static sites, cron jobs, Key Value, PostgreSQL, private networking, Docker deploys, scaling and previews. Git provider integrations include GitHub, GitLab, Bitbucket and Cursor Origin; the CLI and API can validate Blueprints, and the Blueprint JSON Schema is published on SchemaStore.org for editor integration. The @render-examples GitHub organisation hosts example applications, and the docs list framework quickstarts. A changelog and blog record dated product updates; community conventions include committing render.yaml at the repository root and connecting a Git provider for continuous deployment.",
+  "alternatives": [
+   "vercel",
+   "netlify",
+   "fly-io",
+   "digitalocean"
+  ],
+  "example_code": {
+   "language": "dockerfile",
+   "caption": "A minimal Dockerfile that Render builds with BuildKit from the project repository.",
+   "code": "FROM python:3.12-slim\nWORKDIR /app\nCOPY . .\nCMD [\"python\", \"app.py\"]"
+  },
+  "configuration_example": {
+   "file": "render.yaml",
+   "language": "yaml",
+   "caption": "A Render Blueprint declaring a Docker web service and a Postgres database (Blueprint YAML Reference).",
+   "code": "services:\n  - type: web\n    name: my-web-service\n    runtime: docker\n\ndatabases:\n  - name: mydatabase"
+  },
+  "learning_resources": [
+   {
+    "title": "Render Documentation",
+    "url": "https://render.com/docs"
+   },
+   {
+    "title": "Blueprint YAML Reference",
+    "url": "https://render.com/docs/blueprint-spec"
+   },
+   {
+    "title": "Docker on Render",
+    "url": "https://render.com/docs/docker"
+   },
+   {
+    "title": "Connect your Git Provider",
+    "url": "https://render.com/docs/git-provider"
+   },
+   {
+    "title": "Render Key Value",
+    "url": "https://render.com/docs/key-value"
+   },
+   {
+    "title": "Web Services",
+    "url": "https://render.com/docs/web-services"
+   }
+  ],
+  "meta": {
+   "first_release": "2017",
+   "maintenance_status": "active",
+   "license": "proprietary (hosted service)",
+   "primary_language": null,
+   "official_url": "https://render.com/",
+   "documentation_url": "https://render.com/docs",
+   "repository_url": null,
+   "deployment_models": [
+    "hosted web services and static sites",
+    "Docker image or Dockerfile deploys",
+    "managed PostgreSQL and Key Value instances",
+    "Blueprint-defined environments (render.yaml)"
+   ]
+  },
+  "sources": [
+   {
+    "title": "Render Documentation",
+    "url": "https://render.com/docs",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Blueprint YAML Reference",
+    "url": "https://render.com/docs/blueprint-spec",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Docker on Render",
+    "url": "https://render.com/docs/docker",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Connect your Git Provider to Render",
+    "url": "https://render.com/docs/git-provider",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Render Key Value",
+    "url": "https://render.com/docs/key-value",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "About Render",
+    "url": "https://render.com/about",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Why Render (official blog)",
+    "url": "https://render.com/blog/why-render",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Render home page",
+    "url": "https://render.com/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   }
+  ],
+  "uncertain": [
+   "current version not verified",
+   "Exact date of first public availability was not verified; 2017 comes from the 2021 official blog post describing a passion project started in late 2017.",
+   "No license text for the platform was located; \"proprietary (hosted service)\" describes the delivery model rather than a published license."
+  ],
+  "versions": [],
+  "as_of": "2026-12-06"
+ },
+ {
+  "slug": "lxc",
+  "name": "LXC",
+  "category": "infrastructure",
+  "subcategory": "Linux system container runtime",
+  "summary": "LXC is a low-level Linux container runtime combining kernel namespaces and cgroups to run isolated Linux systems that share the host kernel.",
+  "description": "LXC (Linux Containers) is operating-system-level virtualization for running multiple isolated Linux systems on one control host with a single Linux kernel. The project README calls it a well-known, heavily tested low-level Linux container runtime focused on system containers: environments as close as possible to a virtual machine, but without the overhead of a separate kernel and simulated hardware. Wikipedia explains that the kernel's namespaces isolate an application's view of process trees, networking, user IDs and mount points, while cgroups limit and prioritise CPU, memory, block I/O and network resources; LXC combines these features to build the isolated environment. Configuration is expressed through keys such as lxc.rootfs.path, lxc.mount.entry and lxc.net.0.type. Unprivileged containers use user namespaces to map a range of host UIDs and GIDs to an unprivileged range, so a process appearing as root inside the container is an ordinary user on the host; the README notes that a fully functional unprivileged container interacts with three pieces of setuid code (lxc-user-nic, newuidmap and newgidmap). LXC is written in C and Shell, its library is licensed LGPLv2.1+ (some components GPLv2 or BSD), and it runs on a vanilla Linux kernel without patches.",
+  "origin_history": "Wikipedia dates the first release to 6 August 2008 and says LXC was initially developed by IBM as part of a collaboration adding namespaces to the kernel; it relies on cgroups released in Linux 2.6.24 and other mainline namespace isolation features. The README says the runtime has been in active development since 2008 and that some core contributors also implemented containerisation features in the Linux kernel. Version 1.0, released on 20 February 2014, was a long-term supported version that made unprivileged containers possible; Wikipedia notes that on kernels before 3.8 the root user of a guest could run arbitrary code with host root privileges. Early Docker versions used LXC as their container execution driver, but Wikipedia records it being replaced as the default in Docker 0.9.0, deprecated in 1.8.0 and removed in 1.10.0. LXD and later Incus are separate container managers built on top of LXC.",
+  "core_concepts": [
+   {
+    "term": "Namespaces",
+    "explanation": "Kernel features isolating process trees, networking, user IDs and mount points so a container has its own view of the operating environment."
+   },
+   {
+    "term": "Control groups",
+    "explanation": "Kernel cgroups used to limit and prioritise CPU, memory, block I/O and network resources without starting virtual machines."
+   },
+   {
+    "term": "System container",
+    "explanation": "A container that offers an environment close to a VM, including its own userspace and init, while sharing the host kernel."
+   },
+   {
+    "term": "Unprivileged container",
+    "explanation": "A container using user namespaces to map container UIDs and GIDs to an unprivileged host range, so root inside is not root on the host."
+   },
+   {
+    "term": "Configuration keys",
+    "explanation": "Dotted keys such as lxc.rootfs.path, lxc.mount.entry and lxc.net.0.type that define the root filesystem, mounts and networking."
+   },
+   {
+    "term": "liblxc",
+    "explanation": "The library and userspace runtime used directly or as the default runtime for higher-level managers such as Incus."
+   }
+  ],
+  "architecture": "LXC is a userspace runtime around kernel facilities; it does not emulate hardware or boot another kernel. Its library and tools configure namespaces, mandatory access control and cgroups according to a set of configuration keys, then set up the container's root filesystem and start its init process. The README says the project uses SPDX headers per source file and that examples and config files follow the LGPLv2.1+ license of the library. Unprivileged containers depend on user namespaces plus small setuid helpers: lxc-user-nic creates a veth pair and bridges it on the host, while newuidmap and newgidmap from the shadow package establish UID and GID mappings. LXC runs on kernels from 2.6.32 onwards and supports glibc and musl.",
+  "how_it_works": "An operator defines a container with configuration keys for its root filesystem, mounts, network devices and resource limits. Starting the container makes the runtime create the requested namespaces, apply cgroup limits and mandatory access control, configure networking through a veth pair and bridge, mount the root filesystem and run the container's init. In an unprivileged container, user namespaces translate a host UID/GID range to the container's range; for example a process with UID 0 inside might be UID 100000 on the host. The README notes that without the setuid helpers an unprivileged container must share the host network namespace and can map only the user's own UID, which prevents a full POSIX userspace from working. LXC is used as the runtime for Incus and for the container side of Proxmox VE.",
+  "applications": [
+   "Running lightweight Linux system containers with a full userspace",
+   "Isolating services with cgroup limits and namespace separation",
+   "Using unprivileged containers to reduce the privileges available to a container escape",
+   "Serving as the low-level runtime for container managers such as Incus or Proxmox VE"
+  ],
+  "advantages": [
+   "No separate kernel or hardware emulation, so system containers have less overhead than virtual machines",
+   "Built on mainline kernel namespaces and cgroups; Wikipedia says no kernel patches are needed",
+   "Unprivileged containers map root inside the container to an unprivileged host user",
+   "The library is LGPLv2.1+ and the runtime supports glibc, musl and many CPU architectures"
+  ],
+  "limitations": [
+   "Containers share the host kernel and are limited to Linux userspace environments compatible with it",
+   "Unprivileged containers cannot access hardware directly and need setuid helpers for fully functional networking",
+   "On kernels before 3.8, privileged containers could allow container root to run code as host root",
+   "Managing raw configuration keys is lower-level than using an image-oriented container manager"
+  ],
+  "ecosystem": "The project README names Incus as the container hypervisor that uses LXC as its default runtime, and Wikipedia describes LXD (started in 2015, sponsored by Canonical) and its 2023 fork Incus. Proxmox VE replaced OpenVZ with LXC in version 4.0, and Wikipedia records that early Docker releases used LXC as an execution driver. The project publishes a security introduction, a discuss forum, IRC channel and mailing lists, follows kernel coding conventions and semantic versioning, and builds with Meson. CI, CII Best Practices and OSS-Fuzz badges are shown in the README. Community conventions include SPDX license headers in source files and Signed-off-by lines on commits.",
+  "alternatives": [
+   "docker",
+   "podman"
+  ],
+  "example_code": {
+   "language": "bash",
+   "caption": "Build the LXC userspace from source as documented in the project README.",
+   "code": "meson setup -Dprefix=/usr build\nmeson compile -C build"
+  },
+  "configuration_example": {
+   "file": "config",
+   "language": "ini",
+   "caption": "A short LXC container configuration using keys documented in the README.",
+   "code": "lxc.rootfs.path = /var/lib/lxc/web/rootfs\nlxc.mount.entry = /srv/shared /var/lib/lxc/web/rootfs/srv none bind 0 0\nlxc.net.0.type = veth\nlxc.net.0.link = lxcbr0"
+  },
+  "learning_resources": [
+   {
+    "title": "LXC README",
+    "url": "https://raw.githubusercontent.com/lxc/lxc/main/README.md"
+   },
+   {
+    "title": "LXC - Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/LXC"
+   },
+   {
+    "title": "LXC COPYING (license notes)",
+    "url": "https://raw.githubusercontent.com/lxc/lxc/main/COPYING"
+   }
+  ],
+  "meta": {
+   "first_release": "2008-08-06",
+   "maintenance_status": "active",
+   "license": "LGPL-2.1-or-later (some components GPL-2.0 or BSD)",
+   "primary_language": "C",
+   "official_url": "https://linuxcontainers.org/",
+   "documentation_url": "https://linuxcontainers.org/lxc/",
+   "repository_url": "https://github.com/lxc/lxc",
+   "deployment_models": [
+    "userspace container runtime on a Linux host",
+    "library (liblxc) embedded in another container manager",
+    "system containers sharing the host kernel"
+   ]
+  },
+  "sources": [
+   {
+    "title": "LXC - Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/LXC",
+    "kind": "wikipedia",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "LXC README",
+    "url": "https://raw.githubusercontent.com/lxc/lxc/main/README.md",
+    "kind": "repository",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "LXC COPYING (license notes)",
+    "url": "https://raw.githubusercontent.com/lxc/lxc/main/COPYING",
+    "kind": "repository",
+    "accessed": "2026-12-06"
+   }
+  ],
+  "uncertain": [
+   "current version not verified",
+   "The linuxcontainers.org introduction page could not be fetched in this session; technical details here come from Wikipedia and the project README."
+  ],
+  "versions": [],
+  "as_of": "2026-12-06"
+ }
+]

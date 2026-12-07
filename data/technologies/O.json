@@ -1,0 +1,1588 @@
+[
+  {
+    "slug": "clojure",
+    "name": "Clojure",
+    "category": "languages",
+    "subcategory": "functional Lisp hosted on the JVM",
+    "summary": "Clojure is a dynamic, functional Lisp dialect that compiles to JVM bytecode, with immutable persistent data structures and explicit state-transition constructs.",
+    "description": "Clojure is a dynamic general-purpose programming language and a dialect of Lisp hosted on the Java virtual machine. The language is built around code as data: source text is read into Clojure data structures before being compiled, and the reader has literal syntax for lists, vectors, maps and sets as well as symbols and keywords. Its macro system works on those data structures, so syntax extension is expressed in the language itself. Clojure is predominantly functional and provides immutable persistent data structures; when state must change, the language supplies reference types with defined transition semantics, including a software transactional memory system and asynchronous agents. The clojure.org rationale lists the goals: a Lisp for functional programming, symbiotic with an established platform and designed for concurrency. Polymorphism is provided by multimethods and protocols rather than by a separate class system. Because the language is hosted, it shares the JVM type system, garbage collector and threads, and Java libraries can be called directly with optional type hints to avoid reflection. Clojure is compiled, but every language feature is available at runtime, which supports interactive development in a REPL. A separate implementation, ClojureScript, targets JavaScript, and ClojureCLR targets .NET.",
+    "origin_history": "Wikipedia states that Rich Hickey created Clojure in the mid-2000s, starting work in 2005 and spending about two and a half years on it before a public release in October 2007. Earlier he had worked on dotLisp and on several attempts at Lisp/Java interoperability. The name is described as a play on \"closure\" incorporating C, L and J for C#, Lisp and Java, which Wikipedia names as three major design influences. The clojure.org rationale gives Hickey's own reasons for the language: he wanted a Lisp for functional programming that was symbiotic with an established platform, namely the JVM, and designed for concurrency; he also cites the value of immutability, runtime polymorphism and an industry-standard platform with an existing library base. Wikipedia says Hickey continues to lead development, and that development is restricted to the core team with publicly visible issues. Its Eclipse Public License 1.0 is stated on the clojure.org license page.",
+    "core_concepts": [
+      {
+        "term": "Reader and S-expressions",
+        "explanation": "The reader parses source into Clojure data structures such as lists, vectors, maps and sets before compilation; this is the basis of code as data."
+      },
+      {
+        "term": "Immutable persistent data",
+        "explanation": "Core collections are immutable and persistent, so old versions remain valid and values can be shared between threads without locks."
+      },
+      {
+        "term": "Identity and state",
+        "explanation": "Identity is a series of immutable states over time; atoms, refs and agents define how a transition from one state to the next happens."
+      },
+      {
+        "term": "Macros",
+        "explanation": "A Lisp macro system operates on the data structures produced by the reader; syntax quote namespace-qualifies symbols to avoid unintended capture."
+      },
+      {
+        "term": "Protocols and multimethods",
+        "explanation": "Runtime polymorphism is provided by protocol-based dispatch on datatypes and by multimethods that can dispatch on arbitrary properties."
+      },
+      {
+        "term": "Software transactional memory",
+        "explanation": "Refs are changed inside transactions coordinated by the STM system; agents provide asynchronous, coordinated change instead."
+      }
+    ],
+    "architecture": "Clojure is a hosted language. The clojure.org overview says all functions are compiled to JVM bytecode and that the language shares the JVM type system, garbage collector and threads. The reader turns text into literal data structures; the compiler then compiles those forms. Namespaces hold vars, and protocols and datatypes implement runtime polymorphism on top of host interfaces. The core library provides persistent collections, sequences, transducers and the concurrency primitives; Java code is reached with dot-target-member notation and the host handles memory management and JIT compilation. The official CLI and deps.edn file resolve library coordinates and build a classpath, while Leiningen is a community tool for the same work. ClojureScript and ClojureCLR are separate ports to JavaScript and .NET rather than optional back ends of the main compiler.",
+    "how_it_works": "A program is read form by form, so a function call is a list whose first element is a symbol, a vector is a literal collection, and a macro receives unevaluated forms and returns new forms. The compiler walks the resulting data and emits JVM bytecode; type hints and type inference can remove reflection from Java interop calls. At runtime the core data structures are shared freely between threads because they cannot change, and writable references move through states using defined rules: refs within STM transactions, atoms with swap semantics, agents with asynchronous actions. The REPL evaluates forms against the same compiler, so a running program can be extended without a restart. Dependencies are declared as coordinates in deps.edn; the CLI downloads Maven or git coordinates and caches them before constructing the classpath, then runs a REPL or an entry function with -X.",
+    "applications": [
+      "Server-side services on the JVM that need Java library interoperability",
+      "Concurrent data processing where immutable values and explicit state transitions are useful",
+      "Interactive development and REPL-driven tooling",
+      "Browser applications through the separate ClojureScript implementation"
+    ],
+    "advantages": [
+      "Immutable persistent collections and explicit state-transition constructs simplify reasoning about concurrent code",
+      "Hosted design gives direct access to existing Java libraries and the JVM runtime",
+      "Code-as-data reader and macro system allow syntax extension in the language itself",
+      "Fully dynamic at runtime with a REPL, while still compiling to bytecode"
+    ],
+    "limitations": [
+      "Automatic tail call optimisation is not available because the JVM does not provide it natively; recur must be used explicitly",
+      "It is a Lisp-1 with its own data structures and is not code-compatible with other Lisp dialects",
+      "Startup and runtime depend on a JVM, and interop calls can need type hints to avoid reflection",
+      "Dynamic typing means type errors are caught at runtime rather than by a static type checker"
+    ],
+    "ecosystem": "The official command-line tools have been available on Linux, macOS and Windows since Clojure 1.9 and use deps.edn for dependency coordinates, aliases and classpath construction. Wikipedia lists Leiningen as a community tool for project automation with Maven integration, and lists editor support through CIDER for Emacs, Cursive for IntelliJ IDEA, Calva for Visual Studio Code, clojure-lsp and clj-kondo. Libraries such as core.async for channel-based concurrency and transducers for composable transformations are part of the documented language surface. Wikipedia describes development as restricted to a core team with public issue tracking, and names an official ClojureScript and ClojureCLR port. The Eclipse Public License 1.0 terms are published on clojure.org.",
+    "alternatives": [
+      "scala",
+      "haskell",
+      "elixir"
+    ],
+    "example_code": {
+      "language": "clojure",
+      "caption": "A function, an immutable map and a threaded transformation.",
+      "code": "(defn greet [name]\n  (str \"Hello, \" name \"!\"))\n\n(def person {:name \"Ada\" :age 36})\n(-> person\n    (update :age inc)\n    (assoc :greeting (greet (:name person))))"
+    },
+    "configuration_example": {
+      "file": "deps.edn",
+      "language": "edn",
+      "caption": "A dependency declaration from the official deps and CLI guide.",
+      "code": "{:deps\n {clojure.java-time/clojure.java-time {:mvn/version \"1.1.0\"}}}"
+    },
+    "learning_resources": [
+      {
+        "title": "Clojure home",
+        "url": "https://clojure.org/"
+      },
+      {
+        "title": "Rationale",
+        "url": "https://clojure.org/about/rationale"
+      },
+      {
+        "title": "The Reader reference",
+        "url": "https://clojure.org/reference/reader"
+      },
+      {
+        "title": "Deps and CLI guide",
+        "url": "https://clojure.org/guides/deps_and_cli"
+      }
+    ],
+    "meta": {
+      "first_release": "2007-10",
+      "maintenance_status": "active",
+      "license": "EPL-1.0",
+      "primary_language": null,
+      "official_url": "https://clojure.org/",
+      "documentation_url": "https://clojure.org/reference/reader",
+      "repository_url": "https://github.com/clojure/clojure",
+      "deployment_models": [
+        "compiled JVM bytecode in a Java process",
+        "interactive REPL",
+        "JavaScript through the separate ClojureScript port"
+      ]
+    },
+    "sources": [
+      {
+        "title": "Clojure (Wikipedia)",
+        "url": "https://en.wikipedia.org/wiki/Clojure",
+        "kind": "wikipedia",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "clojure.org home",
+        "url": "https://clojure.org/",
+        "kind": "official",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "Clojure rationale",
+        "url": "https://clojure.org/about/rationale",
+        "kind": "official",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "The Reader",
+        "url": "https://clojure.org/reference/reader",
+        "kind": "official",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "Deps and CLI guide",
+        "url": "https://clojure.org/guides/deps_and_cli",
+        "kind": "official",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "Clojure license page",
+        "url": "https://clojure.org/community/license",
+        "kind": "official",
+        "accessed": "2026-12-06"
+      }
+    ],
+    "uncertain": [
+      "current version not verified",
+      "The implementation language of the core compiler was not read from a source-tree listing, so primary_language is null."
+    ],
+    "versions": [],
+    "as_of": "2026-12-06"
+  },
+  {
+    "slug": "f-sharp",
+    "name": "F#",
+    "category": "languages",
+    "subcategory": "functional-first language on .NET",
+    "summary": "F# is a strongly typed, functional-first language on .NET that also supports imperative and object programming, with type inference, pattern matching and algebraic types.",
+    "description": "F# is a general-purpose, high-level, strongly typed functional-first language. Wikipedia describes it as a member of the ML family that originated as a .NET Framework implementation of a core of OCaml and as supporting functional, imperative and object-oriented styles. Its type system uses Hindley-Milner-style inference, so most type annotations are unnecessary, and the language provides tuples, records, discriminated unions, option and result types, pattern matching and active patterns. Functions are first-class values and can be curried or composed; computation expressions give a common notation for asynchronous workflows, sequences and other computations. Type providers generate types at design time from sample data or schemas, which Wikipedia groups with query expressions under \"information rich programming\". Units of measure attach dimensional information to numeric values and are checked by the compiler. The default target is the Common Language Infrastructure on .NET; Wikipedia also says F# can generate JavaScript and GPU code, and fsharp.org documents F# targeting JavaScript for web applications. F# is developed by the F# Software Foundation, Microsoft and open contributors; Microsoft Learn supplies the language guide, specification and library reference.",
+    "origin_history": "Wikipedia gives 2005 as the first appearance of F# 1.0 and names Don Syme and Microsoft Research as the designers, with Microsoft and the F# Software Foundation as developers. It says the language originates from Microsoft Research in Cambridge, UK, was originally designed and implemented by Don Syme, and that earlier versions were developed in a closed process; language evolution is now open and managed by Syme as BDFL with the F# Software Foundation. F# was first included in Visual Studio 2010 and remains a supported language in later editions. The F# Software Foundation developed the open-source compiler and tools from an implementation supplied by the Microsoft Visual F# Tools team. Wikipedia's version table lists 1.x in May 2005, 2.0 in August 2010 and annual major versions thereafter. The MIT license is confirmed by the LICENSE file of the fsharp/fsharp repository.",
+    "core_concepts": [
+      {
+        "term": "Type inference",
+        "explanation": "Hindley-Milner-style inference determines static strong types from usage, so explicit annotations are usually optional."
+      },
+      {
+        "term": "Discriminated unions and records",
+        "explanation": "Algebraic data types describe closed sets of cases and named fields; with copy-and-update syntax records stay immutable by default."
+      },
+      {
+        "term": "Pattern matching",
+        "explanation": "match expressions decompose values and select a rule; fsharp.org notes exhaustive matching covers every union case and active patterns make matching extensible."
+      },
+      {
+        "term": "Computation expressions",
+        "explanation": "A single syntactic mechanism used for async workflows, sequence expressions, queries and other computations; seq generates values on demand."
+      },
+      {
+        "term": "Type providers",
+        "explanation": "Compile-time components that derive types from sample data or external schemas, providing typed access with IDE support."
+      },
+      {
+        "term": "Units of measure",
+        "explanation": "Numeric values can carry units such as meters or seconds, and the compiler checks dimensional consistency of arithmetic."
+      }
+    ],
+    "architecture": "F# compiles to the .NET Common Language Infrastructure: Microsoft Learn describes F# as a language for writing applications on .NET, and fsharp.org calls it a JavaScript and .NET language. The static type checker performs inference and units-of-measure checking before emitting code for the host runtime; .NET handles memory management, JIT compilation and the base class library, and F# can consume any .NET library. The compiler, F# Interactive, the core library and tooling are open source. Type providers run during compilation or in the editor, so schema information becomes part of the typed program. The fsharp.org examples also show F# code targeting JavaScript environments through community web libraries; Wikipedia lists JavaScript and GPU code generation as additional targets.",
+    "how_it_works": "A program is a series of let bindings and type declarations; almost every construct is an expression, and functions that return no value have the unit type. The compiler infers types and checks pattern matches, units of measure and nullness rules before emitting CLI code; in a computation expression such as async { ... } the builder translates the syntax into calls that manage the underlying workflow. Discriminated unions are inspected with pattern matching, and records are copied with the with keyword rather than mutated. At design time type providers read a sample (for example a CSV file) and expose generated types to the compiler and editor. F# Interactive evaluates expressions in a session, and .NET interop lets the program call C# libraries or be called from them.",
+    "applications": [
+      "Domain modelling where discriminated unions and exhaustive matching remove invalid states",
+      "Data access and analysis using type providers, queries and sequence expressions",
+      "Asynchronous and parallel services on .NET, including Azure and web workloads",
+      "Scripting, notebooks and interactive data exploration with F# Interactive"
+    ],
+    "advantages": [
+      "Static inference, algebraic types and exhaustive pattern matching catch many errors at compile time",
+      "Direct access to .NET libraries and tooling alongside a functional-first style",
+      "Type providers and units of measure bring external schemas and dimensions into the type checker",
+      "Multiple targets: CLI/.NET by default, with JavaScript and GPU targets described by Wikipedia"
+    ],
+    "limitations": [
+      "The functional-first style and inference rules differ enough from C# that teams need to learn a new idiom",
+      "Interoperation with .NET object models and nullability can weaken the guarantees the F# type system gives",
+      "Wikipedia notes the language began as .NET-oriented and its JavaScript and GPU targets come from additional toolchains rather than the default compiler",
+      "Notations such as computation expressions, active patterns and type providers add concepts beyond ordinary application code"
+    ],
+    "ecosystem": "fsharp.org maintains guides for using F# on Windows, macOS and Linux, on desktop, mobile and web targets, in Jupyter notebooks and in the browser; its learning page lists books, a cheat sheet, community courses, coding dojos and editor plugins. Microsoft Learn provides the F# language guide, language specification, F# RFCs, library reference, style guide and tools documentation including F# Interactive and F# for JavaScript. Wikipedia names Visual Studio, Visual Studio Code with Ionide, Rider and Emacs and Vim among the supported editors, and lists web, analytical programming, scripting and cross-platform application areas. The F# Software Foundation and Microsoft share language development; the MIT license is in the repository LICENSE file.",
+    "alternatives": [
+      "csharp",
+      "ocaml",
+      "haskell",
+      "scala"
+    ],
+    "example_code": {
+      "language": "fsharp",
+      "caption": "A discriminated union, a record and exhaustive pattern matching.",
+      "code": "type Shape =\n    | Circle of radius: float\n    | Rectangle of width: float * height: float\n\nlet area shape =\n    match shape with\n    | Circle r -> System.Math.PI * r * r\n    | Rectangle (w, h) -> w * h\n\nprintfn \"%f\" (area (Circle 2.0))"
+    },
+    "configuration_example": null,
+    "learning_resources": [
+      {
+        "title": "fsharp.org",
+        "url": "https://fsharp.org/"
+      },
+      {
+        "title": "F# documentation on Microsoft Learn",
+        "url": "https://learn.microsoft.com/en-us/dotnet/fsharp/"
+      },
+      {
+        "title": "Learning F#",
+        "url": "https://fsharp.org/learn/"
+      }
+    ],
+    "meta": {
+      "first_release": "2005",
+      "maintenance_status": "active",
+      "license": "MIT",
+      "primary_language": null,
+      "official_url": "https://fsharp.org/",
+      "documentation_url": "https://learn.microsoft.com/en-us/dotnet/fsharp/",
+      "repository_url": "https://github.com/fsharp/fsharp",
+      "deployment_models": [
+        "compiled .NET assembly",
+        "interactive F# Interactive session",
+        "JavaScript via F# web toolchains"
+      ]
+    },
+    "sources": [
+      {
+        "title": "F Sharp (programming language) on Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/F_Sharp_(programming_language)",
+        "kind": "wikipedia",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "fsharp.org",
+        "url": "https://fsharp.org/",
+        "kind": "official",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "F# documentation on Microsoft Learn",
+        "url": "https://learn.microsoft.com/en-us/dotnet/fsharp/",
+        "kind": "official",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "Learning F#",
+        "url": "https://fsharp.org/learn/",
+        "kind": "official",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "fsharp/fsharp LICENSE",
+        "url": "https://raw.githubusercontent.com/fsharp/fsharp/master/LICENSE",
+        "kind": "repository",
+        "accessed": "2026-12-06"
+      }
+    ],
+    "uncertain": [
+      "current version not verified",
+      "The implementation language of the current compiler was not read, so primary_language is null; repository_url points to the F# Software Foundation repository whose license file was read."
+    ],
+    "versions": [],
+    "as_of": "2026-12-06"
+  },
+  {
+    "slug": "ocaml",
+    "name": "OCaml",
+    "category": "languages",
+    "subcategory": "statically typed functional language of the ML family",
+    "summary": "OCaml is a statically typed, multi-paradigm ML descendant with type inference, pattern matching, functors and both bytecode and native-code compilers.",
+    "description": "OCaml is a general-purpose, multi-paradigm language that extends the Caml dialect of ML with an object system. Wikipedia describes it as unifying functional, imperative and object-oriented programming under an ML-like static type system with type inference, parametric polymorphism, pattern matching, first-class lexical closures, functors (parametric modules), exception and effect handling, and incremental generational garbage collection. Its object types use structural subtyping: object types are compatible when their method signatures match, regardless of declared inheritance. The toolchain listed by Wikipedia includes an interactive top-level interpreter, a bytecode compiler, an optimizing machine-code compiler, a reversible debugger, the OPAM package manager and the Dune build system. OCaml was developed in the context of automated theorem proving and is used in static analysis and formal methods, as well as systems programming, web development and financial software; ocaml.org lists a language manual, standard library API, packages and a playground. The core system is distributed under LGPL 2.1 with a linking exception that allows executables to be distributed under terms of the author's choice. A foreign function interface links to C primitives, and the language supports numerical array formats compatible with C and Fortran.",
+    "origin_history": "Wikipedia gives 1996 as the first appearance and names Xavier Leroy, Jerome Vouillon, Damien Doligez, Didier Remy and Ascander Suarez among the creators; Inria (the French Institute for Research in Computer Science and Automation) manages and principally maintains the project. Its history starts with Robin Milner's ML at Edinburgh in the 1970s, followed by INRIA's Caml (first implementation 1987), Caml Light by Xavier Leroy with a bytecode interpreter in C and a garbage collector by Damien Doligez, and Caml Special Light with a native-code compiler and a Standard ML-inspired module system. Didier Remy and Jerome Vouillon designed the object and class type system that produced Objective Caml, first released in 1996 and renamed OCaml in 2011. OCaml 4.0 added GADTs and first-class modules in 2012; OCaml 5.0.0 in 2022 rewrote the runtime, removing the global GC lock and adding effect handlers via delimited continuations. Wikipedia says the Cambium team took over from Gallium in 2019, and that the compiler received the ACM SIGPLAN Programming Languages Software Award in 2023.",
+    "core_concepts": [
+      {
+        "term": "Type inference and polymorphism",
+        "explanation": "The static type system infers types and supports parametric polymorphism; Wikipedia says this removes many runtime type checks while keeping runtime safety."
+      },
+      {
+        "term": "Pattern matching and variants",
+        "explanation": "Values are decomposed by pattern matching; algebraic data types and polymorphic variants describe alternative shapes."
+      },
+      {
+        "term": "Modules and functors",
+        "explanation": "A module system inspired by Standard ML provides interfaces, abstraction and parametric modules (functors) for large programs."
+      },
+      {
+        "term": "Structural object types",
+        "explanation": "Object types are compatible by method signatures rather than declared inheritance; the object system extends ML-style inference."
+      },
+      {
+        "term": "Bytecode and native compilers",
+        "explanation": "The bytecode compiler produces small portable executables quickly; the optimizing native compiler emits machine code."
+      },
+      {
+        "term": "Domains and effect handlers",
+        "explanation": "OCaml 5 rewrote the runtime for shared-memory parallelism and added effect handlers via delimited continuations for concurrency."
+      }
+    ],
+    "architecture": "The OCaml distribution is a compiler toolchain rather than a virtual machine. Wikipedia lists an interactive top-level, a bytecode compiler, an optimizing native-code compiler and a reversible debugger; ocaml.org names OPAM for packages, Dune for builds, utop as an interactive REPL, odoc for documentation and editor integrations for VS Code, Vim and Emacs. The front end performs type inference and module checking over .ml implementation and .mli interface files. Wikipedia says the optimizing compiler applies static analysis to reduce value boxing and closure allocation, and that the garbage collector is incremental and generational. OCaml 5 added domains, which Wikipedia defines as units of parallelism usually corresponding to a CPU core, plus effect handlers. A foreign function interface links to C, and libraries of OCaml functions can be linked into a C main program.",
+    "how_it_works": "Source files are parsed and type-checked; the compiler infers types across expressions and module signatures and reports structural mismatches at compile time. Pattern matching compiles to decision code over variants, and modules and functors are resolved statically, so abstraction boundaries have no runtime cost. The bytecode compiler emits code for a portable interpreter, while the native compiler generates machine code after optimization passes. Memory is reclaimed by an incremental generational collector; in OCaml 5 the runtime was rewritten to remove the global GC lock so domains can execute in parallel, and effect handlers use delimited continuations. OPAM selects a compiler switch and installed packages, and Dune builds the project and generates documentation with odoc. Foreign functions are reached through the C interface, including array layouts shared with C and Fortran.",
+    "applications": [
+      "Static analysis, formal methods and theorem-proving tools",
+      "Systems and network programming where static typing and native code matter",
+      "Compilers, interpreters and language tooling, including the OCaml compiler itself",
+      "Financial and industrial software with large typed codebases"
+    ],
+    "advantages": [
+      "Static inference, pattern matching and a module system catch many errors before runtime",
+      "Choice of a fast bytecode compiler or an optimizing native compiler",
+      "Functors, GADTs, first-class modules and structural object types give strong abstraction tools",
+      "OCaml 5 supports shared-memory parallelism through domains and concurrency through effect handlers"
+    ],
+    "limitations": [
+      "Wikipedia notes that functional languages are hard to compile to efficient machine code and that OCaml uses special optimizations for boxing and closure allocation",
+      "The static type system and module/functor concepts require learning more than a dynamically typed scripting language",
+      "Its object system is structural and the language has its own conventions, so idioms from mainstream object-oriented languages do not transfer directly",
+      "Some type-unsafe features such as serialization, and disabling array bounds checks, escape parts of the runtime safety guarantee"
+    ],
+    "ecosystem": "ocaml.org describes OPAM as the package manager, Dune as the build system, utop as the interactive toplevel and odoc as the documentation generator, and points to a playground, standard library API, books, exercises and papers. Wikipedia lists the interactive top-level, bytecode and native compilers and a reversible debugger, plus thousands of packages. The core system license is LGPL 2.1 with a special static and dynamic linking exception that permits distributing resulting executables under chosen terms. Wikipedia names the Cristal, Gallium and Cambium INRIA teams in the project's governance history, and ocaml.org lists recent compiler and tooling releases with their dates. Editor integration covers VS Code, Vim and Emacs.",
+    "alternatives": [
+      "f-sharp",
+      "haskell",
+      "scala",
+      "rust"
+    ],
+    "example_code": {
+      "language": "ocaml",
+      "caption": "A recursive function and a variant deconstructed by pattern matching.",
+      "code": "type shape = Circle of float | Rectangle of float * float\n\nlet area = function\n  | Circle r -> 3.14159265 *. r *. r\n  | Rectangle (w, h) -> w *. h\n\nlet () = Printf.printf \"%f\\n\" (area (Circle 2.0))"
+    },
+    "configuration_example": null,
+    "learning_resources": [
+      {
+        "title": "ocaml.org",
+        "url": "https://ocaml.org/"
+      },
+      {
+        "title": "OCaml documentation",
+        "url": "https://ocaml.org/docs"
+      }
+    ],
+    "meta": {
+      "first_release": "1996",
+      "maintenance_status": "active",
+      "license": "LGPL-2.1 with linking exception",
+      "primary_language": "OCaml",
+      "official_url": "https://ocaml.org/",
+      "documentation_url": "https://ocaml.org/docs",
+      "repository_url": "https://github.com/ocaml/ocaml",
+      "deployment_models": [
+        "native-code executable",
+        "bytecode executable run by the bytecode interpreter",
+        "interactive toplevel or REPL"
+      ]
+    },
+    "sources": [
+      {
+        "title": "OCaml (Wikipedia)",
+        "url": "https://en.wikipedia.org/wiki/OCaml",
+        "kind": "wikipedia",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "ocaml.org",
+        "url": "https://ocaml.org/",
+        "kind": "official",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "OCaml documentation",
+        "url": "https://ocaml.org/docs",
+        "kind": "official",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "ocaml/ocaml LICENSE",
+        "url": "https://raw.githubusercontent.com/ocaml/ocaml/trunk/LICENSE",
+        "kind": "repository",
+        "accessed": "2026-12-06"
+      }
+    ],
+    "uncertain": [
+      "current version not verified",
+      "Details of the OCaml 5 domain scheduler were taken from Wikipedia, not from the compiler documentation."
+    ],
+    "versions": [],
+    "as_of": "2026-12-06"
+  },
+  {
+    "slug": "r-lang",
+    "name": "R",
+    "category": "languages",
+    "subcategory": "language and environment for statistical computing",
+    "summary": "R is a dynamically typed language and environment for statistical computing and graphics, extended by packages distributed mainly through CRAN.",
+    "description": "R is a language for statistical computing and data visualization. The R Language Definition calls it a system for statistical computation and graphics that provides a programming language, high-level graphics, interfaces to other languages and debugging facilities, and says the language is a dialect of S designed in the 1980s. Wikipedia describes it as widely adopted in data mining, bioinformatics, data analysis and data science, and says it is implemented primarily in C, Fortran and R itself, with precompiled executables for the major operating systems. The core is interpreted and has a native command line interface. Its syntax resembles C superficially, but the R Language Definition calls the semantics functional, with affinities to Lisp and APL, and describes \"computing on the language\": symbols and expressions are themselves objects that functions can manipulate. Data is held in specialized objects reached through symbols rather than direct memory access; the C implementation represents all objects as pointers to SEXPREC structures. Base packages supply fundamental syntax, arithmetic, graphics and statistics, while contributed packages add modelling techniques, reporting and domain-specific methods. The Comprehensive R Archive Network hosts source code, executables, documentation and user-contributed packages, and CRAN Task Views organize packages by topic.",
+    "origin_history": "Wikipedia says R was started by Ross Ihaka and Robert Gentleman as a language for teaching introductory statistics at the University of Auckland, inspired by the S language, with Scheme's lexical scoping also an influence. Most S programs can run unaltered in R. The name comes from being an S successor and the shared first letter of the authors' names. In August 1993 Ihaka and Gentleman posted a binary of R to the StatLib archive and announced it on the s-news mailing list; R became a GNU project with version 0.60 on 5 December 1997, and version 1.0 was released on 29 February 2000. Wikipedia says CRAN was founded in 1997 by Kurt Hornik and Friedrich Leisch, with three mirrors and twelve contributed packages at first. The R Core Team was founded in 1997 to maintain the source, the R Foundation for Statistical Computing in 2003 and the R Consortium as a Linux Foundation group. The R Language Definition manual read here is for version 4.6.2 and carries a 2000-2026 R Core Team copyright.",
+    "core_concepts": [
+      {
+        "term": "Objects and symbols",
+        "explanation": "R provides specialized data structures called objects, reached through symbols; symbols are themselves objects and can be manipulated."
+      },
+      {
+        "term": "Evaluation of expressions",
+        "explanation": "The parser turns a command into an internal representation and the evaluator returns the value of the expression; all expressions have a value."
+      },
+      {
+        "term": "Computing on the language",
+        "explanation": "A functional-language trait shared with Lisp: expressions can be constructed and passed to functions that inspect or rewrite them."
+      },
+      {
+        "term": "Packages",
+        "explanation": "Collections of functions, documentation and data that extend R; base packages are available immediately and others are loaded with library()."
+      },
+      {
+        "term": "Lexical scoping and functions",
+        "explanation": "Functions are objects and can be written by users, with lexical scoping inherited from Scheme's influence on R."
+      },
+      {
+        "term": "Object-oriented programming",
+        "explanation": "R supports classes and generic functions: the class of an object determines how a generic function handles it (documented in R-intro)."
+      }
+    ],
+    "architecture": "The implementation is an interpreter whose core is written mainly in C, Fortran and R itself, per Wikipedia; the R Language Definition says all objects are SEXPREC pointers in the underlying C code. Users interact with a command-line console by default, though Wikipedia lists graphical interfaces such as RStudio and Jupyter. Parsing produces an internal expression representation and the evaluator computes values, handling control structures, indexing and scoping; function arguments can be manipulated as language objects. Base and recommended packages are loaded with the installation, and the library() function loads contributed packages from a local library. The runtime has interfaces to other languages and compiled code, described in the manuals, and high-level graphics are part of the base system. CRAN mirrors distribute the source, binaries, manuals and contributed packages, with Task Views listing packages by subject area.",
+    "how_it_works": "A command typed at the prompt or read from a file is parsed into an internal expression and then evaluated; every expression returns a value. Functions are objects, and because expressions are objects too, a function can capture an unevaluated argument and inspect or construct expressions. Objects are typed (typeof reports the type) and stored in specialized structures such as vectors, lists and data frames; generic functions dispatch according to the class of their arguments. Users install a package once with install.packages() and load it with library() when needed; package data and documentation travel with the code. Startup files such as .Rprofile are sourced when R starts and a .First() function can set options, so session behaviour is configurable. Compiled code can be linked through the interfaces documented in the manuals, which is how heavy numerical work is handled.",
+    "applications": [
+      "Statistical modelling, classical tests and time-series or spatial analysis",
+      "Data visualization and reporting with base graphics and contributed packages",
+      "Bioinformatics and genomic data analysis through Bioconductor packages",
+      "Teaching introductory statistics and reproducible research notebooks"
+    ],
+    "advantages": [
+      "A large package ecosystem with a documented archive network and topic-based Task Views",
+      "Interactive interpreted workflow with graphics and statistical functions in the base system",
+      "Computing on the language allows domain-specific notation and non-standard evaluation",
+      "Most S programs run unaltered in R, which preserves a long body of statistical code"
+    ],
+    "limitations": [
+      "Wikipedia says the core is an interpreted language implemented mainly in C, Fortran and R, so tight loops often need compiled code or vectorization",
+      "Dynamic typing means many data shape errors appear only at evaluation time",
+      "Package quality and interfaces vary because most functionality is contributed rather than in the base language",
+      "Memory behaviour follows the object model of the interpreter rather than direct allocation, which matters for very large datasets"
+    ],
+    "ecosystem": "Wikipedia says CRAN was founded in 1997 and by 30 June 2025 had 90 mirrors and 22,390 contributed packages; its Task Views group packages by subject, and packages also come from R-Forge, Omegahat and GitHub. Bioconductor supplies packages for genomic data. The tidyverse collection is named as a popular set of packages for visualizing, transforming and modelling data. Wikipedia lists R Markdown, Quarto, knitr and Sweave for reporting, RStudio and Jupyter as interfaces, and the R Core Team, R Foundation and R Consortium as the main support groups. cran.r-project.org hosts the manuals, FAQ and package index; the R Language Definition and An Introduction to R are official manuals. Choosing tidyverse packages is a community convention rather than a requirement.",
+    "alternatives": [
+      "python",
+      "julia-lang",
+      "fortran"
+    ],
+    "example_code": {
+      "language": "r",
+      "caption": "A vector, a user-defined function and a summary statistic.",
+      "code": "values <- c(2, 4, 6, 8)\nzscore <- function(v) (v - mean(v)) / sd(v)\nprint(zscore(values))\nprint(summary(values))"
+    },
+    "configuration_example": {
+      "file": ".Rprofile",
+      "language": "r",
+      "caption": "A startup profile adapted from the official An Introduction to R example.",
+      "code": ".First <- function() {\n  options(prompt = \"$ \", continue = \"+\\t\")\n  options(digits = 5)\n}"
+    },
+    "learning_resources": [
+      {
+        "title": "The Comprehensive R Archive Network",
+        "url": "https://cran.r-project.org/"
+      },
+      {
+        "title": "The R Language Definition",
+        "url": "https://cran.r-project.org/doc/manuals/r-release/R-lang.html"
+      },
+      {
+        "title": "An Introduction to R",
+        "url": "https://cran.r-project.org/doc/manuals/r-release/R-intro.html"
+      },
+      {
+        "title": "R FAQ",
+        "url": "https://cran.r-project.org/doc/FAQ/R-FAQ.html"
+      }
+    ],
+    "meta": {
+      "first_release": "1993-08",
+      "maintenance_status": "active",
+      "license": "GPL-2.0-or-later",
+      "primary_language": "C",
+      "official_url": "https://cran.r-project.org/",
+      "documentation_url": "https://cran.r-project.org/doc/manuals/r-release/R-lang.html",
+      "repository_url": null,
+      "deployment_models": [
+        "interactive interpreter or script",
+        "embedded in notebooks and graphical interfaces",
+        "server process with compiled-code extensions"
+      ]
+    },
+    "sources": [
+      {
+        "title": "R (programming language) on Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/R_(programming_language)",
+        "kind": "wikipedia",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "The Comprehensive R Archive Network",
+        "url": "https://cran.r-project.org/",
+        "kind": "official",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "The R Language Definition",
+        "url": "https://cran.r-project.org/doc/manuals/r-release/R-lang.html",
+        "kind": "official",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "An Introduction to R",
+        "url": "https://cran.r-project.org/doc/manuals/r-release/R-intro.html",
+        "kind": "official",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "R FAQ",
+        "url": "https://cran.r-project.org/doc/FAQ/R-FAQ.html",
+        "kind": "official",
+        "accessed": "2026-12-06"
+      }
+    ],
+    "uncertain": [
+      "current version not verified",
+      "www.r-project.org did not respond during this session, so cran.r-project.org is used as the official URL; Wikipedia lists r-project.org as the website.",
+      "The exact SPDX license expression is taken from the Wikipedia infobox, not from the R source LICENSE file."
+    ],
+    "versions": [],
+    "as_of": "2026-12-06"
+  },
+  {
+    "slug": "julia-lang",
+    "name": "Julia",
+    "category": "languages",
+    "subcategory": "dynamic language for scientific and numerical computing",
+    "summary": "Julia is a dynamic, general-purpose language built around multiple dispatch, parametric types and JIT compilation through LLVM for scientific and numerical computing.",
+    "description": "The Julia documentation describes Julia as a flexible dynamic language for scientific and numerical computing whose compiler uses type inference and just-in-time compilation implemented with LLVM. Wikipedia says its design centres on a type system with parametric polymorphism, multiple dispatch as the primary paradigm, and a parallel garbage collector; every concrete type ultimately sits under the abstract Any type, and concrete types cannot themselves be subtyped, so composition is used instead. Multiple dispatch means that all of a function's argument types select the method to call, rather than methods being encapsulated in classes. The core language imposes very little: the documentation says Julia Base and the standard library are largely written in Julia itself, including primitive integer arithmetic. Types can be declared optionally, and there are extensible conversion and promotion rules for numeric values, constructors, modules, metaprogramming with homoiconic macros and built-in array support. The official distribution includes a REPL with help, shell and history modes, and a built-in package manager with a registry system and per-project environments. Wikipedia notes interoperability with C, C++, Fortran, Rust, Python and R, and that programs can also be built into standalone executables, although by default a Julia runtime is needed.",
+    "origin_history": "Wikipedia says work on Julia began in 2009, when Jeff Bezanson, Stefan Karpinski, Viral B. Shah and Alan Edelman set out to create a free language that was both high-level and fast; the team launched a website with a blog post explaining the mission on 14 February 2012, and the infobox gives 2012 as the first appearance. The Julia documentation says scientific computing traditionally required high performance while domain experts moved to slower dynamic languages, and that modern language design and compiler techniques make it possible to remove most of that trade-off. Wikipedia states that the syntax has been stable since version 1.0 in 2018 with a backward-compatibility guarantee for 1.x and a stability promise for the documented API. The core is implemented in Julia and C, with C++ for the LLVM dependency; parsing was done in FemtoLisp up to version 1.10 and then by the pure-Julia JuliaSyntax.jl standard library. The MIT license is in the JuliaLang/julia LICENSE.md file, whose copyright line names Bezanson, Karpinski, Shah and other contributors.",
+    "core_concepts": [
+      {
+        "term": "Multiple dispatch",
+        "explanation": "The types of all arguments to a function select the method; Julia has no classes with encapsulated methods."
+      },
+      {
+        "term": "Type system",
+        "explanation": "Parametric, nominative and optionally annotated types; concrete types are final and sit in a hierarchy of abstract types under Any."
+      },
+      {
+        "term": "Type inference and JIT",
+        "explanation": "LLVM-based just-in-time compilation with type inference generates specialized code; the documentation also mentions optional ahead-of-time compilation."
+      },
+      {
+        "term": "Conversion and promotion",
+        "explanation": "Extensible rules let user-defined numeric types participate in mixed arithmetic and standard library functions."
+      },
+      {
+        "term": "Modules and code loading",
+        "explanation": "Modules provide namespaces; the manual documents code loading and package images for distributing compiled code."
+      },
+      {
+        "term": "Metaprogramming",
+        "explanation": "Homoiconic macros operate on Julia expressions, with staged and reflective capabilities documented in the manual."
+      }
+    ],
+    "architecture": "Wikipedia says the Julia core is implemented in Julia and C with C++ for the LLVM dependency, and that LLVM is the default back end generating optimized machine code; the standard library is mostly Julia code. The documentation describes a compiler rather than an interpreter, with type inference and JIT compilation. Wikipedia says parsing moved from FemtoLisp to the pure-Julia JuliaSyntax.jl stdlib in 1.10 while bootstrapping still uses FemtoLisp. The runtime provides garbage collection (Wikipedia calls it parallel), tasks/coroutines for lightweight green threading, multi-threading and distributed computing primitives, all covered by the manual. A built-in package manager with a default registry manages environments and can install source or binary artifacts; federated registries are supported. Calling C and Fortran code is part of the documented manual, so foreign libraries can be used from the same process.",
+    "how_it_works": "Source is parsed into Julia expressions, and functions are defined as collections of methods specialized on argument types. When a function is called with concrete argument types, type inference determines the types flowing through the body and the JIT compiler uses LLVM to emit specialized machine code for that combination; subsequent calls with the same types reuse it. If a new combination appears, another specialization is compiled, which is why the documentation notes that a first call can be slow and recommends its Performance Tips section. Conversions and promotions give user-defined types a way to take part in generic functions. Modules separate namespaces and the package manager resolves a project environment from its registry before loading code. The REPL evaluates expressions interactively with help, shell and history modes; code in .jl files can be run from the command line.",
+    "applications": [
+      "Numerical simulation and scientific computing with user-defined numeric types",
+      "Data analysis and statistics where dynamic exploration and compiled inner loops are both needed",
+      "Parallel, threaded and distributed numerical workloads",
+      "Libraries callable from other languages through documented interoperability"
+    ],
+    "advantages": [
+      "Multiple dispatch and parametric types let generic code specialize for concrete argument types",
+      "Type inference and LLVM JIT compilation give performance aimed at traditionally static languages while keeping a dynamic workflow",
+      "Base and standard library are largely written in Julia, so library code uses the same language as user code",
+      "Built-in package manager, environments, REPL and documented multi-threading and distributed computing"
+    ],
+    "limitations": [
+      "Just-in-time compilation means the first call to a given type combination pays compilation cost; the documentation warns that performance is unintuitive at first",
+      "By default a Julia runtime must be installed to run source code, according to Wikipedia",
+      "Concrete types cannot be subtyped, so designs that rely on implementation inheritance must use composition",
+      "Wikipedia notes that syntax is stable for 1.x but the registered package ecosystem often relies on newer APIs"
+    ],
+    "ecosystem": "Wikipedia describes a built-in package manager with a default registry, federated registries, source distributions and binary artifacts, and a JuliaCon conference held annually since 2014. The documentation index lists the manual, Base and standard library reference, developer documentation of internals such as inference, SSA-form IR and the JIT design, and a call for reading the Performance Tips. Wikipedia names Pluto.jl, Jupyter and Google Colab as notebook environments, and says packages exist for HTTP, JSON, XML and many databases. The JuliaLang/julia repository carries the MIT license and its documentation is published at docs.julialang.org. Choosing a particular plotting or data-analysis package is a community convention, not part of the language.",
+    "alternatives": [
+      "python",
+      "r-lang",
+      "fortran",
+      "numpy"
+    ],
+    "example_code": {
+      "language": "julia",
+      "caption": "A generic function with a method specialized on a numeric type.",
+      "code": "square(x) = x^2\n\nfunction describe(x::Number)\n    println(\"square of \", x, \" is \", square(x))\nend\n\ndescribe(4.0)"
+    },
+    "configuration_example": null,
+    "learning_resources": [
+      {
+        "title": "The Julia Language",
+        "url": "https://julialang.org/"
+      },
+      {
+        "title": "Julia Documentation",
+        "url": "https://docs.julialang.org/en/v1/"
+      }
+    ],
+    "meta": {
+      "first_release": "2012",
+      "maintenance_status": "active",
+      "license": "MIT",
+      "primary_language": "Julia",
+      "official_url": "https://julialang.org/",
+      "documentation_url": "https://docs.julialang.org/en/v1/",
+      "repository_url": "https://github.com/JuliaLang/julia",
+      "deployment_models": [
+        "source run on the Julia runtime with JIT compilation",
+        "interactive REPL or notebook",
+        "standalone executable built with community compilation tools"
+      ]
+    },
+    "sources": [
+      {
+        "title": "Julia (programming language) on Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Julia_(programming_language)",
+        "kind": "wikipedia",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "Julia Documentation",
+        "url": "https://docs.julialang.org/en/v1/",
+        "kind": "official",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "The Julia Language home",
+        "url": "https://julialang.org/",
+        "kind": "official",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "JuliaLang/julia LICENSE.md",
+        "url": "https://raw.githubusercontent.com/JuliaLang/julia/master/LICENSE.md",
+        "kind": "repository",
+        "accessed": "2026-12-06"
+      }
+    ],
+    "uncertain": [
+      "current version not verified",
+      "Standalone-executable tooling such as JuliaC.jl and PackageCompiler.jl is described by Wikipedia but those project pages were not read."
+    ],
+    "versions": [],
+    "as_of": "2026-12-06"
+  },
+  {
+    "slug": "perl",
+    "name": "Perl",
+    "category": "languages",
+    "subcategory": "dynamic general-purpose scripting language",
+    "summary": "Perl is a high-level, interpreted, dynamically typed language that grew from Unix text processing and report generation and is extended through CPAN distributions.",
+    "description": "Perl is a high-level, general-purpose, interpreted and dynamically typed programming language. perldoc.perl.org says it was originally optimized for scanning arbitrary text files, extracting information from them and printing reports, that it quickly became useful for system management, and that it has since grown into a general-purpose language combining features of sed, awk and sh. Its general-purpose facilities support procedural, functional and object-oriented paradigms, and perldoc highlights its regular expressions, Unicode support and structured-text handling through extensions collected on CPAN. Wikipedia says Perl provides text-processing facilities without the arbitrary data-length limits of many contemporary Unix command-line tools, and that it became popular in the mid-1990s as a CGI scripting language. The language is implemented in C, runs on many platforms, and supports short one-line programs as well as full applications; Wikipedia notes it is used as a glue language for connecting systems and for data munging, and as a system programming language in Debian. Perl 5 is the current line, first released in 1994; a separate language originally called Perl 6 was renamed Raku and is now developed independently. Perl is distributed under the Artistic License 1.0 or the GNU General Public License, version 1 or later.",
+    "origin_history": "Wikipedia states that Larry Wall began work on Perl in 1987 while employed as a programmer at Unisys and released version 1.0 on 18 December 1987 as a general-purpose Unix scripting language to make report processing easier. Perl 2 (June 1988) improved the regular expression engine, Perl 3 (October 1989) added binary data streams, and Perl 4 was the version number used to mark the well-documented release after Programming Perl appeared in 1991. Perl 5 was first released in 1994; Wikipedia mentions the inclusion of CGI.pm, support for more operating systems, references and modules. Development of a sixth version started in 2000 and the resulting language was renamed Raku in October 2019, with both languages developed independently. Wikipedia says Perl is an optional component of the LAMP stack and that Apache mod_perl was the first tool to embed the interpreter for CGI workloads. The dual license (Artistic 1.0 or GPL version 1 or later) is listed in Wikipedia and the Perl/perl5 Copying file.",
+    "core_concepts": [
+      {
+        "term": "Regular expressions",
+        "explanation": "Text matching and substitution are built into the language; Wikipedia credits the regex engine with much of Perl's early CGI popularity."
+      },
+      {
+        "term": "Context and sigils",
+        "explanation": "Scalars, arrays and hashes are distinguished by sigils, and expression meaning depends on scalar or list context."
+      },
+      {
+        "term": "References and packages",
+        "explanation": "Perl 5 added references and a module system; packages namespace code and CPAN distributions package reusable modules."
+      },
+      {
+        "term": "CPAN",
+        "explanation": "The Comprehensive Perl Archive Network hosts open-source distributions of modules, documentation and tests."
+      },
+      {
+        "term": "CGI and mod_perl",
+        "explanation": "Perl became popular as a CGI scripting language; Apache mod_perl embeds the interpreter in the web server to avoid process startup."
+      },
+      {
+        "term": "One-liners and glue code",
+        "explanation": "Short command-line programs and text transformations between systems are a documented common use of the language."
+      }
+    ],
+    "architecture": "Wikipedia lists C as the implementation language and describes Perl as an interpreted language; its Performance section says once Perl code is compiled there is extra execution overhead from bytecode interpretation, reference-counting memory management and dynamic type checking. The perl interpreter reads a script, compiles it to an internal representation and executes it, with support for modules loaded from the installed library path. Unicode text handling and regular-expression matching are part of the core; compiled extensions can be linked through XS. For web use, a CGI process can start a new interpreter per request, while Apache mod_perl embeds the interpreter in the server. perldoc.perl.org is the documentation browser for the manual sections (overview, tutorials, reference, internals and C language interface) and the perldoc program ships with Perl. CPAN is the distribution network rather than part of the interpreter.",
+    "how_it_works": "A Perl program is a sequence of statements with variables marked by sigils; operators such as matching and substitution apply regular expressions to strings, and expressions behave differently in scalar and list context. The interpreter compiles the script into an internal form and then executes it, resolving function and method calls dynamically with reference counting for memory. Modules are pulled in with use and found in the library path; CPAN distributions install them and their documentation and tests. Because so much syntax is dedicated to text extraction and substitution, short command-line programs can transform files in place, and DBI-style interfaces let SQL text be assembled from Perl strings. For CGI use, an embedded interpreter such as mod_perl keeps the interpreter resident so repeated small programs do not pay startup cost each time.",
+    "applications": [
+      "System administration scripts, log processing and data munging",
+      "Text extraction, transformation and report generation",
+      "Legacy CGI web applications and server-side glue code",
+      "Bioinformatics and network programming, named among Perl 5 uses by Wikipedia"
+    ],
+    "advantages": [
+      "Regular expressions and Unicode handling are part of the core language",
+      "CPAN provides a very large collection of reusable distributions; perl.org reports over 42,000 extensions",
+      "Runs short one-liners as well as full applications on many operating systems",
+      "Long-lived interpreter and a broad installed base for existing scripts"
+    ],
+    "limitations": [
+      "Wikipedia notes execution overhead from bytecode interpretation, reference counting and dynamic type checking",
+      "The flexible punctuation-heavy syntax has drawn \"line noise\" criticism; perldoc and Wikipedia acknowledge it, with the English module and /x as mitigations",
+      "Dynamic typing and permissive defaults mean use strict and use warnings are conventions rather than requirements",
+      "Raku is a separate language, so code written for Perl 6 designs does not run on the Perl 5 interpreter"
+    ],
+    "ecosystem": "CPAN, the Comprehensive Perl Archive Network, is described by perl.org as holding over 42,000 open-source distributions; Wikipedia says the CRAN archive network was modelled on CPAN. perl.org lists learning resources, community groups, events and The Perl Foundation; perldoc.perl.org organizes the shipped manual into overview, tutorials, reference, internals and platform-specific sections. Wikipedia names BioPerl, Catalyst, Dancer, DBI, DBIx::Class, Mojolicious, Moose, Plack and PSGI as Perl frameworks and libraries, plus Bugzilla, SpamAssassin, Movable Type and Request Tracker as software written in Perl. Choosing Moose or Mojolicious is a community convention, not a language requirement.",
+    "alternatives": [
+      "python",
+      "ruby",
+      "php"
+    ],
+    "example_code": {
+      "language": "perl",
+      "caption": "Counting input lines with a hash and strict/warnings enabled.",
+      "code": "use strict;\nuse warnings;\nmy %counts;\nwhile (my $line = <STDIN>) {\n    chomp $line;\n    $counts{$line}++;\n}\nprint \"$_: $counts{$_}\\n\" for sort keys %counts;"
+    },
+    "configuration_example": null,
+    "learning_resources": [
+      {
+        "title": "The Perl Programming Language",
+        "url": "https://www.perl.org/"
+      },
+      {
+        "title": "Perldoc Browser",
+        "url": "https://perldoc.perl.org/"
+      }
+    ],
+    "meta": {
+      "first_release": "1987-12-18",
+      "maintenance_status": "active",
+      "license": "Artistic-1.0 or GPL-1.0-or-later",
+      "primary_language": "C",
+      "official_url": "https://www.perl.org/",
+      "documentation_url": "https://perldoc.perl.org/",
+      "repository_url": "https://github.com/Perl/perl5",
+      "deployment_models": [
+        "script run by the perl interpreter",
+        "command-line one-liner",
+        "embedded interpreter through Apache mod_perl or CGI"
+      ]
+    },
+    "sources": [
+      {
+        "title": "Perl (Wikipedia)",
+        "url": "https://en.wikipedia.org/wiki/Perl",
+        "kind": "wikipedia",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "The Perl Programming Language",
+        "url": "https://www.perl.org/",
+        "kind": "official",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "Perldoc Browser",
+        "url": "https://perldoc.perl.org/",
+        "kind": "official",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "Perl/perl5 Copying",
+        "url": "https://raw.githubusercontent.com/Perl/perl5/blead/Copying",
+        "kind": "repository",
+        "accessed": "2026-12-06"
+      }
+    ],
+    "uncertain": [
+      "current version not verified",
+      "The exact license wording is taken from the Wikipedia infobox and the repository Copying file; no SPDX identifier was read."
+    ],
+    "versions": [],
+    "as_of": "2026-12-06"
+  },
+  {
+    "slug": "lua",
+    "name": "Lua",
+    "category": "languages",
+    "subcategory": "lightweight embeddable scripting language",
+    "summary": "Lua is a small, dynamically typed scripting language written in ANSI C, designed for embedding in applications with tables and metatables as its main extension mechanism.",
+    "description": "Lua is a lightweight, high-level, multi-paradigm language designed mainly for embedded use in applications. Wikipedia says the interpreter of compiled bytecode is written in ANSI C and Lua has a relatively simple C API for embedding. The lua.org about page calls it dynamically typed, running bytecode on a register-based virtual machine with automatic memory management and incremental garbage collection, suited to configuration, scripting and rapid prototyping. It supports procedural, object-oriented, functional, data-driven and data-description styles, combining simple procedural syntax with data description based on associative arrays and extensible semantics. A single native data structure, the table (a heterogeneous associative array), represents arrays, sets, lists and records; metatables supply meta-mechanisms from which classes, inheritance and operator behaviour can be built. Wikipedia lists first-class functions, closures, garbage collection, proper tail calls, coroutines for cooperative multitasking and dynamic module loading. The design deliberately provides meta-mechanisms instead of many built-in features, which keeps the base language small: the about page reports roughly 32,000 lines of C in the source and a small compiled interpreter. Lua is designed, implemented and maintained by a team at PUC-Rio in Brazil and is distributed under the MIT license.",
+    "origin_history": "Wikipedia says Lua was created in 1993 by Roberto Ierusalimschy, Luiz Henrique de Figueiredo and Waldemar Celes of the Computer Graphics Technology Group (Tecgraf) at the Pontifical Catholic University of Rio de Janeiro. From 1977 until 1992 Brazil had strong trade barriers for hardware and software, so Tecgraf clients could not easily buy customized software from abroad and the group built its own tools. Wikipedia says Lua's predecessors were the data-description and configuration languages SOL and DEL, developed in 1992-1993 for Petrobras projects; they lacked flow control, which prompted a language with full programming power. In The Evolution of Lua, quoted by Wikipedia, the authors say Tcl was the only real contender in 1993 but had unfamiliar syntax, weak data description and Unix-only support, while Python was still very new, so they built a portable language with non-cryptic syntax. The lua.org about page says Lua was born in Tecgraf and is now housed at LabLua, the PUC-Rio computer science department laboratory. Its license page says Lua used its own zlib-like license before 5.0 and has used the MIT license since.",
+    "core_concepts": [
+      {
+        "term": "Tables",
+        "explanation": "The only native structured data type: a heterogeneous associative array used to build arrays, records, sets and modules."
+      },
+      {
+        "term": "Metatables and metamethods",
+        "explanation": "Meta-mechanisms that let a program define operator behaviour, inheritance and other features the base language does not supply directly."
+      },
+      {
+        "term": "Register-based bytecode VM",
+        "explanation": "Lua compiles to bytecode interpreted by a register-based virtual machine written in ANSI C, with incremental garbage collection."
+      },
+      {
+        "term": "Coroutines",
+        "explanation": "Cooperative multitasking provided as a small advanced feature, listed by Wikipedia alongside closures and proper tail calls."
+      },
+      {
+        "term": "C API and embedding",
+        "explanation": "A simple documented API lets a host application register functions and exchange values with Lua, and lets Lua libraries extend the host."
+      },
+      {
+        "term": "Meta-mechanisms over features",
+        "explanation": "The design deliberately supplies mechanisms for implementing features instead of a large fixed language, keeping the implementation small."
+      }
+    ],
+    "architecture": "The reference implementation is ANSI C: Wikipedia says the interpreter of compiled bytecode is written in C, and the about page gives the source size and compiled interpreter size. Source is compiled to bytecode for a register-based virtual machine, with incremental garbage collection, and strings, numbers and booleans as the small set of atomic types. Tables plus metatables provide the rest of the data and object model; dynamic module loading and coroutines are part of the small core. The C API is the embedding boundary: a host registers C functions and pushes values onto a stack, and Lua can call them; the about page lists programs in C, C++, Java, C#, Smalltalk, Fortran, Ada, Erlang, Perl and Ruby that have been extended with Lua. Wikipedia describes bindings for many languages and LuaRocks as the community package manager, and lists LuaJIT as an independent JIT implementation and Luau as a dialect.",
+    "how_it_works": "A Lua chunk is compiled into bytecode for the register-based VM, which executes instructions and reclaims unused values with an incremental collector. A table associates keys with values, so array indices are just keys and records are string-keyed tables; a metatable attached to a table can define metamethods for arithmetic, indexing or calls, which is how object-oriented patterns and inheritance are expressed. Functions are first-class values with lexical closures; proper tail calls avoid growing the stack for tail recursion, and coroutines provide cooperative yields. The host application creates a Lua state through the C API, loads standard libraries and chunks, and exchanges values through the API stack; conversely the language can call lib functions or host-provided functions. This split lets a small interpreter be embedded in a larger program and configured by scripts.",
+    "applications": [
+      "Scripting and customization inside games and other host applications",
+      "Configuration and data description with programmatic flow control",
+      "Extending applications written in C and other languages through bindings",
+      "Server and network software scripting, for example OpenResty and Nginx modules"
+    ],
+    "advantages": [
+      "Very small reference implementation with a portable ANSI C codebase",
+      "Simple documented C API for embedding and for calling host libraries",
+      "Tables and metatables provide flexible data and object models with few built-in concepts",
+      "Incremental garbage collection, closures, coroutines and proper tail calls in a small core"
+    ],
+    "limitations": [
+      "The base language is deliberately minimal, so common features like classes and inheritance must be built with metatables",
+      "Dynamic typing and the single table structure leave many shape errors to runtime checks",
+      "Wikipedia notes the language is not a pure object-oriented language; such features come from meta-mechanisms",
+      "Dialects and alternative implementations such as LuaJIT and Luau target different Lua versions, so portability between them is not automatic"
+    ],
+    "ecosystem": "Lua is maintained by a team at PUC-Rio, with a mailing list, community meetings and a Lua Workshop described on lua.org. Wikipedia names LuaRocks as the package manager, in the spirit of CPAN and RubyGems, and lists bindings for many languages. Wikipedia lists LuaJIT (a JIT implementation), MoonSharp and LuaVela among the implementations, and GSL Shell and Luau among dialects; Luau, Teal, MoonScript, Ravi and Pluto are described as dialects or languages compiling to Lua. Applications listed include games such as World of Warcraft and Roblox, Adobe Lightroom, MediaWiki Scribunto templates, Redis, ScyllaDB, Neovim, Nginx and Wireshark. The lua.org site publishes a reference manual and license page; choosing LuaRocks or a particular binding is a community convention.",
+    "alternatives": [
+      "python",
+      "ruby",
+      "javascript"
+    ],
+    "example_code": {
+      "language": "lua",
+      "caption": "A recursive function and a table used as an array.",
+      "code": "local function fib(n)\n  if n < 2 then return n end\n  return fib(n - 1) + fib(n - 2)\nend\nlocal nums = {1, 2, 3, 4}\nfor i, v in ipairs(nums) do\n  print(i, fib(v))\nend"
+    },
+    "configuration_example": null,
+    "learning_resources": [
+      {
+        "title": "The Programming Language Lua",
+        "url": "https://www.lua.org/"
+      },
+      {
+        "title": "Lua 5.4 Reference Manual",
+        "url": "https://www.lua.org/manual/5.4/"
+      },
+      {
+        "title": "Lua: about",
+        "url": "https://www.lua.org/about.html"
+      },
+      {
+        "title": "Lua: license",
+        "url": "https://www.lua.org/license.html"
+      }
+    ],
+    "meta": {
+      "first_release": "1993",
+      "maintenance_status": "active",
+      "license": "MIT",
+      "primary_language": "C",
+      "official_url": "https://www.lua.org/",
+      "documentation_url": "https://www.lua.org/manual/5.4/",
+      "repository_url": null,
+      "deployment_models": [
+        "embedded interpreter inside a host application",
+        "standalone interpreter or script",
+        "alternative implementation such as LuaJIT"
+      ]
+    },
+    "sources": [
+      {
+        "title": "Lua (Wikipedia)",
+        "url": "https://en.wikipedia.org/wiki/Lua_(programming_language)",
+        "kind": "wikipedia",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "Lua: about",
+        "url": "https://www.lua.org/about.html",
+        "kind": "official",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "Lua 5.4 Reference Manual",
+        "url": "https://www.lua.org/manual/5.4/",
+        "kind": "official",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "Lua: license",
+        "url": "https://www.lua.org/license.html",
+        "kind": "official",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "The Programming Language Lua",
+        "url": "https://www.lua.org/",
+        "kind": "official",
+        "accessed": "2026-12-06"
+      }
+    ],
+    "uncertain": [
+      "current version not verified",
+      "The reference manual read here covers Lua 5.4 while the Wikipedia infobox lists a newer stable release; manual details may differ in that release.",
+      "repository_url is null because the reference implementation is distributed as a source tarball from lua.org rather than a repository page read here."
+    ],
+    "versions": [],
+    "as_of": "2026-12-06"
+  },
+  {
+    "slug": "dart",
+    "name": "Dart",
+    "category": "languages",
+    "subcategory": "client-optimized multi-platform language",
+    "summary": "Dart is a statically typed, object-oriented language with sound null safety that compiles to native machine code, JavaScript or WebAssembly and powers Flutter.",
+    "description": "Dart is an object-oriented, class-based, garbage-collected language with C-style syntax. dart.dev says it is type safe: static checking ensures a value matches its static type, type annotations are optional because of inference, and a dynamic type with runtime checks is available for experimentation. Sound null safety means a variable cannot be null unless the type says it can, and the overview says non-nullability is retained at runtime. Wikipedia lists interfaces, mixins, abstract classes, reified generics and type inference, and says the language supports interfaces, mixins and C-style syntax. dart.dev describes two execution targets. On native platforms the Dart VM provides JIT compilation with incremental recompilation for hot reload and rich debugging, while an ahead-of-time compiler produces native ARM or x64 machine code for production; the AOT runtime enforces sound typing, allocates objects quickly and uses a generational garbage collector. On the web, compilers translate Dart to JavaScript or WebAssembly, with an incremental JavaScript development compiler, an optimizing JavaScript production compiler and an optimizing WebAssembly (WasmGC) compiler. Concurrency uses isolates, independent workers that do not share memory and communicate by messages. A Dart runtime is needed regardless of compilation mode, and the language forms the foundation of Flutter, the multi-platform UI toolkit.",
+    "origin_history": "Wikipedia says Dart was unveiled at the GOTO conference in Aarhus, Denmark on 10 October 2011 by founders Lars Bak and Kasper Lund, with Google as developer; the infobox gives that date as the first appearance. Dart 1.0 was released on 14 November 2013. Wikipedia says the initial plan to include a Dart VM in Chrome drew criticism for fragmenting the web, was dropped with Dart 1.9 in 2015, and the focus changed to compiling Dart to JavaScript. ECMA International formed technical committee TC52 and approved the first edition of the Dart language specification as ECMA-408 in July 2014. Dart 2.0 arrived in August 2018 with a type system; Dart 2.6 in November 2019 added dart2native for self-contained executables on Linux, macOS and Windows desktop; Dart 2.12 introduced null safety; Dart 3.0 in May 2023 required sound null safety and added records, patterns and class modifiers; and Dart can compile to WebAssembly since 3.4, according to Wikipedia. Wikipedia says the fifth edition of the language specification was released on 9 April 2021 covering syntax through Dart 2.10. The dart-lang/sdk LICENSE is a BSD-style three-clause license.",
+    "core_concepts": [
+      {
+        "term": "Sound null safety",
+        "explanation": "A non-nullable type can never hold null; static analysis prevents null exceptions and the runtime retains non-nullability."
+      },
+      {
+        "term": "Type inference and dynamic",
+        "explanation": "Types are mandatory but annotations optional thanks to inference; a dynamic type with runtime checks is available."
+      },
+      {
+        "term": "Isolates",
+        "explanation": "Independent workers that do not share memory and communicate only by messages; the runtime manages the main isolate."
+      },
+      {
+        "term": "JIT and AOT compilation",
+        "explanation": "Development uses a JIT with incremental recompilation for hot reload; production uses AOT compilation to native machine code."
+      },
+      {
+        "term": "Web compilers",
+        "explanation": "Development and production JavaScript compilers plus an optimizing WebAssembly (WasmGC) production compiler."
+      },
+      {
+        "term": "Futures, streams and async",
+        "explanation": "Core library dart:async supplies Future and Stream, and the language supports asynchronous functions and generators."
+      }
+    ],
+    "architecture": "dart.dev describes a language, core libraries and platforms. Core libraries include dart:core for built-in types and collections, dart:convert for JSON and UTF-8, dart:math, dart:async for asynchronous programming, dart:io for non-web file/socket/HTTP I/O, dart:ffi for C-style foreign functions and dart:isolate for message-passing concurrency. On native platforms, the Dart VM JIT supports incremental recompilation, metrics for DevTools and debugging, while the AOT compiler emits native ARM or x64 code that runs inside a runtime enforcing types, collecting garbage and managing isolates. On the web, Dart code is translated into JavaScript or WebAssembly. Wikipedia says snapshot files store objects and runtime data: script snapshots hold preparsed code and dependencies, full snapshots precompile the core libraries, and object snapshots serialize messages passed between isolates. Wikipedia also notes that web isolates are replaced by Web Workers on the Dart web platform.",
+    "how_it_works": "Source is statically analysed and type-checked; inference fills in omitted annotations and sound null safety rejects code that could put null into a non-nullable type. In development the VM JIT compiles incrementally so changed code can be hot-reloaded; for deployment the AOT compiler produces machine code (or a web compiler produces JavaScript or WebAssembly) with dead-code elimination in the optimizing JavaScript compiler. The resulting program always runs on a Dart runtime, which manages memory with a generational garbage collector, enforces dynamic type checks where types are not statically known, and controls isolates. Isolates have separate heaps and pass messages; Wikipedia says the web platform instead suggests Web Workers. Asynchronous code uses Future and Stream from dart:async, and packages are declared in pubspec.yaml with an SDK constraint required as of Dart 2, as documented by dart.dev.",
+    "applications": [
+      "Cross-platform mobile, desktop and web applications through Flutter",
+      "Command-line and server programs compiled to self-contained executables",
+      "Web applications compiled to JavaScript or WebAssembly",
+      "Shared client and server code with asynchronous streams and isolates"
+    ],
+    "advantages": [
+      "Sound null safety and static checking with optional annotations",
+      "One language with a fast JIT development loop and an AOT production compiler",
+      "Multiple compilation targets: native machine code, JavaScript and WebAssembly",
+      "Isolate model avoids shared-memory concurrency and supports a managed runtime"
+    ],
+    "limitations": [
+      "Every execution mode requires a Dart runtime, which is included in self-contained executables",
+      "Wikipedia says web isolates are not supported on the Dart web platform and developers are directed to Web Workers",
+      "Sound null safety became mandatory in Dart 3.0, so older code needs migration",
+      "Wikipedia records that early plans to embed a Dart VM in Chrome were dropped, so browser execution goes through JavaScript or WebAssembly compilation"
+    ],
+    "ecosystem": "dart.dev documents the language, core libraries, effective Dart style guidance, packages and tooling: the dart command covers analyze, build, compile, create, doc, fix, format, pub, run and test, and there are Dart DevTools, DartPad, editor plugins for IntelliJ/Android Studio and VS Code, and static analysis with linter rules. Packages are declared in pubspec.yaml and published through pub.dev; dart.dev lists team packages such as characters, intl, http, crypto and markdown and thousands of community packages, and notes interoperability with C, Objective-C/Swift, Java/Kotlin and JavaScript. Wikipedia says Flutter uses Dart, and lists Android Studio, IntelliJ IDEA, VS Code and other editors. Wikipedia also names an ECMA-408 standard and the Dart language specification; choosing a particular state-management package is a community convention.",
+    "alternatives": [
+      "typescript",
+      "javascript",
+      "kotlin",
+      "swift"
+    ],
+    "example_code": {
+      "language": "dart",
+      "caption": "A typed function, a list and string interpolation.",
+      "code": "int total(List<int> values) => values.fold(0, (sum, n) => sum + n);\n\nvoid main() {\n  final numbers = [1, 2, 3, 4];\n  print(\"Total: ${total(numbers)}\");\n}"
+    },
+    "configuration_example": {
+      "file": "pubspec.yaml",
+      "language": "yaml",
+      "caption": "A minimal pubspec adapted from the dart.dev pubspec reference.",
+      "code": "name: newtify\ndescription: A small Dart package.\nenvironment:\n  sdk: \"^3.2.0\"\ndependencies:\n  transmogrify: ^0.4.0"
+    },
+    "learning_resources": [
+      {
+        "title": "Dart home",
+        "url": "https://dart.dev/"
+      },
+      {
+        "title": "Dart overview",
+        "url": "https://dart.dev/overview"
+      },
+      {
+        "title": "Dart language tour",
+        "url": "https://dart.dev/language"
+      },
+      {
+        "title": "The pubspec file",
+        "url": "https://dart.dev/tools/pub/pubspec"
+      }
+    ],
+    "meta": {
+      "first_release": "2011-10-10",
+      "maintenance_status": "active",
+      "license": "BSD-3-Clause",
+      "primary_language": null,
+      "official_url": "https://dart.dev/",
+      "documentation_url": "https://dart.dev/overview",
+      "repository_url": "https://github.com/dart-lang/sdk",
+      "deployment_models": [
+        "AOT native executable or module with a Dart runtime",
+        "JIT on the Dart VM during development",
+        "JavaScript or WebAssembly in a browser"
+      ]
+    },
+    "sources": [
+      {
+        "title": "Dart (programming language) on Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Dart_(programming_language)",
+        "kind": "wikipedia",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "Dart overview",
+        "url": "https://dart.dev/overview",
+        "kind": "official",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "Dart language tour",
+        "url": "https://dart.dev/language",
+        "kind": "official",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "The pubspec file",
+        "url": "https://dart.dev/tools/pub/pubspec",
+        "kind": "official",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "dart.dev home",
+        "url": "https://dart.dev/",
+        "kind": "official",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "dart-lang/sdk LICENSE",
+        "url": "https://raw.githubusercontent.com/dart-lang/sdk/main/LICENSE",
+        "kind": "repository",
+        "accessed": "2026-12-06"
+      }
+    ],
+    "uncertain": [
+      "current version not verified",
+      "The SDK implementation language was not read, so primary_language is null; BSD-3-Clause is inferred from the three-clause BSD text in the repository LICENSE and Wikipedia's BSD entry."
+    ],
+    "versions": [],
+    "as_of": "2026-12-06"
+  },
+  {
+    "slug": "groovy",
+    "name": "Groovy",
+    "category": "languages",
+    "subcategory": "dynamic and static JVM language",
+    "summary": "Apache Groovy is a Java-syntax-compatible language for the JVM with static and dynamic typing, closures, metaprogramming and AST transformations.",
+    "description": "Apache Groovy is a Java-syntax-compatible object-oriented language for the Java platform. Wikipedia says it can be used as both a programming language and a scripting language, is compiled to JVM bytecode, interoperates with Java, and supports static and dynamic as well as strong and duck typing. groovy-lang.org describes a multi-faceted language for the JVM with a Java-like feel and syntax plus productivity features, support for object-oriented and functional paradigms, static and dynamic natures, scripting and domain-specific languages, bidirectional interoperability with Java classes and libraries, and in-language macros, AST transformations and metaprogramming. Wikipedia lists GroovyBeans properties, prototype extension, optional dots and parentheses, closures, currying, JSON and XML processing, string interpolation, AST transformations and traits among the features. Because it targets the Java platform, Groovy code can call existing Java libraries and be compiled either dynamically or with static compilation and type checking; the home page lists type inference and static compilation among its features. It is an Apache Software Foundation project with a Project Management Committee, and its most visible uses are build scripts and DSLs: Wikipedia names Gradle build automation and Jenkins Pipeline as adopters, and Grails as a Groovy web framework.",
+    "origin_history": "Wikipedia says James Strachan first talked about developing Groovy on his blog in August 2003, and gives 2003 as the first appearance. In March 2004 Groovy was submitted to the Java Community Process as JSR 241 and accepted by ballot; several versions appeared between 2004 and 2006, and after standardization began the numbering changed so that 1.0 was released on 2 January 2007. Groovy 1.1 Final arrived on 7 December 2007 and was immediately renumbered 1.5. Wikipedia says SpringSource acquired the Groovy and Grails company G2One in November 2008, VMware acquired SpringSource in 2009, and Pivotal sponsorship ended in March 2015; Groovy then entered the Apache Incubator and changed governance to a Project Management Committee in the Apache Software Foundation. The groovy-lang.org footer states the project is supported by the Apache Software Foundation and the Groovy community and that Groovy is released under the Apache 2 License; the apache/groovy LICENSE file contains the Apache License Version 2.0 text.",
+    "core_concepts": [
+      {
+        "term": "Static and dynamic typing",
+        "explanation": "Both static and dynamic natures are supported; Wikipedia lists dynamic, static, strong and duck typing, and static compilation is an opt-in feature."
+      },
+      {
+        "term": "Closures",
+        "explanation": "Blocks of code treated as values, used for collection operations, builders and functional-style programming; currying is documented."
+      },
+      {
+        "term": "Metaprogramming and AST transformations",
+        "explanation": "Runtime and compile-time extension of behaviour, including in-language macros that change the abstract syntax tree during compilation."
+      },
+      {
+        "term": "Traits",
+        "explanation": "Reusable sets of behaviour composed into classes, listed by Wikipedia among Groovy features."
+      },
+      {
+        "term": "GroovyBeans and properties",
+        "explanation": "Property syntax with generated accessors, part of the concise syntax described by Wikipedia."
+      },
+      {
+        "term": "Domain-specific languages",
+        "explanation": "Flexible syntax, builders and optional parentheses/dots allow readable business rules inside an application."
+      }
+    ],
+    "architecture": "Groovy runs on the Java platform: Wikipedia says it is compiled to JVM bytecode and lists Java SE as its platform, while groovy-lang.org emphasizes bidirectional interoperability with Java classes and third-party libraries. The compiler builds an abstract syntax tree from Groovy source and emits bytecode; AST transformations can alter that tree at compile time, and metaclasses or extension modules provide runtime metaprogramming. Static compilation and type inference can be selected where the compiler resolves calls statically; otherwise method dispatch is resolved dynamically through Groovy's runtime. The language shares Java's object model and garbage collection. Source can be run as a script or compiled into classes that sit alongside Java classes in the same project. Build tools, web frameworks and CI systems use the language as their scripting and DSL layer rather than changing the JVM architecture.",
+    "how_it_works": "A Groovy source file or script is parsed into an AST, optionally transformed by compile-time transformations, and compiled to JVM bytecode. Under dynamic dispatch, method and property calls are resolved against metaclasses at runtime, which permits prototype extension, builders and DSL syntax; with static compilation the compiler type-checks and binds calls directly. Closures are objects that capture their surrounding scope and are passed to collection and builder methods, and features such as optional parentheses, string interpolation and GroovyBeans property access are syntactic conveniences over Java-compatible constructs. The emitted classes use the Java class libraries and can be called from Java or call Java code. Because the same language can be interpreted as a script, build automation tools and CI pipelines embed a Groovy engine to evaluate their configuration scripts.",
+    "applications": [
+      "Gradle build scripts and other build automation DSLs",
+      "Jenkins Pipeline scripts for continuous integration",
+      "Web applications and services on the JVM through Grails and similar frameworks",
+      "Scripting, testing glue and readable business rules in Java projects"
+    ],
+    "advantages": [
+      "Java-like syntax and bidirectional interoperability with existing Java libraries",
+      "Choice between dynamic scripting and static compilation with type inference",
+      "Closures, builders, traits and AST transformations support concise DSLs",
+      "Backed by Apache Software Foundation governance and an Apache 2.0 license"
+    ],
+    "limitations": [
+      "Running on the JVM brings the host runtime and its startup behaviour",
+      "Dynamic dispatch and extensive metaprogramming make some call targets visible only at runtime",
+      "Wikipedia gives no fixed release cycle; support typically shifts on release of a new major version",
+      "Java-syntax compatibility does not make Groovy code identical to Java; its DSL and closure syntax are additional conventions"
+    ],
+    "ecosystem": "Wikipedia lists Gradle, Grails, Jenkins Pipeline, SoapUI, Apache OFBiz, Eucalyptus and XWiki as adopters, and IDE support with plugins; groovy-lang.org maintains documentation, downloads, an ecosystem page, a blog and mailing lists. The project is governed by an Apache Software Foundation Project Management Committee and developed with Apache 2.0 licensing. Wikipedia lists closures, traits, AST transformations, GroovyBeans, JSON and XML processing and string interpolation as language features, and says Groovy has no fixed release cycle. The Groovy community provides testing frameworks, build tools, code analysis and GUI libraries as described on groovy-lang.org. Choosing Grails or a particular testing framework is a community convention.",
+    "alternatives": [
+      "java",
+      "kotlin",
+      "scala",
+      "clojure"
+    ],
+    "example_code": {
+      "language": "groovy",
+      "caption": "A closure filtering and transforming a list.",
+      "code": "def names = [\"Ada\", \"Grace\", \"Alan\"]\nnames.findAll { it.size() > 3 }.each { println it.toUpperCase() }"
+    },
+    "configuration_example": null,
+    "learning_resources": [
+      {
+        "title": "The Apache Groovy programming language",
+        "url": "https://groovy-lang.org/"
+      },
+      {
+        "title": "Groovy documentation",
+        "url": "https://groovy-lang.org/documentation.html"
+      }
+    ],
+    "meta": {
+      "first_release": "2003",
+      "maintenance_status": "active",
+      "license": "Apache-2.0",
+      "primary_language": null,
+      "official_url": "https://groovy-lang.org/",
+      "documentation_url": "https://groovy-lang.org/documentation.html",
+      "repository_url": "https://github.com/apache/groovy",
+      "deployment_models": [
+        "compiled JVM bytecode in a Java process",
+        "script run by the Groovy runtime",
+        "embedded DSL engine inside a build tool or CI system"
+      ]
+    },
+    "sources": [
+      {
+        "title": "Apache Groovy (Wikipedia)",
+        "url": "https://en.wikipedia.org/wiki/Apache_Groovy",
+        "kind": "wikipedia",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "The Apache Groovy programming language",
+        "url": "https://groovy-lang.org/",
+        "kind": "official",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "Groovy documentation",
+        "url": "https://groovy-lang.org/documentation.html",
+        "kind": "official",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "apache/groovy LICENSE",
+        "url": "https://raw.githubusercontent.com/apache/groovy/master/LICENSE",
+        "kind": "repository",
+        "accessed": "2026-12-06"
+      }
+    ],
+    "uncertain": [
+      "current version not verified",
+      "The implementation language of the compiler was not read, so primary_language is null."
+    ],
+    "versions": [],
+    "as_of": "2026-12-06"
+  },
+  {
+    "slug": "crystal-lang",
+    "name": "Crystal",
+    "category": "languages",
+    "subcategory": "statically typed compiled language with Ruby-like syntax",
+    "summary": "Crystal is a compiled, statically type-checked language with Ruby-inspired syntax, global type inference, union types, macros and CSP-style fibers and channels.",
+    "description": "Crystal is a high-level general-purpose object-oriented language whose syntax is inspired by Ruby. Wikipedia says it is a compiled language with static type checking where specifying the types of variables or method arguments is generally unnecessary, because an advanced global type inference algorithm resolves them; union types give it more the feel of a higher-level scripting language. It compiles to native code using an LLVM back end at the cost of excluding Ruby's dynamic aspects, has automatic garbage collection (Wikipedia mentions a Boehm collector), and provides a macro system, generics, method and operator overloading. The home page documents flow typing: the compiler tracks the type of a variable at each point and narrows it under conditions, so a value typed String | Nil can be used as String after a Nil check. The type system also avoids null pointer exceptions at runtime. Concurrency uses green threads called fibers that communicate through channels instead of shared memory or locks, following communicating sequential processes (CSP); Wikipedia says this model is inspired by Go. The standard library covers HTTP servers and clients, JSON and other everyday tasks, and C bindings call lib functions without runtime overhead. Dependencies are handled by Shards, which reads shard.yml and fetches source from repositories without a central registry.",
+    "origin_history": "Wikipedia says work on Crystal began in June 2011 with the aim of merging Ruby's elegance and productivity with the speed, efficiency and type safety of a compiled language; it was initially called Joy and renamed Crystal. It names Ary Borenszweig, Juan Wajnerman and Brian Cardiff as designers and Manas Technology Solutions as developer, with more than 530 contributors. The compiler was first written in Ruby and rewritten in Crystal in November 2013, becoming self-hosting; the first official version was released on 19 June 2014, the date the infobox gives as first appearance, and Crystal joined the TIOBE index in July 2016. Wikipedia cites a \"Crystal 0.1.0 released!\" announcement dated 19 June 2014. The crystal-lang.org news list shows continued project work in 2026 on execution contexts, multithreading, ARM64 builds and security issues. Crystal is free and open-source software under the Apache License version 2.0; the crystal-lang/crystal LICENSE contains the Apache License Version 2.0 text.",
+    "core_concepts": [
+      {
+        "term": "Global type inference",
+        "explanation": "The compiler infers types across the program, so annotations on variables and method arguments are usually unnecessary."
+      },
+      {
+        "term": "Union types and flow typing",
+        "explanation": "A variable can hold several types and the compiler narrows the type according to conditions such as a Nil check."
+      },
+      {
+        "term": "Fibers and channels",
+        "explanation": "Green threads communicate through channels without shared memory or locks, following the CSP model."
+      },
+      {
+        "term": "Macros",
+        "explanation": "Compile-time metaprogramming ranging from templating and AST inspection to type inspection and running external programs."
+      },
+      {
+        "term": "C bindings",
+        "explanation": "A lib declaration describes C functions and linking information, and calls go to the C library without runtime overhead."
+      },
+      {
+        "term": "Shards",
+        "explanation": "A distributed dependency manager that reads shard.yml and fetches source code from the declared repositories."
+      }
+    ],
+    "architecture": "Wikipedia says Crystal compiles to native code through an LLVM back end and that the compiler is self-hosting; its type inference is global and combined with union types. The crystal-lang.org site describes a rich standard library (HTTP client and server, JSON, collections), a macro system that inspects the AST at compile time, C bindings expressed directly in source, and fibers with channels for concurrency. Wikipedia notes automated garbage collection with a Boehm collector and a concurrency model inspired by Go and CSP. The compiler and generated native executables are separate from a virtual machine. Dependencies are declared in shard.yml; Shards fetches their source, so there is no centralised repository. The language reference published at crystal-lang.org/reference documents literals, control expressions, types and methods, type inference, union types, macros, annotations, C bindings, compile-time flags and cross-compilation.",
+    "how_it_works": "Source is parsed and the compiler performs global inference over the whole program, assigning a type or union of types to each variable and method; flow typing narrows those types inside branches after checks. Macros expand at compile time into new AST nodes, and C bindings are resolved to native function calls with linking information given in the source. The LLVM back end emits native machine code, so a Crystal program is an ordinary executable with garbage collection and a fiber scheduler built in. A fiber started with spawn executes independently and fibers exchange values through typed channels; crystal-lang.org notes that messages do not require shared memory or locks. Shards resolves shard.yml dependencies before the build, and the standard library supplies the HTTP, JSON and I/O components used by programs.",
+    "applications": [
+      "Command-line tools and HTTP services compiled to native executables",
+      "Concurrent programs using fibers and channels",
+      "Ruby-like application code where static type checking is wanted",
+      "Programs that call existing C libraries through bindings"
+    ],
+    "advantages": [
+      "Ruby-inspired syntax with static checking and global type inference",
+      "Compiles to native code with LLVM instead of requiring a virtual machine",
+      "Flow typing and union types remove null pointer exceptions at runtime according to crystal-lang.org",
+      "Fiber and channel concurrency with a standard library that includes HTTP and JSON"
+    ],
+    "limitations": [
+      "Wikipedia says compilation with an LLVM back end excludes the dynamic aspects of Ruby, so Ruby code and metaprogramming do not carry over",
+      "Static global inference and union types make the compiler responsible for understanding the whole program",
+      "Shards has no centralised repository, so dependencies are resolved from their declared source repositories",
+      "Wikipedia says Crystal has automated garbage collection and offers a Boehm collector, so programs carry a managed heap"
+    ],
+    "ecosystem": "crystal-lang.org documents the language reference, standard library API, Shards, guides on performance, concurrency, parallelism, testing, code coverage, continuous integration, static linking and database access, plus tutorials such as an HTTP server and a Crystal for Rubyists guide. Wikipedia says the compiler became self-hosting in 2013 and lists macros, generics and operator overloading. Shards reads shard.yml and fetches source from repositories; the site's example declares a crystal-lang/crystal-mysql dependency. The project publishes a blog with release notes, sponsorship and enterprise support, and Wikipedia names reported uses in infotainment units and a search engine backend. Choosing a particular web framework or database shard is a community convention.",
+    "alternatives": [
+      "ruby",
+      "go",
+      "nim-lang",
+      "rust"
+    ],
+    "example_code": {
+      "language": "crystal",
+      "caption": "A typed method plus a fiber sending values over a channel.",
+      "code": "def greet(name : String)\n  \"Hello, #{name}!\"\nend\n\nchannel = Channel(String).new\nspawn { channel.send(greet(\"world\")) }\nputs channel.receive"
+    },
+    "configuration_example": {
+      "file": "shard.yml",
+      "language": "yaml",
+      "caption": "A dependency declaration shown on the Crystal home page.",
+      "code": "name: hello-world\nversion: 1.0.0\nlicense: Apache-2.0\ndependencies:\n  mysql:\n    github: crystal-lang/crystal-mysql\n    version: ~>0.16.0"
+    },
+    "learning_resources": [
+      {
+        "title": "The Crystal Programming Language",
+        "url": "https://crystal-lang.org/"
+      },
+      {
+        "title": "Crystal language reference",
+        "url": "https://crystal-lang.org/reference/"
+      }
+    ],
+    "meta": {
+      "first_release": "2014-06-19",
+      "maintenance_status": "active",
+      "license": "Apache-2.0",
+      "primary_language": "Crystal",
+      "official_url": "https://crystal-lang.org/",
+      "documentation_url": "https://crystal-lang.org/reference/",
+      "repository_url": "https://github.com/crystal-lang/crystal",
+      "deployment_models": [
+        "native executable produced by the compiler",
+        "statically linked executable documented in the language reference guides"
+      ]
+    },
+    "sources": [
+      {
+        "title": "Crystal (programming language) on Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Crystal_(programming_language)",
+        "kind": "wikipedia",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "The Crystal Programming Language",
+        "url": "https://crystal-lang.org/",
+        "kind": "official",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "Crystal language reference",
+        "url": "https://crystal-lang.org/reference/",
+        "kind": "official",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "crystal-lang/crystal LICENSE",
+        "url": "https://raw.githubusercontent.com/crystal-lang/crystal/master/LICENSE",
+        "kind": "repository",
+        "accessed": "2026-12-06"
+      }
+    ],
+    "uncertain": [
+      "current version not verified"
+    ],
+    "versions": [],
+    "as_of": "2026-12-06"
+  },
+  {
+    "slug": "nim-lang",
+    "name": "Nim",
+    "category": "languages",
+    "subcategory": "statically typed compiled systems language",
+    "summary": "Nim is a statically typed compiled systems language with Python-like indentation, a macro system, selectable memory management and C, C++ or JavaScript back ends.",
+    "description": "Nim is a general-purpose, multi-paradigm, statically typed compiled systems language. Wikipedia says it supports metaprogramming, functional, message passing, procedural and object-oriented styles, with syntactic macros and term rewriting macros for compile-time code generation, algebraic data types, and a foreign function interface for C, C++, Objective-C and JavaScript; it also supports compilation to those languages as intermediate representations. nim-lang.org states support for C, C++ and JavaScript back ends, native dependency-free executables not dependent on a virtual machine, deterministic and customizable memory management with destructors and move semantics, zero-overhead iterators, compile-time evaluation of user-defined functions and a preference for stack-allocated value types. The compiler and standard library are implemented in Nim. Wikipedia lists local type inference, generics, sum types, tuples, structural typing, uniform function call syntax and operator overloading, and says functional programming restrictions such as noSideEffect are opt-in per function. The syntax resembles Python, with indentation-based blocks governed by the offside rule and mostly English keywords. Memory management is tunable: Wikipedia documents ARC, ORC, refc, markAndSweep, boehm, go and none strategies, with ORC the default since Nim 2.0. Nimble is the bundled package manager.",
+    "origin_history": "Wikipedia's infobox gives 2008 as the first appearance and names Andreas Rumpf as designer and the Nim Lang Team as developer. Wikipedia says initial development started in 2005 under the name Nimrod and was made public in 2008, that the first compiler was written in Pascal using Free Pascal, and that a compiler written in Nim was released in 2008. Rumpf is described as the designer and original implementer with a diploma in computer science from the Technical University of Kaiserslautern. The language was officially renamed from Nimrod to Nim with version 0.10.2 in December 2014; version 1.0 was released on 23 September 2019, signifying maturity of the language and toolchain, and version 2.0 on 1 August 2023 marked the completion and stabilization of the switch to the ARC/ORC memory model. The compiler is free and open-source software developed by a community of volunteers working with Rumpf. Wikipedia says the first NimConf took place on 20 June 2020, and nim-lang.org documents a Nim forum, blog, documentation and source repository. The MIT license is in the nim-lang/Nim copying.txt file.",
+    "core_concepts": [
+      {
+        "term": "Multiple back ends",
+        "explanation": "The compiler emits C, C++ or JavaScript as intermediate representations, so one language can target native or browser runtimes."
+      },
+      {
+        "term": "Macros and term rewriting",
+        "explanation": "Compile-time syntactic macros operate on the AST; term rewriting macros let libraries implement data structures as if built in."
+      },
+      {
+        "term": "ARC/ORC memory management",
+        "explanation": "Deterministic reference counting with move semantics and trial-deletion cycle collection; ORC is the default since Nim 2.0."
+      },
+      {
+        "term": "Uniform function call syntax",
+        "explanation": "Wikipedia lists a method call syntax that allows functions to be called in a method-like style."
+      },
+      {
+        "term": "Iterators and generics",
+        "explanation": "Zero-overhead iterators compile to inline loops; functions can be generic, overloaded and constrained by type classes."
+      },
+      {
+        "term": "Nimble packages",
+        "explanation": "The bundled package manager reads .nimble files written in a limited NimScript subset and maps names to repository URLs."
+      }
+    ],
+    "architecture": "Wikipedia says Nim is self-hosted: the compiler is written in Nim (2008-present), and nim-lang.org says both compiler and standard library are implemented in Nim. The compiler generates C, C++ or JavaScript source as an intermediate representation which a downstream compiler or runtime handles; nim-lang.org says the resulting native executables are dependency-free and do not require a virtual machine. Compile-time evaluation and the macro system run during compilation, and iterators are compiled to inline loops. Memory management is a compiler option (--mm), with ORC default since 2.0 and other strategies including refc, markAndSweep, boehm, go and none. Wikipedia lists bundled tools: Nimble, c2nim, koch, nimgrep, nimsuggest, niminst, nimpretty and Testament, and describes a standard library plus pure and impure library categories. The FFI connects to C, C++, Objective-C and JavaScript.",
+    "how_it_works": "Nim source is parsed into an AST that macros and compile-time function evaluation can transform; the compiler then type-checks statically with local inference, resolves generics, iterators and overloads, and emits C, C++ or JavaScript code for the selected back end. That intermediate representation is compiled or executed by the target toolchain, producing a native dependency-free executable in the C/C++ case. Memory management follows the chosen strategy: ORC uses deterministic reference counting with move semantics and a cycle collector for potentially cyclic types, while other modes offer tracing or manual management. Functions and iterators that use value types prefer stack allocation; zero-overhead iterators are inlined. Nimble reads a .nimble file containing version, author, license and dependencies to install modules, with a JSON package list mapping names to Git or Mercurial repositories. Foreign functions are declared through the FFI when calling into C or JavaScript libraries.",
+    "applications": [
+      "Systems and embedded programs needing dependency-free native executables",
+      "Command-line tools and general-purpose applications with Python-like syntax",
+      "Browser applications through the JavaScript back end",
+      "Libraries that use compile-time metaprogramming to reduce boilerplate"
+    ],
+    "advantages": [
+      "Static typing with compile-time evaluation, macros and zero-overhead iterators",
+      "Choice of C, C++ or JavaScript back ends and an FFI for several targets",
+      "Selectable memory management, with deterministic ARC/ORC as the default since 2.0",
+      "Self-hosted compiler and standard library with a bundled package manager"
+    ],
+    "limitations": [
+      "Wikipedia says functional restrictions such as noSideEffect are opt-in per function, so purity is not enforced globally",
+      "The C, C++ or JavaScript back ends introduce a downstream compiler or runtime in the build",
+      "Wikipedia notes the language was renamed Nimrod to Nim and 1.0 arrived only in 2019, so older material may use earlier names and syntax",
+      "Multiple memory-management strategies and pragmas add choices a new project must configure"
+    ],
+    "ecosystem": "Wikipedia lists bundled tools Nimble, c2nim, koch, nimgrep, nimsuggest, niminst, nimpretty and Testament, plus choosenim, nimpy, pixie and nimterop among community tools, and describes pure and impure libraries and the standard library. Nimble packages are defined by .nimble files with a limited NimScript subset, and the package list is a JSON file in the nim-lang/packages repository. nim-lang.org provides features, downloads, documentation, a forum, a blog and source code. Wikipedia says NimConf started in 2020 and that Nim has appeared at FOSDEM and OSCON. Choosing a particular GUI or web framework is a community convention rather than part of the language.",
+    "alternatives": [
+      "crystal-lang",
+      "rust",
+      "zig",
+      "go",
+      "python"
+    ],
+    "example_code": {
+      "language": "nim",
+      "caption": "A procedure with a typed parameter and string concatenation.",
+      "code": "proc greet(name: string): string =\n  \"Hello, \" & name & \"!\"\n\necho greet(\"world\")"
+    },
+    "configuration_example": null,
+    "learning_resources": [
+      {
+        "title": "Nim Programming Language",
+        "url": "https://nim-lang.org/"
+      },
+      {
+        "title": "Nim tutorial part 1",
+        "url": "https://nim-lang.org/docs/tut1.html"
+      }
+    ],
+    "meta": {
+      "first_release": "2008",
+      "maintenance_status": "active",
+      "license": "MIT",
+      "primary_language": "Nim",
+      "official_url": "https://nim-lang.org/",
+      "documentation_url": "https://nim-lang.org/docs/tut1.html",
+      "repository_url": "https://github.com/nim-lang/Nim",
+      "deployment_models": [
+        "native dependency-free executable via C or C++ back end",
+        "JavaScript via the JavaScript back end",
+        "compiled library linked through the foreign function interface"
+      ]
+    },
+    "sources": [
+      {
+        "title": "Nim (programming language) on Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Nim_(programming_language)",
+        "kind": "wikipedia",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "Nim Programming Language",
+        "url": "https://nim-lang.org/",
+        "kind": "official",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "Nim tutorial part 1",
+        "url": "https://nim-lang.org/docs/tut1.html",
+        "kind": "official",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "nim-lang/Nim copying.txt",
+        "url": "https://raw.githubusercontent.com/nim-lang/Nim/devel/copying.txt",
+        "kind": "repository",
+        "accessed": "2026-12-06"
+      }
+    ],
+    "uncertain": [
+      "current version not verified",
+      "The exact default back end and current ORC implementation details come from Wikipedia and nim-lang.org, not the compiler user guide."
+    ],
+    "versions": [],
+    "as_of": "2026-12-06"
+  },
+  {
+    "slug": "fortran",
+    "name": "Fortran",
+    "category": "languages",
+    "subcategory": "standardized compiled language for numerical computing",
+    "summary": "Fortran is a compiled, statically and strongly typed language standardized by ISO/IEC for numerical and high-performance computing, with arrays, modules and built-in parallelism.",
+    "description": "Fortran is a third-generation, compiled, imperative language designed for numerical computation and scientific computing. Wikipedia says successive versions added a character data type, structured programming (Fortran 77), array programming, modular and generic programming (Fortran 90), parallel computing (Fortran 95), object-oriented programming (Fortran 2003) and concurrent programming (Fortran 2008). The fortran-lang.org site calls it statically and strongly typed, designed for computationally intensive science and engineering, and says mathematical operations over large arrays can be written much like equations on paper. It lists built-in parallelism with coarrays, teams, events and collective subroutines, so nearly the same code can run on one CPU, a shared-memory multicore system or a distributed-memory HPC system, and standardized C interoperability for multi-language projects. Wikipedia lists strong, static, manifest typing and .f90, .f and .for file extensions; the Fortran 90 standard introduced free-form source, removed the fixed-column layout and made blanks significant. There is no single implementation: Wikipedia lists Absoft, Cray, GFortran, IBM XL Fortran, Intel, NAG and others as major implementations, while WG5 is the ISO/IEC JTC1/SC22 working group responsible for developing and maintaining the Fortran language standards. The language is a specification; its compilers carry their own licenses.",
+    "origin_history": "Wikipedia says John Backus proposed the FORTRAN project at IBM in December 1953 as a practical alternative to assembly language for the IBM 704, leading a team whose members included Richard Goldberg, Sheldon Best, Harlan Herrick, Peter Sheridan, Roy Nutt, Robert Nelson, Irving Ziller, Harold Stern, Lois Haibt and David Sayre. The first manual appeared in 1956 and the first compiler was delivered in April 1957; the infobox gives 1957 as the first appearance. Wikipedia says the code was efficient enough that assembly programmers accepted a high-level replacement, the complex-number data type suited technical applications, and by 1960 versions ran on several IBM machines. A standards table lists FORTRAN 66 (ANSI X3.9-1966), FORTRAN 77 (ISO 1539:1980), Fortran 90 (ISO/IEC 1539:1991), Fortran 95, Fortran 2003, Fortran 2008, Fortran 2018 and Fortran 2023 (ISO/IEC 1539:2023, dated 17 November 2023 in the infobox). The Fortran 90 standard changed the spelling from FORTRAN to Fortran. WG5 says it works through development bodies and that the US Fortran Committee has been the primary development body since Fortran 95; its news lists work on a Fortran 2028 committee draft. fortran-lang.org describes the language as mature and under active development.",
+    "core_concepts": [
+      {
+        "term": "Array syntax",
+        "explanation": "Operations can be expressed over whole arrays, which fortran-lang.org calls a natural way to write numerical mathematics."
+      },
+      {
+        "term": "Modules and generic programming",
+        "explanation": "Fortran 90 added modular and generic programming, free-form source and significant blanks instead of the fixed-column form."
+      },
+      {
+        "term": "Coarrays and parallelism",
+        "explanation": "Built-in parallel constructs with array-like syntax for communication between CPUs, plus teams, events and collective subroutines."
+      },
+      {
+        "term": "C interoperability",
+        "explanation": "Standardized interoperability with C lets performance-critical components sit in multi-language projects."
+      },
+      {
+        "term": "ISO/IEC standardization",
+        "explanation": "The language is defined by ISO/IEC 1539 revisions maintained by JTC1/SC22/WG5, with compilers from many vendors."
+      },
+      {
+        "term": "Fixed and free source form",
+        "explanation": "Early FORTRAN used a fixed-column card layout; Fortran 90 introduced free-form source with & continuations."
+      }
+    ],
+    "architecture": "Fortran is a language standard implemented by many independent compilers rather than one runtime. Wikipedia lists strong, static, manifest typing and compiled, imperative execution, and Wikipedia and fortran-lang.org describe array-oriented expressions, modules, object-oriented features from Fortran 2003 and coarray-based concurrency. The compiler translates program units (main program, subroutines, functions, modules) into machine code; there is no required virtual machine. Numerical precision is under user control, and Wikipedia notes intrinsic procedures and array operations as part of the language. Coarrays, teams, events and collective subroutines express parallel patterns across shared-memory and distributed-memory systems. Standardized C interoperability defines how Fortran and C entities are matched. WG5, a working group of ISO/IEC JTC1/SC22, decides broad technical content and delegates detailed drafting to development bodies; fortran-lang.org mentions the Standard Library, the Fortran Package Manager (fpm) and proposals to the standards committee.",
+    "how_it_works": "A Fortran program consists of program units that declare their types and then perform computations over scalars and arrays; because typing is static and manifest, the compiler knows the layout of the data and can generate efficient binary code with few runtime checks. Array expressions and intrinsic procedures operate on whole arrays, and modules provide explicit interfaces that let the compiler check calls across units. Free-form source uses & for continuation and significant blanks, replacing the earlier fixed-column format. Parallel execution uses coarrays and related constructs with syntax resembling array indexing to address data on other images; fortran-lang.org says the same code can target a single CPU, a multicore system or distributed memory. C interoperability provides standardised declarations for calling C functions and sharing types. Standards revisions add features while the WG5 process maintains compatibility with earlier conforming programs; Wikipedia says Fortran 90 removed no features, so conforming FORTRAN 77 programs remained conforming.",
+    "applications": [
+      "Numerical weather and ocean prediction and computational fluid dynamics",
+      "High-performance computing benchmarks and large-scale simulations",
+      "Applied mathematics, statistics and finance with large numeric arrays",
+      "Long-lived scientific libraries and codebases maintained across standards revisions"
+    ],
+    "advantages": [
+      "Array-oriented syntax and static strong typing aimed at fast numeric computation",
+      "Built-in parallel constructs including coarrays, teams, events and collectives",
+      "Mature compilers and libraries plus a formal ISO/IEC standards process",
+      "Standardized C interoperability and a long compatibility record across revisions"
+    ],
+    "limitations": [
+      "Wikipedia notes that early FORTRAN used a fixed-column card format and uppercase-only character sets, which shapes legacy code",
+      "There is no single implementation: Wikipedia lists many open-source and proprietary compilers with differing support for newer standards",
+      "fortran-lang.org says Fortran is mostly used in science and engineering domains, so its ecosystem is narrower than general-purpose languages",
+      "New features arrive through revisions of an ISO/IEC standard rather than frequent compiler-level changes"
+    ],
+    "ecosystem": "fortran-lang.org describes the Standard Library and Fortran Package Manager (fpm) as open-source projects under active development, plus a mailing list, Discourse forum, roadmap and proposal process for the standards committee. Wikipedia lists many compilers (GFortran, Intel, Cray, IBM XL Fortran, NAG and others), build and tool frameworks such as CMake, Autotools, Make, Spack, FUnit and pFUnit, and parallel tooling including OpenMP, MPI Fortran bindings, Coarray Fortran and ScaLAPACK. WG5 publishes standards documents, meeting minutes and work item lists, with a Fortran 2028 committee draft listed in 2026 news. Wikipedia notes BLAS, LAPACK, ARPACK and related mathematical libraries used with Fortran. The choice of compiler, build tool or MPI library is a community convention, not part of the standard.",
+    "alternatives": [
+      "c",
+      "cpp",
+      "julia-lang"
+    ],
+    "example_code": {
+      "language": "fortran",
+      "caption": "A free-form program with an array and a loop.",
+      "code": "program squares\n  implicit none\n  integer :: i\n  integer, dimension(3) :: values\n  do i = 1, 3\n    values(i) = i * i\n  end do\n  print *, values\nend program squares"
+    },
+    "configuration_example": null,
+    "learning_resources": [
+      {
+        "title": "The Fortran Programming Language",
+        "url": "https://fortran-lang.org/"
+      },
+      {
+        "title": "Fortran learn",
+        "url": "https://fortran-lang.org/learn/"
+      },
+      {
+        "title": "WG5 Fortran Standards Home",
+        "url": "https://wg5-fortran.org/"
+      }
+    ],
+    "meta": {
+      "first_release": "1957",
+      "maintenance_status": "active",
+      "license": "No single license: an ISO/IEC standard whose implementations carry their own licenses",
+      "primary_language": null,
+      "official_url": "https://fortran-lang.org/",
+      "documentation_url": "https://fortran-lang.org/learn/",
+      "repository_url": null,
+      "deployment_models": [
+        "native binary compiled by a Fortran compiler",
+        "shared or static library linked into a multi-language program",
+        "parallel HPC executable using coarrays, MPI or OpenMP"
+      ]
+    },
+    "sources": [
+      {
+        "title": "Fortran (Wikipedia)",
+        "url": "https://en.wikipedia.org/wiki/Fortran",
+        "kind": "wikipedia",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "The Fortran Programming Language",
+        "url": "https://fortran-lang.org/",
+        "kind": "official",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "Fortran learn",
+        "url": "https://fortran-lang.org/learn/",
+        "kind": "official",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "WG5 Fortran Standards Home",
+        "url": "https://wg5-fortran.org/",
+        "kind": "standard",
+        "accessed": "2026-12-06"
+      }
+    ],
+    "uncertain": [
+      "current version not verified",
+      "maintenance_status active follows fortran-lang.org's description of active development and WG5 work on Fortran 2028; the standard itself is a specification."
+    ],
+    "versions": [],
+    "as_of": "2026-12-06"
+  }
+]

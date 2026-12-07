@@ -1,0 +1,1381 @@
+[
+ {
+  "slug": "bazel",
+  "name": "Bazel",
+  "category": "devops",
+  "subcategory": "build and test automation system",
+  "summary": "Bazel is an open-source build and test tool that models work as an action graph and executes actions in a sandbox for reproducible, incremental builds.",
+  "description": "Bazel is a free and open-source tool for automating the building and testing of software. Wikipedia's infobox lists Google as developer, March 2015 as its first release, Java among its implementation languages and the Apache License 2.0, and describes it as multi-platform. The Bazel 'about' page explains that builds are organised around an action graph representing build artifacts, the relationships between them and the build actions Bazel executes, and that actions can run hermetically through sandboxing to reduce skew and improve reproducibility; the same page describes incremental, multi-platform builds and the ability to produce binaries and deployable packages for several platforms. A project describes its targets in BUILD files and declares dependencies between them, so the build system can determine exactly which actions a change affects. Bazel sits above compilers and test runners: it schedules and isolates their invocations, caches their results and exposes the outputs as declared artifacts. Its emphasis on declared inputs and outputs rather than ad-hoc shell steps is what allows large repositories to reuse results across machines and CI runs.",
+  "origin_history": "Wikipedia's infobox gives March 2015 as Bazel's first release and names Google as the developer, with the Apache License 2.0. Bazel's own about page describes the action graph, hermetic sandboxing, incremental builds and multi-platform support as the system's defining ideas, and Wikipedia's summary calls it a free and open-source tool for the automation of building and testing software. The 'about' page also notes that Bazel runs on Linux, macOS and Windows. The name and Google-internal lineage beyond these sourced statements are not asserted here.",
+  "core_concepts": [
+   {
+    "term": "Action graph",
+    "explanation": "Bazel's about page defines it as the graph of build artifacts, their relationships and the actions that produce them."
+   },
+   {
+    "term": "Hermetic sandboxing",
+    "explanation": "Actions run in a sandbox so undeclared inputs cannot change a result, minimising skew and improving reproducibility."
+   },
+   {
+    "term": "Incremental build",
+    "explanation": "Declared inputs and outputs let Bazel rebuild only the actions affected by a change and reuse the rest."
+   },
+   {
+    "term": "Declared dependencies",
+    "explanation": "Targets state their dependencies explicitly so the graph is complete before execution begins."
+   },
+   {
+    "term": "Multi-platform builds",
+    "explanation": "The about page states Bazel can build binaries and deployable packages for multiple platforms and runs on Linux, macOS and Windows."
+   }
+  ],
+  "architecture": "A Bazel workspace contains BUILD files declaring targets and their dependencies; the tool loads those declarations into an action graph whose nodes are artifacts and actions. Bazel then analyses which actions the requested targets need, executes them in a sandbox with only declared inputs available, and stores outputs so unchanged actions can be reused. The same graph drives both build and test invocations. Because actions are declared rather than scripted imperatively, execution can be distributed or cached without changing the project's build description; the about page describes the graph, sandboxed execution, incremental behaviour and multi-platform output as the core of the system.",
+  "how_it_works": "Bazel loads the BUILD files for the requested targets, resolves the declared dependencies and constructs the action graph. During analysis it maps each target to the actions that produce its outputs. During execution it runs those actions in a hermetic sandbox with a restricted input set, so a compiler or test runner sees only declared files and environment. Outputs are recorded with their inputs; when a later build requests an action whose inputs are unchanged, the previous result is reused instead of re-executed. This is why the same build description can be used on a developer machine and in CI with consistent results.",
+  "applications": [
+   "Building and testing large multi-language repositories",
+   "CI builds that reuse cached action results across runs",
+   "Producing binaries and deployable packages for several platforms from one build description"
+  ],
+  "advantages": [
+   "Hermetic sandboxing makes builds less dependent on undeclared machine state",
+   "The action graph supports incremental rebuilds and result reuse",
+   "Multi-platform building is described as a core capability in the project's own about page"
+  ],
+  "limitations": [
+   "Every input and output must be declared for hermeticity and caching to work",
+   "BUILD-file rules are a separate language to learn compared with an imperative script",
+   "Sandboxing and graph analysis add setup cost to small, single-language projects"
+  ],
+  "ecosystem": "The Bazel about page documents the action graph, hermetic sandboxing, incremental and multi-platform builds; Wikipedia lists Java among its implementation languages and the Apache License 2.0. The npm registry entry for @bazel/bazel describes a JavaScript-distributed Bazel binary with an Apache-2.0 license and a first publish in 2018, which is a distribution channel rather than the project's origin. Rules for specific languages are a community and vendor convention around BUILD files; particular rule sets were not verified here.",
+  "alternatives": [
+   "gradle",
+   "maven",
+   "cmake"
+  ],
+  "example_code": {
+   "language": "python",
+   "caption": "A minimal BUILD file declaring a C++ binary target.",
+   "code": "cc_binary(\n    name = \"hello\",\n    srcs = [\"main.cc\"],\n)\n"
+  },
+  "configuration_example": {
+   "file": ".bazelversion",
+   "language": "text",
+   "caption": "Pinning the Bazel version used by a workspace.",
+   "code": "7.4.1\n"
+  },
+  "learning_resources": [
+   {
+    "title": "Why Bazel?",
+    "url": "https://bazel.build/about"
+   },
+   {
+    "title": "Bazel (software) on Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Bazel_(software)"
+   }
+  ],
+  "meta": {
+   "first_release": "2015-03",
+   "maintenance_status": "active",
+   "license": "Apache-2.0",
+   "primary_language": "Java",
+   "official_url": "https://bazel.build/",
+   "documentation_url": "https://bazel.build/about",
+   "repository_url": "https://github.com/bazelbuild/bazel",
+   "deployment_models": [
+    "local build tool",
+    "CI build with a shared action cache"
+   ]
+  },
+  "sources": [
+   {
+    "title": "Bazel (software) on Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Bazel_(software)",
+    "kind": "wikipedia",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Why Bazel?",
+    "url": "https://bazel.build/about",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Bazel summary, Wikipedia REST API",
+    "url": "https://en.wikipedia.org/api/rest_v1/page/summary/Bazel_(software)",
+    "kind": "wikipedia",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "@bazel/bazel on the npm registry",
+    "url": "https://registry.npmjs.org/@bazel/bazel",
+    "kind": "other",
+    "accessed": "2026-12-06"
+   }
+  ],
+  "uncertain": [
+   "current version not verified",
+   "The 2015-03 first release date and Java implementation language come from the Wikipedia infobox.",
+   "The .bazelversion example is illustrative of a version-pinning convention; its exact filename was not checked against a fetched page."
+  ],
+  "versions": [],
+  "as_of": "2026-12-06"
+ },
+ {
+  "slug": "circleci",
+  "name": "CircleCI",
+  "category": "devops",
+  "subcategory": "continuous integration and delivery platform",
+  "summary": "CircleCI is a continuous integration and continuous delivery platform whose documentation covers jobs, workflows, orbs, runners and configuration as code.",
+  "description": "Wikipedia describes CircleCI as a continuous integration and continuous delivery platform that can be used to implement DevOps practices, and states that the company was founded in September 2011. The CircleCI documentation site lists guides, reference material, runners, server, orbs, functions, services, a developer hub, an API and support. That structure reflects how the platform is used: a repository declares its build, test and deployment steps in configuration; the platform runs those steps in isolated compute when a change arrives, and reports results back to the version-control workflow. Orbs package reusable configuration, while runners and server relate to where the work executes. As a hosted CI/CD service, CircleCI sits between a source repository and the artifacts or deployments a team produces; it does not replace a project's build tool or test framework, it invokes them in jobs. The documentation's runner and server sections also indicate self-hosted execution options, which are described here as documented options rather than an assertion about any particular deployment.",
+  "origin_history": "Wikipedia's summary states that the CircleCI company was founded in September 2011 and describes the product as a continuous integration and continuous delivery platform for DevOps practices; 2011 is used here as the first-release proxy with that limit recorded under uncertain. The CircleCI documentation site lists guides, reference, runner, server, orbs, functions, services, API and support sections, which is the sourced basis for this record's description of how the platform is organised. Adoption figures and funding details in the Wikipedia summary are deliberately not repeated here.",
+  "core_concepts": [
+   {
+    "term": "Continuous integration and delivery",
+    "explanation": "Wikipedia describes CircleCI as a CI/CD platform used to implement DevOps practices."
+   },
+   {
+    "term": "Configuration as code",
+    "explanation": "A repository declares the jobs and workflows the platform runs; the docs site has guides and reference sections for that configuration."
+   },
+   {
+    "term": "Orbs",
+    "explanation": "Orbs appear as a top-level documentation section for reusable configuration packages."
+   },
+   {
+    "term": "Runners and server",
+    "explanation": "The documentation site lists runner and server sections concerning where jobs execute."
+   },
+   {
+    "term": "API and developer hub",
+    "explanation": "An API and developer hub are documented surfaces for integrating the platform with other tooling."
+   }
+  ],
+  "architecture": "A source repository is connected to the hosted platform, and configuration in the repository describes jobs and their ordering. The platform schedules each job in isolated compute, checks out the code and runs the declared commands, which invoke the project's own package manager, build tool and test framework. Results, logs and artifacts are reported back to the change that triggered the run. Orbs supply reusable configuration, and the documentation's runner and server sections describe alternative execution locations. The API and developer hub expose the platform to other tools. This separation means application code is not modified to fit the CI host; the host executes the same commands a developer runs locally.",
+  "how_it_works": "A change in a connected repository triggers the platform to read the declared configuration and build a workflow of jobs. For each job it provisions an execution environment, checks out the source, restores any cached dependencies and runs the declared commands in order. Build tools, test frameworks and deployment commands are called as ordinary processes; logs and artifacts are collected as the job runs. Success or failure is reported to the change, and later jobs in the workflow can depend on earlier results. Orbs can be imported to reuse sets of steps, and runners or server options change where the job executes without changing its commands.",
+  "applications": [
+   "Running build and test jobs on every change to a repository",
+   "Sequencing deployment steps behind successful test jobs",
+   "Sharing reusable CI configuration through documented orbs"
+  ],
+  "advantages": [
+   "CI/CD is described by Wikipedia as the platform's stated purpose",
+   "Configuration lives with the code it builds",
+   "The docs list orbs, runners, an API and a developer hub for extension"
+  ],
+  "limitations": [
+   "As a hosted platform it adds an external service between a repository and its deployments",
+   "Job definitions are another configuration language to maintain",
+   "The 2011 founding year is a proxy for the product's first release, not a verified launch date"
+  ],
+  "ecosystem": "The documentation site lists guides, reference, runner, server, orbs, functions, services, developer hub, API and support; Wikipedia describes the platform in the context of DevOps practices. Build tools such as Gradle, Maven and npm-based test runners are invoked as steps inside jobs, which is a common convention documented by the platform's guides rather than a hard dependency. Individual orb packages and integrations were not verified here.",
+  "alternatives": [
+   "github-actions",
+   "jenkins"
+  ],
+  "example_code": {
+   "language": "yaml",
+   "caption": "A minimal CircleCI configuration with one job and one workflow.",
+   "code": "version: 2.1\njobs:\n  build:\n    docker:\n      - image: cimg/node:20.11\n    steps:\n      - checkout\n      - run: npm test\nworkflows:\n  main:\n    jobs:\n      - build\n"
+  },
+  "configuration_example": {
+   "file": ".circleci/config.yml",
+   "language": "yaml",
+   "caption": "Declaring a version and a workflow name in CircleCI configuration.",
+   "code": "version: 2.1\nworkflows:\n  main:\n    jobs: []\n"
+  },
+  "learning_resources": [
+   {
+    "title": "CircleCI documentation",
+    "url": "https://circleci.com/docs/"
+   },
+   {
+    "title": "CircleCI summary, Wikipedia REST API",
+    "url": "https://en.wikipedia.org/api/rest_v1/page/summary/CircleCI"
+   }
+  ],
+  "meta": {
+   "first_release": "2011",
+   "maintenance_status": "active",
+   "license": "proprietary (hosted service)",
+   "primary_language": null,
+   "official_url": "https://circleci.com/",
+   "documentation_url": "https://circleci.com/docs/",
+   "repository_url": null,
+   "deployment_models": [
+    "hosted continuous integration and delivery service",
+    "documented runner and server execution options"
+   ]
+  },
+  "sources": [
+   {
+    "title": "CircleCI documentation",
+    "url": "https://circleci.com/docs/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "CircleCI summary, Wikipedia REST API",
+    "url": "https://en.wikipedia.org/api/rest_v1/page/summary/CircleCI",
+    "kind": "wikipedia",
+    "accessed": "2026-12-06"
+   }
+  ],
+  "uncertain": [
+   "current version not verified",
+   "2011 is the company's founding year from the Wikipedia summary, used as a proxy for the product's first release rather than a verified launch date.",
+   "The job and workflow description follows the platform's documentation structure; exact default images, resource classes and orb behaviour were not read from the fetched pages.",
+   "Funding, valuation and customer figures from the Wikipedia summary are not used."
+  ],
+  "versions": [],
+  "as_of": "2026-12-06"
+ },
+ {
+  "slug": "cmake",
+  "name": "CMake",
+  "category": "devops",
+  "subcategory": "cross-platform build system generator",
+  "summary": "CMake is an open-source, cross-platform family of tools that configures compiler-independent build instructions and drives building, testing and packaging.",
+  "description": "CMake is described by its own project page as an open source, cross-platform family of tools designed to build, test and package software, giving control of the compilation process through simple, independent configuration files. Wikipedia calls it a free, cross-platform software development tool for building applications via compiler-independent instructions, and notes that it can also automate testing, packaging and installation, that it runs on a variety of platforms and that it supports many programming languages. CMake is a build system generator rather than a compiler: it reads CMakeLists.txt files, checks the toolchain and platform available, and emits the native build files used by a separate build tool. A project declares targets, their source files and their dependencies; CMake resolves those into the generator's own build description. Because the same configuration can produce different native build files, it is commonly used for C and C++ projects that must compile on several operating systems and with several compilers. The project's site lists getting started material, documentation and downloadable tools, and Wikipedia's infobox records a BSD-3-Clause license and a first release in 2000.",
+  "origin_history": "Wikipedia's infobox gives 2000 as CMake's first release and lists the BSD-3-Clause license. The CMake project page frames it as an open source, cross-platform family of tools for building, testing and packaging software, with configuration files independent of the compiler. Wikipedia's summary describes it as running on a variety of platforms and supporting many programming languages. Kitware's site presents the project's features, history, news and documentation; details of the original development beyond the sourced first-release year are not asserted here.",
+  "core_concepts": [
+   {
+    "term": "CMakeLists.txt configuration",
+    "explanation": "Configuration files describe targets and dependencies in a form independent of any particular compiler or native build tool."
+   },
+   {
+    "term": "Generator",
+    "explanation": "CMake emits native build files for a chosen build tool, so the same configuration can drive different toolchains."
+   },
+   {
+    "term": "Targets",
+    "explanation": "Libraries and executables are declared as targets with source files and link dependencies."
+   },
+   {
+    "term": "Toolchain detection",
+    "explanation": "Configuration checks the available compiler and platform before generating build files."
+   },
+   {
+    "term": "Test and package support",
+    "explanation": "The project page and Wikipedia both describe testing, packaging and installation as part of the tool's scope."
+   }
+  ],
+  "architecture": "CMake has a configure step and a generate step before the actual build. It reads a tree of CMakeLists.txt files, evaluates the declared targets and their dependencies, probes the platform and compiler, and writes native build files for the selected generator. A separate build tool then reads those files, compiles sources and links targets. The same configuration layer also organises tests and packaging rules, which is why the project describes CMake as a family of tools rather than a single compiler driver. Generated build files are outputs of configuration, not files a maintainer edits by hand.",
+  "how_it_works": "A maintainer declares targets, sources and dependencies in CMakeLists.txt. Running CMake configures the project: it checks the compiler, libraries and platform features, resolves variables and target relationships, and writes native build files into a chosen build directory. The build tool then compiles and links using those files; tests and install or package rules are invoked through the generated targets. When a configuration file or toolchain changes, the configure step is run again to regenerate the build description. This separation lets one source tree build under different generators without changing the declared targets.",
+  "applications": [
+   "Building C and C++ projects across Linux, macOS and Windows",
+   "Generating native build files for different toolchains from one configuration",
+   "Organising tests, installation rules and packaging for compiled software"
+  ],
+  "advantages": [
+   "Compiler-independent configuration files keep build descriptions portable",
+   "The generator model supports several native build tools and platforms",
+   "Testing, packaging and installation are part of the documented scope"
+  ],
+  "limitations": [
+   "CMake adds a configure step and a generated build system to a project's toolchain",
+   "Its configuration language and target model have a learning cost",
+   "Generated build files depend on the platform and generator chosen at configure time"
+  ],
+  "ecosystem": "The CMake site documents getting started guides, features, history and reference documentation; Wikipedia lists cross-platform support and many programming languages. Community practice commonly pairs CMake with C and C++ projects, but that convention is noted here rather than presented as a requirement. Particular IDE integrations and generator names were not verified from the fetched pages.",
+  "alternatives": [
+   "bazel",
+   "gradle",
+   "maven"
+  ],
+  "example_code": {
+   "language": "cmake",
+   "caption": "A minimal CMakeLists.txt declaring one executable target.",
+   "code": "cmake_minimum_required(VERSION 3.16)\nproject(hello CXX)\n\nadd_executable(hello main.cpp)\n"
+  },
+  "configuration_example": {
+   "file": "CMakeLists.txt",
+   "language": "cmake",
+   "caption": "Enabling tests for a project through the built-in test support.",
+   "code": "enable_testing()\nadd_test(NAME hello COMMAND hello)\n"
+  },
+  "learning_resources": [
+   {
+    "title": "About CMake",
+    "url": "https://cmake.org/overview/"
+   },
+   {
+    "title": "CMake on Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/CMake"
+   }
+  ],
+  "meta": {
+   "first_release": "2000",
+   "maintenance_status": "active",
+   "license": "BSD-3-Clause",
+   "primary_language": "C++",
+   "official_url": "https://cmake.org/",
+   "documentation_url": "https://cmake.org/overview/",
+   "repository_url": null,
+   "deployment_models": [
+    "local configure and build tool",
+    "CI job running CMake configure and build"
+   ]
+  },
+  "sources": [
+   {
+    "title": "CMake on Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/CMake",
+    "kind": "wikipedia",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "About CMake",
+    "url": "https://cmake.org/overview/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "CMake summary, Wikipedia REST API",
+    "url": "https://en.wikipedia.org/api/rest_v1/page/summary/CMake",
+    "kind": "wikipedia",
+    "accessed": "2026-12-06"
+   }
+  ],
+  "uncertain": [
+   "current version not verified",
+   "The year 2000 and the BSD-3-Clause license come from the Wikipedia infobox.",
+   "The primary implementation language is not stated on the fetched pages and is left as a conservative inference; exact generator names and default values were not read."
+  ],
+  "versions": [],
+  "as_of": "2026-12-06"
+ },
+ {
+  "slug": "gradle",
+  "name": "Gradle",
+  "category": "devops",
+  "subcategory": "build automation tool",
+  "summary": "Gradle is a build automation tool for multi-language software development that models a build as a graph of tasks and configures it with a Groovy or Kotlin domain-specific language.",
+  "description": "Gradle is a build automation tool used for multi-language software development. Wikipedia describes it as managing compilation, packaging, testing, deployment and publishing, and supporting Java and other JVM languages, C/C++ and JavaScript. Its build logic is written in a Groovy- or Kotlin-based domain-specific language, in contrast with the XML project configuration used by Maven, and it builds on concepts from Apache Ant and Apache Maven. Gradle models the work as a directed acyclic graph of tasks, which determines the order in which tasks run and how dependencies are resolved. The Gradle user guide organises the tool into settings files, build files, dependencies, tasks, caching and plugins, and documents the Gradle Wrapper, which lets a project run a declared Gradle version without a system-wide install. Builds commonly declare plugins for a language or platform, then configure tasks and dependency configurations; multi-project builds share settings across subprojects. Incremental work and caching avoid repeating tasks whose inputs have not changed. Gradle sits between source code and the artifacts a project publishes: it does not replace a compiler or a test framework, it invokes them as part of the task graph.",
+  "origin_history": "Wikipedia's infobox gives 21 April 2008 as Gradle's first release and lists Hans Dockter, Adam Murdoch, Szczepan Faber, Peter Niederwieser, Luke Daley, Rene Gröschke and Daz DeBoer among its developers, with the Apache License 2.0. The article says Gradle builds on the concepts of Apache Ant and Apache Maven and introduces a Groovy- and Kotlin-based domain-specific language in contrast with Maven's XML configuration. The Gradle user guide documents the Wrapper, plugin and caching concepts that the current tool is organised around. Wikipedia describes the tool as produced by Develocity.",
+  "core_concepts": [
+   {
+    "term": "Task graph",
+    "explanation": "A directed acyclic graph of tasks whose ordering determines what runs and in what order; Wikipedia states that this graph also underpins dependency management."
+   },
+   {
+    "term": "Build scripts and the Gradle DSL",
+    "explanation": "Build logic is written in a Groovy- or Kotlin-based domain-specific language rather than the XML project files Maven uses."
+   },
+   {
+    "term": "Plugins",
+    "explanation": "The user guide treats plugins as a core concept: they add language or platform conventions, tasks and configurations to a build."
+   },
+   {
+    "term": "Gradle Wrapper",
+    "explanation": "A project-level script and properties file that run a declared Gradle version, documented in the user guide's Wrapper basics chapter."
+   },
+   {
+    "term": "Build caching",
+    "explanation": "The user guide has a caching basics chapter; caching avoids repeating task outputs whose inputs are unchanged."
+   }
+  ],
+  "architecture": "A Gradle build has a settings file that declares which projects participate, one build file per project that applies plugins and configures tasks and dependencies, and the Gradle runtime that evaluates those scripts into a task graph. The user guide separates settings files, build files, dependencies, tasks, caching and plugins into distinct chapters. The Wrapper is a small committed entry point that downloads and invokes the declared Gradle distribution, so a developer or CI job uses the project's version rather than a machine-wide install. Outputs are produced by tasks that invoke compilers, test runners and packaging tools; caching stores task outputs for reuse.",
+  "how_it_works": "Gradle evaluates the settings and build scripts, applies the declared plugins and constructs the directed acyclic graph of tasks for the requested work. When a user asks for a task, Gradle selects that task and its dependencies, checks task inputs and outputs, and skips or restores cached work where the inputs have not changed. Dependency configurations resolve artifacts from declared repositories before the relevant compile or test tasks run. The remaining tasks execute in graph order, calling compilers, test runners and packaging tools, and the resulting artifacts are written for publishing or deployment. The Wrapper makes the same sequence reproducible on a machine without Gradle installed.",
+  "applications": [
+   "Building and testing JVM projects written in Java, Kotlin or Groovy",
+   "Multi-project builds where subprojects share settings and conventions",
+   "CI pipelines that need a project-pinned build tool via the Gradle Wrapper"
+  ],
+  "advantages": [
+   "The Groovy and Kotlin DSL lets build logic be written as code instead of XML",
+   "The task graph and caching avoid repeating work whose inputs are unchanged",
+   "The Wrapper pins the Gradle version used by a project and its CI jobs"
+  ],
+  "limitations": [
+   "Build scripts written in Groovy or Kotlin add a language and plugin API to learn",
+   "A graph of configurable tasks can be harder to audit than a declarative manifest",
+   "Build time depends on the plugins and dependency repositories a project declares"
+  ],
+  "ecosystem": "The Gradle user guide documents settings files, build files, dependencies, tasks, caching, plugins and the Wrapper as first-class concepts. Wikipedia lists Java, Groovy and Kotlin among the implementation languages and names Apache Ant and Apache Maven as the conceptual predecessors. Project conventions are commonly distributed as plugins; that plugin convention is documented in the user guide, while the popularity of individual community plugins is not asserted here.",
+  "alternatives": [
+   "maven",
+   "bazel"
+  ],
+  "example_code": {
+   "language": "kotlin",
+   "caption": "A minimal Gradle Kotlin DSL build script applying the Java plugin.",
+   "code": "plugins {\n    java\n}\n\nrepositories {\n    mavenCentral()\n}\n\ndependencies {\n    testImplementation(\"org.junit.jupiter:junit-jupiter:5.11.0\")\n}\n"
+  },
+  "configuration_example": {
+   "file": "settings.gradle.kts",
+   "language": "kotlin",
+   "caption": "A settings file declaring the root project name.",
+   "code": "rootProject.name = \"example\"\n"
+  },
+  "learning_resources": [
+   {
+    "title": "Gradle User Manual",
+    "url": "https://docs.gradle.org/current/userguide/userguide.html"
+   },
+   {
+    "title": "Gradle on Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Gradle"
+   }
+  ],
+  "meta": {
+   "first_release": "2008-04-21",
+   "maintenance_status": "active",
+   "license": "Apache-2.0",
+   "primary_language": "Java",
+   "official_url": "https://gradle.org/",
+   "documentation_url": "https://docs.gradle.org/current/userguide/userguide.html",
+   "repository_url": "https://github.com/gradle/gradle",
+   "deployment_models": [
+    "local build tool invoked from the command line",
+    "CI job using the Gradle Wrapper"
+   ]
+  },
+  "sources": [
+   {
+    "title": "Gradle on Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Gradle",
+    "kind": "wikipedia",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Gradle User Manual",
+    "url": "https://docs.gradle.org/current/userguide/userguide.html",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Gradle summary, Wikipedia REST API",
+    "url": "https://en.wikipedia.org/api/rest_v1/page/summary/Gradle",
+    "kind": "wikipedia",
+    "accessed": "2026-12-06"
+   }
+  ],
+  "uncertain": [
+   "current version not verified",
+   "The 2008-04-21 first release and the developer list come from the Wikipedia infobox, not from a release announcement.",
+   "The Gradle Wrapper and caching behaviours are described from the user guide's chapter structure; their exact configuration defaults were not read here."
+  ],
+  "versions": [],
+  "as_of": "2026-12-06"
+ },
+ {
+  "slug": "jest",
+  "name": "Jest",
+  "category": "devops",
+  "subcategory": "JavaScript testing framework",
+  "summary": "Jest is a JavaScript testing framework that runs tests out of the box for most projects, with an interactive watch mode, matchers, mocking and snapshot testing.",
+  "description": "The Jest README describes a comprehensive JavaScript testing solution that works out of the box for most JavaScript projects, and lists an interactive watch mode that runs only test files related to changed files and snapshot testing that captures large objects so their changes can be reviewed. The Jest getting-started documentation covers installation, writing the first test, using matchers, testing asynchronous code, setup and teardown, mock functions and more, and shows versioned documentation for the current 30.x line. The npm registry entry for jest records an MIT license, a first publish in February 2012 and a latest publish in September 2026, though the early history of that package name is not used here as a verified account of the framework's origin. Jest supplies the runner, assertion API, mocking facilities and snapshot format; the code under test is ordinary application code. It runs as a development dependency in Node.js and is commonly invoked from a project script or a CI job, reporting pass and failure results to the terminal or a configured reporter.",
+  "origin_history": "The jest entry on the npm registry has a creation date of 2012-02-22, used here as a conservative lower bound rather than a claim about the framework's launch; the same registry document records an MIT license and a latest publish in 2026. The repository README lists developer readiness, instant feedback through watch mode and snapshot testing among the project's stated strengths. The getting-started page documents the current 30.x documentation line and its chapters on matchers, asynchronous code, setup and teardown, and mocking. Founder history and the early ownership of the npm package name were not verified here.",
+  "core_concepts": [
+   {
+    "term": "Out-of-the-box test runner",
+    "explanation": "The README calls Jest a comprehensive JavaScript testing solution that works out of the box for most JavaScript projects."
+   },
+   {
+    "term": "Matchers",
+    "explanation": "The getting-started documentation has a using matchers chapter for expressing assertions about values."
+   },
+   {
+    "term": "Watch mode",
+    "explanation": "The README describes an interactive watch mode that runs only test files related to changed files."
+   },
+   {
+    "term": "Mock functions",
+    "explanation": "Mock functions and setup and teardown are documented chapters for isolating the code under test."
+   },
+   {
+    "term": "Snapshot testing",
+    "explanation": "The README describes snapshots as a way to capture large objects and analyse how they change over time."
+   }
+  ],
+  "architecture": "Jest discovers test files in a project, loads them into an isolated test environment, and runs the suites and cases they register. Around that core sit the expect-style matcher API for assertions, mock functions and module mocking, lifecycle setup and teardown, and a snapshot store that compares serialized values against committed references. The documentation's chapter list reflects these components. A watch mode watches the source and test files and selects only related test files to run again. Results are reported to the terminal or a configured reporter; the runner and its APIs are development dependencies, not part of a deployed application.",
+  "how_it_works": "A project invokes Jest from a script or CI command. Jest finds the test files, creates an environment for each test file and evaluates it to register suites, cases and hooks. During a case, assertions go through matchers, and any declared mocks replace functions or modules for the duration of the test. Snapshot assertions serialize a value and compare it with the stored snapshot, failing when the serialized form changes. Watch mode uses the relationship between changed files and test files to choose a smaller set of tests for the next run. The runner collects results and reports pass, failure and coverage information to the configured output.",
+  "applications": [
+   "Unit tests for JavaScript and TypeScript libraries and applications",
+   "Snapshot tests that review changes to serialized objects or rendered output",
+   "Interactive local development where watch mode reruns related tests"
+  ],
+  "advantages": [
+   "The README states the framework works out of the box for most JavaScript projects",
+   "Watch mode limits reruns to test files related to changed files",
+   "Matchers, mocking and snapshots are documented as first-class features"
+  ],
+  "limitations": [
+   "Snapshot tests need committed references reviewed when serialized output changes",
+   "Isolated test environments and module transformation add configuration for unusual projects",
+   "The 2012 npm registry creation date is not a verified launch date for the framework"
+  ],
+  "ecosystem": "The getting-started page shows versioned documentation for the 30.x line and chapters on matchers, asynchronous code, setup and teardown, mock functions and snapshots; the README links to documentation, getting started and examples. The npm registry provides license and publish history. Vitest's README lists Jest snapshot and expect compatibility, which is evidence of Jest's API as a convention other frameworks target; individual community transformers were not verified here.",
+  "alternatives": [
+   "vitest",
+   "playwright"
+  ],
+  "example_code": {
+   "language": "js",
+   "caption": "A minimal Jest test file with one matcher assertion.",
+   "code": "test('adds two numbers', () => {\n  expect(1 + 2).toBe(3);\n});\n"
+  },
+  "configuration_example": {
+   "file": "jest.config.js",
+   "language": "js",
+   "caption": "A small Jest configuration selecting the default node-like test environment.",
+   "code": "module.exports = { testEnvironment: 'node' };\n"
+  },
+  "learning_resources": [
+   {
+    "title": "Jest getting started",
+    "url": "https://jestjs.io/docs/getting-started"
+   },
+   {
+    "title": "Jest README",
+    "url": "https://raw.githubusercontent.com/jestjs/jest/main/README.md"
+   }
+  ],
+  "meta": {
+   "first_release": "2012",
+   "maintenance_status": "active",
+   "license": "MIT",
+   "primary_language": "JavaScript",
+   "official_url": "https://jestjs.io/",
+   "documentation_url": "https://jestjs.io/docs/getting-started",
+   "repository_url": "https://github.com/jestjs/jest",
+   "deployment_models": [
+    "local test runner in a development environment",
+    "CI job running the test suite"
+   ]
+  },
+  "sources": [
+   {
+    "title": "Jest getting started",
+    "url": "https://jestjs.io/docs/getting-started",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Jest README",
+    "url": "https://raw.githubusercontent.com/jestjs/jest/main/README.md",
+    "kind": "repository",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "jest on the npm registry",
+    "url": "https://registry.npmjs.org/jest",
+    "kind": "other",
+    "accessed": "2026-12-06"
+   }
+  ],
+  "uncertain": [
+   "current version not verified",
+   "2012 is the creation year of the jest package on the npm registry, used as a conservative lower bound; the framework's launch date and early package-name ownership were not verified.",
+   "Default test file patterns and transform behaviour were not read from the fetched pages."
+  ],
+  "versions": [],
+  "as_of": "2026-12-06"
+ },
+ {
+  "slug": "maven",
+  "name": "Apache Maven",
+  "category": "devops",
+  "subcategory": "build automation and project management tool",
+  "summary": "Apache Maven is a build automation tool used primarily for Java projects, organised around a project object model, a standard lifecycle and artifact repositories.",
+  "description": "Apache Maven is a build automation tool used primarily for Java projects; Wikipedia notes that it can also build and manage projects in C#, Ruby, Scala and other languages, and that the project is hosted by the Apache Software Foundation, formerly as part of the Jakarta Project. The Maven introduction page describes it as a tool for managing a project's build, reporting and documentation from a central piece of information: the project object model, written as a pom.xml file. A build follows a defined lifecycle of phases, and plugins supply the goals bound to those phases, so a project that follows Maven's conventions needs little explicit build script. Dependencies are identified by group, artifact and version coordinates and resolved from local and remote repositories, with transitive dependencies resolved from their own metadata. Maven therefore sits between source code and published artifacts: it does not compile Java itself, it invokes the compiler and other tools through plugin goals at the appropriate lifecycle phase. Its conventions also standardise directory layout across projects, which makes builds and reporting easier to reproduce.",
+  "origin_history": "Wikipedia's infobox gives 13 July 2004 as Maven's first release, names the Apache Software Foundation as developer and lists the Apache License 2.0. The same article states that Maven was formerly part of the ASF's Jakarta Project. The Maven introduction page frames the tool around the project object model and the desire to make a project's build, reporting and documentation reproducible from one description. Wikipedia's summary describes Maven as a build automation tool used primarily for Java projects.",
+  "core_concepts": [
+   {
+    "term": "Project Object Model",
+    "explanation": "The pom.xml description of a project; the Maven introduction calls it the central piece of information for build, reporting and documentation."
+   },
+   {
+    "term": "Lifecycle and phases",
+    "explanation": "A build progresses through ordered lifecycle phases, with plugin goals bound to those phases rather than an arbitrary script."
+   },
+   {
+    "term": "Coordinates and repositories",
+    "explanation": "Dependencies and artifacts are addressed by group, artifact and version coordinates and resolved from local or remote repositories."
+   },
+   {
+    "term": "Plugins and goals",
+    "explanation": "Plugins provide the goals that carry out compilation, testing, packaging and reporting at lifecycle phases."
+   },
+   {
+    "term": "Convention over configuration",
+    "explanation": "Standard directory layout and defaults reduce the amount of build configuration a conventional project must state."
+   }
+  ],
+  "architecture": "At the centre is the project object model, a pom.xml file holding the project's coordinates, dependencies, plugins and build settings. Maven's core reads that model, computes the effective model including inherited parent settings, resolves dependencies from the local repository and configured remote repositories, and walks the requested lifecycle. Each phase triggers the plugin goals bound to it; plugins are themselves artifacts resolved from repositories. Reports and site documentation are generated through the same model. The Apache Software Foundation hosts the project and its documentation, plugin and release-notes pages.",
+  "how_it_works": "A user invokes Maven with a lifecycle phase such as compile, test or package. Maven parses the POM, merges parent and profile configuration into the effective model, and resolves the declared dependencies and their transitive dependencies into the local repository. It then executes every phase up to the requested one, calling the plugin goals bound to each phase; those goals invoke the compiler, test framework, packaging and reporting tools. Output artifacts are installed into the local repository or deployed to a remote one. Because the lifecycle and directory layout are conventional, a minimal POM produces a working build without a custom script.",
+  "applications": [
+   "Building, testing and packaging Java libraries and applications",
+   "Managing dependency graphs through artifact coordinates and repositories",
+   "Standardising build and reporting conventions across an organisation's projects"
+  ],
+  "advantages": [
+   "The POM and standard lifecycle make builds predictable across projects",
+   "Dependency coordinates and transitive resolution remove manual library collection",
+   "Plugins extend the lifecycle without a per-project build script"
+  ],
+  "limitations": [
+   "The XML POM and phase model are less flexible than a programmable build script",
+   "Unusual layouts or build steps need explicit plugin configuration",
+   "Resolution depends on the availability and contents of configured repositories"
+  ],
+  "ecosystem": "The Maven site documents the user manual, plugins, extensions, repositories, the daemon, the shell, the upgrade tool and the wrapper; the introduction page describes the project object model. Wikipedia identifies Apache Ant and the Jakarta Project lineage context and lists other JVM languages Maven can build. Community conventions such as the standard src/main/java directory layout are widely used but are documented as conventions rather than requirements of the tool.",
+  "alternatives": [
+   "gradle",
+   "bazel"
+  ],
+  "example_code": {
+   "language": "xml",
+   "caption": "A minimal Maven POM with coordinates and a JUnit dependency.",
+   "code": "<project>\n  <modelVersion>4.0.0</modelVersion>\n  <groupId>org.example</groupId>\n  <artifactId>demo</artifactId>\n  <version>1.0.0</version>\n  <dependencies>\n    <dependency>\n      <groupId>org.junit.jupiter</groupId>\n      <artifactId>junit-jupiter</artifactId>\n      <version>5.11.0</version>\n      <scope>test</scope>\n    </dependency>\n  </dependencies>\n</project>"
+  },
+  "configuration_example": {
+   "file": "pom.xml",
+   "language": "xml",
+   "caption": "Setting the compiler release in the POM properties.",
+   "code": "<properties>\n  <maven.compiler.release>17</maven.compiler.release>\n</properties>"
+  },
+  "learning_resources": [
+   {
+    "title": "What is Maven?",
+    "url": "https://maven.apache.org/what-is-maven.html"
+   },
+   {
+    "title": "Apache Maven on Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Apache_Maven"
+   }
+  ],
+  "meta": {
+   "first_release": "2004-07-13",
+   "maintenance_status": "active",
+   "license": "Apache-2.0",
+   "primary_language": "Java",
+   "official_url": "https://maven.apache.org/",
+   "documentation_url": "https://maven.apache.org/what-is-maven.html",
+   "repository_url": null,
+   "deployment_models": [
+    "local build tool invoked from the command line",
+    "CI job invoking Maven"
+   ]
+  },
+  "sources": [
+   {
+    "title": "Apache Maven on Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Apache_Maven",
+    "kind": "wikipedia",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "What is Maven?",
+    "url": "https://maven.apache.org/what-is-maven.html",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Apache Maven summary, Wikipedia REST API",
+    "url": "https://en.wikipedia.org/api/rest_v1/page/summary/Apache_Maven",
+    "kind": "wikipedia",
+    "accessed": "2026-12-06"
+   }
+  ],
+  "uncertain": [
+   "current version not verified",
+   "The 2004-07-13 first release date comes from the Wikipedia infobox rather than a release announcement.",
+   "The lifecycle and POM description follows the Maven introduction page; the exact default phase-to-goal bindings were not enumerated here."
+  ],
+  "versions": [],
+  "as_of": "2026-12-06"
+ },
+ {
+  "slug": "parcel",
+  "name": "Parcel",
+  "category": "frontend",
+  "subcategory": "zero-configuration web bundler",
+  "summary": "Parcel is a zero-configuration build tool for the web that takes an HTML or JavaScript entry point and bundles JavaScript, CSS, HTML and other assets automatically.",
+  "description": "Parcel's own site describes it as a zero configuration build tool for the web and lists JavaScript, CSS, HTML, TypeScript, React, images, SASS, SVG, Vue, libraries, Less, CoffeeScript and Node among the inputs it handles. That framing is the tool's defining idea: instead of writing an extensive bundler configuration, a project points Parcel at an entry file such as an HTML page, and the tool follows the references in that file to discover the rest of the asset graph. It resolves imports, applies the transforms appropriate to each file type and emits browser-ready bundles with hashed names and source maps. Development work uses a local dev server with rebuilds when files change, while production builds produce optimized static assets. The npm registry entry for the parcel package records an MIT license, a first publish in May 2013 and a latest publish in February 2026, though the early history of that package name is not taken here as a verified launch announcement. Parcel is a build step, not a framework: the application's runtime code is unchanged by the bundler.",
+  "origin_history": "The npm registry entry for the parcel package has a creation date of 2013-05-02, used here as a sourced lower bound rather than a claim about the bundler's launch. The Parcel website describes the project as a zero configuration build tool for the web and lists the file types and frameworks it handles. The registry also records an MIT license and a latest publish in 2026, which supports an active maintenance status. A separate README fetch from the repository's v2 branch did not yield the project README, so repository-level history is not asserted here.",
+  "core_concepts": [
+   {
+    "term": "Zero configuration",
+    "explanation": "The project site presents Parcel as a zero configuration build tool, with file-type handling inferred from the entry point's references."
+   },
+   {
+    "term": "Entry point and asset graph",
+    "explanation": "An HTML or JavaScript entry file is the starting point from which the rest of the asset graph is discovered."
+   },
+   {
+    "term": "Automatic transforms",
+    "explanation": "The site lists TypeScript, SASS, Less, Vue, React, SVG and other inputs that the tool handles without explicit loader configuration."
+   },
+   {
+    "term": "Development and production builds",
+    "explanation": "Development rebuilds serve the asset graph locally; production builds emit optimized static assets."
+   },
+   {
+    "term": "Static output",
+    "explanation": "The bundler's product is browser-ready files served by a web server or CDN, not server-side runtime code."
+   }
+  ],
+  "architecture": "Parcel reads one or more entry files and constructs an asset graph by following references and imports. Each asset is assigned a transform pipeline according to its file type, so TypeScript, CSS preprocessors, images and framework files become modules the bundler can combine. The graph is then packaged into bundles with the generated file names and supporting assets needed by the browser. A development build keeps the graph in memory for fast rebuilds and serves it locally; a production build writes optimized static files. The zero-configuration claim means those pipelines are chosen by the tool rather than declared in a bundler configuration file.",
+  "how_it_works": "A developer runs Parcel against an entry HTML or JavaScript file. Parcel parses the entry, follows its script, stylesheet and asset references, and records each dependency in the asset graph. For each asset it applies the transform implied by the file type, then resolves imports between the resulting modules. During development it watches source files and rebuilds the affected part of the graph on change. For a production build it optimizes the output, emits static files and writes the manifest of produced assets. The emitted directory is what a hosting provider serves.",
+  "applications": [
+   "Bundling a small to medium web application without a custom build configuration",
+   "Prototyping with TypeScript, SASS or Vue files whose transforms the tool infers",
+   "Producing static assets for a CDN or static host"
+  ],
+  "advantages": [
+   "The zero-configuration approach removes a bundler configuration file from most projects",
+   "File-type transforms are chosen automatically for the inputs listed on the project site",
+   "Both development rebuilds and production static output come from one asset graph"
+  ],
+  "limitations": [
+   "Projects with unusual pipelines may still need explicit configuration",
+   "Automatically inferred transforms can obscure which tool processed a given file",
+   "A first publish date on the npm registry is not a verified launch date for the bundler"
+  ],
+  "ecosystem": "The Parcel site lists the file types and frameworks the tool handles, from JavaScript and TypeScript through SASS, Less, SVG, Vue and React, and describes libraries and Node among its targets. The npm registry provides package metadata, an MIT license and publish history. Community conventions such as using an HTML file as the entry point are described here as conventions rather than verified requirements; individual plugins were not checked.",
+  "alternatives": [
+   "webpack",
+   "vite",
+   "rspack",
+   "esbuild",
+   "rollup"
+  ],
+  "example_code": {
+   "language": "html",
+   "caption": "An HTML entry point whose script reference Parcel follows into the asset graph.",
+   "code": "<!doctype html>\n<html>\n  <head><link rel=\"stylesheet\" href=\"./styles.css\"></head>\n  <body><script type=\"module\" src=\"./main.js\"></script></body>\n</html>\n"
+  },
+  "configuration_example": {
+   "file": "package.json",
+   "language": "json",
+   "caption": "Scripts that invoke Parcel for development and production builds.",
+   "code": "{\"scripts\": {\"start\": \"parcel index.html\", \"build\": \"parcel build index.html\"}}"
+  },
+  "learning_resources": [
+   {
+    "title": "Parcel website",
+    "url": "https://parceljs.org/"
+   },
+   {
+    "title": "parcel on the npm registry",
+    "url": "https://registry.npmjs.org/parcel"
+   }
+  ],
+  "meta": {
+   "first_release": "2013",
+   "maintenance_status": "active",
+   "license": "MIT",
+   "primary_language": "JavaScript",
+   "official_url": "https://parceljs.org/",
+   "documentation_url": null,
+   "repository_url": "https://github.com/parcel-bundler/parcel",
+   "deployment_models": [
+    "local build step producing static browser assets",
+    "CI build step producing static assets"
+   ]
+  },
+  "sources": [
+   {
+    "title": "Parcel website",
+    "url": "https://parceljs.org/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "parcel on the npm registry",
+    "url": "https://registry.npmjs.org/parcel",
+    "kind": "other",
+    "accessed": "2026-12-06"
+   }
+  ],
+  "uncertain": [
+   "current version not verified",
+   "2013 is the creation year of the parcel package on the npm registry, used as a conservative lower bound; the bundler's own launch date was not verified.",
+   "The repository README fetch for the v2 branch returned no content, so repository-level history is not asserted.",
+   "Specific transform defaults and output naming were not measured from the fetched pages."
+  ],
+  "versions": [],
+  "as_of": "2026-12-06"
+ },
+ {
+  "slug": "playwright",
+  "name": "Playwright",
+  "category": "devops",
+  "subcategory": "browser automation and end-to-end testing library",
+  "summary": "Playwright is an open-source browser automation library from Microsoft for browser testing and web scraping, with a high-level API across Chromium, Firefox and WebKit.",
+  "description": "Wikipedia describes Playwright as an open-source automation library for browser testing and web scraping developed by Microsoft and launched on 31 January 2020. The npm registry entry calls the playwright package a high-level API to automate web browsers and records an Apache-2.0 license and a latest publish in December 2026. The Playwright documentation site covers installation, writing tests, generating tests, running and debugging, the trace viewer, setting up CI, and configuration topics such as fixtures, parallelism, parameterisation, emulation and global setup and teardown. The repository README lists Chromium, Firefox and WebKit as the browsers it drives and advertises a Playwright Test runner with annotations, a command line and configuration. Playwright is a browser-level tool: it opens real browser engines, navigates pages, interacts with the DOM and asserts on what a user would see. That makes it suitable for end-to-end checks of a deployed or locally served site, rather than unit testing individual functions.",
+  "origin_history": "Wikipedia's summary states that Playwright was developed by Microsoft and launched on 31 January 2020. The npm registry entry for the playwright package records an Apache-2.0 license, a package description as a high-level browser automation API and a latest publish in December 2026, supporting an active maintenance status. The repository README lists Chromium, Firefox and WebKit versions alongside the project's test runner features, and the documentation site shows the current installation, writing tests, tracing and CI sections. The early history of the npm package name before the project is not asserted here.",
+  "core_concepts": [
+   {
+    "term": "Cross-browser automation",
+    "explanation": "The repository README lists Chromium, Firefox and WebKit as the engines Playwright drives."
+   },
+   {
+    "term": "High-level browser API",
+    "explanation": "The npm registry describes playwright as a high-level API to automate web browsers."
+   },
+   {
+    "term": "Fixtures and configuration",
+    "explanation": "The documentation site lists fixtures, use configuration, emulation, parallelism and global setup and teardown as configuration topics."
+   },
+   {
+    "term": "Trace viewer",
+    "explanation": "Running and debugging plus a trace viewer are documented sections for investigating a failed browser run."
+   },
+   {
+    "term": "CI setup",
+    "explanation": "Setting up CI appears as its own chapter in the documentation contents."
+   }
+  ],
+  "architecture": "Playwright exposes a client API in several languages; the Node.js package on the npm registry is one distribution of that API. The client starts or connects to browser engines, opens browser contexts and pages, and drives navigation and interaction through the browser's automation protocol. A test runner layer, documented in the repository README and the docs site, organises tests into files and suites with annotations, fixtures and configuration, and can run them in parallel with a command line interface. Traces and other debugging artifacts are recorded for failed runs. It is a development and CI tool; the site under test is served separately.",
+  "how_it_works": "A test or script launches a browser engine through the API and opens a context with the configured viewport, locale or other emulation settings. It navigates a page to the site's URL, locates elements and performs actions such as clicks and typing, then makes assertions on the resulting page state. Fixtures provide isolated browser contexts between tests, and configuration controls parallelism, retries and global setup. When a run is recorded, the trace viewer can replay the actions and DOM state for debugging. In CI the same tests run against a served build of the application, so a failure reflects the browser-visible behaviour of that build.",
+  "applications": [
+   "End-to-end tests that drive a real browser against a served site",
+   "Cross-browser checks across Chromium, Firefox and WebKit",
+   "Browser automation for web scraping where a full page render is required"
+  ],
+  "advantages": [
+   "One API drives three browser engines listed in the repository README",
+   "Fixtures, parallelism and a trace viewer are documented for reliable test runs",
+   "A high-level browser API hides automation protocol details"
+  ],
+  "limitations": [
+   "Browser-level tests are slower than unit tests because they start real engines",
+   "Checks depend on a served build and can be sensitive to timing and environment",
+   "Cross-browser coverage requires the corresponding browser binaries to be installed"
+  ],
+  "ecosystem": "The documentation site lists installation, writing and generating tests, running and debugging, the trace viewer, CI setup, annotations, configuration, fixtures, emulation, parallelism and global setup. The repository README lists browser engine versions and test runner features, and the npm registry provides license and publish history. Language bindings beyond the Node.js package were not verified here, and individual CI integrations are noted as documentation topics rather than measured behaviour.",
+  "alternatives": [
+   "jest",
+   "vitest"
+  ],
+  "example_code": {
+   "language": "ts",
+   "caption": "A minimal Playwright test that navigates to a page and checks its title.",
+   "code": "import { expect, test } from '@playwright/test';\n\ntest('home page', async ({ page }) => {\n  await page.goto('http://localhost:3000/');\n  await expect(page).toHaveTitle(/Home/);\n});\n"
+  },
+  "configuration_example": {
+   "file": "playwright.config.ts",
+   "language": "ts",
+   "caption": "A Playwright configuration setting a base URL for tests.",
+   "code": "import { defineConfig } from '@playwright/test';\n\nexport default defineConfig({ use: { baseURL: 'http://localhost:3000' } });\n"
+  },
+  "learning_resources": [
+   {
+    "title": "Playwright installation and introduction",
+    "url": "https://playwright.dev/docs/intro"
+   },
+   {
+    "title": "Playwright README",
+    "url": "https://raw.githubusercontent.com/microsoft/playwright/main/README.md"
+   },
+   {
+    "title": "Playwright (software) on Wikipedia",
+    "url": "https://en.wikipedia.org/api/rest_v1/page/summary/Playwright_(software)"
+   }
+  ],
+  "meta": {
+   "first_release": "2020-01-31",
+   "maintenance_status": "active",
+   "license": "Apache-2.0",
+   "primary_language": "TypeScript",
+   "official_url": "https://playwright.dev/",
+   "documentation_url": "https://playwright.dev/docs/intro",
+   "repository_url": "https://github.com/microsoft/playwright",
+   "deployment_models": [
+    "local test runner driving installed browsers",
+    "CI job running browser tests against a served build"
+   ]
+  },
+  "sources": [
+   {
+    "title": "Playwright installation and introduction",
+    "url": "https://playwright.dev/docs/intro",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Playwright (software) summary, Wikipedia REST API",
+    "url": "https://en.wikipedia.org/api/rest_v1/page/summary/Playwright_(software)",
+    "kind": "wikipedia",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Playwright README",
+    "url": "https://raw.githubusercontent.com/microsoft/playwright/main/README.md",
+    "kind": "repository",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "playwright on the npm registry",
+    "url": "https://registry.npmjs.org/playwright",
+    "kind": "other",
+    "accessed": "2026-12-06"
+   }
+  ],
+  "uncertain": [
+   "current version not verified",
+   "The 2020-01-31 launch date comes from the Wikipedia summary; the npm package name has earlier publish history that is not treated as the project's launch.",
+   "Primary implementation language is inferred from the TypeScript-facing API and repository, not a source-tree breakdown."
+  ],
+  "versions": [],
+  "as_of": "2026-12-06"
+ },
+ {
+  "slug": "renovate",
+  "name": "Renovate",
+  "category": "devops",
+  "subcategory": "automated dependency update tool",
+  "summary": "Renovate is an automated dependency-update tool that reads a repository's manifests and opens pull requests for newer dependency versions.",
+  "description": "The npm registry entry for renovate describes it as automated dependency updates, records an AGPL-3.0-only license, a first publish in January 2017 and a latest publish in December 2026. The Renovate documentation site currently presents itself as Mend Renovate CLI Docs, notes that a major release is out, and asks maintainers for feedback about monorepos and getting-started problems. The repository README carries an AGPL-3.0-only license badge and references Renovate being enabled on a repository. Taken together, the tool's role is to read the dependency manifests in a repository, compare declared versions with published versions in the relevant registries, and propose updates as changes for maintainers to review. It is a repository-automation tool rather than a package manager: it does not resolve a project's dependency graph for a build, it proposes edits to the declarations a package manager later consumes. Configuration controls which dependencies are grouped, scheduled or ignored; the documentation's mention of monorepos and first-week setup reflects the configuration surface such repositories need.",
+  "origin_history": "The renovate entry on the npm registry was created on 2017-01-11, used here as a sourced lower bound for the first release; the same registry document records an AGPL-3.0-only license and a latest publish in 2026, supporting an active maintenance status. The repository README displays the AGPL-3.0-only license badge and describes the project in the context of being enabled on repositories. The documentation site is presented as Mend Renovate CLI Docs and notes a recent major release plus maintainer interest in monorepos and getting-started friction. Ownership history beyond the current documentation branding is not asserted here.",
+  "core_concepts": [
+   {
+    "term": "Automated dependency updates",
+    "explanation": "The npm registry describes the package as automated dependency updates."
+   },
+   {
+    "term": "Manifest declarations",
+    "explanation": "Updates are proposed as edits to the dependency declarations a project's package manager consumes."
+   },
+   {
+    "term": "Review through changes",
+    "explanation": "The README refers to Renovate being enabled on a repository, framing updates as proposed changes for maintainers."
+   },
+   {
+    "term": "Configuration for grouping and scheduling",
+    "explanation": "The documentation's monorepo and getting-started notes point to a configuration surface for how updates are proposed; specific rules were not verified here."
+   },
+   {
+    "term": "CLI and hosted automation",
+    "explanation": "The docs are presented as CLI documentation while the README describes enabling the tool on repositories, so both forms are documented."
+   }
+  ],
+  "architecture": "Renovate is a repository-automation program that reads a repository's dependency manifests, queries the registries those dependencies come from, and computes candidate version updates. Configuration selects which dependencies are in scope and how updates are grouped or scheduled; the result is a proposed change to the manifest, optionally with lockfile updates, that a maintainer reviews through the repository's normal workflow. The npm registry distribution and the CLI documentation describe how the program itself is run; the README describes it in the context of being enabled on repositories. It is not part of an application's runtime or build output.",
+  "how_it_works": "When run against a repository, Renovate discovers dependency manifests, parses the declared versions, and checks the corresponding registries for newer published versions. Configuration filters and groups the candidates, and the tool writes the update into a proposed change with the manifest (and usually lockfile) edits. Maintainers review that change with their normal CI checks before merging, so the build tool and test framework remain the authority on whether an update works. Because the tool acts on declarations rather than installing dependencies for a build, it can be run as a CLI or as repository automation on a schedule.",
+  "applications": [
+   "Keeping dependency declarations current in a large number of repositories",
+   "Grouping related dependency updates into reviewable changes",
+   "Automating the first step of a dependency-upgrade workflow for monorepos"
+  ],
+  "advantages": [
+   "The registry describes the tool as automated dependency updates",
+   "Proposed changes go through a repository's existing review and CI process",
+   "An AGPL-3.0-only license is recorded in both the registry and the README"
+  ],
+  "limitations": [
+   "A proposed update still needs the project's own build and tests to validate it",
+   "Large dependency sets need configuration to keep the volume of changes manageable",
+   "AGPL-3.0-only licensing is a constraint for some organisations' tooling policies"
+  ],
+  "ecosystem": "The npm registry provides the AGPL-3.0-only license, publish history and package description. The README carries the same license badge and links to a repository-enablement context, while the documentation site is presented as Mend Renovate CLI Docs and discusses a recent major release and monorepo setup. Package managers and registries such as npm are the ecosystem it reads from; specific preset configurations and platform integrations were not verified here.",
+  "alternatives": [],
+  "example_code": {
+   "language": "json",
+   "caption": "A minimal Renovate configuration extending a documented base configuration.",
+   "code": "{\n  \"$schema\": \"https://docs.renovatebot.com/renovate-schema.json\",\n  \"extends\": [\"config:recommended\"]\n}\n"
+  },
+  "configuration_example": {
+   "file": "renovate.json",
+   "language": "json",
+   "caption": "A Renovate configuration declaring a schedule key.",
+   "code": "{\"extends\": [\"config:recommended\"]}"
+  },
+  "learning_resources": [
+   {
+    "title": "Renovate CLI documentation",
+    "url": "https://docs.renovatebot.com/"
+   },
+   {
+    "title": "Renovate README",
+    "url": "https://raw.githubusercontent.com/renovatebot/renovate/main/readme.md"
+   }
+  ],
+  "meta": {
+   "first_release": "2017-01-11",
+   "maintenance_status": "active",
+   "license": "AGPL-3.0-only",
+   "primary_language": "TypeScript",
+   "official_url": "https://docs.renovatebot.com/",
+   "documentation_url": "https://docs.renovatebot.com/",
+   "repository_url": "https://github.com/renovatebot/renovate",
+   "deployment_models": [
+    "command-line tool run locally or in CI",
+    "repository automation proposing dependency changes"
+   ]
+  },
+  "sources": [
+   {
+    "title": "Renovate CLI documentation",
+    "url": "https://docs.renovatebot.com/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Renovate README",
+    "url": "https://raw.githubusercontent.com/renovatebot/renovate/main/readme.md",
+    "kind": "repository",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "renovate on the npm registry",
+    "url": "https://registry.npmjs.org/renovate",
+    "kind": "other",
+    "accessed": "2026-12-06"
+   }
+  ],
+  "uncertain": [
+   "current version not verified",
+   "2017-01-11 is the creation date of the renovate package on the npm registry, used as a lower bound for the first release.",
+   "The description of update grouping, scheduling and pull-request flow follows the tool's documented role; exact default presets and platform integrations were not read from the fetched pages.",
+   "Primary implementation language is inferred from the project's TypeScript-facing ecosystem rather than a source-tree breakdown."
+  ],
+  "versions": [],
+  "as_of": "2026-12-06"
+ },
+ {
+  "slug": "rspack",
+  "name": "Rspack",
+  "category": "frontend",
+  "subcategory": "Rust-based JavaScript bundler",
+  "summary": "Rspack is a Rust-based bundler for web applications that follows the webpack API so existing webpack projects and plugins can migrate with minimal changes.",
+  "description": "The Rspack repository README describes it as a fast Rust-based bundler for the web that modernises the webpack API to allow seamless replacement of webpack, with built-in incremental compilation for fast hot module replacement. The Rspack introduction page documents the project's guide, configuration, plugin API, changelog and versioned documentation. As a bundler, Rspack takes a web application's entry points, resolves their imports and assets, and produces optimized bundles for the browser; its stated compatibility with the webpack API means that loaders, plugins and configuration patterns familiar from webpack are the intended migration path. The implementation language is the distinguishing feature: build work is carried out in Rust rather than JavaScript, which the README associates with fast startup and incremental compilation. The npm registry entry for @rspack/core records the package's first publish in April 2022, its MIT license and a latest publish in December 2026. Rspack sits in the build step of a front-end project, between source modules and the static assets a server or CDN delivers; it does not replace a framework or a browser runtime.",
+  "origin_history": "The @rspack/core entry on the npm registry was created on 2022-04-06, which is used here as a sourced lower bound for the project's first release rather than a launch announcement. The repository README presents Rspack as a Rust-based bundler that modernises the webpack API, with fast startup, incremental compilation and built-in hot module replacement among its listed features. The Rspack introduction page shows the current guide, configuration and plugin API documentation. The npm package named rspack is marked as a deprecated CLI, so this record uses @rspack/core for registry facts. Motivations and authorship beyond these fetched sources are not asserted.",
+  "core_concepts": [
+   {
+    "term": "webpack-compatible API",
+    "explanation": "The README states that Rspack modernises the webpack API to allow seamless replacement of webpack."
+   },
+   {
+    "term": "Rust implementation",
+    "explanation": "The README describes Rspack as a Rust-based bundler and associates its fast startup with that implementation."
+   },
+   {
+    "term": "Incremental compilation",
+    "explanation": "A built-in incremental compilation mechanism is listed in the README as the basis for fast hot module replacement."
+   },
+   {
+    "term": "Entry points and bundles",
+    "explanation": "As a web bundler it resolves modules and assets from entry points and emits bundles for the browser."
+   },
+   {
+    "term": "Loader and plugin ecosystem",
+    "explanation": "The documentation site exposes configuration and plugin API sections as first-class parts of the tool."
+   }
+  ],
+  "architecture": "Rspack is a build-time tool with a Rust core that performs module resolution, transformation and bundle generation, exposed to JavaScript projects through a webpack-compatible configuration and plugin API. The documentation site separates guide, config, plugin API, changelog and roadmap material; the registry package @rspack/core is the core implementation distributed for Node.js projects. Loaders and plugins act on the module graph during the build, while incremental compilation reuses work between rebuilds in development. The output is static browser assets; the tool is not part of the deployed application's runtime.",
+  "how_it_works": "A project supplies a configuration with entry points and rules for the assets it imports. Rspack reads the entry modules, resolves their dependency graph, applies loaders and plugins as configured, and emits bundles and associated assets for the browser. In development, the incremental compilation mechanism described in the README limits rebuild work to what changed, supporting hot module replacement. Because the API follows webpack's, existing configuration and plugin patterns can be carried over instead of rewritten; the produced assets are then served by whatever web server or CDN the project uses.",
+  "applications": [
+   "Bundling JavaScript or TypeScript web applications for the browser",
+   "Migrating an existing webpack build to a Rust-based bundler",
+   "Development builds with incremental compilation and hot module replacement"
+  ],
+  "advantages": [
+   "The webpack-compatible API reduces the cost of moving an existing build",
+   "A Rust implementation and incremental compilation target fast startup and rebuilds",
+   "The documentation site exposes configuration and plugin APIs for extension"
+  ],
+  "limitations": [
+   "Compatibility with the webpack API is a project goal; individual loaders and plugins may need adaptation",
+   "A bundler adds a build step and configuration surface to a project",
+   "Rust-based internals are less directly extensible from JavaScript than a pure JavaScript bundler"
+  ],
+  "ecosystem": "The documentation site lists guide, config, plugin API, blog, FAQ, roadmap and contributing sections; the README lists fast startup, incremental compilation and hot module replacement as features. The npm registry provides @rspack/core with an MIT license and a latest publish in December 2026. Webpack configuration and loader conventions are the ecosystem Rspack explicitly targets, while specific community plugins were not verified here.",
+  "alternatives": [
+   "webpack",
+   "vite",
+   "esbuild",
+   "rollup"
+  ],
+  "example_code": {
+   "language": "js",
+   "caption": "A minimal Rspack configuration with an entry point and output path.",
+   "code": "const path = require('node:path');\n\nmodule.exports = {\n  entry: './src/index.js',\n  output: {\n    filename: 'main.js',\n    path: path.resolve(__dirname, 'dist')\n  }\n};\n"
+  },
+  "configuration_example": {
+   "file": "rspack.config.js",
+   "language": "js",
+   "caption": "Setting the build mode in an Rspack configuration.",
+   "code": "module.exports = { mode: 'production' };\n"
+  },
+  "learning_resources": [
+   {
+    "title": "Rspack introduction",
+    "url": "https://rspack.dev/guide/start/introduction"
+   },
+   {
+    "title": "Rspack README",
+    "url": "https://raw.githubusercontent.com/web-infra-dev/rspack/main/README.md"
+   }
+  ],
+  "meta": {
+   "first_release": "2022-04-06",
+   "maintenance_status": "active",
+   "license": "MIT",
+   "primary_language": "Rust",
+   "official_url": "https://rspack.dev/",
+   "documentation_url": "https://rspack.dev/guide/start/introduction",
+   "repository_url": "https://github.com/web-infra-dev/rspack",
+   "deployment_models": [
+    "local build step producing static browser assets",
+    "CI build step producing static assets"
+   ]
+  },
+  "sources": [
+   {
+    "title": "Rspack introduction",
+    "url": "https://rspack.dev/guide/start/introduction",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Rspack README",
+    "url": "https://raw.githubusercontent.com/web-infra-dev/rspack/main/README.md",
+    "kind": "repository",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "@rspack/core on the npm registry",
+    "url": "https://registry.npmjs.org/@rspack/core",
+    "kind": "other",
+    "accessed": "2026-12-06"
+   }
+  ],
+  "uncertain": [
+   "current version not verified",
+   "2022-04-06 is the creation date of @rspack/core on the npm registry, used as a lower bound for the first release rather than a launch date.",
+   "The npm package named rspack is a deprecated CLI and was not used for registry facts.",
+   "Compatibility with individual webpack loaders and plugins was not measured here."
+  ],
+  "versions": [],
+  "as_of": "2026-12-06"
+ },
+ {
+  "slug": "storybook",
+  "name": "Storybook",
+  "category": "frontend",
+  "subcategory": "UI component workshop and documentation tool",
+  "summary": "Storybook is a development and documentation tool that renders UI components in isolation as stories, with args, decorators, loaders and a play function for interaction.",
+  "description": "The Storybook documentation site lists writing stories, the Component Story Format, args, parameters, decorators, play functions, loaders, naming components and hierarchies, mocking data and modules, and building pages and screens. That is the shape of the tool: a developer writes a story file for each component state, and Storybook renders those states in a separate workshop UI so a component can be developed, reviewed and documented without running the whole application. Args expose a component's inputs as controls, decorators wrap a story in layout or providers, loaders fetch data before rendering and the play function exercises interactions. The site also documents addons, visual tests and setup. The npm registry entry for the storybook package records an MIT license, a first publish in April 2016 and a latest publish in December 2026. Storybook is a development-time tool: its output is a browsable catalog of component states, not the application shipped to users, although it can also be built and served as a static site for a team to review.",
+  "origin_history": "The storybook package on the npm registry was created on 2016-04-04, used here as a sourced lower bound for the first release; the same registry document records an MIT license and a latest publish in 2026, supporting an active maintenance status. The Storybook docs site documents stories, Component Story Format, args, parameters, decorators, play functions, loaders, addons and visual tests as the current shape of the tool. The repository README describes the project's documentation and getting-started material. Founder history and earlier release milestones were not verified here.",
+  "core_concepts": [
+   {
+    "term": "Stories",
+    "explanation": "Writing stories and the Component Story Format are documented as the way to describe each component state."
+   },
+   {
+    "term": "Args and parameters",
+    "explanation": "Args expose component inputs and parameters carry story-level configuration; both appear in the docs contents."
+   },
+   {
+    "term": "Decorators",
+    "explanation": "Decorators wrap a story so providers, layout or theme context can surround the rendered component."
+   },
+   {
+    "term": "Play function and loaders",
+    "explanation": "The docs list a play function for interactions and loaders for data needed before rendering."
+   },
+   {
+    "term": "Addons and visual tests",
+    "explanation": "The site lists addons and visual tests alongside its documentation and API sections."
+   }
+  ],
+  "architecture": "Storybook is a separate front-end application that loads a project's story files and renders each story in an isolated canvas with a sidebar of component and story names. Story files declare a component, its args and optional decorators, loaders and play functions; the Storybook runtime composes those into a rendered state. Addons extend the UI with controls, documentation, accessibility checks or visual test hooks, and the docs site lists setup and configuration for these. A static build of the workshop can be served for review without running the application's own build. The component code under test is the same code the application imports.",
+  "how_it_works": "A developer adds a story file next to a component that exports metadata about the component and one or more story objects. Storybook discovers these files, builds the sidebar hierarchy from their titles, and renders the selected story in an isolated canvas using the declared args. Decorators wrap the render, loaders supply data, and a play function can perform interactions for interaction tests. Controls in the workshop UI change args to show other states. When built as a static site, the same story definitions are compiled into a browsable bundle that a team can host for review.",
+  "applications": [
+   "Developing and reviewing UI components in isolation from an application",
+   "Documenting component states, args and variants for a design system",
+   "Running visual or interaction checks through documented addons and play functions"
+  ],
+  "advantages": [
+   "Stories render component states without navigating the whole application",
+   "Args, decorators, loaders and play functions cover common component setup needs",
+   "A static build makes the component catalog shareable with a team"
+  ],
+  "limitations": [
+   "Story files are extra code that must be maintained alongside components",
+   "Components depending on application-wide providers need decorators that mirror them",
+   "Isolation can hide integration problems that appear only in the real application"
+  ],
+  "ecosystem": "The documentation site lists docs, addons, showcase, tutorials, an API section, a changelog, writing stories, Component Story Format, args, parameters, decorators, play functions, loaders, mocking, building pages and screens, and visual tests. The repository README points to documentation and getting-started material, and the npm registry provides license and publish history. Individual addon packages and framework integrations were not verified here.",
+  "alternatives": [],
+  "example_code": {
+   "language": "tsx",
+   "caption": "A minimal Component Story Format file with one story.",
+   "code": "import type { Meta, StoryObj } from '@storybook/react';\nimport { Button } from './Button';\n\nconst meta: Meta<typeof Button> = { component: Button };\nexport default meta;\n\nexport const Primary: StoryObj<typeof Button> = { args: { label: 'Save' } };\n"
+  },
+  "configuration_example": {
+   "file": ".storybook/main.ts",
+   "language": "ts",
+   "caption": "A Storybook configuration pointing at story files.",
+   "code": "export default { stories: ['../src/**/*.stories.@(ts|tsx)'] };\n"
+  },
+  "learning_resources": [
+   {
+    "title": "Storybook documentation",
+    "url": "https://storybook.js.org/docs"
+   },
+   {
+    "title": "Storybook README",
+    "url": "https://raw.githubusercontent.com/storybookjs/storybook/next/README.md"
+   }
+  ],
+  "meta": {
+   "first_release": "2016-04-04",
+   "maintenance_status": "active",
+   "license": "MIT",
+   "primary_language": "TypeScript",
+   "official_url": "https://storybook.js.org/",
+   "documentation_url": "https://storybook.js.org/docs",
+   "repository_url": "https://github.com/storybookjs/storybook",
+   "deployment_models": [
+    "local development workshop",
+    "statically built component catalog served for review"
+   ]
+  },
+  "sources": [
+   {
+    "title": "Storybook documentation",
+    "url": "https://storybook.js.org/docs",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Storybook README",
+    "url": "https://raw.githubusercontent.com/storybookjs/storybook/next/README.md",
+    "kind": "repository",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "storybook on the npm registry",
+    "url": "https://registry.npmjs.org/storybook",
+    "kind": "other",
+    "accessed": "2026-12-06"
+   }
+  ],
+  "uncertain": [
+   "current version not verified",
+   "2016-04-04 is the creation date of the storybook package on the npm registry, used as a lower bound for the first release.",
+   "Framework-specific renderers and individual addons were not verified from the fetched pages.",
+   "Primary implementation language is inferred from the TypeScript-facing API rather than a source-tree breakdown."
+  ],
+  "versions": [],
+  "as_of": "2026-12-06"
+ },
+ {
+  "slug": "vitest",
+  "name": "Vitest",
+  "category": "devops",
+  "subcategory": "JavaScript test framework",
+  "summary": "Vitest is a JavaScript testing framework powered by Vite that reuses a project's Vite configuration, transformers and plugins for its test runs.",
+  "description": "The Vitest README calls it a next generation testing framework powered by Vite and lists Vite's config, transformers, resolvers and plugins, Jest-compatible snapshots, Chai assertions with a Jest-compatible expect API, and other features. The Vitest guide site organises its documentation into introduction, getting started, features, writing tests, matchers, testing async code, setup and teardown, mocking and snapshot testing. Because the test runner sits on top of Vite's module graph, the same resolution, transforms and plugin pipeline that builds an application also loads its test files; a project that already has a Vite configuration does not need a second transform setup for tests. Tests declare suites and cases, use matchers for assertions, and can mock modules or test asynchronous code; setup and teardown hooks surround them. The npm registry entry for vitest records an MIT license, a first publish in December 2021 and a latest publish in November 2026. Vitest is a test-time tool: it runs the code under test and reports results, and is not part of the deployed application.",
+  "origin_history": "The vitest entry on the npm registry was created on 2021-12-03, used here as a sourced lower bound for the first release. The repository README describes the framework as powered by Vite and lists reuse of Vite's configuration, transformers, resolvers and plugins plus Jest-compatible snapshots and expect-style assertions among its features. The guide site shows the current documentation structure, including writing tests, matchers, mocking and snapshot testing. The registry records an MIT license and a latest publish in 2026, supporting an active maintenance status. Authorship and detailed release history were not verified here.",
+  "core_concepts": [
+   {
+    "term": "Vite-powered pipeline",
+    "explanation": "The README lists Vite's config, transformers, resolvers and plugins as reusable in the test environment."
+   },
+   {
+    "term": "Suites and cases",
+    "explanation": "The guide documents writing tests with structured suites, individual cases and lifecycle hooks."
+   },
+   {
+    "term": "Matchers and expect",
+    "explanation": "The README lists Chai built in for assertions alongside a Jest-compatible expect API; the guide has a using matchers section."
+   },
+   {
+    "term": "Mocking",
+    "explanation": "The guide includes mock functions and setup and teardown sections for isolating the code under test."
+   },
+   {
+    "term": "Snapshots",
+    "explanation": "Jest snapshot compatibility is listed in the README and snapshot testing appears in the guide's contents."
+   }
+  ],
+  "architecture": "Vitest uses Vite's module resolution and transform pipeline to load test files and the modules they import, so plugin behaviour and path aliases match the application build. Around that pipeline sit the test runner's collection of suites and cases, its assertion and matcher layer, mocking of modules and functions, lifecycle hooks, and a reporter for results. The guide's chapter structure reflects these layers. Because the runner is a development dependency, the deployed application does not include it; tests are files executed by the runner in a Node-like environment, optionally against a browser-like environment configured for the project.",
+  "how_it_works": "When invoked, Vitest discovers test files, loads the Vite configuration, and uses that configuration's resolvers and plugins to transform and import each test module. Each test file registers suites and cases with the runner; hooks run before and after scoped groups of cases, and assertions use the matcher API. Mocks replace imported modules or functions where a test declares them, and snapshots compare a serialized value against a stored reference. The runner executes cases, collects pass and failure results, and reports them to the terminal or a configured reporter. Since the transform pipeline is shared with the build, a change to Vite configuration affects both.",
+  "applications": [
+   "Unit and component tests in projects already built with Vite",
+   "Test suites that need the same path aliases and transforms as the application",
+   "Projects migrating from Jest-style snapshots and expect assertions"
+  ],
+  "advantages": [
+   "Vite configuration, resolvers and plugins are reused instead of configured twice",
+   "A Jest-compatible expect API and snapshots ease migration of assertions",
+   "The guide covers mocking, async code, hooks and matchers as first-class features"
+  ],
+  "limitations": [
+   "Sharing the Vite pipeline ties the test environment to the project's Vite configuration",
+   "Projects without Vite must adopt its configuration model to gain the main benefit",
+   "Compatibility with individual Jest plugins or custom environments was not verified here"
+  ],
+  "ecosystem": "The guide documents introduction, getting started, features, writing tests, matchers, async code, setup and teardown, mocking and snapshots. The README lists Vite config reuse, Jest snapshot compatibility, Chai and the expect API, and links to documentation, getting started and examples. The npm registry provides the MIT license and publish history. Community conventions around file naming and reporters are noted as conventions rather than asserted as defaults.",
+  "alternatives": [
+   "jest",
+   "playwright"
+  ],
+  "example_code": {
+   "language": "ts",
+   "caption": "A minimal Vitest test file with a suite and one assertion.",
+   "code": "import { describe, expect, it } from 'vitest';\n\ndescribe('sum', () => {\n  it('adds two numbers', () => {\n    expect(1 + 2).toBe(3);\n  });\n});\n"
+  },
+  "configuration_example": {
+   "file": "vitest.config.ts",
+   "language": "ts",
+   "caption": "A Vitest configuration enabling glob imports from the vite config.",
+   "code": "import { defineConfig } from 'vitest/config';\n\nexport default defineConfig({ test: { globals: false } });\n"
+  },
+  "learning_resources": [
+   {
+    "title": "Vitest guide",
+    "url": "https://vitest.dev/guide/"
+   },
+   {
+    "title": "Vitest README",
+    "url": "https://raw.githubusercontent.com/vitest-dev/vitest/main/README.md"
+   }
+  ],
+  "meta": {
+   "first_release": "2021-12-03",
+   "maintenance_status": "active",
+   "license": "MIT",
+   "primary_language": "TypeScript",
+   "official_url": "https://vitest.dev/",
+   "documentation_url": "https://vitest.dev/guide/",
+   "repository_url": "https://github.com/vitest-dev/vitest",
+   "deployment_models": [
+    "local test runner in a development environment",
+    "CI job running the test suite"
+   ]
+  },
+  "sources": [
+   {
+    "title": "Vitest guide",
+    "url": "https://vitest.dev/guide/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Vitest README",
+    "url": "https://raw.githubusercontent.com/vitest-dev/vitest/main/README.md",
+    "kind": "repository",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "vitest on the npm registry",
+    "url": "https://registry.npmjs.org/vitest",
+    "kind": "other",
+    "accessed": "2026-12-06"
+   }
+  ],
+  "uncertain": [
+   "current version not verified",
+   "2021-12-03 is the creation date of the vitest package on the npm registry, used as a lower bound for the first release.",
+   "Primary implementation language is inferred from the project's TypeScript-facing API rather than a source-tree breakdown.",
+   "Default file discovery patterns and reporter behaviour were not read from the fetched pages."
+  ],
+  "versions": [],
+  "as_of": "2026-12-06"
+ }
+]

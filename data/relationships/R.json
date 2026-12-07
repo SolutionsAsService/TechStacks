@@ -1,0 +1,704 @@
+[
+ {
+  "source": "clickhouse",
+  "target": "cpp",
+  "type": "BUILT_WITH",
+  "description": "Wikipedia lists C++ as the implementation language of ClickHouse; the LICENSE and README are in the project C++ repository.",
+  "requirement": "required",
+  "evidence": "https://en.wikipedia.org/wiki/ClickHouse",
+  "confidence": "documented"
+ },
+ {
+  "source": "clickhouse",
+  "target": "kafka",
+  "type": "INTEGRATES_WITH",
+  "description": "ClickHouse documents several ways to read from and write to Kafka, including the Kafka table engine and Kafka Connect Sink, but no Kafka broker is needed for a basic installation.",
+  "requirement": "optional",
+  "evidence": "https://clickhouse.com/docs/integrations/kafka",
+  "confidence": "verified"
+ },
+ {
+  "source": "clickhouse",
+  "target": "postgresql",
+  "type": "INTEGRATES_WITH",
+  "description": "The PostgreSQL integration describes a PostgreSQL table engine for reading tables and the experimental MaterializedPostgreSQL database engine for syncing a database.",
+  "requirement": "optional",
+  "evidence": "https://clickhouse.com/docs/integrations/postgresql",
+  "confidence": "verified"
+ },
+ {
+  "source": "clickhouse",
+  "target": "apache-arrow",
+  "type": "COMPATIBLE_WITH",
+  "description": "ClickHouse documents the Apache Arrow file-mode format as an input and output format, alongside ArrowStream.",
+  "requirement": "optional",
+  "evidence": "https://clickhouse.com/docs/interfaces/formats/Arrow",
+  "confidence": "verified"
+ },
+ {
+  "source": "clickhouse",
+  "target": "zookeeper",
+  "type": "COMPATIBLE_WITH",
+  "description": "ClickHouse Keeper is compatible with the ZooKeeper client protocol, so standard ZooKeeper clients can interact with it; Keeper itself is the recommended replacement.",
+  "requirement": "optional",
+  "evidence": "https://clickhouse.com/docs/guides/sre/keeper/clickhouse-keeper",
+  "confidence": "verified"
+ },
+ {
+  "source": "clickhouse",
+  "target": "minio",
+  "type": "INTEGRATES_WITH",
+  "description": "The documentation states that all S3 functions and tables are compatible with MinIO, and covers using MinIO as a self-hosted object store.",
+  "requirement": "optional",
+  "evidence": "https://clickhouse.com/docs/integrations/connectors/data-ingestion/s3-minio",
+  "confidence": "verified"
+ },
+ {
+  "source": "clickhouse",
+  "target": "druid",
+  "type": "ALTERNATIVE_TO",
+  "description": "Both are column-oriented analytical databases aimed at aggregations over large event volumes; which one fits depends on deployment and update requirements.",
+  "requirement": "conceptual",
+  "evidence": "https://raw.githubusercontent.com/ClickHouse/ClickHouse/master/README.md",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "duckdb",
+  "target": "cpp",
+  "type": "BUILT_WITH",
+  "description": "Wikipedia lists C++ as the implementation language, and the README says development requires a C++17 compliant compiler.",
+  "requirement": "required",
+  "evidence": "https://en.wikipedia.org/wiki/DuckDB",
+  "confidence": "documented"
+ },
+ {
+  "source": "duckdb",
+  "target": "pandas",
+  "type": "INTEGRATES_WITH",
+  "description": "The SQL on Pandas guide says Pandas DataFrames in local variables can be queried as regular tables through replacement scans.",
+  "requirement": "optional",
+  "evidence": "https://duckdb.org/docs/2.0/guides/python/sql_on_pandas.html",
+  "confidence": "verified"
+ },
+ {
+  "source": "duckdb",
+  "target": "numpy",
+  "type": "INTEGRATES_WITH",
+  "description": "The Python client documentation covers importing from and exporting to NumPy, and Wikipedia notes that DuckDB can place data directly into NumPy arrays.",
+  "requirement": "optional",
+  "evidence": "https://duckdb.org/docs/2.0/clients/python/overview.html",
+  "confidence": "verified"
+ },
+ {
+  "source": "duckdb",
+  "target": "apache-arrow",
+  "type": "COMPATIBLE_WITH",
+  "description": "The Python client docs list SQL on Arrow plus import and export of Arrow tables, so DuckDB can consume Arrow-format data.",
+  "requirement": "optional",
+  "evidence": "https://duckdb.org/docs/2.0/clients/python/overview.html",
+  "confidence": "verified"
+ },
+ {
+  "source": "duckdb",
+  "target": "sqlite",
+  "type": "ALTERNATIVE_TO",
+  "description": "The official Why DuckDB page says DuckDB adopted SQLite ideas of simplicity and in-process operation but targets OLAP rather than OLTP workloads.",
+  "requirement": "conceptual",
+  "evidence": "https://duckdb.org/why_duckdb",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "duckdb",
+  "target": "postgresql",
+  "type": "INTEGRATES_WITH",
+  "description": "The README says DuckDB can attach to PostgreSQL, MySQL and SQLite and speaks their native protocols to query them in place.",
+  "requirement": "optional",
+  "evidence": "https://raw.githubusercontent.com/duckdb/duckdb/main/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "duckdb",
+  "target": "webassembly",
+  "type": "COMPATIBLE_WITH",
+  "description": "Wikipedia says DuckDB is compiled to WebAssembly with emscripten, and the official docs cover a Wasm client that runs SQL in browsers.",
+  "requirement": "optional",
+  "evidence": "https://en.wikipedia.org/wiki/DuckDB",
+  "confidence": "documented"
+ },
+ {
+  "source": "druid",
+  "target": "java",
+  "type": "BUILT_WITH",
+  "description": "Wikipedia describes Druid as an open-source distributed data store written in Java, and the architecture docs refer to JVM processes for Peons and Indexers.",
+  "requirement": "required",
+  "evidence": "https://en.wikipedia.org/wiki/Apache_Druid",
+  "confidence": "documented"
+ },
+ {
+  "source": "druid",
+  "target": "zookeeper",
+  "type": "DEPENDS_ON",
+  "description": "The architecture docs list ZooKeeper as one of three external dependencies, used for internal service discovery, coordination and leader election.",
+  "requirement": "required",
+  "evidence": "https://druid.apache.org/docs/latest/design/architecture",
+  "confidence": "verified"
+ },
+ {
+  "source": "druid",
+  "target": "postgresql",
+  "type": "DEPENDS_ON",
+  "description": "The architecture docs say metadata storage in a clustered deployment is typically an RDBMS like PostgreSQL or MySQL, locally Apache Derby; PostgreSQL is one option.",
+  "requirement": "optional",
+  "evidence": "https://druid.apache.org/docs/latest/design/architecture",
+  "confidence": "verified"
+ },
+ {
+  "source": "druid",
+  "target": "mysql",
+  "type": "DEPENDS_ON",
+  "description": "The architecture docs and configuration reference name mysql, postgresql and derby as metadata storage types, with mysql used in a documented environment example.",
+  "requirement": "optional",
+  "evidence": "https://druid.apache.org/docs/latest/configuration/",
+  "confidence": "verified"
+ },
+ {
+  "source": "druid",
+  "target": "kafka",
+  "type": "INTEGRATES_WITH",
+  "description": "Streaming ingestion reads directly from Apache Kafka with a kafka supervisor, offering exactly-once guarantees and handling late data; batch ingestion needs no Kafka.",
+  "requirement": "optional",
+  "evidence": "https://druid.apache.org/docs/latest/ingestion/",
+  "confidence": "verified"
+ },
+ {
+  "source": "druid",
+  "target": "hadoop",
+  "type": "INTEGRATES_WITH",
+  "description": "Druid deep storage is typically a distributed object store such as S3 or HDFS; the docs also list HDFS as a deep-storage type and describe loading from HDFS.",
+  "requirement": "optional",
+  "evidence": "https://druid.apache.org/docs/latest/configuration/",
+  "confidence": "verified"
+ },
+ {
+  "source": "druid",
+  "target": "clickhouse",
+  "type": "ALTERNATIVE_TO",
+  "description": "Both serve OLAP-style aggregations over event data with columnar storage, but Druid centers on time-partitioned segments and a specialized service cluster.",
+  "requirement": "conceptual",
+  "evidence": "https://druid.apache.org/docs/latest/design/",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "pinecone",
+  "target": "langchain",
+  "type": "INTEGRATES_WITH",
+  "description": "The docs overview lists third-party integrations for LangChain and LlamaIndex; using them is optional since the service has its own API and SDKs.",
+  "requirement": "optional",
+  "evidence": "https://docs.pinecone.io/guides/get-started/overview",
+  "confidence": "verified"
+ },
+ {
+  "source": "pinecone",
+  "target": "llamaindex",
+  "type": "INTEGRATES_WITH",
+  "description": "LlamaIndex is named among the third-party integrations in the Pinecone documentation; the Documents API works without it.",
+  "requirement": "optional",
+  "evidence": "https://docs.pinecone.io/guides/get-started/overview",
+  "confidence": "verified"
+ },
+ {
+  "source": "pinecone",
+  "target": "python",
+  "type": "COMPATIBLE_WITH",
+  "description": "The quickstart includes Python SDK examples and PyPI publishes the current pinecone SDK and the deprecated pinecone-client package.",
+  "requirement": "optional",
+  "evidence": "https://pypi.org/pypi/pinecone/json",
+  "confidence": "verified"
+ },
+ {
+  "source": "pinecone",
+  "target": "weaviate",
+  "type": "ALTERNATIVE_TO",
+  "description": "Wikipedia lists both among vector database implementations; Pinecone is a managed service while Weaviate can be self-hosted.",
+  "requirement": "conceptual",
+  "evidence": "https://en.wikipedia.org/wiki/Vector_database",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "pinecone",
+  "target": "qdrant",
+  "type": "ALTERNATIVE_TO",
+  "description": "Both are listed as vector databases in Wikipedia and serve approximate nearest-neighbour retrieval, differing in deployment and licensing.",
+  "requirement": "conceptual",
+  "evidence": "https://en.wikipedia.org/wiki/Vector_database",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "pinecone",
+  "target": "milvus",
+  "type": "ALTERNATIVE_TO",
+  "description": "Wikipedia lists both as vector databases; Milvus is open-source and self-hostable whereas Pinecone is a proprietary managed service.",
+  "requirement": "conceptual",
+  "evidence": "https://en.wikipedia.org/wiki/Vector_database",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "weaviate",
+  "target": "go",
+  "type": "BUILT_WITH",
+  "description": "The README says Weaviate architecture is built in Go and the repository provides Go reference documentation.",
+  "requirement": "required",
+  "evidence": "https://raw.githubusercontent.com/weaviate/weaviate/main/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "weaviate",
+  "target": "langchain",
+  "type": "INTEGRATES_WITH",
+  "description": "The official integration ecosystem lists LangChain among LLM and agent frameworks; Weaviate can also be used through its own client libraries.",
+  "requirement": "optional",
+  "evidence": "https://docs.weaviate.io/integrations",
+  "confidence": "verified"
+ },
+ {
+  "source": "weaviate",
+  "target": "hugging-face",
+  "type": "INTEGRATES_WITH",
+  "description": "The model provider integrations list Hugging Face for embeddings, and the integration ecosystem says Weaviate integrates with the Hugging Face API and Transformers library.",
+  "requirement": "optional",
+  "evidence": "https://docs.weaviate.io/weaviate/model-providers",
+  "confidence": "verified"
+ },
+ {
+  "source": "weaviate",
+  "target": "ollama",
+  "type": "INTEGRATES_WITH",
+  "description": "Ollama is listed among locally hosted model providers for text embeddings and generative models.",
+  "requirement": "optional",
+  "evidence": "https://docs.weaviate.io/weaviate/model-providers",
+  "confidence": "verified"
+ },
+ {
+  "source": "weaviate",
+  "target": "kubernetes",
+  "type": "DEPLOYS_TO",
+  "description": "The documentation lists Kubernetes as a deployment option alongside Docker, Weaviate Cloud and embedded Weaviate.",
+  "requirement": "optional",
+  "evidence": "https://docs.weaviate.io/weaviate",
+  "confidence": "verified"
+ },
+ {
+  "source": "weaviate",
+  "target": "grpc",
+  "type": "COMPATIBLE_WITH",
+  "description": "The README says Weaviate exposes REST, gRPC and GraphQL APIs to communicate with the database server.",
+  "requirement": "optional",
+  "evidence": "https://raw.githubusercontent.com/weaviate/weaviate/main/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "weaviate",
+  "target": "pinecone",
+  "type": "ALTERNATIVE_TO",
+  "description": "Both provide vector search with hybrid and metadata-filtered retrieval; Weaviate can be self-hosted while Pinecone is a managed service.",
+  "requirement": "conceptual",
+  "evidence": "https://docs.weaviate.io/weaviate",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "milvus",
+  "target": "go",
+  "type": "BUILT_WITH",
+  "description": "Wikipedia lists Go and C++ as implementation languages for Milvus, which is developed by Zilliz.",
+  "requirement": "required",
+  "evidence": "https://en.wikipedia.org/wiki/Milvus_(vector_database)",
+  "confidence": "documented"
+ },
+ {
+  "source": "milvus",
+  "target": "etcd",
+  "type": "DEPENDS_ON",
+  "description": "The architecture docs say Milvus chose etcd for its metadata store and also uses it for service registration and health checks.",
+  "requirement": "required",
+  "evidence": "https://milvus.io/docs/architecture_overview.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "milvus",
+  "target": "minio",
+  "type": "INTEGRATES_WITH",
+  "description": "The architecture docs say object storage supports MinIO, AWS S3 and Azure Blob Storage, and the repository config has a minio section.",
+  "requirement": "optional",
+  "evidence": "https://raw.githubusercontent.com/milvus-io/milvus/master/configs/milvus.yaml",
+  "confidence": "verified"
+ },
+ {
+  "source": "milvus",
+  "target": "kafka",
+  "type": "INTEGRATES_WITH",
+  "description": "The architecture docs list Kafka, Pulsar and Woodpecker as common WAL implementations; Kafka is one option for the write-ahead log.",
+  "requirement": "optional",
+  "evidence": "https://milvus.io/docs/architecture_overview.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "milvus",
+  "target": "pulsar",
+  "type": "INTEGRATES_WITH",
+  "description": "Pulsar is named in the architecture docs as one of the common write-ahead-log implementations alongside Kafka and Woodpecker.",
+  "requirement": "optional",
+  "evidence": "https://milvus.io/docs/architecture_overview.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "milvus",
+  "target": "faiss",
+  "type": "BUILT_WITH",
+  "description": "Wikipedia says the Milvus similarity search engine relies on modified forks of libraries such as Faiss, DiskANN and hnswlib.",
+  "requirement": "optional",
+  "evidence": "https://en.wikipedia.org/wiki/Milvus_(vector_database)",
+  "confidence": "documented"
+ },
+ {
+  "source": "milvus",
+  "target": "langchain",
+  "type": "INTEGRATES_WITH",
+  "description": "Wikipedia lists LangChain among the generative AI frameworks Milvus can integrate with, and a Milvus connector for LangChain is cited there.",
+  "requirement": "optional",
+  "evidence": "https://en.wikipedia.org/wiki/Milvus_(vector_database)",
+  "confidence": "documented"
+ },
+ {
+  "source": "chroma",
+  "target": "python",
+  "type": "COMPATIBLE_WITH",
+  "description": "The README shows the Python client and a core API of four functions, and the chromadb package is published on PyPI.",
+  "requirement": "optional",
+  "evidence": "https://raw.githubusercontent.com/chroma-core/chroma/main/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "chroma",
+  "target": "langchain",
+  "type": "INTEGRATES_WITH",
+  "description": "Chroma lists Langchain among its framework integrations in the official integration docs; using it is optional.",
+  "requirement": "optional",
+  "evidence": "https://docs.trychroma.com/integrations",
+  "confidence": "verified"
+ },
+ {
+  "source": "chroma",
+  "target": "hugging-face",
+  "type": "INTEGRATES_WITH",
+  "description": "Hugging Face appears in the official integrations list as an embedding model provider for Chroma.",
+  "requirement": "optional",
+  "evidence": "https://docs.trychroma.com/integrations",
+  "confidence": "verified"
+ },
+ {
+  "source": "chroma",
+  "target": "ollama",
+  "type": "INTEGRATES_WITH",
+  "description": "Ollama is listed as one of the dense embedding model integrations in the official Chroma integrations page.",
+  "requirement": "optional",
+  "evidence": "https://docs.trychroma.com/integrations",
+  "confidence": "verified"
+ },
+ {
+  "source": "chroma",
+  "target": "opentelemetry",
+  "type": "COMPATIBLE_WITH",
+  "description": "The open source notes say users can use OpenTelemetry to collect observability data on their own Chroma instances now that product telemetry is no longer collected.",
+  "requirement": "optional",
+  "evidence": "https://docs.trychroma.com/docs/overview/oss",
+  "confidence": "verified"
+ },
+ {
+  "source": "chroma",
+  "target": "pinecone",
+  "type": "ALTERNATIVE_TO",
+  "description": "Wikipedia lists both as vector databases; Chroma offers an in-process open-source client while Pinecone is a managed proprietary service.",
+  "requirement": "conceptual",
+  "evidence": "https://en.wikipedia.org/wiki/Vector_database",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "chroma",
+  "target": "qdrant",
+  "type": "ALTERNATIVE_TO",
+  "description": "Both are listed as vector databases in Wikipedia and serve embedding retrieval, with different deployment and storage designs.",
+  "requirement": "conceptual",
+  "evidence": "https://en.wikipedia.org/wiki/Vector_database",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "couchdb",
+  "target": "erlang",
+  "type": "BUILT_WITH",
+  "description": "The technical overview says CouchDB is built on the Erlang OTP platform; Wikipedia also names Erlang as the implementation language.",
+  "requirement": "required",
+  "evidence": "https://docs.couchdb.org/en/stable/intro/overview.html",
+  "confidence": "verified"
+ },
+ {
+  "source": "couchdb",
+  "target": "http",
+  "type": "COMPATIBLE_WITH",
+  "description": "The intro says documents are accessed by web browser via HTTP, and the technical overview describes a RESTful HTTP API for databases and documents.",
+  "requirement": "required",
+  "evidence": "https://docs.couchdb.org/en/stable/intro/index.html",
+  "confidence": "verified"
+ },
+ {
+  "source": "couchdb",
+  "target": "javascript",
+  "type": "COMPATIBLE_WITH",
+  "description": "Wikipedia says CouchDB uses JavaScript as its query language with MapReduce, and the technical overview documents JavaScript view functions; other view servers exist.",
+  "requirement": "optional",
+  "evidence": "https://en.wikipedia.org/wiki/Apache_CouchDB",
+  "confidence": "documented"
+ },
+ {
+  "source": "couchdb",
+  "target": "mongodb",
+  "type": "ALTERNATIVE_TO",
+  "description": "Both are document-oriented databases with schemaless records, but CouchDB centers on HTTP, MVCC and bidirectional replication rather than a driver-based replica-set model.",
+  "requirement": "conceptual",
+  "evidence": "https://en.wikipedia.org/wiki/Apache_CouchDB",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "foundationdb",
+  "target": "cpp",
+  "type": "BUILT_WITH",
+  "description": "Wikipedia lists C++ and C as the implementation languages of FoundationDB.",
+  "requirement": "required",
+  "evidence": "https://en.wikipedia.org/wiki/FoundationDB",
+  "confidence": "documented"
+ },
+ {
+  "source": "foundationdb",
+  "target": "python",
+  "type": "COMPATIBLE_WITH",
+  "description": "The architecture docs name Python among officially supported client bindings, and the Python API documents fdb.open and the transactional decorator.",
+  "requirement": "optional",
+  "evidence": "https://apple.github.io/foundationdb/api-python.html",
+  "confidence": "verified"
+ },
+ {
+  "source": "foundationdb",
+  "target": "go",
+  "type": "COMPATIBLE_WITH",
+  "description": "The architecture docs list C, Go, Python, Java and Ruby as officially supported language bindings.",
+  "requirement": "optional",
+  "evidence": "https://apple.github.io/foundationdb/architecture.html",
+  "confidence": "verified"
+ },
+ {
+  "source": "foundationdb",
+  "target": "java",
+  "type": "COMPATIBLE_WITH",
+  "description": "Java is listed among the officially supported bindings in the architecture documentation.",
+  "requirement": "optional",
+  "evidence": "https://apple.github.io/foundationdb/architecture.html",
+  "confidence": "verified"
+ },
+ {
+  "source": "foundationdb",
+  "target": "c",
+  "type": "BUILT_WITH",
+  "description": "Wikipedia lists both C++ and C as implementation languages for FoundationDB.",
+  "requirement": "required",
+  "evidence": "https://en.wikipedia.org/wiki/FoundationDB",
+  "confidence": "documented"
+ },
+ {
+  "source": "foundationdb",
+  "target": "etcd",
+  "type": "ALTERNATIVE_TO",
+  "description": "Both are ordered distributed key-value stores used as building blocks, but FoundationDB offers serializable multi-key transactions and a layer model.",
+  "requirement": "conceptual",
+  "evidence": "https://en.wikipedia.org/wiki/FoundationDB",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "tidb",
+  "target": "go",
+  "type": "BUILT_WITH",
+  "description": "Wikipedia lists Go for TiDB and Rust for TiKV; the SQL layer considered here is written in Go.",
+  "requirement": "required",
+  "evidence": "https://en.wikipedia.org/wiki/TiDB",
+  "confidence": "documented"
+ },
+ {
+  "source": "tidb",
+  "target": "mysql",
+  "type": "COMPATIBLE_WITH",
+  "description": "The architecture docs say TiDB is fully compatible with the MySQL protocol and common MySQL syntax, and Wikipedia says MySQL client libraries can be reused.",
+  "requirement": "convention",
+  "evidence": "https://docs.pingcap.com/tidb/stable/tidb-architecture/",
+  "confidence": "verified"
+ },
+ {
+  "source": "tidb",
+  "target": "raft",
+  "type": "IMPLEMENTS",
+  "description": "The storage docs describe TiKV using the Raft algorithm to replicate data changes, with leader election, membership changes and log replication in Raft groups.",
+  "requirement": "required",
+  "evidence": "https://docs.pingcap.com/tidb/stable/tidb-storage/",
+  "confidence": "verified"
+ },
+ {
+  "source": "tidb",
+  "target": "kubernetes",
+  "type": "ORCHESTRATED_BY",
+  "description": "Wikipedia describes TiDB Operator, open-sourced by PingCAP, as the Kubernetes operator used to deploy TiDB clusters; other deployment options exist.",
+  "requirement": "common-combination",
+  "evidence": "https://en.wikipedia.org/wiki/TiDB",
+  "confidence": "documented"
+ },
+ {
+  "source": "tidb",
+  "target": "kafka",
+  "type": "INTEGRATES_WITH",
+  "description": "Wikipedia says the TiCDC change-data-capture tool streams data from TiDB to systems such as Apache Kafka.",
+  "requirement": "optional",
+  "evidence": "https://en.wikipedia.org/wiki/TiDB",
+  "confidence": "documented"
+ },
+ {
+  "source": "tidb",
+  "target": "cockroachdb",
+  "type": "ALTERNATIVE_TO",
+  "description": "Both are distributed SQL databases offering horizontal scale and ACID transactions; this is a category comparison, not a stated project relationship.",
+  "requirement": "conceptual",
+  "evidence": "https://en.wikipedia.org/wiki/TiDB",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "hbase",
+  "target": "java",
+  "type": "BUILT_WITH",
+  "description": "Wikipedia says Apache HBase is written in Java, and the reference guide describes HMaster and HRegionServer JVM processes.",
+  "requirement": "required",
+  "evidence": "https://en.wikipedia.org/wiki/Apache_HBase",
+  "confidence": "documented"
+ },
+ {
+  "source": "hbase",
+  "target": "zookeeper",
+  "type": "DEPENDS_ON",
+  "description": "The reference guide states that an Apache ZooKeeper quorum is required, and distributed setup configures hbase.zookeeper.quorum.",
+  "requirement": "required",
+  "evidence": "https://hbase.apache.org/book.html",
+  "confidence": "verified"
+ },
+ {
+  "source": "hbase",
+  "target": "hadoop",
+  "type": "DEPENDS_ON",
+  "description": "Wikipedia says HBase runs on top of HDFS or Alluxio and the guide configures hbase.rootdir on HDFS for distributed mode; a standalone instance can use the local filesystem.",
+  "requirement": "optional",
+  "evidence": "https://en.wikipedia.org/wiki/Apache_HBase",
+  "confidence": "documented"
+ },
+ {
+  "source": "hbase",
+  "target": "thrift",
+  "type": "COMPATIBLE_WITH",
+  "description": "Wikipedia lists REST, Avro and Thrift gateway APIs in addition to the Java API; these are optional client interfaces.",
+  "requirement": "optional",
+  "evidence": "https://en.wikipedia.org/wiki/Apache_HBase",
+  "confidence": "documented"
+ },
+ {
+  "source": "hbase",
+  "target": "http",
+  "type": "COMPATIBLE_WITH",
+  "description": "Wikipedia lists a REST gateway API alongside the Java API; clients can use it over HTTP instead of the native client interfaces.",
+  "requirement": "optional",
+  "evidence": "https://en.wikipedia.org/wiki/Apache_HBase",
+  "confidence": "documented"
+ },
+ {
+  "source": "hbase",
+  "target": "spark",
+  "type": "INTEGRATES_WITH",
+  "description": "The HBase reference guide includes an HBase and Spark chapter covering Basic Spark, Spark Streaming, Bulk Load and SparkSQL/DataFrames.",
+  "requirement": "optional",
+  "evidence": "https://hbase.apache.org/book.html",
+  "confidence": "verified"
+ },
+ {
+  "source": "hbase",
+  "target": "cassandra",
+  "type": "ALTERNATIVE_TO",
+  "description": "Wikipedia lists Apache Cassandra among related Bigtable-style distributed stores; both are wide-column databases with different cluster designs.",
+  "requirement": "conceptual",
+  "evidence": "https://en.wikipedia.org/wiki/Apache_HBase",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "sql-server",
+  "target": "cpp",
+  "type": "BUILT_WITH",
+  "description": "Wikipedia says SQL Server is written in C and C++ and that version 7.0 marked the conversion of the source code from C to C++.",
+  "requirement": "required",
+  "evidence": "https://en.wikipedia.org/wiki/Microsoft_SQL_Server",
+  "confidence": "documented"
+ },
+ {
+  "source": "sql-server",
+  "target": "windows",
+  "type": "RUNS_ON",
+  "description": "Microsoft documentation says SQL Server can be installed on Windows or Linux, so Windows is one supported platform rather than a requirement.",
+  "requirement": "common-combination",
+  "evidence": "https://learn.microsoft.com/en-us/sql/sql-server/what-is-sql-server",
+  "confidence": "verified"
+ },
+ {
+  "source": "sql-server",
+  "target": "rhel",
+  "type": "RUNS_ON",
+  "description": "The Linux documentation names Red Hat Enterprise Linux among supported platforms and says SQL Server has used the same Database Engine on Linux since SQL Server 2017.",
+  "requirement": "common-combination",
+  "evidence": "https://learn.microsoft.com/en-us/sql/linux/sql-server-linux-overview",
+  "confidence": "verified"
+ },
+ {
+  "source": "sql-server",
+  "target": "dotnet",
+  "type": "INTEGRATES_WITH",
+  "description": "Wikipedia describes SQL CLR integrating with the .NET Framework, hosting its runtime inside SQLOS and allowing managed stored procedures and types.",
+  "requirement": "optional",
+  "evidence": "https://en.wikipedia.org/wiki/Microsoft_SQL_Server",
+  "confidence": "documented"
+ },
+ {
+  "source": "sql-server",
+  "target": "python",
+  "type": "INTEGRATES_WITH",
+  "description": "Microsoft docs say Machine Learning Services integrates R and Python into enterprise workflows through stored procedures.",
+  "requirement": "optional",
+  "evidence": "https://learn.microsoft.com/en-us/sql/sql-server/what-is-sql-server",
+  "confidence": "verified"
+ },
+ {
+  "source": "sql-server",
+  "target": "azure",
+  "type": "DEPLOYS_TO",
+  "description": "Microsoft docs describe Azure SQL Database, Azure SQL Managed Instance and SQL Server on Azure VMs as products sharing the SQL Server Database Engine.",
+  "requirement": "common-combination",
+  "evidence": "https://learn.microsoft.com/en-us/sql/sql-server/what-is-sql-server",
+  "confidence": "verified"
+ },
+ {
+  "source": "sql-server",
+  "target": "postgresql",
+  "type": "ALTERNATIVE_TO",
+  "description": "Both are relational database management systems; SQL Server uses proprietary licensing and T-SQL while PostgreSQL is open-source.",
+  "requirement": "conceptual",
+  "evidence": "https://en.wikipedia.org/wiki/Microsoft_SQL_Server",
+  "confidence": "conceptual"
+ }
+]

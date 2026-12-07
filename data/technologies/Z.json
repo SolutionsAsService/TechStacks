@@ -1,0 +1,1765 @@
+[
+ {
+  "slug": "bitcoin",
+  "name": "Bitcoin",
+  "category": "distributed",
+  "subcategory": "peer-to-peer payment protocol and blockchain",
+  "summary": "Bitcoin is a peer-to-peer electronic cash protocol whose shared ledger is a chain of proof-of-work blocks validated independently by each node.",
+  "description": "Bitcoin is a protocol for electronic payments between two parties without a financial institution acting as a trusted third party. The whitepaper defines an electronic coin as a chain of digital signatures: each owner signs a hash of the previous transaction and the next owner's public key. Because knowing that a coin was not spent earlier requires knowledge of all transactions, the design publishes transactions to a peer-to-peer network and uses a distributed timestamp server to agree on their order. Transactions are hashed into blocks in a Merkle tree, and each block header contains the previous hash, a nonce and the Merkle root; the proof-of-work scans for a nonce whose SHA-256 hash begins with the required zero bits. Nodes accept the longest chain of proof-of-work as the correct history, and difficulty is adjusted by a moving average so the arrival rate of blocks stays near a target. Bitcoin Core, the reference implementation, connects to the peer-to-peer network to download and fully validate blocks and transactions and can optionally be built with a wallet and graphical interface. The protocol therefore sits below wallets, node software and higher-layer payment systems: it defines validity rules and a canonical ordering rather than an application API. The whitepaper also describes simplified payment verification, where a client keeps block headers and a Merkle branch instead of checking every transaction itself, and the BIP process documents how changes to the design are proposed.",
+  "origin_history": "The whitepaper \"Bitcoin: A Peer-to-Peer Electronic Cash System\" is credited to Satoshi Nakamoto; Wikipedia records the bitcoin.org domain registration on 18 August 2008 and the paper's publication on 31 October 2008, with a Times newspaper headline from 3 January 2009 embedded in the genesis block. Wikipedia lists the initial implementation release as Bitcoin Core 0.1.0 on 9 January 2009. The paper's abstract frames the problem as double-spending without a trusted central mint and proposes a peer-to-peer network with hash-based proof-of-work as the timestamping mechanism. BIP 1, dated 2011-09-19, established the Bitcoin Improvement Proposal document process for proposing features and recording design decisions; its author was Amir Taaki. The Bitcoin Core repository README describes the master branch as an integration tree with tagged stable releases, and its COPYING file carries the MIT license with a copyright line beginning in 2009.",
+  "core_concepts": [
+   {
+    "term": "Chain of digital signatures",
+    "explanation": "A coin is a series of transfers; each owner signs a hash of the previous transaction and the next owner's public key, so a payee can check the chain of ownership."
+   },
+   {
+    "term": "Proof-of-work and longest chain",
+    "explanation": "A block's hash must begin with a required number of zero bits; nodes treat the chain with the most accumulated work as the authoritative order of events."
+   },
+   {
+    "term": "Merkle tree and block header",
+    "explanation": "Transactions are hashed into a Merkle tree whose root sits in the block header with the previous hash and nonce; branches can be pruned after transactions are buried."
+   },
+   {
+    "term": "Simplified payment verification",
+    "explanation": "A light client keeps headers of the longest chain plus a Merkle branch to see that a transaction is in a block, without validating every transaction itself."
+   },
+   {
+    "term": "Full validation",
+    "explanation": "Bitcoin Core downloads blocks and transactions and applies the same validity rules locally, so each full node decides which chain is valid independently."
+   },
+   {
+    "term": "Block reward and fees",
+    "explanation": "A special first transaction in a block creates new coins for the block's creator; the difference between a transaction's inputs and outputs is a fee added to that reward."
+   }
+  ],
+  "architecture": "The network has minimal structure. Nodes broadcast transactions and blocks on a best-effort basis and may leave and rejoin, accepting the longest proof-of-work chain when they return. Each node collects new transactions into a block, searches for a valid nonce, and only accepts blocks whose transactions are valid and not already spent. Consensus is expressed by building on the accepted block's hash; if two blocks arrive at once, nodes keep both branches and switch when one becomes longer. In the paper's model, ownership is expressed as a chain of signed transfers rather than account balances, and the ledger is a chain of block headers with Merkle roots. Wallets hold private keys and sign transactions, while full nodes verify signatures, unspent outputs, script rules and proof-of-work. The BIP repository separates standards-track, informational and process documents, and the reference implementation ships an optional wallet and GUI alongside the validation engine.",
+  "how_it_works": "A wallet creates and signs a transaction with a private key, then broadcasts it. Nodes relay it, and each collecting node puts it into a candidate block whose header commits to the previous block hash, a nonce and a Merkle root. The node increments the nonce until the hash meets the required zero-bit condition, then broadcasts the block. Receiving nodes accept it only if all transactions are valid and unspent, and show acceptance by working on the next block using this block's hash as the previous hash. Difficulty is retargeted by a moving average targeting an average number of blocks per hour, so changes in hardware speed do not change the long-run arrival rate. To change a past block, an attacker must redo its proof-of-work and that of every later block and then outpace the honest chain; confirmation is therefore probabilistic and strengthens as blocks are added. A light client instead obtains headers and a Merkle branch linking its transaction to a block, then watches for later blocks as further evidence that the network accepted it.",
+  "applications": [
+   "Peer-to-peer payments recorded in a shared public ledger without a payment intermediary",
+   "Full-node validation of the ledger by independent operators",
+   "Timestamping and proving the order of transactions through hashed block chains",
+   "Serving as the enforcement and settlement layer for off-chain protocols such as the Lightning Network"
+  ],
+  "advantages": [
+   "Nodes validate the rules independently instead of voting or trusting a designated operator",
+   "Cryptographic proof-of-work replaces a central mint for deciding which transaction came first",
+   "Simplified payment verification allows lightweight clients that keep headers and Merkle branches",
+   "The reference implementation and the protocol's change process are openly documented in the repository and BIP texts"
+  ],
+  "limitations": [
+   "Proof-of-work deliberately expends computation and electricity to make history expensive to rewrite",
+   "Confirmations are probabilistic; the whitepaper analyses the chance of an attacker catching up rather than promising instant finality",
+   "A full node downloads and validates the whole chain, while a light client must rely on headers and Merkle proofs from other nodes",
+   "Private keys are the only authorization: a signed transaction cannot be altered and a lost key cannot be recovered by the network",
+   "Protocol changes go through the BIP process and require broad consensus among implementations and users"
+  ],
+  "ecosystem": "Bitcoin Core is the reference full node and wallet; bitcoin.org hosts explanatory material and the whitepaper, developer.bitcoin.org documents the JSON-style RPC reference used by bitcoin-cli, and the BIP repository holds design documents. The whitepaper's simplified payment verification section underlies light wallets. Lightning is a separate layer-2 protocol that uses Bitcoin transactions for enforcement. Exchanges, wallet applications and block explorers are community and commercial conventions around the protocol rather than parts of it.",
+  "alternatives": [],
+  "example_code": {
+   "language": "sh",
+   "caption": "Two read-only RPC calls through bitcoin-cli, from the developer.bitcoin.org reference.",
+   "code": "bitcoin-cli getblockcount\nbitcoin-cli getblockhash 0"
+  },
+  "configuration_example": null,
+  "learning_resources": [
+   {
+    "title": "Bitcoin whitepaper",
+    "url": "https://bitcoin.org/bitcoin.pdf"
+   },
+   {
+    "title": "How does Bitcoin work?",
+    "url": "https://bitcoin.org/en/how-it-works"
+   },
+   {
+    "title": "Bitcoin developer RPC reference",
+    "url": "https://developer.bitcoin.org/reference/rpc/index.html"
+   },
+   {
+    "title": "BIP 1: BIP Purpose and Guidelines",
+    "url": "https://raw.githubusercontent.com/bitcoin/bips/master/bip-0001.mediawiki"
+   }
+  ],
+  "meta": {
+   "first_release": "2009-01-09",
+   "maintenance_status": "active",
+   "license": "MIT",
+   "primary_language": "C++",
+   "official_url": "https://bitcoin.org",
+   "documentation_url": "https://developer.bitcoin.org",
+   "repository_url": "https://github.com/bitcoin/bitcoin",
+   "deployment_models": [
+    "peer-to-peer full node",
+    "light client using block headers and Merkle proofs",
+    "protocol implemented by independent node software"
+   ]
+  },
+  "sources": [
+   {
+    "title": "Bitcoin: A Peer-to-Peer Electronic Cash System",
+    "url": "https://bitcoin.org/bitcoin.pdf",
+    "kind": "paper",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Bitcoin (Wikipedia)",
+    "url": "https://en.wikipedia.org/wiki/Bitcoin",
+    "kind": "wikipedia",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "How does Bitcoin work?",
+    "url": "https://bitcoin.org/en/how-it-works",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Bitcoin Core README",
+    "url": "https://raw.githubusercontent.com/bitcoin/bitcoin/master/README.md",
+    "kind": "repository",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Bitcoin Core COPYING",
+    "url": "https://raw.githubusercontent.com/bitcoin/bitcoin/master/COPYING",
+    "kind": "repository",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Bitcoin developer RPC reference",
+    "url": "https://developer.bitcoin.org/reference/rpc/index.html",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "BIP 1",
+    "url": "https://raw.githubusercontent.com/bitcoin/bips/master/bip-0001.mediawiki",
+    "kind": "specification",
+    "accessed": "2026-12-06"
+   }
+  ],
+  "uncertain": [
+   "The MIT license and the C++ implementation language refer to the Bitcoin Core reference implementation described in the fetched sources; the protocol itself has no license or implementation language.",
+   "current version not verified",
+   "Authorship identity behind the name Satoshi Nakamoto was not established in the fetched sources."
+  ],
+  "versions": [],
+  "as_of": "2026-12-06"
+ },
+ {
+  "slug": "lightning-network",
+  "name": "Lightning Network",
+  "category": "distributed",
+  "subcategory": "layer-2 payment channel protocol",
+  "summary": "The Lightning Network is a layer-2 protocol for off-chain bitcoin payments through bidirectional channels, using on-chain transactions only for enforcement.",
+  "description": "The Lightning Network is described by its Basis of Lightning Technology (BOLT) documents as a layer-2 protocol for off-chain bitcoin transfer by mutual cooperation, relying on on-chain transactions for enforcement if necessary. Two peers lock funds in a payment channel with a funding transaction and then exchange signatures on commitment transactions that reflect the current balance; each new state invalidates the previous one. Channels alone connect two peers, so conditional payments (HTLCs) with decreasing time limits are chained across hops to form a network without trusting the intermediaries. The BOLT set covers the base messaging protocol, channel management, transaction and script formats, onion routing based on the Sphinx construction, recommendations for on-chain handling, gossip-based node and channel discovery, encrypted transport, feature flags, DNS bootstrap, and invoice and offer encodings. A payment begins with an invoice that states the destination and purpose so the payer can later prove the payment succeeded. The protocol is a specification rather than one program: Wikipedia names lnd and Lightning Development Kit as implementations, and the specification is licensed CC BY 4.0. It sits above the Bitcoin chain, which acts as an arbiter when peers close a channel or disagree.",
+  "origin_history": "Wikipedia records that Joseph Poon and Thaddeus Dryja published a Lightning Network white paper in February 2015 and that Lightning Labs launched the network in 2018. The draft paper hosted on lightning.network is dated January 14, 2016 and labelled DRAFT Version 0.5.9.2; it names its authors as Poon and Dryja and argues that spreading every transaction to all Bitcoin nodes limits throughput, proposing a network of micropayment channels as the alternative. The BOLT #0 introduction calls the specification \"version 0\" and indexes the individual documents; the same file states the work is licensed under Creative Commons Attribution 4.0 International. Wikipedia also notes that the Lightning Development Kit implementation library is maintained by Spiral. Details of the first production implementation beyond these dates were not checked against a primary source.",
+  "core_concepts": [
+   {
+    "term": "Payment channel",
+    "explanation": "Two peers lock funds in an on-chain output spendable only with both signatures and keep off-chain commitment transactions that divide the funds differently."
+   },
+   {
+    "term": "Commitment transaction and revocation",
+    "explanation": "Each peer holds the other's signature on the current state; revealing a commitment revocation key lets the other peer punish an old, revoked state."
+   },
+   {
+    "term": "HTLC",
+    "explanation": "A conditional payment such as \"you get this amount if you reveal the secret within N hours\" that can be forwarded with a shorter time limit along a route."
+   },
+   {
+    "term": "Onion routing",
+    "explanation": "The origin node builds a Sphinx-based packet so each hop learns only its predecessor and successor and cannot see the full route or its length."
+   },
+   {
+    "term": "Gossip and route discovery",
+    "explanation": "Peers exchange node_announcement, channel_announcement and channel_update messages so a node can build a local view of the network topology and find a route."
+   },
+   {
+    "term": "Invoice and offer",
+    "explanation": "BOLT #11 defines an encoded invoice describing destination and purpose; BOLT #12 defines an offer-encoding negotiation protocol."
+   }
+  ],
+  "architecture": "The specification is split into numbered BOLTs: #1 base protocol, #2 peer protocol for channel management, #3 Bitcoin transaction and script formats, #4 onion routing, #5 on-chain handling, #7 routing gossip, #8 encrypted transport, #9 feature flags, #10 DNS bootstrap, #11 invoice encoding and #12 offer encoding. Nodes are peers in a peer-to-peer network with encrypted, authenticated transport; channels are established between pairs of peers, and the gossip layer publishes public nodes and channels so routes can be computed locally. Only funding, unilateral closes and penalty transactions reach the Bitcoin chain; ordinary balance updates are signed messages exchanged off-chain. Because a channel's funds are bound to a specific chain, the base protocol refers to a chain_hash so nodes can ignore unknown chains.",
+  "how_it_works": "Two participants create a channel by locking bitcoin in a funding output that requires both signatures. Each holds a commitment transaction returning their current balance, and they renegotiate it by signing a new split and invalidating the old transaction. To pay someone outside the channel, the payer adds a conditional payment to a channel; the recipient's secret releases the funds, and the same conditional payment is forwarded through channels with decreasing time limits so intermediaries need not be trusted. The origin node constructs an onion packet from the public keys of the hops, and each hop decrypts its layer, learns the next node, and verifies packet integrity with HMACs. Gossip supplies the topology used to pick the route, and a BOLT #11 invoice supplies the payment hash and description. If peers cooperate they sign a closing transaction; if one disappears, the other publishes its latest commitment transaction; if one publishes a revoked state, BOLT #5 describes how the other node detects it on-chain and claims the funds with a penalty transaction.",
+  "applications": [
+   "Bitcoin payments settled between channel peers without an on-chain transaction per payment",
+   "Merchant invoices encoded as BOLT #11 payment requests",
+   "Forwarding payments through multiple channels as a routing node",
+   "Building wallets and services against a common protocol specification"
+  ],
+  "advantages": [
+   "Channel updates are signed off-chain, so a chain transaction is only needed to open, close or enforce a channel",
+   "Conditional payments with decreasing time limits let payments cross untrusted intermediaries atomically",
+   "The BOLT documents define interoperability, allowing independent implementations and libraries",
+   "Onion packets hide the rest of the route and the route length from forwarding nodes"
+  ],
+  "limitations": [
+   "Opening and closing channels requires Bitcoin transactions, and funds are tied up in the channel",
+   "A payment needs a route with sufficient balance in each channel along the path, which depends on the network's topology and channel funding",
+   "Nodes must watch the chain and react correctly to unilateral or revoked closes; BOLT #5 makes correct handling a node responsibility",
+   "Route discovery depends on gossip, so a node needs a current local view of public channels",
+   "The BOLT documents themselves call version 0 of the protocol and the onion packet format their current form; features are negotiated with feature flags"
+  ],
+  "ecosystem": "The lightning/bolts repository holds the specification texts and machine-readable invoice test vectors; lightning.network hosts the paper and explanatory material. Wikipedia names lnd and the Lightning Development Kit as implementations of the protocol. BOLT #10 specifies DNS bootstrap for initial peer discovery, and BOLT #12 extends the invoice model with offers. Wallets, payment processors and routing services are separate products built on these documents, a community convention rather than a requirement of the protocol.",
+  "alternatives": [],
+  "example_code": {
+   "language": "text",
+   "caption": "A BOLT #11 invoice test vector from the specification examples, encoding a payment request.",
+   "code": "lnbc2500u1pvjluezsp5zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zygspp5qqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqypqdq5xysxxatsyp3k7enxv4jsxqzpu9qrsgquk0rl77nj30yxdy8j9vdx85fkpmdla2087ne0xh8nhedh8w27kyke0lp53ut353s06fv3qfegext0eh0ymjpf39tuven09sam30g4vgpfna3rh"
+  },
+  "configuration_example": null,
+  "learning_resources": [
+   {
+    "title": "BOLT #0: Introduction and Index",
+    "url": "https://raw.githubusercontent.com/lightning/bolts/master/00-introduction.md"
+   },
+   {
+    "title": "BOLT #11: Invoice Protocol",
+    "url": "https://raw.githubusercontent.com/lightning/bolts/master/11-payment-encoding.md"
+   },
+   {
+    "title": "Lightning Network site and paper",
+    "url": "https://lightning.network/"
+   },
+   {
+    "title": "BOLT #5: On-chain Handling",
+    "url": "https://raw.githubusercontent.com/lightning/bolts/master/05-onchain.md"
+   }
+  ],
+  "meta": {
+   "first_release": "2015",
+   "maintenance_status": "community-maintained",
+   "license": "CC-BY-4.0",
+   "primary_language": null,
+   "official_url": "https://lightning.network/",
+   "documentation_url": "https://github.com/lightning/bolts",
+   "repository_url": "https://github.com/lightning/bolts",
+   "deployment_models": [
+    "layer-2 protocol implemented by independent node software",
+    "peer-to-peer channel network above Bitcoin"
+   ]
+  },
+  "sources": [
+   {
+    "title": "BOLT #0: Introduction and Index",
+    "url": "https://raw.githubusercontent.com/lightning/bolts/master/00-introduction.md",
+    "kind": "specification",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "The Bitcoin Lightning Network paper",
+    "url": "https://lightning.network/lightning-network-paper.pdf",
+    "kind": "paper",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Lightning Network site",
+    "url": "https://lightning.network/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Lightning Network (Wikipedia)",
+    "url": "https://en.wikipedia.org/wiki/Lightning_Network",
+    "kind": "wikipedia",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "BOLT #11: Invoice Protocol",
+    "url": "https://raw.githubusercontent.com/lightning/bolts/master/11-payment-encoding.md",
+    "kind": "specification",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "BOLT #4: Onion Routing",
+    "url": "https://raw.githubusercontent.com/lightning/bolts/master/04-onion-routing.md",
+    "kind": "specification",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "BOLT #7: Routing Gossip",
+    "url": "https://raw.githubusercontent.com/lightning/bolts/master/07-routing-gossip.md",
+    "kind": "specification",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "BOLT #5: On-chain Handling",
+    "url": "https://raw.githubusercontent.com/lightning/bolts/master/05-onchain.md",
+    "kind": "specification",
+    "accessed": "2026-12-06"
+   }
+  ],
+  "uncertain": [
+   "The CC-BY-4.0 license and first_release date refer to the paper and BOLT specification documents; a protocol itself is not licensed software.",
+   "first_release 2015 is the date Wikipedia gives for the white paper; the draft paper fetched is dated January 14, 2016 and Wikipedia gives 2018 for the network launch.",
+   "Maintenance status is stated conservatively for a multi-implementation specification; recent commit dates were not fetched.",
+   "current version not verified"
+  ],
+  "versions": [],
+  "as_of": "2026-12-06"
+ },
+ {
+  "slug": "chainlink",
+  "name": "Chainlink",
+  "category": "distributed",
+  "subcategory": "decentralized oracle network and off-chain computation platform",
+  "summary": "Chainlink is a set of oracle networks, on-chain contracts and node software that gives smart contracts access to off-chain data and computation.",
+  "description": "Chainlink addresses the problem that smart contracts cannot directly read external data: the project's README says it expands the capabilities of smart contracts by enabling access to real-world data and off-chain computation. Its core node is a bundled binary run by operators participating in a decentralized oracle network; the repository contains the core node and the contracts. For Chainlink Data Feeds, each feed is updated by independent oracle operators. A consumer contract reads one aggregated answer from an aggregator contract through a proxy, with AggregatorV3Interface defining the read functions. Offchain Reporting (OCR) is the protocol the nodes use to agree: nodes exchange signed observations over a peer-to-peer network, a leader assembles a report, a quorum signs it, and a single aggregate transaction is submitted and checked on-chain. Aggregation rounds are triggered by a deviation threshold or a heartbeat threshold. Beyond data feeds, the documentation describes the Chainlink Runtime Environment as an orchestration layer for workflows written with its SDK in Go or TypeScript, CCIP for cross-chain interoperability, Data Streams, Automation and compliance tooling. The node itself requires access to an Ethereum node over a websocket connection and a PostgreSQL database, so it operates alongside rather than inside the chains it serves.",
+  "origin_history": "Wikipedia records that the Chainlink network formally launched in 2019, that a whitepaper by Steven Ellis, Ari Juels and Sergey Nazarov dated 4 September 2017 described \"ChainLink A Decentralized Oracle Network\", and that in 2018 Chainlink integrated Town Crier, a trusted-execution-environment-based oracle connecting Ethereum with HTTPS web sources. The repository LICENSE is headed by a 2018 copyright line for SmartContract ChainLink Limited SEZC. The current README describes the repository as the Chainlink core node and contracts, with prebuilt Docker images for major releases, and the documentation distinguishes the current Data Feeds, OCR and Runtime Environment from an older basic request model in which one contract made a request of one oracle. A detailed founding narrative was not read from a primary source.",
+  "core_concepts": [
+   {
+    "term": "Decentralized oracle network",
+    "explanation": "A set of independent node operators whose signed observations are aggregated to produce one value that a consumer contract can read."
+   },
+   {
+    "term": "Offchain Reporting (OCR)",
+    "explanation": "A lightweight peer-to-peer consensus protocol in which nodes sign observations, a leader assembles a report, a quorum signs it and one aggregate transaction is transmitted."
+   },
+   {
+    "term": "Data Feed components",
+    "explanation": "A consumer contract, a proxy pointing at the current aggregator, and an aggregator contract that stores periodic updates from the oracle network."
+   },
+   {
+    "term": "Aggregation round",
+    "explanation": "An update started when values deviate beyond the deviation threshold or when the heartbeat threshold's time has elapsed; the aggregator needs a minimum number of oracle responses."
+   },
+   {
+    "term": "Jobs, plugins and external adapters",
+    "explanation": "Chainlink nodes run configured jobs; the repository builds plugins defined in YAML files and documents external adapters for connecting to other systems."
+   },
+   {
+    "term": "Chainlink Runtime Environment",
+    "explanation": "An orchestration layer where a workflow written with the CRE SDK is run by a workflow DON and can call other DONs to fetch off-chain data or write on-chain."
+   }
+  ],
+  "architecture": "The on-chain side contains consumer, proxy and aggregator contracts: the proxy lets the underlying aggregator be upgraded without interrupting consumers, and the aggregator stores aggregated answers and exposes them through AggregatorV3Interface. The off-chain side is the Chainlink core node, a Go binary with a CLI, a web UI and a TOML configuration, backed by PostgreSQL and connected to an Ethereum execution client over websockets; plugins are described by YAML files and installed separately. Nodes of a decentralized oracle network communicate over a peer-to-peer network, sign observations and submit one aggregate transaction per OCR round, which the aggregator contract verifies against the quorum's signatures. The documentation's newer layers, including CRE workflows and CCIP, sit above this node and contract architecture.",
+  "how_it_works": "In Offchain Reporting, the nodes regularly elect a leader. The leader asks followers for freshly signed observations, aggregates them into a report, and asks followers to verify it; if a quorum approves, the leader assembles a final report with the quorum's signatures and broadcasts it. The nodes attempt to transmit that report to the aggregator contract on a randomized schedule, with round-robin fallback if a transmission is not confirmed; the aggregator verifies the quorum and exposes the median value with a timestamp and round ID. A new round starts on a deviation threshold or a heartbeat. A consumer contract calls latestRoundData on AggregatorV3Interface through the feed's proxy address. Operators run the node binary with access to an Ethereum execution client such as Geth, Besu or Parity/OpenEthereum according to the README, and a PostgreSQL database; node configuration is managed through environment variables and the API, UI or CLI.",
+  "applications": [
+   "Supplying aggregated price and other data values to on-chain consumer contracts",
+   "Running oracle node software as an operator with jobs, plugins and external adapters",
+   "Off-chain computation and multi-step workflows through the Chainlink Runtime Environment",
+   "Cross-chain messaging and token transfers through CCIP"
+  ],
+  "advantages": [
+   "A consumer reads one aggregated answer instead of trusting a single oracle node",
+   "OCR reduces per-node on-chain transactions to one aggregate transaction per round, with quorum signatures verified on-chain",
+   "Proxy contracts allow aggregator upgrades without changing consumer contracts",
+   "The core node, contract sources and architecture documentation are public, and Docker images are provided for major releases"
+  ],
+  "limitations": [
+   "A node operator needs a running Ethereum execution client with an open websocket connection and a PostgreSQL database",
+   "Feed freshness is bounded by the deviation and heartbeat thresholds, so the on-chain answer is not continuously updated",
+   "The aggregator requires a minimum number of oracle responses before an answer is updated",
+   "The documentation labels the basic single-oracle request model as the old path that should not be used for new projects",
+   "The repository license is not uniform: named directories containing CCIP and workflow code use a Business Source License"
+  ],
+  "ecosystem": "The README documents Go and Node.js tooling, PostgreSQL, Docker images, plugins and external adapters, and names Geth, Besu and Parity/OpenEthereum as supported execution clients. Docs cover Data Feeds (including guides for ethers.js and viem), Offchain Reporting, the CRE SDK in Go or TypeScript, CCIP, Data Streams and Automation. The official documentation's CCIP example imports OpenZeppelin Contracts, and its feed documentation includes Vyper and Solidity consumer examples; these are integrations and examples, not requirements of the protocol.",
+  "alternatives": [],
+  "example_code": {
+   "language": "solidity",
+   "caption": "A short consumer that reads a Data Feed through AggregatorV3Interface, adapted from the Chainlink docs.",
+   "code": "// SPDX-License-Identifier: MIT\npragma solidity ^0.8.7;\n\nimport {AggregatorV3Interface} from \"@chainlink/contracts/src/v0.8/shared/interfaces/AggregatorV3Interface.sol\";\n\ncontract PriceReader {\n    function read(address feed) external view returns (int256) {\n        (, int256 answer, , , ) = AggregatorV3Interface(feed).latestRoundData();\n        return answer;\n    }\n}"
+  },
+  "configuration_example": {
+   "file": "config.toml",
+   "language": "toml",
+   "caption": "The local-development TOML fields in the Chainlink repository README.",
+   "code": "[WebServer]\nSecureCookies = false\nTLS.HTTPSPort = 0\n\n[Insecure]\nDevWebServer = true"
+  },
+  "learning_resources": [
+   {
+    "title": "Chainlink Documentation",
+    "url": "https://docs.chain.link/"
+   },
+   {
+    "title": "Data Feeds Architecture",
+    "url": "https://docs.chain.link/architecture-overview/architecture-overview.md"
+   },
+   {
+    "title": "Offchain Reporting",
+    "url": "https://docs.chain.link/architecture-overview/off-chain-reporting.md"
+   },
+   {
+    "title": "Using Data Feeds on EVM Chains",
+    "url": "https://docs.chain.link/data-feeds/using-data-feeds"
+   },
+   {
+    "title": "Chainlink README",
+    "url": "https://raw.githubusercontent.com/smartcontractkit/chainlink/develop/README.md"
+   }
+  ],
+  "meta": {
+   "first_release": "2019",
+   "maintenance_status": "active",
+   "license": "MIT (BUSL-1.1 in named directories)",
+   "primary_language": "Go",
+   "official_url": "https://chain.link/",
+   "documentation_url": "https://docs.chain.link/",
+   "repository_url": "https://github.com/smartcontractkit/chainlink",
+   "deployment_models": [
+    "oracle node binary or Docker image operated alongside a blockchain node",
+    "on-chain aggregator and proxy contracts",
+    "workflow orchestration layer"
+   ]
+  },
+  "sources": [
+   {
+    "title": "Chainlink README",
+    "url": "https://raw.githubusercontent.com/smartcontractkit/chainlink/develop/README.md",
+    "kind": "repository",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Chainlink Documentation",
+    "url": "https://docs.chain.link/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Data Feeds Architecture",
+    "url": "https://docs.chain.link/architecture-overview/architecture-overview.md",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Decentralized Data Model",
+    "url": "https://docs.chain.link/architecture-overview/architecture-decentralized-model.md",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Offchain Reporting",
+    "url": "https://docs.chain.link/architecture-overview/off-chain-reporting.md",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Using Data Feeds on EVM Chains",
+    "url": "https://docs.chain.link/data-feeds/using-data-feeds",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Chainlink LICENSE",
+    "url": "https://raw.githubusercontent.com/smartcontractkit/chainlink/develop/LICENSE",
+    "kind": "repository",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Chainlink (Wikipedia)",
+    "url": "https://en.wikipedia.org/wiki/Chainlink_(blockchain)",
+    "kind": "wikipedia",
+    "accessed": "2026-12-06"
+   }
+  ],
+  "uncertain": [
+   "first_release 2019 is Wikipedia's date for the formal launch of the network; the referenced whitepaper is dated 2017 and the repository license starts in 2018.",
+   "The primary implementation language (Go) rests on the README build instructions rather than a source-tree listing.",
+   "current version not verified",
+   "Claims about individual products beyond the fetched documentation pages were not checked."
+  ],
+  "versions": [],
+  "as_of": "2026-12-06"
+ },
+ {
+  "slug": "the-graph",
+  "name": "The Graph",
+  "category": "distributed",
+  "subcategory": "blockchain data indexing protocol",
+  "summary": "The Graph is a protocol for indexing blockchain data into open APIs called subgraphs, which applications query with GraphQL through gateways and indexers.",
+  "description": "The Graph is a decentralized protocol that organizes and distributes blockchain data. Its central mechanism is the subgraph: a custom open API that extracts data from a blockchain, processes it and stores it so it can be queried via GraphQL. A subgraph definition consists of a subgraph.yaml manifest naming the contracts, network, events and handlers, a schema.graphql defining stored entities and queries, and AssemblyScript mappings that translate event data into those entities. Graph Node is the component that indexes subgraphs and serves the resulting data through a GraphQL API; it needs access to an EVM-compatible JSON-RPC client, PostgreSQL and IPFS, and is written in Rust. Subgraphs can run locally with Graph Node or be published on The Graph Network, where indexers are node operators that stake to provide indexing and query services, curators signal which subgraphs to index, and gateways route queries to indexers. Publishing is an on-chain action that registers the subgraph and gives it an ownership NFT, and a new version points the subgraph at a new deployment. Other documented components include Substreams for parallelized streaming of real-time and historical data, Firehose for extracting chain data into flat files, the Graph CLI and Subgraph Studio. The Graph therefore sits between chain nodes and applications: it turns event logs and contract calls into queryable entities rather than executing contracts itself.",
+  "origin_history": "Wikipedia says The Graph was launched in 2018 to address the need for reliable, accessible blockchain data, and names Yaniv Tal, Brandon Ramirez and Jannis Pohlmann as its founders; it adds that the protocol initially focused on indexing Ethereum and later expanded to other networks. That 2018 date is consistent with the graph-node README's copyright line of 2018-2019 Graph Protocol, Inc. and contributors and its dual MIT / Apache-2.0 license. The repository README presents Graph Node as a key component of The Graph's tech stack and recommends reading the official subgraph documentation first. The current documentation describes a Graph Horizon protocol upgrade that changes how allocations, rewards and delegation work, and a documentation quickstart dated December 4, 2026. Details of the founding and earlier releases were not verified from a primary source.",
+  "core_concepts": [
+   {
+    "term": "Subgraph",
+    "explanation": "A custom open API defined by a manifest, a GraphQL schema and mappings; it extracts chain data, processes it and stores it for querying."
+   },
+   {
+    "term": "Manifest, schema and mappings",
+    "explanation": "subgraph.yaml declares data sources, events and handlers; schema.graphql defines entities; mapping.ts holds AssemblyScript code that turns events into entities."
+   },
+   {
+    "term": "Graph Node",
+    "explanation": "The Rust indexer that ingests chain data, runs mappings, stores entities in PostgreSQL and serves a GraphQL HTTP endpoint for subgraphs."
+   },
+   {
+    "term": "Indexer, curator and gateway",
+    "explanation": "Indexers stake to index subgraphs and serve queries, curators signal which subgraphs deserve indexing, and gateways route queries from applications to indexers."
+   },
+   {
+    "term": "Curation signal",
+    "explanation": "GRT deposited on a subgraph to tell indexers it is worth indexing; the docs say a published subgraph is unlikely to be picked up without it."
+   },
+   {
+    "term": "Substreams and Firehose",
+    "explanation": "Substreams fetches and consumes blockchain data with parallel execution, while Firehose extracts chain data into flat files to speed syncing."
+   }
+  ],
+  "architecture": "An indexing deployment has a chain client, a store and a query surface. Graph Node connects to a network client over an EVM-compatible JSON-RPC API, fetches subgraph definitions through IPFS, executes AssemblyScript mappings against events, and writes entities into PostgreSQL. Its GraphQL HTTP server listens on port 8000 by default, with routes such as /subgraphs/name/<subgraph-name> and /subgraphs/id/<IPFS hash>. A config.toml can describe multiple networks and multiple providers per network, preferring full or archive nodes depending on the workload. On the decentralized network, indexers stake, curators add signal and gateways route and bill queries; published subgraphs are registered on-chain and their ownership is represented by an NFT. Graph Studio offers a development query URL, while a local graph-node can be run from Docker images or built from source with Rust.",
+  "how_it_works": "A developer initializes a subgraph with the Graph CLI, which asks for the protocol, network, contract address, ABI, start block, contract name and whether to index contract events as entities. graph codegen && graph build produces the deployable subgraph, and the manifest's event handlers map each named event to a handler function. At indexing time Graph Node reads the chain through JSON-RPC, applies the mapping to each event or call, and stores entities in PostgreSQL; indexing stalls if a handler fails, and a start block set too high misses earlier events. Applications send GraphQL queries to a gateway URL of the form https://gateway.thegraph.com/api/<API_KEY>/subgraphs/id/<SUBGRAPH_ID>, which routes them to indexers. GraphQL reports query problems in an errors array, so clients check errors as well as the HTTP status.",
+  "applications": [
+   "Indexing contract events and calls into queryable entities for application front ends",
+   "Serving historical and real-time chain data through GraphQL APIs",
+   "Analytics and AI tooling that needs structured blockchain data",
+   "Running a local indexer during subgraph development and testing"
+  ],
+  "advantages": [
+   "A declarative manifest, schema and mapping separate what to index from how to query it",
+   "Subgraphs are open APIs that can be served by multiple gateway providers without republishing",
+   "Local Graph Node and Subgraph Studio allow testing before publication",
+   "Separate indexer, curator and gateway roles allow indexing and querying work to be distributed"
+  ],
+  "limitations": [
+   "Running Graph Node from source requires Rust, PostgreSQL, IPFS, the Protobuf compiler and a chain client",
+   "A published subgraph is unlikely to be indexed without curation signal",
+   "A wrong start block or a failing mapping handler causes missing or stalled indexing",
+   "Queries are served through gateways that bill for them, so applications depend on a gateway and its API keys",
+   "The Graph Horizon upgrade changes allocations, rewards and delegation, so indexer setup documentation has a migration path"
+  ],
+  "ecosystem": "Tooling includes Graph CLI, Graph TypeScript library and the Matchstick testing framework, Subgraph Studio, Graph Explorer, Substreams, Firehose and gateway providers. The docs list supported networks with individual pages such as arbitrum-one, and Graph CLI's publish command defaults to the arbitrum-one protocol network. The Graph Foundation operates one gateway and Studio; multiple other gateway operators exist. Pairing subgraphs with a particular web framework is a community convention, not a protocol requirement.",
+  "alternatives": [],
+  "example_code": {
+   "language": "sh",
+   "caption": "The first GraphQL query from the Graph querying guide, sent to a gateway URL.",
+   "code": "curl -X POST \"https://gateway.thegraph.com/api/<API_KEY>/subgraphs/id/<SUBGRAPH_ID>\" \\\n  -H \"Content-Type: application/json\" \\\n  --data '{\"query\": \"{ _meta { block { number } } }\"}'"
+  },
+  "configuration_example": {
+   "file": "subgraph.yaml",
+   "language": "yaml",
+   "caption": "A shortened manifest in the shape documented by the subgraph manifest guide.",
+   "code": "specVersion: 1.3.0\ndescription: Gravatar for Ethereum\nschema:\n  file: ./schema.graphql\ndataSources:\n  - kind: ethereum/contract\n    name: Gravity\n    network: mainnet\n    source:\n      address: '0x2E645469f354BB4F5c8a05B3b30A929361cf77eC'\n      abi: Gravity\n      startBlock: 6175244\n    mapping:\n      kind: ethereum/events\n      apiVersion: 0.0.9\n      language: wasm/assemblyscript\n      entities:\n        - Gravatar\n      abis:\n        - name: Gravity\n          file: ./abis/Gravity.json\n      eventHandlers:\n        - event: NewGravatar(uint256,address,string,string)\n          handler: handleNewGravatar\n      file: ./src/mapping.ts"
+  },
+  "learning_resources": [
+   {
+    "title": "The Graph Docs",
+    "url": "https://thegraph.com/docs/en/"
+   },
+   {
+    "title": "Subgraphs Overview",
+    "url": "https://thegraph.com/docs/en/subgraphs/overview/"
+   },
+   {
+    "title": "Subgraph Manifest",
+    "url": "https://thegraph.com/docs/en/subgraphs/developing/creating/subgraph-manifest/"
+   },
+   {
+    "title": "How to Query a Subgraph",
+    "url": "https://thegraph.com/docs/en/subgraphs/querying/introduction/"
+   },
+   {
+    "title": "Graph Node README",
+    "url": "https://raw.githubusercontent.com/graphprotocol/graph-node/master/README.md"
+   }
+  ],
+  "meta": {
+   "first_release": "2018",
+   "maintenance_status": "active",
+   "license": "MIT OR Apache-2.0",
+   "primary_language": "Rust",
+   "official_url": "https://thegraph.com/",
+   "documentation_url": "https://thegraph.com/docs/en/",
+   "repository_url": "https://github.com/graphprotocol/graph-node",
+   "deployment_models": [
+    "decentralized network of indexers, curators and gateways",
+    "self-hosted Graph Node with PostgreSQL and IPFS",
+    "local development node in Docker"
+   ]
+  },
+  "sources": [
+   {
+    "title": "The Graph Docs",
+    "url": "https://thegraph.com/docs/en/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Subgraphs Overview",
+    "url": "https://thegraph.com/docs/en/subgraphs/overview/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Graph Node README",
+    "url": "https://raw.githubusercontent.com/graphprotocol/graph-node/master/README.md",
+    "kind": "repository",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Indexing Overview",
+    "url": "https://thegraph.com/docs/en/indexing/overview/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Graph Node docs",
+    "url": "https://thegraph.com/docs/en/indexing/tooling/graph-node/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Subgraphs Quick Start",
+    "url": "https://thegraph.com/docs/en/subgraphs/quick-start/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "The Graph (Wikipedia)",
+    "url": "https://en.wikipedia.org/wiki/The_Graph",
+    "kind": "wikipedia",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "graph-node LICENSE-MIT",
+    "url": "https://raw.githubusercontent.com/graphprotocol/graph-node/master/LICENSE-MIT",
+    "kind": "repository",
+    "accessed": "2026-12-06"
+   }
+  ],
+  "uncertain": [
+   "first_release 2018 comes from Wikipedia, corroborated by the repository copyright line; the exact date of the first public release was not verified.",
+   "The Wikipedia article about The Graph carries a cleanup notice for promotional language, so its factual claims are used only for history.",
+   "current version not verified",
+   "The dual license is stated in the graph-node README; other repositories of the project were not checked."
+  ],
+  "versions": [],
+  "as_of": "2026-12-06"
+ },
+ {
+  "slug": "vyper",
+  "name": "Vyper",
+  "category": "languages",
+  "subcategory": "contract-oriented programming language for the EVM",
+  "summary": "Vyper is a contract-oriented, Pythonic programming language that targets the Ethereum Virtual Machine, with strong typing and a deliberately restricted feature set.",
+  "description": "Vyper is a contract-oriented, Pythonic programming language that targets the Ethereum Virtual Machine (EVM). Its documentation states three principles and goals: security, simplicity of the language and compiler, and auditability; it aims to make Vyper code readable and to make misleading code hard to write, favouring the reader over the writer. The language provides bounds and overflow checking on array accesses and arithmetic, signed integers and decimal fixed-point numbers, strong typing, pure functions, decidability (a precise upper bound on the gas consumption of a function call), and code reuse through composition with syntactic marking of state-modifying dependencies. It deliberately omits modifiers, class inheritance, inline assembly, function overloading, operator overloading, recursive calling, infinite-length loops and binary fixed point, each omission being justified in the documentation by auditability or gas-bound reasoning. The compiler is distributed as a Python package on PyPI and as Docker images; running `vyper file.vy` compiles a contract, and the -f flag selects outputs such as bytecode, abi or IR. The project's README warns that Vyper is still evolving and that smart contract development carries risk. Documentation covers structure of a contract, types, environment variables, statements, control structures, built-in functions, modules, interfaces, event logging, NatSpec metadata and testing with Titanoboa or Brownie.",
+  "origin_history": "The first version of the vyper package on PyPI, 0.1.0b1, was uploaded on 2018-08-22; later 0.1.0 beta releases followed in the same year, and the PyPI summary describes Vyper as \"the Pythonic Programming Language for the EVM\". The repository LICENSE is the Apache License, Version 2.0, while the documentation site carries a 2017-2024 CC-BY-4.0 line for the Vyper Team. The README points to installing-vyper instructions, a tools and resources page listing frameworks with Vyper support, learn.vyperlang.org and an online compiler. The original authors and the motivation for starting the language were not verified from a primary source in this session.",
+  "core_concepts": [
+   {
+    "term": "Contract-oriented, Pythonic syntax",
+    "explanation": "Functions are declared with typed arguments and decorators such as @external and @view, and contracts use explicit state variables and interfaces."
+   },
+   {
+    "term": "Auditability over expressiveness",
+    "explanation": "The documentation omits modifiers, inheritance, inline assembly and overloading so a reader can find all uses of a name and see control flow directly."
+   },
+   {
+    "term": "Decidability and gas bounds",
+    "explanation": "No recursive calls or infinite-length loops, so a precise upper bound for the gas consumption of any function call can be computed."
+   },
+   {
+    "term": "Bounds, overflow and pure functions",
+    "explanation": "Array accesses and arithmetic are checked; functions marked pure are not allowed to change state."
+   },
+   {
+    "term": "Decimal fixed point and strong typing",
+    "explanation": "Decimal fixed-point literals have exact representations and the language uses strong types, in contrast to binary fixed point approximations."
+   },
+   {
+    "term": "Compiler outputs",
+    "explanation": "The vyper CLI compiles a .vy file and can emit bytecode, ABI, ABI in Python form or intermediate representations such as IR."
+   }
+  ],
+  "architecture": "Vyper is a compiler rather than a runtime. The compiler is a Python package with a command-line entry point, and the repository's contributor instructions use pytest, mypy and lint targets on that codebase. Source files end in .vy and declare contract state, typed functions, interfaces, events and modules; the compiler turns them into EVM bytecode and an ABI. The README describes an online compiler that can produce bytecode or IR, Docker images for running the compiler, and framework integrations documented on the tools and resources page. Contracts compiled this way execute on the EVM, so the language is a source-level alternative for writing contracts rather than a separate execution environment.",
+  "how_it_works": "A developer writes a .vy file with typed state and functions, then runs `vyper your_file_name.vy` to compile it; `vyper -f bytecode file-name.vy` and `vyper -f abi file-name.vy` write those outputs to files. At compile time the language's strong types and restrictions are applied: array accesses and arithmetic get bounds and overflow checks, pure functions are prevented from changing state, and the absence of recursion and unbounded loops keeps gas consumption decidable. The resulting bytecode is deployed to an EVM chain, and the ABI describes how external callers invoke the contract's functions. Contributors build and test the compiler with uv or pip, pytest and mypy; the documentation describes deployment and testing contracts with Titanoboa or Brownie.",
+  "applications": [
+   "Writing EVM smart contracts where readability and auditability matter",
+   "Contracts that benefit from decidable gas bounds and built-in arithmetic checks",
+   "Consumer contracts for oracle data feeds, as shown in Chainlink's Vyper guidance",
+   "Teaching and experimenting with contract code through the online compiler and learn.vyperlang.org"
+  ],
+  "advantages": [
+   "Bounds and overflow checks on arithmetic and array access are built into the language",
+   "The restricted feature set makes code easier to read and reduces the chance of misleading constructs",
+   "Gas usage of a function call has a computable upper bound because recursion and unbounded loops are absent",
+   "The compiler is packaged for pip and Docker and can emit bytecode, ABI and IR"
+  ],
+  "limitations": [
+   "Features common in Solidity such as modifiers, inheritance, inline assembly and function overloading are unavailable",
+   "Recursive calls and infinite-length loops are prohibited, so some algorithms cannot be expressed directly",
+   "The README warns that the language is constantly evolving and that smart contract development carries risk",
+   "The compiler package requires Python 3.10 or newer according to PyPI metadata",
+   "Framework and testing support lives in separate projects and documentation rather than in the language itself"
+  ],
+  "ecosystem": "The documentation lists Titanoboa and Brownie for testing, and the README points to a tools and resources page for frameworks with Vyper support, an online compiler at vyper.online and learn.vyperlang.org. Installation guidance covers pip, uv and Docker, and the compiler outputs ABI and bytecode for EVM tooling. Chainlink's Data Feeds documentation includes a Vyper consumer-contract path with an example in a starter kit. Using Vyper with a particular deployment framework is a convention of a project, not a requirement of the language.",
+  "alternatives": [
+   "solidity"
+  ],
+  "example_code": {
+   "language": "vyper",
+   "caption": "A name registry contract from the Vyper repository examples.",
+   "code": "#pragma version >0.3.10\n\nregistry: HashMap[Bytes[100], address]\n\n@external\ndef register(name: Bytes[100], owner: address):\n    assert self.registry[name] == empty(address)  # check name has not been set yet.\n    self.registry[name] = owner\n\n\n@view\n@external\ndef lookup(name: Bytes[100]) -> address:\n    return self.registry[name]"
+  },
+  "configuration_example": {
+   "file": "terminal",
+   "language": "sh",
+   "caption": "Compile a contract and write its ABI to a file (Vyper README).",
+   "code": "vyper -f abi file-name.vy > file-name.abi"
+  },
+  "learning_resources": [
+   {
+    "title": "Vyper documentation",
+    "url": "https://docs.vyperlang.org/en/stable/"
+   },
+   {
+    "title": "Vyper README",
+    "url": "https://raw.githubusercontent.com/vyperlang/vyper/master/README.md"
+   },
+   {
+    "title": "Vyper by Example",
+    "url": "https://docs.vyperlang.org/en/stable/vyper-by-example.html"
+   }
+  ],
+  "meta": {
+   "first_release": "2018-08-22",
+   "maintenance_status": "active",
+   "license": "Apache-2.0",
+   "primary_language": "Python",
+   "official_url": "https://docs.vyperlang.org",
+   "documentation_url": "https://docs.vyperlang.org/en/stable/",
+   "repository_url": "https://github.com/vyperlang/vyper",
+   "deployment_models": [
+    "command-line compiler or Python package",
+    "Docker image",
+    "compiled EVM bytecode deployed to a chain"
+   ]
+  },
+  "sources": [
+   {
+    "title": "Vyper documentation",
+    "url": "https://docs.vyperlang.org/en/stable/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Vyper README",
+    "url": "https://raw.githubusercontent.com/vyperlang/vyper/master/README.md",
+    "kind": "repository",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "vyper on PyPI",
+    "url": "https://pypi.org/pypi/vyper/json",
+    "kind": "other",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Vyper LICENSE",
+    "url": "https://raw.githubusercontent.com/vyperlang/vyper/master/LICENSE",
+    "kind": "repository",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Vyper example contract",
+    "url": "https://raw.githubusercontent.com/vyperlang/vyper/master/examples/name_registry/name_registry.vy",
+    "kind": "repository",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Vyper by Example",
+    "url": "https://docs.vyperlang.org/en/stable/vyper-by-example.html",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   }
+  ],
+  "uncertain": [
+   "first_release is the date of the first PyPI upload (0.1.0b1), not an announced release.",
+   "The implementation language (Python) is inferred from the PyPI package, compiler profiling instructions and contributor commands, not from a language breakdown of the source tree.",
+   "current version not verified",
+   "Documentation site content is CC-BY-4.0; the compiler code is Apache-2.0."
+  ],
+  "versions": [],
+  "as_of": "2026-12-06"
+ },
+ {
+  "slug": "ethers",
+  "name": "ethers.js",
+  "category": "backend",
+  "subcategory": "TypeScript library for Ethereum interaction",
+  "summary": "ethers.js is a compact TypeScript library for reading and writing to Ethereum and compatible chains from applications, wallets and scripts.",
+  "description": "ethers.js (the npm package ethers) is described by its README as a complete, compact library for Ethereum and ilk, written in TypeScript, and by its documentation as a library often used for decentralized applications, wallets and scripts that read and write to the blockchain. It keeps private keys in the client, imports and exports JSON wallets and BIP 39 mnemonic phrases with HD wallets, builds JavaScript objects from any contract ABI including human-readable ABIs, and connects to Ethereum nodes over JSON-RPC and a list of third-party providers. ENS names can be used wherever an address is accepted. The package is written in TypeScript with strict types, is focused on tree-shaking so a bundler includes only used parts, and ships an ESM build for browsers. The getting-started guide shows importing the whole package or named exports, constructing a JsonRpcProvider from a URL, or using BrowserProvider for an injected wallet. The README lists extension packages such as MulticallProvider, MulticoinPlugin, GanacheProvider, Optimism Utilities and LedgerSigner, so less common functionality is kept outside the core package. It sits in the application layer between user code and a chain's JSON-RPC endpoint: it signs, encodes, decodes and formats calls rather than running a node.",
+  "origin_history": "The ethers package first appeared on the npm registry on 2017-04-05 with version 2.0.0; the registry still carries legacy-v4 and legacy-v5 dist-tags and the current documentation is for the v6 line. The README is headed \"The Ethers Project\", declares an MIT license including all dependencies, and links to a changelog and a series of project summaries going back to December 2020. Its documentation notes that older documentation for v5, v4 and v3 remains available and that the site is still being expanded. The registry's package metadata names https://ethers.org as the homepage and the ethers-io/ethers.js repository as the source. The original motivation for the project was not checked against a primary source.",
+  "core_concepts": [
+   {
+    "term": "Provider",
+    "explanation": "A read-only connection to a chain, for example JsonRpcProvider for a URL or BrowserProvider for an injected wallet; getDefaultProvider uses shared community keys."
+   },
+   {
+    "term": "Signer and wallet",
+    "explanation": "An object with a private key or an account from a provider that signs transactions and messages; HD wallets derive keys from mnemonic phrases."
+   },
+   {
+    "term": "Contract ABI and human-readable ABI",
+    "explanation": "Meta-classes create JavaScript objects from any contract ABI, including ABIv2 and human-readable form, so contract methods become typed calls."
+   },
+   {
+    "term": "ENS names",
+    "explanation": "The README says ENS names are first-class and can be used anywhere an Ethereum address can be used."
+   },
+   {
+    "term": "Extension packages",
+    "explanation": "Separate packages add multicall providers, multicoin ENS plugins, Ganache providers, Optimism utilities and Ledger signers."
+   }
+  ],
+  "architecture": "The library is a single core package plus optional extensions, distributed with ESM and browser builds. Its README says the ethers package contains only the most common core functionality and that it is tree-shaking focused. Provider objects talk to a JSON-RPC endpoint or a configured third-party service; signers hold keys and authorize writes; contract objects are built from ABIs and combine the two. Wallet import and export, HD derivation, ENS resolution and ABI encoding are implemented in the library rather than delegated to a node. The npm package declares a small set of dependencies, including cryptography libraries, a WebSocket implementation and tslib, and declares Node.js 14 or newer in its engines field.",
+  "how_it_works": "An application installs the package with npm, imports either the whole namespace or named exports, and constructs a provider with a JSON-RPC URL (or the browser's injected provider). Reading chain state goes through the provider, for example getBlockNumber; writing requires a signer connected to the provider, which signs a transaction that the provider broadcasts. Contract calls are encoded from the ABI by the library and decoded back into JavaScript values, while ENS names are resolved where addresses are accepted. getDefaultProvider uses shared API keys supplied by community providers, which are intentionally throttled to encourage obtaining dedicated keys; the README recommends dedicated keys for capacity and archival features. The browser ESM bundle can be imported directly from ./dist/ethers.min.js.",
+  "applications": [
+   "Front ends and wallets that sign transactions and read chain state",
+   "Scripts and back-end services that call contracts over JSON-RPC",
+   "Importing and exporting JSON wallets and mnemonic-based HD wallets",
+   "Interacting with ENS names and human-readable contract ABIs"
+  ],
+  "advantages": [
+   "Written in TypeScript with strict types and tree-shaking oriented packaging",
+   "Keys stay in the client, and JSON wallet and BIP 39 mnemonic import/export are built in",
+   "Human-readable ABIs and first-class ENS names reduce address and encoding work",
+   "Extension packages keep optional features out of the core library"
+  ],
+  "limitations": [
+   "The core package intentionally leaves uncommon features to extension packages",
+   "Shared default provider keys are throttled, so production use needs dedicated provider credentials",
+   "Migrating from v5 to v6 has a dedicated documentation section and older docs remain separate",
+   "The npm package's engines field requires Node.js 14 or newer",
+   "It needs a reachable JSON-RPC endpoint or injected wallet; it does not run a chain node"
+  ],
+  "ecosystem": "The README names community providers such as Ankr, QuickNode, Etherscan, INFURA and Alchemy, and documents provider API keys for dedicated access. Extension packages cover multicall, ENS coin types, Ganache, Optimism utilities and Ledger hardware wallets. Chainlink's Data Feeds documentation includes a guide using ethers.js, and the library works with local development nodes such as Ganache or Hardhat per the getting-started guide. Choosing a particular front-end framework is a community convention rather than a requirement.",
+  "alternatives": [
+   "viem"
+  ],
+  "example_code": {
+   "language": "ts",
+   "caption": "Connect to a JSON-RPC URL and read the block number (ethers getting-started guide).",
+   "code": "import { ethers } from \"ethers\";\n\nconst provider = new ethers.JsonRpcProvider(\"http://localhost:8545\");\nconst blockNumber = await provider.getBlockNumber();\nconsole.log(blockNumber);"
+  },
+  "configuration_example": {
+   "file": "terminal",
+   "language": "sh",
+   "caption": "Install the package (ethers README and getting-started guide).",
+   "code": "npm install ethers"
+  },
+  "learning_resources": [
+   {
+    "title": "ethers documentation",
+    "url": "https://docs.ethers.org/v6/"
+   },
+   {
+    "title": "Getting Started",
+    "url": "https://docs.ethers.org/v6/getting-started/"
+   },
+   {
+    "title": "The Ethers Project README",
+    "url": "https://raw.githubusercontent.com/ethers-io/ethers.js/main/README.md"
+   }
+  ],
+  "meta": {
+   "first_release": "2017-04-05",
+   "maintenance_status": "active",
+   "license": "MIT",
+   "primary_language": "TypeScript",
+   "official_url": "https://ethers.org",
+   "documentation_url": "https://docs.ethers.org/v6/",
+   "repository_url": "https://github.com/ethers-io/ethers.js",
+   "deployment_models": [
+    "library bundled into a Node.js or browser application",
+    "ESM script imported in a browser"
+   ]
+  },
+  "sources": [
+   {
+    "title": "ethers on the npm registry",
+    "url": "https://registry.npmjs.org/ethers",
+    "kind": "other",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "ethers documentation",
+    "url": "https://docs.ethers.org/v6/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "The Ethers Project README",
+    "url": "https://raw.githubusercontent.com/ethers-io/ethers.js/main/README.md",
+    "kind": "repository",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "ethers Getting Started",
+    "url": "https://docs.ethers.org/v6/getting-started/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   }
+  ],
+  "uncertain": [
+   "first_release is the first npm publish date for the ethers package; the version 2.0.0 label suggests earlier development under another package name, which was not verified.",
+   "current version not verified",
+   "The ~144kb compressed size quoted in the README was not independently measured."
+  ],
+  "versions": [],
+  "as_of": "2026-12-06"
+ },
+ {
+  "slug": "viem",
+  "name": "viem",
+  "category": "backend",
+  "subcategory": "TypeScript interface for Ethereum",
+  "summary": "viem is a TypeScript interface for Ethereum that provides low-level stateless primitives built around clients, transports and typed actions.",
+  "description": "viem's documentation describes it as a TypeScript interface for Ethereum providing low-level stateless primitives for interacting with Ethereum, focused on developer experience, stability, bundle size and performance. It offers abstractions over the JSON-RPC API, first-class APIs for smart contracts, terminology aligned with Ethereum's own glossary, browser-native BigInt instead of large-number libraries, ABI encoding and decoding utilities, and type inference from ABIs and EIP-712 typed data. The central objects are clients, transports, chains and actions: a public client created with createPublicClient, a chain object such as mainnet imported from viem/chains, and a transport such as http() or a WebSocket or EIP-1193 custom transport. Actions like getBlockNumber are consumed from the client, and the docs organize separate public, wallet and test client types and public, wallet and test actions. The README lists first-class support for Anvil, Hardhat and Ganache and says its test suite runs against forked Ethereum networks. viem is a library inside the application: it does not operate a chain node, but connects to an RPC endpoint, with a public RPC provider used when no URL is supplied.",
+  "origin_history": "The viem package was created on the npm registry on 2022-06-11, with version 0.0.0 published that day and 0.0.1 in August 2022. The repository README calls the project \"TypeScript Interface for Ethereum\" and describes the wevm organization; the package metadata lists https://viem.sh as homepage and wevm/viem as repository. The project is MIT licensed and its documentation includes a migration guide from ethers v5 to viem and a page explaining the rationale behind the project. A detailed account of the founding and its authors was not read from a primary source in this session.",
+  "core_concepts": [
+   {
+    "term": "Client",
+    "explanation": "Public, wallet and test clients group related actions; createPublicClient takes a chain and a transport."
+   },
+   {
+    "term": "Transport",
+    "explanation": "The connection layer: HTTP, WebSocket, custom EIP-1193, IPC or fallback transports are documented separately."
+   },
+   {
+    "term": "Actions",
+    "explanation": "Stateless functions such as getBlockNumber consumed from a client, organized into public, wallet and test action sets."
+   },
+   {
+    "term": "ABI and EIP-712 type inference",
+    "explanation": "The library infers TypeScript types from ABIs and EIP-712 typed data and provides ABI encoding, decoding and inspection utilities."
+   },
+   {
+    "term": "Chains",
+    "explanation": "Chain definitions such as mainnet are imported from viem/chains and passed to the client."
+   },
+   {
+    "term": "BigInt",
+    "explanation": "The README says viem uses the browser-native BigInt type instead of a separate large-number library."
+   }
+  ],
+  "architecture": "The package is a tree-shakable set of TypeScript modules with ESM and CommonJS entry points and generated type declarations; the registry metadata names its main and types fields. A client holds a chain definition and a transport, and actions are stateless operations invoked through it, so no long-lived application state is stored in a contract object. ABI utilities, accounts, ENS, SIWE and EIP-7702 support are exposed as separate modules, and a custom transport can wrap an injected EIP-1193 provider. The npm package declares runtime dependencies for cryptography, WebSocket support, BIP-32/BIP-39 derivation and ABI type inference.",
+  "how_it_works": "After installing the package, a program imports createPublicClient, a transport such as http and a chain such as mainnet, and creates a client with those two options. The docs recommend passing an authenticated RPC provider URL in production; with no URL, viem defaults to a public RPC provider. Actions are then called on the client, for example getBlockNumber; the transport turns each action into a JSON-RPC request and decodes the result, while ABI utilities encode arguments and decode return data. Wallet clients and accounts handle signing, and the same type inference applies to contract ABIs and EIP-712 typed data.",
+  "applications": [
+   "Typed reads and contract calls from TypeScript front ends and services",
+   "Wallet and account code that signs messages and transactions",
+   "Encoding and decoding ABIs, ENS names and EIP-712 typed data",
+   "Test suites that run against Anvil, Hardhat or forked Ethereum networks"
+  ],
+  "advantages": [
+   "Type inference from ABIs and EIP-712 typed data with a TypeScript-first API",
+   "Tree-shakable lightweight modules and browser-native BigInt",
+   "Separate client, transport and action abstractions allow custom RPC transports and chains",
+   "Documentation covers migrations from ethers v5 and multiple client types"
+  ],
+  "limitations": [
+   "It is TypeScript-oriented; plain JavaScript use loses the documented type inference benefits",
+   "The low-level stateless primitives expose more of the JSON-RPC vocabulary than a high-level contract framework",
+   "A reachable RPC endpoint is required; without an explicit URL the library uses a public provider",
+   "The documentation includes a migration guide from ethers v5, so code written against that API needs translating",
+   "Chain definitions and transports are separate choices a project must configure"
+  ],
+  "ecosystem": "The documentation has sections for clients and transports, actions, accounts, chains, contracts, ENS, SIWE, ABI, EIP-7702, utilities and a glossary, plus guides for extension and platform compatibility. The README names Anvil, Hardhat and Ganache as first-class development environments, and Chainlink's Data Feeds documentation includes a guide using viem. The package's registry metadata lists cryptographic, WebSocket and ABI-typing dependencies. Choosing a front-end framework around viem is a community convention, not a requirement.",
+  "alternatives": [
+   "ethers"
+  ],
+  "example_code": {
+   "language": "ts",
+   "caption": "Create a public client and consume an action (viem README and getting-started guide).",
+   "code": "import { createPublicClient, http } from 'viem';\nimport { mainnet } from 'viem/chains';\n\nconst client = createPublicClient({ chain: mainnet, transport: http() });\nconst blockNumber = await client.getBlockNumber();"
+  },
+  "configuration_example": null,
+  "learning_resources": [
+   {
+    "title": "viem Getting Started",
+    "url": "https://viem.sh/docs/getting-started"
+   },
+   {
+    "title": "viem README",
+    "url": "https://raw.githubusercontent.com/wevm/viem/main/src/README.md"
+   },
+   {
+    "title": "viem Introduction",
+    "url": "https://viem.sh/docs/introduction"
+   }
+  ],
+  "meta": {
+   "first_release": "2022-06-11",
+   "maintenance_status": "active",
+   "license": "MIT",
+   "primary_language": "TypeScript",
+   "official_url": "https://viem.sh",
+   "documentation_url": "https://viem.sh/docs/getting-started",
+   "repository_url": "https://github.com/wevm/viem",
+   "deployment_models": [
+    "library bundled into a Node.js or browser application"
+   ]
+  },
+  "sources": [
+   {
+    "title": "viem on the npm registry",
+    "url": "https://registry.npmjs.org/viem",
+    "kind": "other",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "viem Getting Started",
+    "url": "https://viem.sh/docs/getting-started",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "viem README",
+    "url": "https://raw.githubusercontent.com/wevm/viem/main/src/README.md",
+    "kind": "repository",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "viem Introduction",
+    "url": "https://viem.sh/docs/introduction",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "viem latest package metadata",
+    "url": "https://registry.npmjs.org/viem/latest",
+    "kind": "other",
+    "accessed": "2026-12-06"
+   }
+  ],
+  "uncertain": [
+   "first_release is the creation date of the viem npm package; an earlier public announcement was not verified.",
+   "current version not verified",
+   "The primary implementation language (TypeScript) rests on the package description and README rather than a source-tree breakdown."
+  ],
+  "versions": [],
+  "as_of": "2026-12-06"
+ },
+ {
+  "slug": "openzeppelin",
+  "name": "OpenZeppelin Contracts",
+  "category": "security",
+  "subcategory": "reusable Solidity smart contract library",
+  "summary": "OpenZeppelin Contracts is a library of reusable Solidity components and standard implementations for building smart contracts, including ERC token and access-control code.",
+  "description": "OpenZeppelin Contracts is a library for secure smart contract development: the README describes it as a foundation of community-vetted code with implementations of standards such as ERC20 and ERC721, a role-based permissioning scheme, and reusable Solidity components. The documentation covers access control, tokens and utilities; the README names ERC-20, ERC-721, ERC-1155 and ERC-6909 token standards and utilities including non-overflowing math, signature verification and trustless paying systems. It uses semantic versioning to communicate backwards compatibility of its API and storage layout; for upgradeable contracts, storage layouts of different major versions should be assumed incompatible, so upgrading from 4.9.3 to 5.0.0 is documented as unsafe. npm dist-tags distinguish audited `latest` releases, final but unaudited `dev` releases and `next` release candidates. Installation is through npm for Hardhat projects or a git install with Foundry, where remappings.txt is edited to point at the library. The README advises using the installed code as-is rather than copy-pasting or modifying it, and says the library is designed so only contracts and functions actually used are deployed. The library is source code imported at compile time, not a runtime service: its components become part of the deployed contract.",
+  "origin_history": "The @openzeppelin/contracts package first appeared on the npm registry on 2019-07-26, with version 2.3.0 as its first published version. The MIT LICENSE file carries a copyright line for Zeppelin Group Ltd beginning in 2016, so the codebase predates the npm package; earlier release history was not checked. The README says the project is maintained by OpenZeppelin with the goal of providing secure, reliable smart contract components, describing engineering practices, API design, multi-layered review and incident response, and linking a Security Center. It also warns against installing via the master branch with Foundry because the release process involves security measures that branch does not guarantee.",
+  "core_concepts": [
+   {
+    "term": "Standard implementations",
+    "explanation": "Ready Solidity implementations of standards such as ERC20 and ERC721, imported by path instead of copied into a project."
+   },
+   {
+    "term": "Access control",
+    "explanation": "A flexible role-based permissioning scheme documented for deciding who may perform each action in a system."
+   },
+   {
+    "term": "Utilities",
+    "explanation": "Generic components including non-overflowing math, signature verification and trustless paying systems."
+   },
+   {
+    "term": "Semantic versioning and storage layout",
+    "explanation": "Major versions communicate API and storage-layout compatibility; upgradeable contracts assume incompatible storage layouts across majors."
+   },
+   {
+    "term": "Release tags",
+    "explanation": "npm tags latest, dev and next distinguish audited stable releases, final unaudited versions and release candidates."
+   },
+   {
+    "term": "Contracts Wizard",
+    "explanation": "The README links an interactive smart contract generator for getting started with the library's components."
+   }
+  ],
+  "architecture": "The library is a source distribution organized by token type, access control and utilities. A contract imports only the components it needs, for example ERC721 from @openzeppelin/contracts/token/ERC721/ERC721.sol, and inherits from them. Because compilation includes the imported Solidity into the resulting bytecode, deployment is per-application: no central library process or on-chain registry is required. The package is versioned as a unit with documented API and storage-layout promises, and its imports are resolved by npm's package layout or by a Foundry remapping. The documentation includes a full API reference and a backwards-compatibility page covering upgradeable deployments.",
+  "how_it_works": "A developer installs @openzeppelin/contracts (or installs a tagged version with Foundry and adds its remapping), declares a Solidity pragma, and imports the desired component. The new contract inherits from it and supplies constructor arguments; the README shows an ERC721 contract whose constructor calls ERC721(\"MyCollectible\", \"MCO\"). Only imported contracts and functions used by the final contract are compiled into the deployed bytecode, and the README says the installed code should not be modified. When upgrading an upgradeable system, teams consult the backwards-compatibility documentation because major versions may change storage layout.",
+  "applications": [
+   "Implementing ERC token standards in new contracts",
+   "Adding role-based access control and permission checks",
+   "Reusing audited cryptography, math and payment utility components",
+   "Generating a starting contract with the Contracts Wizard"
+  ],
+  "advantages": [
+   "Standardized, reusable implementations reduce the amount of bespoke Solidity a project writes",
+   "Semantic versioning and a documented backwards-compatibility policy make upgrade constraints explicit",
+   "Dist-tags separate audited releases from unaudited and candidate releases",
+   "Installation works with both npm-based Hardhat projects and Foundry git installs"
+  ],
+  "limitations": [
+   "Storage layouts of different major versions should be assumed incompatible for upgradeable contracts",
+   "The README warns against copy-pasting, modifying or using the master development branch instead of tagged releases",
+   "The library is Solidity source code, so it targets Solidity toolchains rather than other contract languages",
+   "The `dev` tag contains final but unaudited versions, so teams must choose a tag deliberately",
+   "Library code is compiled into the deployed contract and becomes part of its bytecode and review surface"
+  ],
+  "ecosystem": "Documentation covers access control, tokens, utilities and a full API reference; the README links the Contracts Wizard, a community forum, blog guides and a Security Center. Installation instructions cover Hardhat via npm and Foundry via forge install with a remappings.txt entry. The Chainlink documentation's CCIP example imports OpenZeppelin's IERC20 and SafeERC20 components, which is an example integration rather than a requirement. Hardhat and Foundry are common toolchain choices documented by the project, not dependencies of the source files themselves.",
+  "alternatives": [],
+  "example_code": {
+   "language": "solidity",
+   "caption": "Import and inherit from ERC721 (OpenZeppelin Contracts README).",
+   "code": "pragma solidity ^0.8.31;\n\nimport {ERC721} from \"@openzeppelin/contracts/token/ERC721/ERC721.sol\";\n\ncontract MyCollectible is ERC721 {\n    constructor() ERC721(\"MyCollectible\", \"MCO\") {\n    }\n}"
+  },
+  "configuration_example": {
+   "file": "remappings.txt",
+   "language": "text",
+   "caption": "The Foundry remapping given in the README.",
+   "code": "@openzeppelin/contracts/=lib/openzeppelin-contracts/contracts/"
+  },
+  "learning_resources": [
+   {
+    "title": "OpenZeppelin Contracts documentation",
+    "url": "https://docs.openzeppelin.com/contracts/"
+   },
+   {
+    "title": "OpenZeppelin Contracts README",
+    "url": "https://raw.githubusercontent.com/OpenZeppelin/openzeppelin-contracts/master/README.md"
+   }
+  ],
+  "meta": {
+   "first_release": "2019-07-26",
+   "maintenance_status": "active",
+   "license": "MIT",
+   "primary_language": "Solidity",
+   "official_url": "https://openzeppelin.com/contracts/",
+   "documentation_url": "https://docs.openzeppelin.com/contracts/",
+   "repository_url": "https://github.com/OpenZeppelin/openzeppelin-contracts",
+   "deployment_models": [
+    "Solidity source library imported at compile time",
+    "npm package",
+    "git install with a Foundry remapping"
+   ]
+  },
+  "sources": [
+   {
+    "title": "OpenZeppelin Contracts README",
+    "url": "https://raw.githubusercontent.com/OpenZeppelin/openzeppelin-contracts/master/README.md",
+    "kind": "repository",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "OpenZeppelin Contracts documentation",
+    "url": "https://docs.openzeppelin.com/contracts/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "@openzeppelin/contracts on the npm registry",
+    "url": "https://registry.npmjs.org/@openzeppelin/contracts",
+    "kind": "other",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "OpenZeppelin Contracts LICENSE",
+    "url": "https://raw.githubusercontent.com/OpenZeppelin/openzeppelin-contracts/master/LICENSE",
+    "kind": "repository",
+    "accessed": "2026-12-06"
+   }
+  ],
+  "uncertain": [
+   "first_release is the first npm publish of @openzeppelin/contracts; the LICENSE copyright line starts in 2016, so earlier library releases existed but were not verified.",
+   "current version not verified",
+   "Audit scope for individual releases beyond the README's dist-tag description was not checked."
+  ],
+  "versions": [],
+  "as_of": "2026-12-06"
+ },
+ {
+  "slug": "slither",
+  "name": "Slither",
+  "category": "security",
+  "subcategory": "smart contract static analysis framework",
+  "summary": "Slither is a Python static analysis framework for Solidity and Vyper contracts that runs vulnerability detectors, printers and custom analyses over an intermediate representation.",
+  "description": "Slither is a Solidity and Vyper static analysis framework written in Python 3. Its README says it runs a suite of vulnerability detectors, prints visual information about contract details and provides an API for custom analyses, helping developers find vulnerabilities, understand code and prototype analyses. The framework converts Solidity contracts into SlithIR, an intermediate representation in static single assignment form with a reduced instruction set, so common program-analysis techniques such as dataflow and taint tracking can be applied while keeping semantic information that transforming to bytecode would lose. The README lists built-in printers for quick and in-depth reviews, a detector API for writing analyses in Python, support for Solidity since 0.4, integration into continuous integration and Hardhat or Foundry builds, and support for Vyper contracts. It relies on the underlying compilation framework to compile source code, so running `slither .` on a Hardhat, Foundry, Dapp or Brownie application is the preferred option; a single file without dependencies can also be analysed. Companion tools include slither-check-upgradeability, slither-prop, slither-flat, slither-check-erc, slither-read-storage and slither-interface. Slither is a command-line tool and Python library, not an on-chain service: it analyses source projects during development or in CI.",
+  "origin_history": "The first slither-analyzer release on PyPI, 0.1.0, was uploaded on 2018-10-19. The README states Slither is licensed and distributed under AGPLv3, and links the paper \"Slither: A Static Analysis Framework For Smart Contracts\" by Josselin Feist, Gustavo Grieco and Alex Groce, presented at WETSEB '19; arXiv records that paper as submitted on 26 Aug 2019. The paper's abstract describes the four use cases of automated vulnerability detection, automated optimization detection, code understanding and assistance with code review. The project's tooling and documentation live in the crytic/slither repository and on a Read the Docs site; the original authorship beyond the paper and README was not otherwise verified.",
+  "core_concepts": [
+   {
+    "term": "SlithIR",
+    "explanation": "The intermediate representation in static single assignment form with a reduced instruction set, used for dataflow and taint analyses while keeping Solidity semantics."
+   },
+   {
+    "term": "Detectors",
+    "explanation": "Numbered vulnerability checks with impact and confidence ratings, covering issues such as reentrancy, unchecked transfers, uninitialized state and incorrect equality."
+   },
+   {
+    "term": "Printers",
+    "explanation": "Built-in reports that summarize contract information for quick or in-depth review."
+   },
+   {
+    "term": "Detector API",
+    "explanation": "A Python API for writing custom analyses against the framework's representation of a contract."
+   },
+   {
+    "term": "Compilation frameworks",
+    "explanation": "Slither uses the underlying project's compilation framework through crytic-compile, or solc directly for a single file without dependencies."
+   },
+   {
+    "term": "Companion tools",
+    "explanation": "Utilities such as slither-check-upgradeability, slither-prop, slither-flat, slither-check-erc, slither-read-storage and slither-interface."
+   }
+  ],
+  "architecture": "The framework is a Python package with a command-line entry point. It first obtains compiled contract artefacts through crytic-compile, which invokes the underlying compilation framework for a project or solc for a standalone file, then parses the source and builds SlithIR. Detectors, printers and user-written analyses operate on that representation, and the results are printed with source locations and impact/confidence ratings. The README documents installation via uv, pip, brew, git and a Docker image containing the eth-security-toolbox, plus CI integration through a GitHub action and a pre-commit hook.",
+  "how_it_works": "Running `slither .` at a project root lets the tool use the project's own build configuration to compile contracts; for a single file without imports, `slither file.sol` works directly. The compiler output and source are converted into SlithIR in SSA form, where dataflow and taint tracking are applied. Each detector then reports findings with the source location where the condition occurs, and printers produce structural summaries of the contracts. Custom analyses are written in Python against the detector API, and CI integrations run the same command as part of a build. The README says Python 3.10 or newer is required and that solc with solc-select is needed when no supported compilation framework is present.",
+  "applications": [
+   "Finding vulnerabilities in Solidity and Vyper contracts before deployment",
+   "Reviewing contract structure and inheritance with built-in printers",
+   "Writing custom static analyses in Python",
+   "Running contract checks in continuous integration or pre-commit hooks"
+  ],
+  "advantages": [
+   "SlithIR's SSA form and reduced instruction set make dataflow and taint analyses straightforward to write",
+   "Works with common project compilation frameworks as well as a single file with solc",
+   "Detector results include source locations, impact and confidence ratings",
+   "A documented Python detector API, companion tools and CI integrations exist"
+  ],
+  "limitations": [
+   "It relies on the underlying compilation framework or solc, so projects must compile before analysis",
+   "Requires Python 3.10 or newer according to the README and PyPI metadata",
+   "Static analysis reports candidate issues with impact and confidence ratings; they do not prove a contract is correct",
+   "The AGPLv3 license is copyleft; the README directs users seeking an exception to contact the maintainers",
+   "The 99.9 percent parse rate and sub-second average execution time in the README were not independently measured here"
+  ],
+  "ecosystem": "The crytic ecosystem supplies crytic-compile, solc-select, the eth-security-toolbox Docker image, a GitHub action and documentation on Read the Docs and in the repository wiki. The README lists Hardhat, Foundry, Dapp and Brownie projects as supported and names tools for upgradeability checks, property generation, flattening, ERC conformance, storage reads and interface generation. Pairing Slither with a particular CI provider or editor is a community convention, not a requirement.",
+  "alternatives": [],
+  "example_code": {
+   "language": "sh",
+   "caption": "Analyse an application that has a compilation framework (Slither README).",
+   "code": "slither .\n# single file: slither tests/uninitialized.sol"
+  },
+  "configuration_example": {
+   "file": "terminal",
+   "language": "sh",
+   "caption": "Install the package with pip (Slither README).",
+   "code": "python3 -m pip install slither-analyzer"
+  },
+  "learning_resources": [
+   {
+    "title": "Slither README",
+    "url": "https://raw.githubusercontent.com/crytic/slither/master/README.md"
+   },
+   {
+    "title": "Slither paper on arXiv",
+    "url": "https://arxiv.org/abs/1908.09878"
+   }
+  ],
+  "meta": {
+   "first_release": "2018-10-19",
+   "maintenance_status": "active",
+   "license": "AGPL-3.0",
+   "primary_language": "Python",
+   "official_url": "https://crytic.github.io/slither/slither.html",
+   "documentation_url": "https://crytic.github.io/slither/slither.html",
+   "repository_url": "https://github.com/crytic/slither",
+   "deployment_models": [
+    "command-line tool and Python library",
+    "continuous integration job",
+    "Docker image"
+   ]
+  },
+  "sources": [
+   {
+    "title": "Slither README",
+    "url": "https://raw.githubusercontent.com/crytic/slither/master/README.md",
+    "kind": "repository",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "slither-analyzer on PyPI",
+    "url": "https://pypi.org/pypi/slither-analyzer/json",
+    "kind": "other",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Slither LICENSE",
+    "url": "https://raw.githubusercontent.com/crytic/slither/master/LICENSE",
+    "kind": "repository",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Slither: A Static Analysis Framework For Smart Contracts",
+    "url": "https://arxiv.org/abs/1908.09878",
+    "kind": "paper",
+    "accessed": "2026-12-06"
+   }
+  ],
+  "uncertain": [
+   "first_release is the date of the first PyPI upload of slither-analyzer; earlier development history was not verified.",
+   "current version not verified",
+   "The four paper use cases were read from the arXiv abstract, not the full paper."
+  ],
+  "versions": [],
+  "as_of": "2026-12-06"
+ },
+ {
+  "slug": "arbitrum",
+  "name": "Arbitrum",
+  "category": "distributed",
+  "subcategory": "Ethereum layer-2 optimistic rollup platform",
+  "summary": "Arbitrum is a family of Ethereum layer-2 chains built on the Nitro optimistic rollup stack, which sequences transactions, executes them with Geth and settles to Ethereum.",
+  "description": "Arbitrum is a set of chains that run on top of Ethereum: the introduction documentation lists Arbitrum Rollup, AnyTrust, Nitro, Stylus and the public chains Arbitrum One and Arbitrum Nova, plus chains operators launch themselves. Nitro is described as a fully integrated layer-2 optimistic rollup system including fraud proofs, the sequencer, token bridges and calldata compression. Its four design ideas are sequencing followed by deterministic execution, using go-ethereum (Geth) as a library at the core, compiling the same source twice (native code for execution and WASM for proving), and settling on layer 1 with an optimistic rollup protocol using interactive fraud proofs; the current dispute system BoLD extends this with permissionless validation and bounded delay. The sequencer orders transactions and publishes them through a real-time feed and compressed batches posted to Ethereum as blobs or calldata, while ArbOS supplies cross-chain communication, batching, compression and the rest of what an L2 chain needs. Stylus adds a second virtual machine alongside the EVM, allowing contracts in Rust, C and C++ that interoperate with Solidity contracts. AnyTrust, used by Arbitrum Nova, keeps data with a committee instead of posting it to Ethereum, reverting to rollup mode if a challenge is raised. For users, the introduction says wallets, applications and addresses work as on Ethereum; the chain settles results on Ethereum while executing contracts itself.",
+  "origin_history": "The Arbitrum DAO governance documentation states that Arbitrum One was launched in 2021, followed by Arbitrum Nova, and that in August 2022 Arbitrum One was upgraded to the Arbitrum Nitro stack. The Nitro repository README gives 8/31/22 as the date Arbitrum One migrated from the Classic Arbitrum stack to Nitro, describes Nitro as the latest iteration of Arbitrum technology, and notes that a new prover can do Arbitrum's classic interactive fraud proofs over WASM code. The repository is licensed under a Business Source License 1.1 whose licensed work is marked (c) 2021-2026 Offchain Labs and which includes an Additional Use Grant for running nodes on public Arbitrum chains. The documentation says the ArbitrumDAO governs the network and that a Nitro whitepaper introduced Nitro's design; further founding history was not read from a primary source.",
+  "core_concepts": [
+   {
+    "term": "Sequencer and deterministic state transition",
+    "explanation": "The sequencer orders transactions and commits to the sequence; a deterministic state transition function runs them one by one, so no separate consensus among L2 nodes is needed."
+   },
+   {
+    "term": "Geth at the core",
+    "explanation": "Nitro compiles go-ethereum's execution core in as a library, which the docs say gives a high degree of Ethereum compatibility."
+   },
+   {
+    "term": "Interactive fraud proofs and BoLD",
+    "explanation": "Optimistic rollup settles claims on Ethereum; interactive proving dissects a disputed execution, and BoLD adds permissionless validation with bounded delay."
+   },
+   {
+    "term": "Inbox, assertions and bridging",
+    "explanation": "Messages enter an inbox, the batch poster publishes the sequence, proposers assert state to the Rollup contract, and bridges carry tokens and messages between layers."
+   },
+   {
+    "term": "ArbOS",
+    "explanation": "The Go component that provides cross-chain communication, batching, compression, pricing and other L2-specific behaviour around the Geth core."
+   },
+   {
+    "term": "Stylus and AnyTrust",
+    "explanation": "Stylus adds a second virtual machine alongside the EVM for Rust, C and C++ contracts; AnyTrust keeps batch data with a committee instead of Ethereum."
+   }
+  ],
+  "architecture": "Users and contracts put signed messages into an inbox; the chain reads them in order and the state transition function updates state and produces receipts and withdrawals. A sequencer publishes an ordered sequence in a real-time feed for soft finality and posts compressed batches to Ethereum for hard finality; a delayed inbox lets anyone force-include messages if the sequencer ignores them. Nitro nodes run native code compiled from the same source used to produce WASM for fraud proving, with Geth's execution core embedded and ArbOS providing L2 services. Proposers assert the resulting state to a Rollup contract on Ethereum, validators can challenge assertions through interactive dissection, and ArbOS activation versions are tracked as network upgrades. Arbitrum One is the Rollup chain, Nova is the AnyTrust chain, and operators can launch their own chains as layer 2 on Ethereum or layer 3 on an EVM chain.",
+  "how_it_works": "A user signs a transaction and sends it to the sequencer over JSON-RPC. The sequencer orders it, publishes it in its real-time feed (soft finality) and the batch poster periodically compresses the group of transactions with Brotli and posts it to Ethereum as EIP-4844 blobs or calldata. Once that Ethereum transaction reaches finality, the recorded L2 transactions have hard finality because their order is fixed and execution is deterministic. Nodes run the state transition function from the same source compiled to native code; if an assertion is disputed, the same source compiled to WASM is used for interactive fraud proofs over a one-step execution claim. Deposits and L1-to-L2 messages enter through the delayed inbox and bridges, while ArbOS handles fees, retryable tickets and cross-chain communication.",
+  "applications": [
+   "Running EVM contracts and Ethereum tooling on a layer-2 chain that settles to Ethereum",
+   "Building WASM contracts with Stylus in Rust, C or C++ alongside Solidity contracts",
+   "Launching an application-specific Arbitrum chain as layer 2 or layer 3",
+   "Using AnyTrust data availability for high-throughput chains with different trust assumptions"
+  ],
+  "advantages": [
+   "Ethereum compatibility is achieved by embedding Geth's execution core, so existing wallets and tooling work",
+   "Deterministic execution means nodes need no separate consensus protocol to agree on results",
+   "The delayed inbox and force-inclusion path limit sequencer censorship, and hard finality follows Ethereum's finality",
+   "Separate native execution and WASM proving builds, plus a permissionless dispute system, address fraud proofs"
+  ],
+  "limitations": [
+   "Soft finality relies on the sequencer keeping its promises; hard finality waits for the batch on Ethereum",
+   "Nitro is licensed under a Business Source License 1.1 with specific additional-use grants rather than a permissive open-source license",
+   "The chain's correctness model depends on validators monitoring assertions and challenging them within the protocol's challenge period",
+   "AnyTrust trades Ethereum data availability for a committee assumption, so it does not offer the same trustlessness as Rollup",
+   "The README documents a short support window for older Nitro minor releases and special ArbOS support rules"
+  ],
+  "ecosystem": "Tooling includes the Nitro node, ArbOS releases and network-upgrade documentation, the Arbitrum DAO governance docs, a Nitro whitepaper, Solidity and Stylus quickstarts, chain info with RPC endpoints, bridge documentation and an Arbitrum Expansion Program. The Graph lists an arbitrum-one supported-networks page, and its Graph CLI defaults to arbitrum-one for publishing; that is a separate indexing stack rather than part of Arbitrum itself. The Stylus quickstart and SDKs for launching chains are documented in the same docs site.",
+  "alternatives": [
+   "optimism"
+  ],
+  "example_code": {
+   "language": "sh",
+   "caption": "Query the chain ID from the Arbitrum One RPC endpoint listed in the docs.",
+   "code": "curl -s https://arb1.arbitrum.io/rpc \\\n  -H 'Content-Type: application/json' \\\n  -d '{\"jsonrpc\":\"2.0\",\"method\":\"eth_chainId\",\"params\":[],\"id\":1}'"
+  },
+  "configuration_example": null,
+  "learning_resources": [
+   {
+    "title": "Arbitrum documentation",
+    "url": "https://docs.arbitrum.io/"
+   },
+   {
+    "title": "Inside Arbitrum Nitro",
+    "url": "https://docs.arbitrum.io/how-arbitrum-works/inside-arbitrum-nitro.md"
+   },
+   {
+    "title": "Arbitrum introduction",
+    "url": "https://docs.arbitrum.io/get-started/arbitrum-introduction.md"
+   },
+   {
+    "title": "Arbitrum Nitro README",
+    "url": "https://raw.githubusercontent.com/OffchainLabs/nitro/master/README.md"
+   }
+  ],
+  "meta": {
+   "first_release": "2021",
+   "maintenance_status": "active",
+   "license": "Business Source License 1.1",
+   "primary_language": "Go",
+   "official_url": "https://docs.arbitrum.io/",
+   "documentation_url": "https://docs.arbitrum.io/",
+   "repository_url": "https://github.com/OffchainLabs/nitro",
+   "deployment_models": [
+    "public layer-2 chain settling to Ethereum",
+    "AnyTrust chain with committee data availability",
+    "operator-launched layer-2 or layer-3 chain"
+   ]
+  },
+  "sources": [
+   {
+    "title": "Inside Arbitrum Nitro",
+    "url": "https://docs.arbitrum.io/how-arbitrum-works/inside-arbitrum-nitro.md",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Arbitrum introduction",
+    "url": "https://docs.arbitrum.io/get-started/arbitrum-introduction.md",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Arbitrum Nitro README",
+    "url": "https://raw.githubusercontent.com/OffchainLabs/nitro/master/README.md",
+    "kind": "repository",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Arbitrum Nitro LICENSE.md",
+    "url": "https://raw.githubusercontent.com/OffchainLabs/nitro/master/LICENSE.md",
+    "kind": "repository",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Arbitrum DAO governance introduction",
+    "url": "https://docs.arbitrum.foundation/gentle-intro-dao-governance",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Arbitrum documentation",
+    "url": "https://docs.arbitrum.io/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Arbitrum chain info",
+    "url": "https://docs.arbitrum.io/chain-info",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   }
+  ],
+  "uncertain": [
+   "first_release 2021 is the launch year stated by the Arbitrum DAO documentation; an exact date was not verified.",
+   "The primary implementation language (Go) rests on the Nitro docs and README rather than a full source-tree breakdown.",
+   "current version not verified",
+   "The license is source-available under BUSL-1.1 with an Additional Use Grant; its change date was not included as a factual claim here."
+  ],
+  "versions": [],
+  "as_of": "2026-12-06"
+ },
+ {
+  "slug": "optimism",
+  "name": "Optimism",
+  "category": "distributed",
+  "subcategory": "Ethereum layer-2 optimistic rollup and OP Stack",
+  "summary": "Optimism is an Ethereum scaling project whose OP Stack is an open-source optimistic rollup stack that powers OP Mainnet and chains such as Base.",
+  "description": "Optimism is described in its repository README as a project dedicated to scaling Ethereum's technology; the Optimism Collective builds open-source software that powers scalable blockchains. The OP Stack is the software stack behind OP Mainnet and Base, and is normatively specified in the OP Stack Specification. An OP Stack chain is an optimistic rollup: it executes transactions on its own network, publishes their data to a parent chain, and lets anyone challenge claims about the resulting state rather than proving each one up front. The architecture documentation calls it a derived chain, because its canonical history is defined by data published to the parent chain. Separate services fill distinct roles: op-node (Go) or kona-node (Rust) as consensus layer, op-reth as execution layer, op-batcher for data publication, op-proposer for output roots, op-challenger for disputes, op-conductor for sequencer leader election and op-deployer for L1 contracts. The consensus and execution clients run as a pair connected over the Engine API. Derivation runs on the sequencer and on every verifier alike, and forced inclusion binds the sequencer to the same deposit rules as everyone else. Transaction data, deposits and output roots are three different things published to the parent chain; a dispute game must resolve in a proposal's favour before a withdrawal proved against it can be finalized.",
+  "origin_history": "The official pre-Bedrock history page documents OP Mainnet transaction history from 23 June 2021 and a final regenesis on 11 November 2021, with some early event data from January to July 2021 not fully recoverable; 2021 is therefore the launch year used here. The monorepo's MIT LICENSE carries a 2020-2025 copyright line for Optimism, and its README describes a development and release process with production releases and a development branch. The OP Stack Specification's introduction says the Optimism Collective builds open-source software for scalable blockchains and that the OP Stack forms the backbone of chains like OP Mainnet and Base. The docs still maintain a Pre-Bedrock History section for legacy Geth configuration and older transaction data, showing that the chain's software has been through major regenesis and upgrade steps. A detailed founding narrative was not read from a primary source.",
+  "core_concepts": [
+   {
+    "term": "Derived chain",
+    "explanation": "The canonical history is defined by data published to a parent chain; every component exists to produce that data, derive blocks from it, or convince the parent of the result."
+   },
+   {
+    "term": "Derivation and forced inclusion",
+    "explanation": "Verifiers independently reconstruct the chain from parent-chain data, and deposits submitted to OptimismPortal must be included by the derivation rules."
+   },
+   {
+    "term": "Consensus and execution clients",
+    "explanation": "op-node or kona-node fixes a block's L1 origin and deposits, while op-reth holds the mempool, orders and executes transactions over the Engine API."
+   },
+   {
+    "term": "Unsafe, safe and finalized",
+    "explanation": "A block relayed by the sequencer is unsafe; deriving it from posted data makes it safe; Ethereum finalizing the holding block makes it finalized."
+   },
+   {
+    "term": "Output roots and dispute games",
+    "explanation": "op-proposer posts commitments to L2 state to DisputeGameFactory, and op-challenger counters invalid proposals; withdrawals prove against a resolved game."
+   },
+   {
+    "term": "OP Stack Specification",
+    "explanation": "The normative protocol description covering deposits, derivation, epochs, the Engine API and L1/L2 contracts."
+   }
+  ],
+  "architecture": "Two chains are involved: the parent chain (usually Ethereum) holds transaction data in blobs or calldata, the OptimismPortal for deposits, and DisputeGameFactory for state proposals; the rollup produces blocks and publishes data back. The OP Stack is a set of separate services rather than one program. A rollup node and an execution client run as a pair, with a private sequencer mempool; op-batcher compresses blocks into channels and frames for the data-availability layer, op-proposer submits output roots, and op-challenger participates in dispute games. Users and verifiers can derive the chain from the parent chain alone, which is the security argument for unprivileged verifiers. The monorepo contains Go implementations of most components, Rust alternatives such as kona-node, and Cannon, an onchain MIPS instruction emulator for fault proofs.",
+  "how_it_works": "A transaction enters the execution client's mempool; the rollup node fixes the block's L1 origin and prepends any deposits due that epoch, and the execution client orders and executes the remaining transactions and seals the block. The rollup node relays the block to peers as unsafe, then op-batcher compresses blocks into channels and posts frames to the data-availability layer, from which verifiers derive the block as safe; Ethereum finalization makes it finalized. Separately, op-proposer submits an output root to DisputeGameFactory on an interval and op-challenger checks it against its own node. Deposits can also enter from L1 through OptimismPortal and are included by the derivation rules themselves, which makes them censorship-resistant, and a withdrawal proved against a proposal is finalized only after its dispute game resolves.",
+  "applications": [
+   "Deploying EVM applications on OP Mainnet with data published to Ethereum",
+   "Launching a separate OP Stack chain with configurable components",
+   "Running verifier nodes, sequencers and dispute agents",
+   "Studying rollup protocol behaviour against a normative specification"
+  ],
+  "advantages": [
+   "Anyone can run a verifier that derives the chain from parent-chain data, without trusting the sequencer",
+   "Forced inclusion of deposits gives a censorship-resistant path from L1",
+   "Separate services and two consensus-client implementations allow component and client diversity",
+   "Protocol behaviour is described in a published specification, with a documented chain-operator release process"
+  ],
+  "limitations": [
+   "Before data is published a user relies on the sequencer not to reorder or drop a transaction",
+   "The dispute game must resolve in a proposal's favour before withdrawals finalize, and the Guardian can still act in the following window",
+   "A chain needs several services, including a batcher and proposer, or its safe head and withdrawals stop advancing",
+   "Proposing and challenging being open to anyone depends on the chain's configured game type",
+   "Historical pre-regenesis transaction data is partly unrecoverable according to the official history page"
+  ],
+  "ecosystem": "The monorepo lists components such as Cannon, op-batcher, op-challenger, op-conductor, op-deployer, op-node, op-proposer and op-e2e tests. Documentation covers chain operators, node operators, app developers, protocol specs, governance and a Superchain/Standard Rollup charter, plus tutorials for creating a testnet and configuring fault proofs. The OP Stack Specification site holds the normative protocol pages. Running a particular cloud or orchestration setup is an operator convention rather than a protocol requirement.",
+  "alternatives": [
+   "arbitrum"
+  ],
+  "example_code": {
+   "language": "sh",
+   "caption": "Query the public OP Mainnet endpoint listed in the network information docs.",
+   "code": "curl -s https://mainnet.optimism.io \\\n  -H 'Content-Type: application/json' \\\n  -d '{\"jsonrpc\":\"2.0\",\"method\":\"eth_chainId\",\"params\":[],\"id\":1}'"
+  },
+  "configuration_example": null,
+  "learning_resources": [
+   {
+    "title": "Optimism Documentation",
+    "url": "https://docs.optimism.io/"
+   },
+   {
+    "title": "OP Stack architecture",
+    "url": "https://docs.optimism.io/op-stack/architecture.md"
+   },
+   {
+    "title": "OP Stack Specification",
+    "url": "https://specs.optimism.io/"
+   },
+   {
+    "title": "Connecting to OP Mainnet",
+    "url": "https://docs.optimism.io/op-mainnet/network-information/connecting-to-op.md"
+   }
+  ],
+  "meta": {
+   "first_release": "2021",
+   "maintenance_status": "active",
+   "license": "MIT",
+   "primary_language": "Go",
+   "official_url": "https://www.optimism.io/",
+   "documentation_url": "https://docs.optimism.io/",
+   "repository_url": "https://github.com/ethereum-optimism/optimism",
+   "deployment_models": [
+    "public layer-2 chain settling to Ethereum",
+    "operator-launched OP Stack chain",
+    "verifier or sequencer node software"
+   ]
+  },
+  "sources": [
+   {
+    "title": "OP Stack architecture",
+    "url": "https://docs.optimism.io/op-stack/architecture.md",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Optimism Documentation",
+    "url": "https://docs.optimism.io/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Optimism monorepo README",
+    "url": "https://raw.githubusercontent.com/ethereum-optimism/optimism/develop/README.md",
+    "kind": "repository",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Optimism LICENSE",
+    "url": "https://raw.githubusercontent.com/ethereum-optimism/optimism/develop/LICENSE",
+    "kind": "repository",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "OP Stack Specification introduction",
+    "url": "https://specs.optimism.io/",
+    "kind": "specification",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Connecting to OP Mainnet",
+    "url": "https://docs.optimism.io/op-mainnet/network-information/connecting-to-op.md",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Pre-Bedrock History",
+    "url": "https://docs.optimism.io/op-mainnet/pre-bedrock-history",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "OP Stack components",
+    "url": "https://docs.optimism.io/op-stack/protocol/components.md",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   }
+  ],
+  "uncertain": [
+   "first_release 2021 is inferred from the official pre-Bedrock history page's transaction-history start and regenesis dates; an announced launch date was not verified.",
+   "The primary implementation language (Go) rests on the monorepo's Go components and the architecture doc's statement about op-node.",
+   "current version not verified",
+   "Some documentation pages are marked as AI-assisted and the architecture page refers to a normative spec, so protocol details were taken from the spec-linked pages read here."
+  ],
+  "versions": [],
+  "as_of": "2026-12-06"
+ },
+ {
+  "slug": "near-protocol",
+  "name": "NEAR Protocol",
+  "category": "distributed",
+  "subcategory": "sharded proof-of-stake blockchain and smart contract platform",
+  "summary": "NEAR Protocol is a sharded proof-of-stake blockchain where named accounts hold Rust smart contracts compiled to WebAssembly and activity flows between shards as receipts.",
+  "description": "NEAR Protocol is a blockchain for applications built with smart contracts; its architectural overview says users interact through accounts and transactions while validators process activity across parallel parts of the network called shards. An account holds a balance, access keys and optionally a smart contract with its own storage. Named accounts such as alice.near, implicit accounts derived from an ed25519 key and other account types are supported natively, and access keys can grant full access or restrict a key to specific function calls. Smart contracts are pieces of executable code deployed to an account; the docs say they are written in Rust and compiled into WebAssembly, and that contracts interact with other contracts asynchronously. A signed transaction requests actions and is converted into receipts, internal messages that can produce further receipts when contracts call each other; a receipt addressed to another shard travels there for execution. Blocks collect chunks produced by all shards, and validators secure the network through proof of stake with assignments updated in epochs. Storage staking reserves tokens for the space account data occupies, and removing data releases that stake. The reference implementation nearcore is the Rust codebase documented by the Nomicon specification, and near-api-js is the JavaScript client library for talking to the protocol's JSON-RPC API.",
+  "origin_history": "Wikipedia says NEAR was founded in 2018 by Illia Polosukhin and Alexander Skidanov, that mainnet launched in April 2020 initially in a restricted proof-of-authority mode, and lists 2020 as the initial release; Wikipedia's list of blockchains gives 24 September 2020 as its date and names the Nightshade sharding design whitepaper. The nearcore README describes itself as the reference implementation of NEAR Protocol and calls the protocol an infrastructure for server-less applications and smart contracts powered by a blockchain; it links Rust and JavaScript/TypeScript SDKs, a JS client library, examples, documentation and the formal specification at nomicon.io. Wikipedia states the implementation is written in Rust and is licensed Apache 2.0 or MIT, which matches the two license files in the repository. The fetched docs mention numbered protocol versions, but a detailed release history was not read.",
+  "core_concepts": [
+   {
+    "term": "Account and access keys",
+    "explanation": "An account holds a balance, keys and optionally a contract; keys can be FullAccess or FunctionCall restricted and can be swapped or used as authorization tokens."
+   },
+   {
+    "term": "Shards and chunks",
+    "explanation": "Accounts are distributed across shards that run in parallel; each shard produces a chunk and a block collects chunks from all shards."
+   },
+   {
+    "term": "Transactions and receipts",
+    "explanation": "A signed transaction requests actions; its immediate execution outcome is a receipt, an internal message that travels to the receiver's shard and may spawn more receipts."
+   },
+   {
+    "term": "Proof of stake and epochs",
+    "explanation": "Validators produce and validate blocks and shard chunks, with assignments updated in epochs; the docs note NEAR does not slash staked tokens."
+   },
+   {
+    "term": "Storage staking",
+    "explanation": "Accounts reserve tokens to cover on-chain storage of keys, balances and contract data; removing data releases the corresponding stake."
+   },
+   {
+    "term": "JSON-RPC API",
+    "explanation": "The network exposes a JSON-RPC 2.0 API with methods for status, query, transactions, blocks, accounts and contracts; nearcore does not support batch requests."
+   }
+  ],
+  "architecture": "Accounts are distributed across shards, each producing chunks that are collected into blocks. A runtime applies the rules for executing actions and updating account state, while receipts carry cross-shard and cross-contract communication asynchronously. Validators secure the network through proof of stake, with validator assignments updated in epochs, and applications can run on mainnet, testnet or a local network. Smart contracts are WebAssembly code deployed to accounts, and the protocol specification (the Nomicon) documents nearcore internals such as data structures, chain, network, runtime and economics. Clients interact with the network through a JSON-RPC 2.0 endpoint; near-api-js is a JavaScript library for that interface.",
+  "how_it_works": "A user constructs, signs and sends a transaction containing actions such as transferring tokens or calling a contract method. Execution of the transaction produces a receipt rather than the final outcome; if the receiver account lives on another shard, the receipt travels to that shard and is executed there, with more receipts and execution outcomes arising from cross-contract calls. Each shard produces a chunk at a regular interval and blocks collect the chunks of all shards. Validators validate and execute transactions, and block producers' approvals covering more than two thirds of stake are needed for every block. Contract code written in Rust is compiled to WebAssembly and deployed to an account; calls to it are asynchronous and contracts cannot access the internet. Storage staking reserves tokens for code and data, and a JSON-RPC 2.0 request to an endpoint such as status or query lets applications read state.",
+  "applications": [
+   "Building WebAssembly smart contracts in Rust deployed to named accounts",
+   "Applications that fine-grained access keys and named account IDs make possible",
+   "Sharded, asynchronous cross-contract applications",
+   "Client applications and services using the JSON-RPC API or near-api-js"
+  ],
+  "advantages": [
+   "Named account IDs and multiple permissioned access keys are part of the account model",
+   "Shards process activity in parallel, with receipts handling cross-shard communication",
+   "Contracts compile to WebAssembly from Rust, and the runtime is described in a formal specification",
+   "Proof-of-stake consensus with documented validator assignments by epoch and no slashing of staked tokens"
+  ],
+  "limitations": [
+   "Contract calls are asynchronous and a transaction can lead to several receipt executions, which complicates reasoning about final outcomes",
+   "Contracts have limited computational resources and cannot make HTTP requests or reach external data directly",
+   "Accounts must cover the storage of their code and data through storage staking",
+   "Cross-shard work requires receipts to move between shards rather than one synchronous call",
+   "nearcore supports one JSON-RPC request object per HTTP request and no batch requests"
+  ],
+  "ecosystem": "The nearcore README lists Rust and JavaScript/TypeScript SDKs, near-api-js as the JS client library, examples, tutorials, API docs and the Nomicon formal specification; standards and protocol changes go through a Specification & Standards repository. Docs cover wallets, explorers, the NEAR CLI, a Sandbox for local integration tests, global contracts, chain signatures and RPC providers. The near-api-js package on npm describes itself as a JavaScript library to interact with NEAR Protocol via the RPC API. Choosing a particular front-end framework is a community convention, not a protocol requirement.",
+  "alternatives": [],
+  "example_code": {
+   "language": "sh",
+   "caption": "A status request from the NEAR RPC introduction documentation.",
+   "code": "curl -X POST https://rpc.mainnet.near.org/ \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"jsonrpc\":\"2.0\",\"id\":\"status\",\"method\":\"status\",\"params\":[]}'"
+  },
+  "configuration_example": null,
+  "learning_resources": [
+   {
+    "title": "NEAR Docs",
+    "url": "https://docs.near.org/"
+   },
+   {
+    "title": "Architectural Overview",
+    "url": "https://docs.near.org/protocol/network/architecture.md"
+   },
+   {
+    "title": "NEAR Data Flow",
+    "url": "https://docs.near.org/protocol/data-flow/near-data-flow.md"
+   },
+   {
+    "title": "Protocol Call Reference",
+    "url": "https://docs.near.org/api/rpc/introduction.md"
+   },
+   {
+    "title": "What is a Smart Contract?",
+    "url": "https://docs.near.org/smart-contracts/what-is.md"
+   }
+  ],
+  "meta": {
+   "first_release": "2020",
+   "maintenance_status": "active",
+   "license": "Apache-2.0 OR MIT",
+   "primary_language": "Rust",
+   "official_url": "https://near.org/",
+   "documentation_url": "https://docs.near.org/",
+   "repository_url": "https://github.com/near/nearcore",
+   "deployment_models": [
+    "public proof-of-stake mainnet",
+    "testnet or local network",
+    "validator or RPC node"
+   ]
+  },
+  "sources": [
+   {
+    "title": "NEAR Docs",
+    "url": "https://docs.near.org/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Architectural Overview",
+    "url": "https://docs.near.org/protocol/network/architecture.md",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "NEAR Data Flow",
+    "url": "https://docs.near.org/protocol/data-flow/near-data-flow.md",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "NEAR Accounts",
+    "url": "https://docs.near.org/protocol/accounts-contracts/account-model.md",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "What is a Smart Contract?",
+    "url": "https://docs.near.org/smart-contracts/what-is.md",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Validators",
+    "url": "https://docs.near.org/protocol/network/validators.md",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "NEAR (Wikipedia)",
+    "url": "https://en.wikipedia.org/wiki/NEAR_Protocol",
+    "kind": "wikipedia",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "List of blockchains (Wikipedia)",
+    "url": "https://en.wikipedia.org/wiki/List_of_blockchains",
+    "kind": "wikipedia",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "nearcore README",
+    "url": "https://raw.githubusercontent.com/near/nearcore/master/README.md",
+    "kind": "repository",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "nearcore LICENSE-APACHE",
+    "url": "https://raw.githubusercontent.com/near/nearcore/master/licenses/LICENSE-APACHE",
+    "kind": "repository",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "near-api-js on the npm registry",
+    "url": "https://registry.npmjs.org/near-api-js",
+    "kind": "other",
+    "accessed": "2026-12-06"
+   }
+  ],
+  "uncertain": [
+   "The Wikipedia article gives April 2020 for the restricted mainnet launch, while Wikipedia's list of blockchains gives 24 September 2020; first_release is therefore the year 2020.",
+   "Some numeric economics and fee figures in the fetched docs were deliberately omitted.",
+   "current version not verified",
+   "The primary implementation language (Rust) is stated by Wikipedia and consistent with the Rust SDK and nearcore docs, but no source-tree breakdown was read."
+  ],
+  "versions": [],
+  "as_of": "2026-12-06"
+ }
+]

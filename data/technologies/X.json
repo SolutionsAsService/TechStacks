@@ -1,0 +1,1791 @@
+[
+  {
+    "slug": "scikit-learn",
+    "name": "scikit-learn",
+    "category": "ai",
+    "subcategory": "machine learning library",
+    "summary": "scikit-learn is a Python library giving classical machine learning algorithms a shared estimator interface, plus preprocessing, model selection and evaluation tools.",
+    "description": "scikit-learn is a Python machine learning library that provides dozens of algorithms behind one consistent object model. An estimator is fitted with fit(X, y), where X is a matrix of samples by features and y is an optional target vector; once fitted it can predict, transform or compute probabilities. Estimators cover classification, regression, clustering, dimensionality reduction, feature extraction and preprocessing, and the same shape conventions apply across them all. The library also supplies the surrounding workflow: pipelines that chain transformers with a final estimator, cross-validation splitters, grid and randomized parameter searches, metrics and datasets. It sits above the numerical array libraries of the Python stack rather than in a serving layer; scikit-learn requires NumPy, SciPy, Narwhals, joblib and threadpoolctl, and its JMLR paper describes it as addressing medium-scale supervised and unsupervised problems. Values passed to fit are normally NumPy arrays or equivalent array-like objects, with sparse matrices supported by some estimators. Plotting helpers require Matplotlib separately. The project is distributed under the 3-Clause BSD license and maintained by a community of contributors with institutional support.",
+    "origin_history": "The project began in 2007 as a Google Summer of Code project by David Cournapeau; Matthieu Brucher joined later that year as part of his thesis. In 2010 Fabian Pedregosa, Gael Varoquaux, Alexandre Gramfort and Vincent Michel of INRIA took leadership and made the first public release on 1 February 2010, according to the project About page. Releases have since followed an approximately three-month cycle, and INRIA holds copyright over work done by its employees at the time of contribution. The 2011 JMLR paper lists the wider author group and states that the package emphasizes ease of use, API consistency and minimal dependencies. The About page lists a maintainers team, a documentation team and a contributor experience team; development is described as community-led.",
+    "core_concepts": [
+      {
+        "term": "Estimator",
+        "explanation": "An object implementing fit(X, y) that learns from data; classifiers and regressors also expose predict, while transformers expose transform."
+      },
+      {
+        "term": "Samples matrix and target",
+        "explanation": "X is normally an array-like object of shape (n_samples, n_features); y is a one-dimensional target array for supervised tasks and is omitted for unsupervised ones."
+      },
+      {
+        "term": "Transformer and Pipeline",
+        "explanation": "Transformers change or reduce features; a Pipeline chains several transformers and one final estimator so that all steps are fitted together and can be cross-validated as one object."
+      },
+      {
+        "term": "Model selection",
+        "explanation": "Cross-validation splitters, grid search, randomized search and metric functions evaluate combinations of estimators and parameters on held-out partitions of the data."
+      },
+      {
+        "term": "Array-like input",
+        "explanation": "Estimators accept NumPy arrays or equivalent array-like objects and, for some algorithms, sparse matrices; the API does not require a project-specific data container."
+      },
+      {
+        "term": "Composite estimators",
+        "explanation": "Pipelines and composite estimators combine simpler estimators, allowing named steps whose parameters can be addressed by a search."
+      }
+    ],
+    "architecture": "The library is organized as the sklearn package with modules for each algorithm family, preprocessing, model selection, metrics, datasets and composition. Estimators are ordinary Python objects whose constructor holds hyperparameters; fit stores learned state on the estimator. The README lists Python, NumPy, SciPy, Narwhals, joblib and threadpoolctl as required dependencies, with Matplotlib needed only for plotting helpers and for examples. Pipelines compose estimators into a single object with the same fit/predict surface, so the surrounding tooling for cross-validation and parameter search works on the composite as it would on a single estimator. This keeps the algorithm implementations behind a small, uniform interface instead of a framework-specific training loop.",
+    "how_it_works": "Calling fit validates and consumes the samples matrix, optionally the target, and learns parameters that become attributes of the estimator; predict or transform then applies them to new X values. A Pipeline fits each transformer in order, transforms the data, and fits the final estimator on the result; at prediction time it repeats the same transformations. Cross-validation splitters partition the data, and a grid search clones the estimator for every combination of parameter values and fold, fits each clone and scores it with a metric function. The README dependency list shows that numerical work is delegated to NumPy and SciPy, while threadpoolctl and joblib are required packages for thread and task handling. Inputs are checked at fit time, and an estimator raises errors when the data shape or parameter values do not fit the algorithm.",
+    "applications": [
+      "Classification and regression on tabular feature matrices, such as spam detection or response prediction",
+      "Clustering and dimensionality reduction for exploratory data analysis",
+      "Preprocessing and feature extraction preceding a fitted model in a pipeline",
+      "Comparing models and hyperparameters with cross-validation and metrics"
+    ],
+    "advantages": [
+      "One estimator interface covers many algorithm families, so pipelines and model selection tools apply uniformly",
+      "The required runtime dependency set is small and the license permits commercial and academic use",
+      "A user guide, glossary, examples and API reference are maintained alongside the code",
+      "NumPy arrays and sparse matrices are accepted directly, avoiding a project-specific data format"
+    ],
+    "limitations": [
+      "The JMLR paper describes the target as medium-scale problems, and estimators take array-like data in memory rather than distributing training",
+      "Some estimators support sparse matrices but many assume dense arrays, so input format must be checked per algorithm",
+      "Plotting helpers and many documented examples require Matplotlib, which is not a core dependency",
+      "Exhaustive parameter search fits a separate clone for each parameter combination and fold, so its cost grows with both"
+    ],
+    "ecosystem": "NumPy and SciPy provide the array and numerical substrate; Narwhals, joblib and threadpoolctl are required packages, and the optional Matplotlib dependency backs the display helpers. The README names conda-forge as an alternative installation channel and pytest for running the test suite. pandas and seaborn appear only among packages needed for some examples, so using DataFrames with estimators is a common community convention rather than a requirement. XGBoost ships a scikit-learn estimator interface, and the project's governance and related-projects pages document how the contributor community is organized.",
+    "alternatives": [
+      "xgboost",
+      "pytorch",
+      "tensorflow"
+    ],
+    "example_code": {
+      "language": "python",
+      "caption": "A pipeline of standard scaling and logistic regression fitted on the built-in iris dataset.",
+      "code": "from sklearn.datasets import load_iris\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.linear_model import LogisticRegression\n\nX, y = load_iris(return_X_y=True)\nclf = make_pipeline(StandardScaler(), LogisticRegression())\nclf.fit(X, y)\nprint(clf.predict(X[:2]))"
+    },
+    "configuration_example": null,
+    "learning_resources": [
+      {
+        "title": "Getting Started",
+        "url": "https://scikit-learn.org/stable/getting_started.html"
+      },
+      {
+        "title": "Pipelines and composite estimators",
+        "url": "https://scikit-learn.org/stable/modules/compose.html"
+      },
+      {
+        "title": "About us and project history",
+        "url": "https://scikit-learn.org/stable/about.html"
+      },
+      {
+        "title": "scikit-learn README",
+        "url": "https://raw.githubusercontent.com/scikit-learn/scikit-learn/main/README.rst"
+      }
+    ],
+    "meta": {
+      "first_release": "2010-02-01",
+      "maintenance_status": "active",
+      "license": "BSD-3-Clause",
+      "primary_language": "Python",
+      "official_url": "https://scikit-learn.org/",
+      "documentation_url": "https://scikit-learn.org/stable/",
+      "repository_url": "https://github.com/scikit-learn/scikit-learn",
+      "deployment_models": [
+        "Python library imported into an application or analysis script",
+        "installed from PyPI or conda-forge"
+      ]
+    },
+    "sources": [
+      {
+        "title": "scikit-learn About us and history",
+        "url": "https://scikit-learn.org/stable/about.html",
+        "kind": "official",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "scikit-learn README",
+        "url": "https://raw.githubusercontent.com/scikit-learn/scikit-learn/main/README.rst",
+        "kind": "repository",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "scikit-learn COPYING",
+        "url": "https://raw.githubusercontent.com/scikit-learn/scikit-learn/main/COPYING",
+        "kind": "repository",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "Scikit-learn: Machine Learning in Python (JMLR)",
+        "url": "https://www.jmlr.org/papers/v12/pedregosa11a.html",
+        "kind": "paper",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "Getting Started",
+        "url": "https://scikit-learn.org/stable/getting_started.html",
+        "kind": "official",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "scikit-learn on the Python Package Index",
+        "url": "https://pypi.org/pypi/scikit-learn/json",
+        "kind": "other",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "scikit-learn home page",
+        "url": "https://scikit-learn.org/stable/",
+        "kind": "official",
+        "accessed": "2026-12-06"
+      }
+    ],
+    "versions": [],
+    "as_of": "2026-12-06",
+    "uncertain": [
+      "current version not verified"
+    ]
+  },
+  {
+    "slug": "pandas",
+    "name": "pandas",
+    "category": "ai",
+    "subcategory": "tabular data library",
+    "summary": "pandas is a Python package providing labelled DataFrame and Series structures, alignment-aware operations and input/output tools for tabular and time-series data.",
+    "description": "pandas is a Python package for manipulating relational or labelled data. Its two central structures are the one-dimensional Series, which pairs values with an Index, and the two-dimensional DataFrame, whose columns are Series sharing an index. Operations align on those labels automatically, so arithmetic between differently indexed objects matches by label rather than by position. The library handles missing values with NaN, NA and NaT, supports insertion and deletion of columns, label-based slicing and indexing, merging and joining, group-by split-apply-combine, reshaping, time-series resampling and window calculations. Readers and writers connect these structures to CSV, JSON, Parquet, SQL tables and queries, and Excel files. A DataFrame is built on NumPy arrays, and the installation documentation lists NumPy, python-dateutil and tzdata as required dependencies. The user guide documents an optional PyArrow-backed dtype backend and Copy-on-Write semantics, so the memory representation is not exclusively NumPy. pandas sits in the data-preparation layer of the Python stack: it does not train models or serve queries, but supplies the labelled tables that analysis and machine learning code consumes. It is released under the three-clause BSD license and is a NumFOCUS sponsored project.",
+    "origin_history": "The official About page says development began in 2008 at AQR Capital Management and that pandas became open source by the end of 2009; Wikipedia attributes the start to Wes McKinney's need for quantitative analysis of financial data and notes that Chang She joined as a second major contributor in 2012. The name derives from the econometrics term panel data. Since 2015 pandas has been a fiscally sponsored project of NumFOCUS. The About page lists a 2012 first edition of Python for Data Analysis and a 2018 first in-person core developer sprint. The earliest release recorded on the Python Package Index is version 0.1, uploaded on 2009-12-25, which is consistent with the 2009 open-sourcing date in the project's own history.",
+    "core_concepts": [
+      {
+        "term": "Series and DataFrame",
+        "explanation": "A Series is a one-dimensional labelled array; a DataFrame is a collection of columns sharing an index, and either can be created from lists, dictionaries or NumPy arrays."
+      },
+      {
+        "term": "Index and alignment",
+        "explanation": "An Index holds the labels of a Series or DataFrame; operations align data on those labels automatically unless the user aligns it explicitly or ignores the labels."
+      },
+      {
+        "term": "Missing data",
+        "explanation": "Missing values are represented by NaN, the nullable NA scalar and NaT for timestamps; the README names handling of missing data as a main feature."
+      },
+      {
+        "term": "Group by",
+        "explanation": "The group-by operation splits rows by key values, applies an aggregation or transformation to each group and combines the results into a new object."
+      },
+      {
+        "term": "I/O and reshaping",
+        "explanation": "Readers import CSV, JSON, Parquet, SQL results and Excel files; merging, joining, concatenation and pivoting reshape the resulting objects."
+      },
+      {
+        "term": "Copy-on-Write and dtype backend",
+        "explanation": "The user guide documents optional Copy-on-Write behavior and an optional PyArrow-backed data type backend selected with a dtype_backend argument."
+      }
+    ],
+    "architecture": "The package exposes DataFrame, Series and Index objects whose data is held in array-like blocks with associated labels, historically NumPy arrays; the README lists NumPy as a required dependency, with python-dateutil for datetimes and tzdata on Windows and Emscripten. dtype objects describe column types, including extension types for nullable integers, booleans and strings, and an optional PyArrow-backed backend can replace the default storage for some dtypes. Input/output modules translate between external file formats or SQL queries and these in-memory objects. The group-by, indexing, reshaping and time-series modules are built on the same labelled structures, so results keep their index and column labels rather than becoming plain arrays.",
+    "how_it_works": "A DataFrame maps column labels to Series-like blocks sharing one Index. When two objects are combined, pandas aligns on index and column labels and inserts missing values where labels do not match, which prevents accidental position-based arithmetic on differently ordered data. Selection by label, boolean masks and fancy indexing produce views or new objects; under Copy-on-Write, mutation of a derived object no longer changes the original. Group-by builds a mapping of keys to row positions and applies a function such as sum or transform to each group, then combines the results. Readers parse an external format into typed columns and an index; writers serialize the object back out. Time-series functionality uses datetime indices, frequencies and time zones on top of the same labelled model, with python-dateutil and tzdata providing date handling.",
+    "applications": [
+      "Cleaning, joining and reshaping tables before analysis or model training",
+      "Aggregations and group-by reporting on labelled datasets",
+      "Time-series resampling, window calculations and date-aligned data",
+      "Reading and writing CSV, Parquet, SQL results and Excel files"
+    ],
+    "advantages": [
+      "Label-aware alignment reduces errors when combining differently indexed tables",
+      "One object model covers missing data, grouping, reshaping, time series and many file formats",
+      "Optional PyArrow-backed dtypes and Copy-on-Write give more control over storage and mutation semantics",
+      "BSD-licensed and backed by a documented community with NumFOCUS sponsorship"
+    ],
+    "limitations": [
+      "Wikipedia reports criticism that the dataset must be loaded in RAM and that the library does not optimize query plans or use multiple cores for a query",
+      "Wikipedia quotes the creator's rule of thumb of needing five to ten times as much RAM as the dataset size",
+      "Automatic label alignment can silently introduce missing values when indexes do not match",
+      "Columnar storage and query execution are delegated to optional backends or other engines, not implemented as a query optimizer"
+    ],
+    "ecosystem": "NumPy is the required array library; python-dateutil and tzdata are required for date and time-zone handling. The PyPI metadata offers a pyarrow extra for Arrow-backed dtypes and performance extras, and the user guide documents Copy-on-Write. Wikipedia notes that the creator recommended Apache Arrow to address performance concerns, and lists Polars among related tools. SQL databases, Parquet files and plotting libraries are frequently paired with pandas by the community; those pairings are conventions rather than requirements. The project publishes a getting-started guide, an extensive user guide and a formal deprecation policy.",
+    "alternatives": [
+      "polars",
+      "apache-arrow",
+      "duckdb",
+      "spark"
+    ],
+    "example_code": {
+      "language": "python",
+      "caption": "Create a DataFrame and compute a grouped mean.",
+      "code": "import pandas as pd\n\ndf = pd.DataFrame({\n    \"city\": [\"Oslo\", \"Oslo\", \"Lima\"],\n    \"rain\": [3, 5, 1],\n})\nprint(df.groupby(\"city\")[\"rain\"].mean())"
+    },
+    "configuration_example": null,
+    "learning_resources": [
+      {
+        "title": "Getting started",
+        "url": "https://pandas.pydata.org/docs/getting_started/index.html"
+      },
+      {
+        "title": "Introductory 10-minute guide",
+        "url": "https://pandas.pydata.org/docs/user_guide/10min.html"
+      },
+      {
+        "title": "Intro to data structures",
+        "url": "https://pandas.pydata.org/docs/user_guide/dsintro.html"
+      },
+      {
+        "title": "About pandas and history",
+        "url": "https://pandas.pydata.org/about/"
+      }
+    ],
+    "meta": {
+      "first_release": "2009",
+      "maintenance_status": "active",
+      "license": "BSD-3-Clause",
+      "primary_language": "Python",
+      "official_url": "https://pandas.pydata.org/",
+      "documentation_url": "https://pandas.pydata.org/docs/",
+      "repository_url": "https://github.com/pandas-dev/pandas",
+      "deployment_models": [
+        "Python library imported into an application or analysis script",
+        "installed from PyPI or conda-forge"
+      ]
+    },
+    "sources": [
+      {
+        "title": "pandas About page and development history",
+        "url": "https://pandas.pydata.org/about/",
+        "kind": "official",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "pandas README",
+        "url": "https://raw.githubusercontent.com/pandas-dev/pandas/main/README.md",
+        "kind": "repository",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "pandas LICENSE",
+        "url": "https://raw.githubusercontent.com/pandas-dev/pandas/main/LICENSE",
+        "kind": "repository",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "Intro to data structures",
+        "url": "https://pandas.pydata.org/docs/user_guide/dsintro.html",
+        "kind": "official",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "pandas on the Python Package Index",
+        "url": "https://pypi.org/pypi/pandas/json",
+        "kind": "other",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "pandas (software) on Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Pandas_(software)",
+        "kind": "wikipedia",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "pandas home page",
+        "url": "https://pandas.pydata.org/",
+        "kind": "official",
+        "accessed": "2026-12-06"
+      }
+    ],
+    "versions": [],
+    "as_of": "2026-12-06",
+    "uncertain": [
+      "current version not verified"
+    ]
+  },
+  {
+    "slug": "keras",
+    "name": "Keras",
+    "category": "ai",
+    "subcategory": "neural network API",
+    "summary": "Keras is a Python deep learning API whose current version can run the same model definition on JAX, TensorFlow, PyTorch or OpenVINO backends.",
+    "description": "Keras is a Python library that provides a high-level interface for defining and training neural networks. Models are built from layers, then compiled with an optimizer, a loss and metrics before training with fit. Keras 3 is a rewrite that makes the backend pluggable: the same Keras workflow can run on JAX, TensorFlow, PyTorch, or OpenVINO for inference only, and the README names MLX among the backends in the getting-started guide. A backend package must be installed alongside keras and selected before the package is imported, either through the KERAS_BACKEND environment variable or a local configuration file. Because the model code uses Keras APIs rather than backend-specific ones, a model defined with Keras can be instantiated as a PyTorch Module, exported as a TensorFlow SavedModel or used as a stateless JAX function, according to the Keras 3 announcement. The library also has a distribution API for data and model parallelism, currently implemented for the JAX backend. Keras began as independent software, was integrated into TensorFlow for several releases, and returned to multi-backend operation with Keras 3. It is distributed under the Apache 2.0 license and is used for computer vision, language, audio, time-series and recommender models.",
+    "origin_history": "Wikipedia gives the initial release as 27 March 2015, names Francois Chollet as the original author and describes the work as part of the ONEIROS research effort. It says Keras was initially independent, then integrated into TensorFlow, and that multiple backends returned with Keras 3. The project's own Keras 3 launch announcement describes Keras 3 as a full rewrite released after five months of public beta testing, with JAX, TensorFlow, PyTorch and an inference-only OpenVINO backend. The earliest upload of the keras package on the Python Package Index is version 0.2.0 in October 2015. The LICENSE file is Apache 2.0; Wikipedia identifies Chollet as the primary author and maintainer. The current README states that Keras 2 remains available as the separate tf-keras package.",
+    "core_concepts": [
+      {
+        "term": "Layer and Model",
+        "explanation": "Layers are the building blocks of a model; a Model groups layers into a trainable object, typically through the Sequential or functional API."
+      },
+      {
+        "term": "compile and fit",
+        "explanation": "compile attaches an optimizer, loss and metrics to a model, and fit runs the training loop over the supplied data."
+      },
+      {
+        "term": "Pluggable backend",
+        "explanation": "Keras 3 delegates tensor operations to JAX, TensorFlow, PyTorch or an inference-only OpenVINO backend; the backend is configured before import and cannot change after import."
+      },
+      {
+        "term": "Cross-framework components",
+        "explanation": "Layers, models and metrics written with Keras 3 APIs can be used inside native JAX, TensorFlow or PyTorch workflows."
+      },
+      {
+        "term": "Distribution API",
+        "explanation": "The keras.distribution namespace separates model definition, training logic and sharding configuration for data and model parallelism; Keras 3 implements it for the JAX backend."
+      },
+      {
+        "term": "Keras ecosystem",
+        "explanation": "KerasHub provides pretrained models, KerasTuner handles hyperparameter tuning and KerasRS covers recommendation models, alongside the core package."
+      }
+    ],
+    "architecture": "The keras package exposes model, layer, optimizer, loss and metric APIs that translate into calls on the selected backend. Backend packages are separate installations; the getting-started guide lists JAX, TensorFlow, PyTorch and MLX for installation and says KERAS_BACKEND or ~/.keras/keras.json selects the backend. A model is a graph or stack of layer objects holding weights; backend-specific implementations sit below the shared API surface, which is what allows one model definition to be exported into a native framework object. The distribution API is a separate namespace layered on training so sharding can be configured without rewriting the model. Optional remote-file support is provided through a package extra for cloud storage paths.",
+    "how_it_works": "At import time Keras reads KERAS_BACKEND, or the local configuration file, and loads the chosen backend implementation. Building a model creates layer objects with variables allocated through that backend. compile records the optimizer and loss; fit iterates over batches, computes gradients and updates weights using backend operations while collecting metrics. Because the API calls are mapped to each backend, the same source can be instantiated as a native framework object or exported for that framework's deployment tools. The distribution API, where supported, partitions model weights and data across devices according to a sharding configuration separate from the model definition. OpenVINO support covers inference only, and the README recommends either Linux or macOS, with WSL2 suggested for Windows users.",
+    "applications": [
+      "Defining and training neural networks for computer vision and natural language tasks",
+      "Reusing one model definition across different tensor frameworks",
+      "Exporting a trained model to a native framework's deployment tools",
+      "Hyperparameter tuning and pretrained-model work through KerasTuner and KerasHub"
+    ],
+    "advantages": [
+      "One API supports several backends, so the framework can be chosen without rewriting the model",
+      "The launch announcement documents interoperability with native PyTorch, TensorFlow and JAX components",
+      "A high-level model, layer and training API keeps common workflows short",
+      "Apache 2.0 licensed, with documented pretrained-model, tuning and distribution extensions"
+    ],
+    "limitations": [
+      "A backend package must be installed separately and configured before importing Keras",
+      "The distribution API is currently implemented for the JAX backend alone in the Keras 3 announcement",
+      "The OpenVINO backend supports inference only, not training",
+      "Backend behavior and supported operations can differ, so cross-framework portability depends on the operations used"
+    ],
+    "ecosystem": "The core package depends on NumPy and several small utility libraries according to its PyPI metadata, while the backend packages are installed separately. KerasHub, KerasTuner and KerasRS are sibling projects listed in the site navigation. The getting-started guide points to developer guides and a large collection of code examples, and a separate Keras 2 API and migration guide are retained for older code. Provider-specific packages and deployment tools belong to the chosen backend's ecosystem; picking a backend for its tooling is a common community practice, not a Keras requirement.",
+    "alternatives": [
+      "pytorch",
+      "tensorflow",
+      "jax"
+    ],
+    "example_code": {
+      "language": "python",
+      "caption": "A small Sequential model compiled for training on the configured backend.",
+      "code": "import keras\nfrom keras import layers\n\nmodel = keras.Sequential([\n    layers.Input(shape=(4,)),\n    layers.Dense(8, activation=\"relu\"),\n    layers.Dense(3, activation=\"softmax\"),\n])\nmodel.compile(optimizer=\"adam\", loss=\"categorical_crossentropy\", metrics=[\"accuracy\"])"
+    },
+    "configuration_example": {
+      "file": "shell environment",
+      "language": "shell",
+      "caption": "Select the backend before importing Keras, as documented in the getting-started guide.",
+      "code": "export KERAS_BACKEND=\"jax\""
+    },
+    "learning_resources": [
+      {
+        "title": "Getting started with Keras",
+        "url": "https://keras.io/getting_started/"
+      },
+      {
+        "title": "Introducing Keras 3",
+        "url": "https://keras.io/keras_3/"
+      },
+      {
+        "title": "Keras README",
+        "url": "https://raw.githubusercontent.com/keras-team/keras/master/README.md"
+      }
+    ],
+    "meta": {
+      "first_release": "2015-03-27",
+      "maintenance_status": "active",
+      "license": "Apache-2.0",
+      "primary_language": "Python",
+      "official_url": "https://keras.io/",
+      "documentation_url": "https://keras.io/getting_started/",
+      "repository_url": "https://github.com/keras-team/keras",
+      "deployment_models": [
+        "Python library with a separately installed backend",
+        "models exported to a native framework runtime"
+      ]
+    },
+    "sources": [
+      {
+        "title": "Keras 3 launch announcement",
+        "url": "https://keras.io/keras_3/",
+        "kind": "official",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "Getting started with Keras",
+        "url": "https://keras.io/getting_started/",
+        "kind": "official",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "Keras README",
+        "url": "https://raw.githubusercontent.com/keras-team/keras/master/README.md",
+        "kind": "repository",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "Keras LICENSE",
+        "url": "https://raw.githubusercontent.com/keras-team/keras/master/LICENSE",
+        "kind": "repository",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "Keras on Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Keras",
+        "kind": "wikipedia",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "keras on the Python Package Index",
+        "url": "https://pypi.org/pypi/keras/json",
+        "kind": "other",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "Keras home page",
+        "url": "https://keras.io/",
+        "kind": "official",
+        "accessed": "2026-12-06"
+      }
+    ],
+    "versions": [],
+    "as_of": "2026-12-06",
+    "uncertain": [
+      "current version not verified"
+    ]
+  },
+  {
+    "slug": "xgboost",
+    "name": "XGBoost",
+    "category": "ai",
+    "subcategory": "gradient boosting library",
+    "summary": "XGBoost is a C++ gradient boosting library with language bindings, providing regularized parallel tree boosting for tabular prediction at single-machine and distributed scale.",
+    "description": "XGBoost (eXtreme Gradient Boosting) is an optimized distributed gradient boosting library implementing parallel tree boosting, also called GBDT or GBM. The core is written in C++, and Wikipedia lists C++, Java, Python, R, Julia, Perl and Scala among its language interfaces; the official documentation has sections for Python, R, JVM, Ruby, Swift, Julia, C and C++ interfaces. Its Python package exposes both a native API built around a DMatrix data container and an estimator interface compatible with scikit-learn conventions. The research paper describes a sparsity-aware algorithm for sparse input, a weighted quantile sketch for approximate tree learning, and attention to cache access patterns, data compression and sharding; the README emphasizes efficiency, flexibility and portability. Documentation covers categorical data, monotonic and interaction constraints, learning to rank, survival analysis, random forests, multiple outputs, external memory, custom objectives and GPU support. Models can be serialized, and documentation lists JSON as a model format. The same code can run in distributed environments: the documentation lists Dask, PySpark, XGBoost4J-Spark, Ray and Kubernetes paths, while Wikipedia names Hadoop, Spark and Flink. It is licensed under Apache 2.0 and maintained by the XGBoost contributors.",
+    "origin_history": "Wikipedia dates the first release to 27 March 2014 and describes XGBoost as a research project started by Tianqi Chen within the Distributed (Deep) Machine Learning Community (DMLC) group at the University of Washington. It began as a terminal application configured with a libsvm-style configuration file; Python and R packages followed, and Wikipedia notes its use in the winning solution of the Higgs Machine Learning Challenge as a reason for early attention. The paper XGBoost: A Scalable Tree Boosting System by Tianqi Chen and Carlos Guestrin was submitted to arXiv in March 2016 and published at KDD'16. The first Python Package Index upload for xgboost is an alpha version from August 2015. The README credits an active community of contributors and links to release notes maintained in the documentation.",
+    "core_concepts": [
+      {
+        "term": "Gradient boosted trees",
+        "explanation": "An additive ensemble of decision trees trained under the gradient boosting framework; the library provides parallel tree boosting also known as GBDT or GBM."
+      },
+      {
+        "term": "Regularized objective",
+        "explanation": "The library implements a regularizing gradient boosting framework, with a customizable objective and evaluation metric documented for advanced use."
+      },
+      {
+        "term": "DMatrix",
+        "explanation": "The native Python data container used for training and prediction; the documentation lists supported Python data structures and a text input format."
+      },
+      {
+        "term": "Sparsity-aware learning and quantile sketch",
+        "explanation": "The paper introduces a sparsity-aware algorithm for sparse data and a weighted quantile sketch for approximate tree learning."
+      },
+      {
+        "term": "Distributed and external-memory training",
+        "explanation": "Documentation covers distributed execution through Dask, PySpark, XGBoost4J-Spark, Ray and Kubernetes, plus external-memory and GPU paths."
+      },
+      {
+        "term": "Constraints and model IO",
+        "explanation": "Monotonic and feature-interaction constraints, categorical data, learning to rank and JSON model serialization are covered in the tutorials and R documentation."
+      }
+    ],
+    "architecture": "A C++ core implements the boosting algorithm and tree construction, with language packages wrapping it through a C API and higher-level bindings. The Python package provides both a native DMatrix/train API and a scikit-learn estimator interface; other packages cover the JVM, R and additional languages. Distributed modes add a layer that coordinates workers over an existing execution environment such as Dask, Spark, Ray or Kubernetes rather than supplying a scheduler of its own. Model configuration is expressed through a parameter dictionary and a model repository of serialized formats, with documentation for tree methods, prediction, GPU support and custom backends for objectives. Because the algorithm is implemented once in the core, bindings and distributed frontends share the same booster implementation.",
+    "how_it_works": "Training data is loaded into a DMatrix, or into a supported array-like structure converted by the binding. The booster builds trees sequentially: each new tree is fitted to the gradient information from the current ensemble, using exact or approximate split finding, and the sparsity-aware algorithm handles missing entries by learning default directions. The weighted quantile sketch proposes candidate split points for approximate learning, while cache-aware access patterns, compression and sharding reduce the cost of large datasets. Regularization terms and parameters such as tree depth and learning rate constrain the ensemble. In distributed mode, workers exchange the statistics needed to agree on splits through the project's collective layer over the host framework. Once trained, the booster can be saved, sliced or loaded for prediction, with GPU and external-memory options covering different hardware and data sizes.",
+    "applications": [
+      "Classification, regression and ranking on structured tabular data",
+      "Modeling sparse feature matrices where missing values are common",
+      "Distributed training over Dask, Spark, Ray or Kubernetes clusters",
+      "Constrained modeling with monotonic or feature-interaction constraints"
+    ],
+    "advantages": [
+      "The paper documents sparsity-aware split finding, approximate learning and cache-aware design for scaling to large datasets",
+      "A scikit-learn estimator interface lets existing Python pipelines use the booster",
+      "Language bindings and a C API allow the same core to be used from several ecosystems",
+      "Apache 2.0 licensed, with documented categorical, ranking, GPU and external-memory paths"
+    ],
+    "limitations": [
+      "Wikipedia notes that an ensemble of many trees gives up the straightforward interpretability of a single decision tree",
+      "Distributed modes require a separate execution environment such as Dask, Spark, Ray or Kubernetes",
+      "A large parameter set with exact and approximate tree methods requires tuning tied to the data shape",
+      "The primary library targets gradient boosted trees rather than neural network training"
+    ],
+    "ecosystem": "The documentation lists Python, R, JVM, Ruby, Swift, Julia, C and C++ packages, a C API and the scikit-learn estimator interface. PyPI metadata shows NumPy and SciPy as installed requirements, with optional extras for pandas, scikit-learn, Dask, PySpark and plotting via graphviz and matplotlib. Tutorials cover distributed execution on Kubernetes, Dask, PySpark, Ray and XGBoost4J-Spark, external memory, categorical data and JSON model IO. The README links release notes, a blog and a demo directory; pairing XGBoost with a particular cluster manager is a deployment choice rather than a requirement of the library.",
+    "alternatives": [
+      "scikit-learn",
+      "pytorch",
+      "tensorflow"
+    ],
+    "example_code": {
+      "language": "python",
+      "caption": "Train a small booster with the native DMatrix API.",
+      "code": "import numpy as np\nimport xgboost as xgb\n\nX = np.array([[1.0, 2.0], [3.0, 4.0]])\ny = np.array([0.0, 1.0])\ndtrain = xgb.DMatrix(X, label=y)\nbooster = xgb.train({\"objective\": \"binary:logistic\", \"max_depth\": 2}, dtrain, num_boost_round=10)\nprint(booster.predict(xgb.DMatrix(X)))"
+    },
+    "configuration_example": null,
+    "learning_resources": [
+      {
+        "title": "XGBoost Documentation",
+        "url": "https://xgboost.readthedocs.io/en/stable/"
+      },
+      {
+        "title": "XGBoost README",
+        "url": "https://raw.githubusercontent.com/dmlc/xgboost/master/README.md"
+      },
+      {
+        "title": "XGBoost: A Scalable Tree Boosting System",
+        "url": "https://arxiv.org/abs/1603.02754"
+      }
+    ],
+    "meta": {
+      "first_release": "2014-03-27",
+      "maintenance_status": "active",
+      "license": "Apache-2.0",
+      "primary_language": "C++",
+      "official_url": "https://xgboost.readthedocs.io/en/stable/",
+      "documentation_url": "https://xgboost.readthedocs.io/en/stable/",
+      "repository_url": "https://github.com/dmlc/xgboost",
+      "deployment_models": [
+        "library linked into an application through language bindings",
+        "distributed training on a host cluster framework",
+        "installed Python package on a single machine"
+      ]
+    },
+    "sources": [
+      {
+        "title": "XGBoost Documentation",
+        "url": "https://xgboost.readthedocs.io/en/stable/",
+        "kind": "official",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "XGBoost README",
+        "url": "https://raw.githubusercontent.com/dmlc/xgboost/master/README.md",
+        "kind": "repository",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "XGBoost LICENSE",
+        "url": "https://raw.githubusercontent.com/dmlc/xgboost/master/LICENSE",
+        "kind": "repository",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "XGBoost: A Scalable Tree Boosting System on arXiv",
+        "url": "https://arxiv.org/abs/1603.02754",
+        "kind": "paper",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "XGBoost on Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/XGBoost",
+        "kind": "wikipedia",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "xgboost on the Python Package Index",
+        "url": "https://pypi.org/pypi/xgboost/json",
+        "kind": "other",
+        "accessed": "2026-12-06"
+      }
+    ],
+    "versions": [],
+    "as_of": "2026-12-06",
+    "uncertain": [
+      "current version not verified"
+    ]
+  },
+  {
+    "slug": "polars",
+    "name": "Polars",
+    "category": "ai",
+    "subcategory": "DataFrame query engine",
+    "summary": "Polars is a Rust query engine for DataFrames and SQL with an expression API, lazy optimization, streaming execution and Arrow columnar memory.",
+    "description": "Polars is an analytical query engine written in Rust that exposes a DataFrame API and a SQL interface through the same optimizer and execution engine, according to its README. Queries are composed from expressions and run either eagerly or lazily: the lazy API defers evaluation until collect, letting an optimizer rewrite the plan before execution. The core is multithreaded and vectorized, and the README lists spilling to disk for operations that exceed available RAM, optional GPU acceleration on NVIDIA GPUs, and an extension mechanism for I/O and expression plugins. Polars uses the Apache Arrow Columnar Format for zero-copy data sharing, and the crates.io entry describes it as a DataFrame library based on Apache Arrow. Interfaces documented by the project include Python, Rust, Node.js, R and SQL. I/O covers CSV, Excel, Parquet, JSON, databases, cloud storage, Hive-partitioned sources and Hugging Face. It occupies the single-node analytical processing layer: it plans and executes queries over structured data rather than providing a distributed cluster or a storage system. The project is MIT licensed and its user guide documents concepts, a migration path from pandas and from Apache Spark, SQL syntax, plugins and release upgrade guides.",
+    "origin_history": "The crates.io record for the polars crate has a creation date in 2020, and its description says it is a DataFrame library based on Apache Arrow. The first polars package uploaded to the Python Package Index was version 0.0.1 in March 2021; the user guide keeps upgrade guides for earlier release lines, so the project is clearly versioned. The LICENSE file carries copyright for Ritchie Vink and a portion for NVIDIA CORPORATION & AFFILIATES, and the user guide states the project is MIT licensed. The user guide's migration section includes a Coming from Pandas page and a Coming from Apache Spark page, which place the project in the DataFrame and analytical query landscape. No single founding announcement was read for this record, so the exact launch date is taken from the package registries rather than a narrative source.",
+    "core_concepts": [
+      {
+        "term": "DataFrame and LazyFrame",
+        "explanation": "The eager DataFrame API executes a query immediately; a LazyFrame records operations so the query is evaluated only when collected."
+      },
+      {
+        "term": "Expressions",
+        "explanation": "Expressions such as pl.col(\"status\") are composable building blocks for selections, filters, aggregations and casts that the optimizer can reason about."
+      },
+      {
+        "term": "Lazy optimization",
+        "explanation": "Deferring evaluation lets the optimizer rewrite the query plan before execution; the user guide documents query plans, optimizations and schema handling."
+      },
+      {
+        "term": "Streaming and spill to disk",
+        "explanation": "The README lists spilling to disk for operations exceeding RAM, and the user guide has a Streaming section for processing data in batches."
+      },
+      {
+        "term": "Arrow columnar memory",
+        "explanation": "Polars uses the Apache Arrow Columnar Format for zero-copy data sharing with other systems, and crates.io describes the crate as based on Arrow."
+      },
+      {
+        "term": "SQL and plugins",
+        "explanation": "SQL queries can refer to DataFrames and LazyFrames in scope and return a LazyFrame; I/O and expression plugins extend the engine natively."
+      }
+    ],
+    "architecture": "The core is a Rust query engine with a DataFrame and expression layer, a logical plan, an optimizer and a vectorized multithreaded executor. Frontends in Python, Rust, Node.js, R and SQL construct the same expression graphs; a SQL query produces a regular LazyFrame so expression and SQL fragments can be mixed. Sources and sinks cover file formats, databases and cloud storage, with a plugin API for additional I/O and expressions. Memory uses Arrow's columnar format, which also allows zero-copy interchange with other Arrow-aware libraries. An optional GPU execution path exists for NVIDIA GPUs, and streaming execution handles data larger than memory. Language packages are thin bindings around this shared engine rather than separate implementations.",
+    "how_it_works": "An eager call executes immediately; in the lazy API each expression is appended to a logical plan and only collect triggers execution. The optimizer rewrites the plan according to documented optimizations and the known schema, so filters, projections and aggregations can be reordered or combined before data is scanned. Execution is multithreaded and vectorized, and the streaming path processes inputs in batches while larger-than-memory operations can spill to disk. Because column buffers follow the Arrow Columnar Format, exchanging a DataFrame with another library can avoid serialization. When a SQL string is passed to pl.sql, registered DataFrames and LazyFrames are available as tables and the result is itself a LazyFrame, so the expression and SQL APIs share one plan and one executor. Plugins attach custom I/O or expression code to the same engine.",
+    "applications": [
+      "Filtering, joining and aggregating Parquet or CSV datasets on one machine",
+      "Replacing pandas-style DataFrame code with a lazy, optimized query plan",
+      "Mixing SQL statements and expression pipelines over the same in-scope frames",
+      "Interchanging columnar data with Arrow-aware systems without a copy"
+    ],
+    "advantages": [
+      "One optimizer and executor serve both the DataFrame API and SQL, according to the README",
+      "Lazy planning allows documented query rewrites before any data is processed",
+      "Multithreaded vectorized execution, streaming and spill-to-disk paths are documented",
+      "Arrow columnar memory gives zero-copy sharing with other implementations"
+    ],
+    "limitations": [
+      "The README describes GPU acceleration as optional, so GPU execution depends on the deployment and hardware",
+      "The engine is single-node oriented; migrating from Apache Spark has its own guide rather than a built-in distributed scheduler",
+      "Lazy evaluation requires an explicit collect, which changes how eager pandas code is structured",
+      "Some functionality is supplied through optional extras and plugins rather than the base package"
+    ],
+    "ecosystem": "The user guide documents concepts, expressions, lazy API optimizations, streaming, SQL, IO plugins and expression plugins, plus migration guides from pandas and Apache Spark and a comparison-with-other-tools section. Arrow producer/consumer documentation covers interoperability. The Python package offers extras for NumPy, pandas, PyArrow and pydantic, and the crates.io record lists the Rust crate with many versions. Documentation exists for Python, Rust, Node.js, R and SQL. The community uses Polars with notebook and orchestration tooling; those pairings are conventions, not requirements of the engine.",
+    "alternatives": [
+      "pandas",
+      "duckdb",
+      "spark",
+      "apache-arrow"
+    ],
+    "example_code": {
+      "language": "python",
+      "caption": "A lazy Parquet scan with a filter, group-by and sort evaluated by collect.",
+      "code": "import polars as pl\n\ndf = (\n    pl.scan_parquet(\"orders.parquet\")\n    .filter(pl.col(\"status\") == \"shipped\")\n    .group_by(\"customer_id\")\n    .agg(pl.col(\"amount\").sum().alias(\"total\"))\n    .sort(\"total\", descending=True)\n    .collect()\n)"
+    },
+    "configuration_example": null,
+    "learning_resources": [
+      {
+        "title": "Polars user guide",
+        "url": "https://docs.pola.rs/"
+      },
+      {
+        "title": "Lazy API",
+        "url": "https://docs.pola.rs/user-guide/concepts/lazy-api/"
+      },
+      {
+        "title": "Coming from Pandas",
+        "url": "https://docs.pola.rs/user-guide/migration/pandas/"
+      },
+      {
+        "title": "Polars README",
+        "url": "https://raw.githubusercontent.com/pola-rs/polars/main/README.md"
+      }
+    ],
+    "meta": {
+      "first_release": "2021",
+      "maintenance_status": "active",
+      "license": "MIT",
+      "primary_language": "Rust",
+      "official_url": "https://pola.rs/",
+      "documentation_url": "https://docs.pola.rs/",
+      "repository_url": "https://github.com/pola-rs/polars",
+      "deployment_models": [
+        "embedded library through a Python, Rust, Node.js or R binding",
+        "single-node query engine processing local or cloud-stored files"
+      ]
+    },
+    "sources": [
+      {
+        "title": "Polars README",
+        "url": "https://raw.githubusercontent.com/pola-rs/polars/main/README.md",
+        "kind": "repository",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "Polars user guide",
+        "url": "https://docs.pola.rs/",
+        "kind": "official",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "Polars Lazy API",
+        "url": "https://docs.pola.rs/user-guide/concepts/lazy-api/",
+        "kind": "official",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "Polars LICENSE",
+        "url": "https://raw.githubusercontent.com/pola-rs/polars/main/LICENSE",
+        "kind": "repository",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "polars on the Python Package Index",
+        "url": "https://pypi.org/pypi/polars/json",
+        "kind": "other",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "polars on crates.io",
+        "url": "https://crates.io/api/v1/crates/polars",
+        "kind": "other",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "Coming from Pandas",
+        "url": "https://docs.pola.rs/user-guide/migration/pandas/",
+        "kind": "official",
+        "accessed": "2026-12-06"
+      }
+    ],
+    "versions": [],
+    "as_of": "2026-12-06",
+    "uncertain": [
+      "current version not verified"
+    ]
+  },
+  {
+    "slug": "apache-arrow",
+    "name": "Apache Arrow",
+    "category": "ai",
+    "subcategory": "columnar memory format and libraries",
+    "summary": "Apache Arrow defines a language-independent columnar memory format and ships libraries for zero-copy interchange, IPC, Flight RPC and in-memory analytics.",
+    "description": "Apache Arrow is a specification-centred project of the Apache Software Foundation. It defines a language-independent columnar memory format for flat and nested tabular data laid out for efficient analytic operations on CPUs and GPUs, plus an IPC format for serializing that layout between processes. Because the format specifies buffers, offsets and validity bitmaps rather than a language's object model, separate implementations can read the same memory without serialization; the Arrow C data interface and C stream interface standardize in-process and cross-library handoff. The project has grown into a multi-language toolbox: official libraries exist for C, C++, C#, Go, Java, JavaScript, Julia, MATLAB, Python (PyArrow), R, Ruby, Rust and Swift, with an implementation-status matrix and a feature matrix tracking how far each has progressed. Beyond the format, the project covers Arrow Flight RPC and Flight SQL, ADBC for database connectivity, Acero as a C++ streaming execution engine, Gandiva expression compilation, and readers and writers for CSV, ORC and Parquet. Arrow is designed for in-memory processing and complements on-disk columnar formats such as Parquet and ORC. Wikipedia lists an Apache License 2.0 and describes the initial codebase and Java library as seeded from Apache Drill; the project's LICENSE.txt is the Apache 2.0 license text.",
+    "origin_history": "Wikipedia records that the Apache Software Foundation announced Apache Arrow on 17 February 2016, with development led by a coalition of developers from other open source data analytics projects, and that the initial codebase and Java library were seeded with code from Apache Drill. The specification introduction says Arrow was born from the need for standards around tabular data representation and interchange between systems, so that serialization costs and cross-language implementation costs could be reduced. The site footer carries a copyright range beginning in 2016. The project later expanded from the format into a multi-language collection of libraries for zero-copy shared memory, RPC-based data movement, file format readers and in-memory analytics; the current specification area includes Flight, Flight SQL, ADBC and the C data, stream and device interfaces.",
+    "core_concepts": [
+      {
+        "term": "Arrow Columnar Format",
+        "explanation": "A language-independent specification for flat and nested tabular data organized column by column, with defined buffer layouts and validity handling for efficient analytic operations."
+      },
+      {
+        "term": "Record batch and array",
+        "explanation": "Arrow implementations provide arrays, data types, extension scalars, builders and tabular structures; an IPC message carries record batches of column buffers plus metadata."
+      },
+      {
+        "term": "Zero-copy interchange",
+        "explanation": "The format supports zero-copy reads, and the C data interface shares buffers between libraries inside one process without serialization overhead."
+      },
+      {
+        "term": "Arrow IPC and Flight",
+        "explanation": "The IPC format serializes Arrow data and metadata for interprocess communication; Arrow Flight is an RPC protocol built on it, with Flight SQL and ADBC as related specifications."
+      },
+      {
+        "term": "Implementations and status",
+        "explanation": "The format can be implemented in any language; official libraries span many languages and the project publishes an implementation status page and feature matrix."
+      },
+      {
+        "term": "Complementary file formats",
+        "explanation": "Arrow is designed for in-memory processing and complements on-disk formats such as Apache Parquet and Apache ORC, with libraries for reading and writing between them."
+      }
+    ],
+    "architecture": "The project separates specifications from implementations. The specification area documents the Arrow Columnar Format, format versioning, canonical extension types, the C data, stream and device interfaces, dissociated IPC, Flight RPC, Flight SQL, ADBC and a glossary. Implementations are separate libraries that construct the language's own data structures over the specified buffers and supply common in-memory algorithms such as slicing and concatenation; some add more extensive analytical processing. The C++ implementation, for example, documents arrays, data types, tabular data, compute functions, the Gandiva expression compiler, Acero as a streaming execution engine, datasets, Parquet and ORC readers and Flight RPC. The site lists subprojects including ADBC, Flight SQL, DataFusion and nanoarrow.",
+    "how_it_works": "A columnar table is represented as arrays of contiguous buffers with validity bitmaps and offsets describing nulls and variable-length values; the column-by-column layout gives analytical operations such as filtering, grouping and aggregation better memory locality than a row layout. Because buffer layouts and metadata are specified, a producer and consumer in different languages can share the same region of memory: the C data interface passes pointer and schema structures within a process, while the IPC format serializes record batches and associated metadata for communication between processes or heterogeneous environments. Arrow Flight builds remote data exchange on top of that IPC format, and ADBC defines an Arrow-powered API for database access. Libraries add algorithms over these buffers, and readers translate on-disk formats such as Parquet or ORC into Arrow arrays for in-memory processing.",
+    "applications": [
+      "Zero-copy exchange of columnar data between libraries and programming languages",
+      "In-memory analytical processing with shared buffers on CPU and GPU hardware",
+      "Transporting columnar batches over IPC, Flight RPC or Flight SQL services",
+      "Reading Parquet, ORC or CSV files into a common in-memory representation"
+    ],
+    "advantages": [
+      "A language-independent format removes serialization overhead between cooperating systems",
+      "Columnar layout is suited to filtering, grouping and aggregation on modern hardware",
+      "Official libraries cover many languages, with published status and feature matrices",
+      "A defined format and interfaces allow independent implementations to interoperate"
+    ],
+    "limitations": [
+      "Implementations differ in maturity; the project publishes an implementation status page rather than claiming identical features everywhere",
+      "Arrow is an in-memory format and is designed as a complement to, not a replacement for, on-disk Parquet or ORC",
+      "Cooperating libraries must agree on the format version and supported extension types",
+      "The specification covers representation and interchange, not a complete storage or query service"
+    ],
+    "ecosystem": "The site lists official libraries for C, C++, C#/.NET, Go, Java, JavaScript, Julia, MATLAB, Python, R, Ruby, Rust and Swift, plus subprojects ADBC, Arrow Flight SQL, DataFusion and nanoarrow. The C++ documentation covers compute functions, Gandiva, Acero, datasets, Parquet and CSV I/O, Flight RPC and environment variables. Wikipedia lists Apache Parquet, Apache Spark, NumPy, PySpark and pandas among interoperable systems, and Polars states that it uses the Arrow Columnar Format. Arrow is distributed by the Apache Software Foundation under Apache License 2.0, with community governance, integration testing and a specification change process.",
+    "alternatives": [
+      "protobuf",
+      "avro",
+      "thrift"
+    ],
+    "example_code": {
+      "language": "python",
+      "caption": "Create a PyArrow array and record batch and inspect its null count.",
+      "code": "import pyarrow as pa\n\narr = pa.array([1, 2, None, 4])\nbatch = pa.record_batch({\"values\": arr})\nprint(batch.num_rows, batch.column(0).null_count)"
+    },
+    "configuration_example": null,
+    "learning_resources": [
+      {
+        "title": "Apache Arrow specifications introduction",
+        "url": "https://arrow.apache.org/docs/format/Intro.html"
+      },
+      {
+        "title": "Apache Arrow documentation",
+        "url": "https://arrow.apache.org/docs/"
+      },
+      {
+        "title": "Apache Arrow README",
+        "url": "https://raw.githubusercontent.com/apache/arrow/main/README.md"
+      },
+      {
+        "title": "Apache Arrow home page",
+        "url": "https://arrow.apache.org/"
+      }
+    ],
+    "meta": {
+      "first_release": "2016",
+      "maintenance_status": "active",
+      "license": "Apache-2.0",
+      "primary_language": null,
+      "official_url": "https://arrow.apache.org/",
+      "documentation_url": "https://arrow.apache.org/docs/",
+      "repository_url": "https://github.com/apache/arrow",
+      "deployment_models": [
+        "in-memory format implemented by language libraries",
+        "IPC and Flight services exchanging Arrow batches",
+        "embedded libraries inside analytical engines"
+      ]
+    },
+    "uncertain": [
+      "current version not verified",
+      "The first_release year is the 2016 ASF announcement and copyright start; a distinct first software release date was not identified.",
+      "Primary implementation language is left null because the project publishes many official language libraries."
+    ],
+    "sources": [
+      {
+        "title": "Apache Arrow specifications introduction",
+        "url": "https://arrow.apache.org/docs/format/Intro.html",
+        "kind": "official",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "Apache Arrow home page",
+        "url": "https://arrow.apache.org/",
+        "kind": "official",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "Apache Arrow README",
+        "url": "https://raw.githubusercontent.com/apache/arrow/main/README.md",
+        "kind": "repository",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "Apache Arrow LICENSE.txt",
+        "url": "https://raw.githubusercontent.com/apache/arrow/main/LICENSE.txt",
+        "kind": "repository",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "Apache Arrow on Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Apache_Arrow",
+        "kind": "wikipedia",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "Arrow Python documentation",
+        "url": "https://arrow.apache.org/docs/python/",
+        "kind": "official",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "Apache Arrow documentation index",
+        "url": "https://arrow.apache.org/docs/",
+        "kind": "official",
+        "accessed": "2026-12-06"
+      }
+    ],
+    "versions": [],
+    "as_of": "2026-12-06"
+  },
+  {
+    "slug": "langchain",
+    "name": "LangChain",
+    "category": "ai",
+    "subcategory": "LLM application framework",
+    "summary": "LangChain is a Python framework of model, tool, retriever and agent components for composing applications around language models.",
+    "description": "LangChain is a framework for building agents and applications powered by large language models. Its current Python documentation centers on create_agent, described as a configurable agent harness: an agent is a model plus the prompt, tools and middleware that surround the model loop. The README says the framework helps chain interoperable components and third-party integrations behind standard interfaces for models, embeddings, vector stores and retrievers, so a provider can be swapped without rewriting the whole application. The overview lists short-term memory, streaming, structured output, guardrails, human-in-the-loop, MCP and multi-agent patterns among its topic areas. LangChain is one part of a wider product set: LangGraph is the lower-level orchestration framework for workflows that mix deterministic and agentic steps, LangSmith handles tracing, evaluation and debugging, and Deep Agents is a higher-level package built on LangChain agents. Its package metadata shows langchain-core and langgraph as installed requirements, plus pydantic, with provider integrations offered as separate packages or extras. The framework sits between application code and model providers, tools and data stores; it does not serve models itself. LangChain was launched as an open source project in October 2022 by Harrison Chase and is MIT licensed.",
+    "origin_history": "Wikipedia states that LangChain was launched in October 2022 as an open source project by Harrison Chase while at Robust Intelligence, and that the LangChain Expression Language was introduced in the third quarter of 2023 as a declarative way to define chains of actions; a deployment component called LangServe was introduced in October 2023. The first langchain upload on the Python Package Index is version 0.0.1 on 2022-10-25. The current README describes LangChain as an agent engineering platform and points to Deep Agents, LangGraph, LangSmith and an integrations catalog. The LICENSE file is the MIT License with a copyright line for LangChain, Inc. The PyPI metadata shows a current 1.x line with langchain-core and langgraph as required packages, so the component structure differs from the earliest releases.",
+    "core_concepts": [
+      {
+        "term": "create_agent",
+        "explanation": "The current overview presents create_agent as the main harness: a minimal, configurable agent built from a model, tools, a prompt and middleware."
+      },
+      {
+        "term": "Standard component interfaces",
+        "explanation": "The README describes standard interfaces for chat models, embedding models, vector stores, tools and retrievers that allow providers to be exchanged."
+      },
+      {
+        "term": "Messages and tools",
+        "explanation": "An agent is invoked with a messages list; tools are callable functions with docstrings that the model can select during its reasoning loop."
+      },
+      {
+        "term": "Middleware",
+        "explanation": "Middleware shapes the behavior around the model loop, and the documentation covers prebuilt and custom middleware alongside streaming and structured output."
+      },
+      {
+        "term": "LangGraph and LangSmith",
+        "explanation": "LangGraph is the lower-level orchestration framework for advanced deterministic and agentic workflows; LangSmith provides tracing, evaluation and observability."
+      },
+      {
+        "term": "Integrations catalog",
+        "explanation": "Provider packages and extras supply chat models, embeddings, tools and vector stores; the overview lists OpenAI, Anthropic, Google, Ollama, Hugging Face and others."
+      }
+    ],
+    "architecture": "The langchain Python package depends on langchain-core, which defines the shared component abstractions, and langgraph, which provides orchestration; pydantic is listed as a required package. create_agent composes a model identifier, tools, a system prompt and middleware into an agent object with an invoke method that accepts a messages list. Provider-specific packages implement the model and tool interfaces, so the core package stays independent of any one provider. Applications can add retrieval, long-term memory, structured output and guardrails through documented components. LangSmith for tracing and LangSmith Deployment for hosting are separate products, as is the Deep Agents package built on LangChain agents; using them is optional.",
+    "how_it_works": "An application initializes a model with init_chat_model or passes a model string to create_agent, supplies callable tools and optionally a system prompt and middleware, then invokes the agent with a messages list. The harness runs the model loop: it sends the prompt and messages to the provider, receives a response that may request a tool call, executes the tool, appends the result and continues until no further action is requested, returning the final messages. pydantic underpins typed structured inputs and outputs, and langgraph provides the orchestration machinery beneath the agent. Provider packages translate the common interface into each provider's API, while retrievers and vector stores fetch context when configured. Tracing and evaluation are added by pointing LangSmith at the running application; they are not part of the core invocation path.",
+    "applications": [
+      "Building tool-using agents with a configurable model and middleware",
+      "Retrieval-augmented question answering over external data sources",
+      "Prototyping with interchangeable model and embedding providers",
+      "Adding tracing, evaluation and structured output to LLM applications"
+    ],
+    "advantages": [
+      "Standard interfaces let teams change model providers without rewriting application components",
+      "The current create_agent harness is small and configurable from model, tools, prompt and middleware",
+      "LangGraph, Deep Agents and LangSmith cover orchestration and observability when needed",
+      "MIT licensed with a large documented catalog of provider integrations"
+    ],
+    "limitations": [
+      "Provider packages and API credentials are needed for hosted models; the core package does not serve models itself",
+      "The package has changed substantially across versions, so older chain-oriented examples may not match the current agent API",
+      "The framework adds abstraction and dependency layers, including langchain-core, langgraph and pydantic",
+      "Advanced orchestration and production observability are separate products rather than core library features"
+    ],
+    "ecosystem": "The PyPI metadata lists langchain-core, langgraph and pydantic as required packages and shows many provider-specific extras. The documentation's provider tabs include OpenAI, Google Gemini, Anthropic, OpenRouter, Fireworks, Baseten, Ollama, Azure, AWS Bedrock and Hugging Face. LangGraph is described as the low-level orchestration framework, LangSmith as the tracing and evaluation tool, and Deep Agents as a higher-level package; the README also points to a JavaScript counterpart, LangChain.js. Wikipedia documents the LangChain Expression Language and LangServe from 2023. Choosing a vector store or observability service is an application decision, not an installed requirement.",
+    "alternatives": [
+      "llamaindex",
+      "hugging-face",
+      "pydantic"
+    ],
+    "example_code": {
+      "language": "python",
+      "caption": "Initialize a chat model and invoke it, following the README quickstart.",
+      "code": "from langchain.chat_models import init_chat_model\n\nmodel = init_chat_model(\"openai:gpt-5.5\")\nresult = model.invoke(\"Hello, world!\")\nprint(result.content)"
+    },
+    "configuration_example": null,
+    "learning_resources": [
+      {
+        "title": "LangChain overview",
+        "url": "https://docs.langchain.com/oss/python/langchain/overview"
+      },
+      {
+        "title": "LangChain quickstart",
+        "url": "https://docs.langchain.com/oss/python/langchain/quickstart"
+      },
+      {
+        "title": "LangChain README",
+        "url": "https://raw.githubusercontent.com/langchain-ai/langchain/master/README.md"
+      }
+    ],
+    "meta": {
+      "first_release": "2022",
+      "maintenance_status": "active",
+      "license": "MIT",
+      "primary_language": "Python",
+      "official_url": "https://docs.langchain.com/",
+      "documentation_url": "https://docs.langchain.com/oss/python/langchain/overview",
+      "repository_url": "https://github.com/langchain-ai/langchain",
+      "deployment_models": [
+        "Python library inside an application or service",
+        "agents deployed with the separate LangSmith Deployment platform"
+      ]
+    },
+    "sources": [
+      {
+        "title": "LangChain overview",
+        "url": "https://docs.langchain.com/oss/python/langchain/overview",
+        "kind": "official",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "LangChain quickstart",
+        "url": "https://docs.langchain.com/oss/python/langchain/quickstart",
+        "kind": "official",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "LangChain README",
+        "url": "https://raw.githubusercontent.com/langchain-ai/langchain/master/README.md",
+        "kind": "repository",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "LangChain LICENSE",
+        "url": "https://raw.githubusercontent.com/langchain-ai/langchain/master/LICENSE",
+        "kind": "repository",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "LangChain on Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/LangChain",
+        "kind": "wikipedia",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "langchain on the Python Package Index",
+        "url": "https://pypi.org/pypi/langchain/json",
+        "kind": "other",
+        "accessed": "2026-12-06"
+      }
+    ],
+    "versions": [],
+    "as_of": "2026-12-06",
+    "uncertain": [
+      "current version not verified"
+    ]
+  },
+  {
+    "slug": "llamaindex",
+    "name": "LlamaIndex",
+    "category": "ai",
+    "subcategory": "LLM data framework",
+    "summary": "LlamaIndex is a Python framework for building agentic and RAG applications, providing data connectors, indexes, query engines and workflow orchestration.",
+    "description": "LlamaIndex is an open-source framework for building agentic applications over data. Its documentation defines retrieval-augmented generation (RAG) as a core technique: instead of training a model on private data, the framework indexes that data and sends only the relevant parts along with a query. The typical path loads documents through data connectors, builds an index such as VectorStoreIndex, and obtains a query engine or retriever to answer questions. Higher levels include agents that combine an LLM with tools and memory in a reasoning loop, and an event-driven Workflow class for orchestrating sequences of steps and model calls. The high-level concepts guide also covers prompt chaining, routing, parallelism, reflection and structured data extraction through Pydantic extractors. A broad set of integration packages supplies LLMs, embeddings and vector stores; the starter tutorial uses an OpenAI LLM by default and shows a local pipeline with a Hugging Face embedding model. The README says the company's current focus has shifted toward document parsing and extraction products such as LlamaParse and LiteParse, while the framework remains available as an open toolkit. It is MIT licensed and its core package is published as llama-index-core with llama-index as an umbrella package.",
+    "origin_history": "The README says the open-source framework first launched in 2023 and describes the company's subsequent evolution toward document parsing and extraction. The first upload of llama-index on the Python Package Index is version 0.4.4 in February 2023, which fits that date. The LICENSE is the MIT License with a copyright line for Jerry Liu. Documentation is organized around getting started, building an LLM application, building a RAG pipeline, component guides and deploying agents, and the README notes that the framework originally consisted of a broad set of orchestration tools for RAG and agent applications. The project's current README directs users to LlamaParse, LiteParse and open benchmarking efforts, while retaining the framework as an open toolkit; no founding announcement with a precise launch date was read for this record.",
+    "core_concepts": [
+      {
+        "term": "Documents and data connectors",
+        "explanation": "Data connectors load external sources into Document objects during the ingestion stage, which the documentation lists separately from indexing and querying."
+      },
+      {
+        "term": "Index and VectorStoreIndex",
+        "explanation": "An index organizes loaded documents for retrieval; VectorStoreIndex.from_documents builds one and as_query_engine exposes a query interface."
+      },
+      {
+        "term": "RAG",
+        "explanation": "Retrieval-augmented generation indexes private data and sends only the relevant parts to the LLM at query time instead of training the model on that data."
+      },
+      {
+        "term": "Query engine and response modes",
+        "explanation": "A query engine answers questions over an index, and the component guides document response modes, streaming and chat engines."
+      },
+      {
+        "term": "Agents and Workflows",
+        "explanation": "An agent combines an LLM with tools and memory in a reasoning loop; Workflow is an event-driven abstraction for orchestrating steps and LLM calls."
+      },
+      {
+        "term": "Structured extraction",
+        "explanation": "Pydantic extractors specify a precise data structure and use LLMs to fill in missing fields in a type-safe way, according to the concepts guide."
+      }
+    ],
+    "architecture": "The framework is split into a core package and many integration packages: the PyPI metadata shows llama-index as an umbrella package depending on llama-index-core plus OpenAI LLM and embedding integrations. Ingestion, indexing, querying, storing and evaluation are separate documented stages, with component guides for LLMs, agents, tools, query engines, chat engines, memory and evaluators. An index produces retrievers and query engines; an agent wraps tools and model calls in a reasoning loop; Workflow coordinates event-driven steps. Vector store integrations live behind a shared interface so the same indexing code can target different stores. LlamaParse and LiteParse are separate document-parsing products that can be used with the framework or on their own.",
+    "how_it_works": "A data connector or SimpleDirectoryReader loads source files into Document objects, which the indexing stage turns into nodes and stores or embeds according to the chosen index type. At query time a retriever selects the relevant nodes, and a query engine assembles them into a prompt for the LLM, with response modes controlling how the answer is synthesized. An agent instead runs a loop: it reads the message and chat history, asks the LLM which tool to use, executes the tool, interprets the output and repeats until it produces a final answer. A Workflow wires steps together as events for more controlled multi-step applications. Settings configure default LLM and embedding models; vector store integrations determine where index data is kept. Tracing, cost analysis and evaluation are documented as separate concerns around this pipeline.",
+    "applications": [
+      "Question answering and retrieval over private document collections",
+      "Building tool-using agents and event-driven multi-step workflows",
+      "Structured data extraction into typed schemas",
+      "Document parsing and ingestion pipelines using LlamaParse or data connectors"
+    ],
+    "advantages": [
+      "A documented ingestion, indexing, querying and evaluation pipeline for RAG applications",
+      "Core abstractions are separated from LLM, embedding and vector-store integration packages",
+      "Agents and Workflows cover both reasoning loops and controlled event-driven orchestration",
+      "MIT licensed with a local-model starter tutorial alongside hosted-model examples"
+    ],
+    "limitations": [
+      "A model and embedding provider must be configured; the umbrella package defaults to OpenAI integrations",
+      "The README states the company's primary focus has shifted to LlamaParse and parsing products",
+      "The number of integration packages makes dependency selection part of application setup",
+      "Retrieval quality depends on the chosen index, connectors and embedding model"
+    ],
+    "ecosystem": "The PyPI metadata shows llama-index-core plus OpenAI LLM and embedding packages in the umbrella install, and the starter tutorial demonstrates a local pipeline with HuggingFaceEmbedding. Documentation lists vector store integrations including Qdrant, Redis, Weaviate, Timescale Vector Store and simple local stores; component guides cover evaluators, tracing and debugging, cost analysis, memory and structured prediction. LlamaParse, LiteParse, LlamaAgents, ParseBench and ExtractBench are related projects named in the README and site navigation. The company also publishes a cloud service, but the framework itself runs as a Python library.",
+    "alternatives": [
+      "langchain",
+      "chroma",
+      "hugging-face"
+    ],
+    "example_code": {
+      "language": "python",
+      "caption": "Load documents into a vector index and query it.",
+      "code": "from llama_index.core import VectorStoreIndex, SimpleDirectoryReader\n\ndocuments = SimpleDirectoryReader(\"data\").load_data()\nindex = VectorStoreIndex.from_documents(documents)\nprint(index.as_query_engine().query(\"What is this about?\"))"
+    },
+    "configuration_example": null,
+    "learning_resources": [
+      {
+        "title": "High-Level Concepts",
+        "url": "https://docs.llamaindex.ai/en/stable/getting_started/concepts.html"
+      },
+      {
+        "title": "Starter Tutorial",
+        "url": "https://docs.llamaindex.ai/en/stable/getting_started/starter_example.html"
+      },
+      {
+        "title": "LlamaIndex documentation",
+        "url": "https://docs.llamaindex.ai/en/stable/"
+      },
+      {
+        "title": "LlamaIndex Framework README",
+        "url": "https://raw.githubusercontent.com/run-llama/llama_index/main/README.md"
+      }
+    ],
+    "meta": {
+      "first_release": "2023",
+      "maintenance_status": "active",
+      "license": "MIT",
+      "primary_language": "Python",
+      "official_url": "https://www.llamaindex.ai/",
+      "documentation_url": "https://docs.llamaindex.ai/en/stable/",
+      "repository_url": "https://github.com/run-llama/llama_index",
+      "deployment_models": [
+        "Python library inside an application or service",
+        "integration packages connecting to hosted models and vector stores"
+      ]
+    },
+    "sources": [
+      {
+        "title": "LlamaIndex Framework README",
+        "url": "https://raw.githubusercontent.com/run-llama/llama_index/main/README.md",
+        "kind": "repository",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "LlamaIndex documentation",
+        "url": "https://docs.llamaindex.ai/en/stable/",
+        "kind": "official",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "High-Level Concepts",
+        "url": "https://docs.llamaindex.ai/en/stable/getting_started/concepts.html",
+        "kind": "official",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "Starter Tutorial",
+        "url": "https://docs.llamaindex.ai/en/stable/getting_started/starter_example.html",
+        "kind": "official",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "LlamaIndex LICENSE",
+        "url": "https://raw.githubusercontent.com/run-llama/llama_index/main/LICENSE",
+        "kind": "repository",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "llama-index on the Python Package Index",
+        "url": "https://pypi.org/pypi/llama-index/json",
+        "kind": "other",
+        "accessed": "2026-12-06"
+      }
+    ],
+    "versions": [],
+    "as_of": "2026-12-06",
+    "uncertain": [
+      "current version not verified"
+    ]
+  },
+  {
+    "slug": "triton-inference-server",
+    "name": "NVIDIA Triton Inference Server",
+    "category": "ai",
+    "subcategory": "model serving server",
+    "summary": "NVIDIA Triton Inference Server serves models from several frameworks behind HTTP/REST and gRPC APIs, with dynamic batching, ensembles and pluggable backends.",
+    "description": "Triton Inference Server is open source inference serving software that loads trained models from multiple deep learning and machine learning frameworks, including TensorRT, PyTorch, ONNX, ONNX Runtime, OpenVINO, Python and RAPIDS FIL, according to its README and documentation. Models live in a model repository with one directory per model, numeric version subdirectories and an optional config.pbtxt describing inputs, outputs, batch size and scheduling. The server supports concurrent model execution, dynamic batching, sequence batching for stateful models with implicit state management, and model pipelines through ensembles or Business Logic Scripting. Its HTTP/REST and gRPC inference protocols follow the community-developed KServe v2 predict protocol, and client libraries, a C API and a Java API allow in-process or remote use. A Backend API lets teams add custom backends and pre/post-processing operations. Metrics cover GPU utilization, throughput and latency. The README describes deployment across cloud, data center, edge and embedded devices on NVIDIA GPUs, x86 and ARM CPUs and AWS Inferentia, and the quickstart distributes the server as a container image. The project is BSD 3-Clause licensed.",
+    "origin_history": "The official release notes index lists monthly container releases going back to an Inference Server Release 18.04 Beta in 2018, followed by TensorRT Inference Server releases from 18.09 through 20.02 and Triton Inference Server releases from 20.03 onward; the 18.04 through 18.08 entries are labeled Beta. The LICENSE file carries a copyright range beginning in 2018 for NVIDIA CORPORATION, consistent with that start. The README's license badge points to BSD 3-Clause, and the current release is distributed as a container on NVIDIA GPU Cloud. The project is part of NVIDIA AI Enterprise according to the README. The rename visible in the release notes marks the shift from a TensorRT-specific inference server to a multi-framework server.",
+    "core_concepts": [
+      {
+        "term": "Model repository",
+        "explanation": "A directory tree with one sub-directory per model, a config.pbtxt configuration file and numeric version sub-directories containing the files that a backend needs."
+      },
+      {
+        "term": "Backend",
+        "explanation": "Each model is executed by a specific backend; documented backends cover TensorRT, ONNX Runtime, PyTorch, Python, vLLM, FIL, DALI and custom implementations."
+      },
+      {
+        "term": "Dynamic and sequence batching",
+        "explanation": "The dynamic batcher combines individual requests into a batch, while the sequence batcher and implicit state management handle stateful models."
+      },
+      {
+        "term": "Ensemble and BLS",
+        "explanation": "Ensembles connect models into a pipeline; Business Logic Scripting in the Python backend lets a model call other models and custom logic."
+      },
+      {
+        "term": "Inference protocols",
+        "explanation": "HTTP/REST and gRPC inference protocols follow the community-developed KServe v2 predict protocol, with documented extensions for binary tensor data, shared memory and tracing."
+      },
+      {
+        "term": "Model configuration",
+        "explanation": "config.pbtxt declares inputs, outputs, datatypes, shapes and max_batch_size; Triton can auto-complete required settings for most TensorRT, ONNX and OpenVINO models."
+      }
+    ],
+    "architecture": "A server process loads a model repository and dispatches inference requests to backend implementations. The architecture and user-guide areas cover concurrent model execution, schedulers and batchers, model pipelines, state management, request cancellation, rate limiting, caching, metrics, tracing, model management and optimization controls. Backends implement the Backend API and can be added for new frameworks or custom operations, including Python-based backends. Clients speak HTTP/REST or gRPC using the KServe v2 protocol; client libraries and in-process APIs are documented for Python, Java and C/C++, and the C API and Java API allow the server to be linked directly into an application for in-process use. The model repository can sit on a local file system, Google Cloud Storage, Amazon S3 or Azure Storage.",
+    "how_it_works": "On startup tritonserver reads the model repository and loads each model version through its designated backend; a config.pbtxt supplies names, datatypes, shapes and batching settings, with auto-completion available for several backend types. An incoming HTTP/REST or gRPC inference request names a model and version, and the scheduler places it in a queue; the dynamic batcher may combine requests that arrive close together up to max_batch_size, or the sequence batcher may route related requests to the same stateful instance. The backend executes inference on the available GPU or CPU, and the server returns tensors over the same protocol. Ensembles and Business Logic Scripting chain several model executions into one request. Metrics, tracing and model-management endpoints expose utilization, throughput, latency and load state, while the C API supports in-process deployments instead of a network service.",
+    "applications": [
+      "Serving models from different frameworks behind one inference API",
+      "Dynamic batching of real-time and batched inference requests",
+      "Stateful sequence inference and audio or video streaming workloads",
+      "Ensembling several models or adding custom Python backends"
+    ],
+    "advantages": [
+      "One server supports many framework backends through a documented Backend API",
+      "Dynamic batching, sequence batching and concurrent execution are built into the scheduler",
+      "HTTP/REST and gRPC protocols follow a community-developed protocol with client libraries",
+      "BSD 3-Clause licensed with documented local, cloud-storage and in-process deployment paths"
+    ],
+    "limitations": [
+      "Each model needs a correctly structured repository and backend-specific files",
+      "The model configuration introduces a separate layer of shape, datatype and batching declarations",
+      "Some backends and hardware targets are optional and depend on the container or build used",
+      "Model pipelines and state management add operational complexity compared with a single model server"
+    ],
+    "ecosystem": "The README lists backends, tutorials, client libraries and the Triton and TensorRT community, and the documentation includes a compatibility matrix, scaling guide, GenAI Perf Analyzer, performance benchmarking and tuning, and tracing and metrics sections. The quickstart uses a Docker image from NVIDIA GPU Cloud with the NVIDIA Container Toolkit for GPU access. HTTP/REST and gRPC protocols are based on the KServe v2 predict API, and a Kafka I/O and Rayserve section appears in the client API area. Model repositories can live on local storage, Google Cloud Storage, Amazon S3 or Azure Storage. Deploying under a particular orchestrator is a user choice; the server itself is a container or a linkable C API.",
+    "alternatives": [
+      "kserve",
+      "vllm",
+      "onnxruntime",
+      "kubeflow"
+    ],
+    "example_code": {
+      "language": "bash",
+      "caption": "Start the server pointing at a model repository.",
+      "code": "tritonserver --model-repository=/models"
+    },
+    "configuration_example": {
+      "file": "config.pbtxt",
+      "language": "protobuf",
+      "caption": "A minimal model configuration with one input and one output, from the model configuration guide.",
+      "code": "platform: \"tensorrt_plan\"\nmax_batch_size: 8\ninput [\n  { name: \"input0\" data_type: TYPE_FP32 dims: [ 16 ] }\n]\noutput [\n  { name: \"output0\" data_type: TYPE_FP32 dims: [ 4 ] }\n]"
+    },
+    "learning_resources": [
+      {
+        "title": "NVIDIA Triton Inference Server documentation",
+        "url": "https://docs.nvidia.com/deeplearning/triton-inference-server/user-guide/docs/"
+      },
+      {
+        "title": "Model repository",
+        "url": "https://docs.nvidia.com/deeplearning/triton-inference-server/user-guide/docs/user_guide/model_repository.html"
+      },
+      {
+        "title": "Model configuration",
+        "url": "https://docs.nvidia.com/deeplearning/triton-inference-server/user-guide/docs/user_guide/model_configuration.html"
+      },
+      {
+        "title": "Quickstart",
+        "url": "https://docs.nvidia.com/deeplearning/triton-inference-server/user-guide/docs/getting_started/quickstart.html"
+      }
+    ],
+    "meta": {
+      "first_release": "2018",
+      "maintenance_status": "active",
+      "license": "BSD-3-Clause",
+      "primary_language": null,
+      "official_url": "https://docs.nvidia.com/deeplearning/triton-inference-server/user-guide/docs/",
+      "documentation_url": "https://docs.nvidia.com/deeplearning/triton-inference-server/user-guide/docs/",
+      "repository_url": "https://github.com/triton-inference-server/server",
+      "deployment_models": [
+        "server container deployed in cloud, data center, edge or embedded systems",
+        "in-process use through the C API or Java API",
+        "model repository from local storage or cloud object storage"
+      ]
+    },
+    "uncertain": [
+      "current version not verified",
+      "Primary implementation language was not verified from a fetched source and is left null.",
+      "The 2018 first_release corresponds to the earliest beta container release listed in the release notes index."
+    ],
+    "sources": [
+      {
+        "title": "Triton Inference Server README",
+        "url": "https://raw.githubusercontent.com/triton-inference-server/server/main/README.md",
+        "kind": "repository",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "Triton Inference Server LICENSE",
+        "url": "https://raw.githubusercontent.com/triton-inference-server/server/main/LICENSE",
+        "kind": "repository",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "Triton Inference Server documentation",
+        "url": "https://docs.nvidia.com/deeplearning/triton-inference-server/user-guide/docs/",
+        "kind": "official",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "Model repository",
+        "url": "https://docs.nvidia.com/deeplearning/triton-inference-server/user-guide/docs/user_guide/model_repository.html",
+        "kind": "official",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "Model configuration",
+        "url": "https://docs.nvidia.com/deeplearning/triton-inference-server/user-guide/docs/user_guide/model_configuration.html",
+        "kind": "official",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "Triton release notes index",
+        "url": "https://docs.nvidia.com/deeplearning/triton-inference-server/release-notes/",
+        "kind": "official",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "Triton architecture",
+        "url": "https://docs.nvidia.com/deeplearning/triton-inference-server/user-guide/docs/user_guide/architecture.html",
+        "kind": "official",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "Triton quickstart",
+        "url": "https://docs.nvidia.com/deeplearning/triton-inference-server/user-guide/docs/getting_started/quickstart.html",
+        "kind": "official",
+        "accessed": "2026-12-06"
+      }
+    ],
+    "versions": [],
+    "as_of": "2026-12-06"
+  },
+  {
+    "slug": "tensorrt",
+    "name": "TensorRT",
+    "category": "ai",
+    "subcategory": "inference optimization SDK",
+    "summary": "TensorRT is a proprietary NVIDIA SDK that compiles trained neural networks into optimized GPU inference engines through graph fusion, precision calibration and kernel selection.",
+    "description": "TensorRT is an NVIDIA SDK for inference on trained deep learning models. The developer site says it is built on the CUDA parallel programming model and optimizes inference using quantization, layer and tensor fusion, and kernel tuning; the documentation describes two phases. In the build phase a builder compiles a network and selects kernels for the target GPU, producing a serialized binary called an engine or plan file. In the runtime phase a runtime loads that engine into an application and executes it. Networks can be imported from ONNX through the ONNX-TRT parser, from PyTorch via ONNX export or Torch-TensorRT, through the Network Definition API, or through Hugging Face/Optimum. TensorRT supports FP32, FP16, BF16, FP8 and INT8 precisions with limited INT4 weight support, and has explicit quantization workflows, dynamic shapes, refitting, plugins for custom layers, weight streaming, multi-device inference and DLA support. The quickstart uses trtexec to convert an ONNX model to an engine; ONNX Runtime also offers a TensorRT Execution Provider. The GitHub repository contains only the open-source components of TensorRT, namely plugins, the ONNX parser and samples under Apache 2.0; the SDK itself is proprietary, as recorded in the PyPI metadata and Wikipedia's comparison table. The developer site lists C++ and Python APIs and deployment from data centers to embedded and RTX systems.",
+    "origin_history": "Wikipedia's comparison of deep learning software lists TensorRT with NVIDIA as creator, an initial release of 2017, a proprietary license and C++ and Python interfaces, and its written-in column includes C++, Python and CUDA. NVIDIA's technical blog published Deploying Deep Neural Networks with NVIDIA TensorRT in April 2017, describing a build phase with layer fusion and a deployment phase for the optimized plan, and a December 2017 article introduced TensorRT 3 with a TensorFlow model importer, a Python API and Volta support. The current developer site describes a suite of inference SDKs and frameworks, with TensorRT itself aimed at non-generative models in a C++ production stack; TensorRT-LLM, TensorRT Edge-LLM and TensorRT RTX cover other workloads. The README for the open-source components notes that this repository is a subset of the general availability release. A precise day for the first release was not present in the sources read here.",
+    "core_concepts": [
+      {
+        "term": "Build phase and builder",
+        "explanation": "During the build a builder compiles the network, timing layer implementations and selecting the fastest available kernel for each layer on the target GPU."
+      },
+      {
+        "term": "Engine or plan file",
+        "explanation": "The build output is a serialized binary containing the optimized network and almost all of its weights; a runtime deserializes it for execution."
+      },
+      {
+        "term": "Layer and tensor fusion",
+        "explanation": "Graph optimizations combine operations vertically and horizontally and eliminate layers; the developer site names fusion as one of the main optimizations."
+      },
+      {
+        "term": "Quantization and precision",
+        "explanation": "FP32, FP16, BF16, FP8 and INT8 are supported with limited INT4 weight support, and TensorRT 11 uses explicit quantization with strongly typed networks."
+      },
+      {
+        "term": "ONNX-TRT parser",
+        "explanation": "The parser converts an ONNX model into a TensorRT engine, and the main automatic conversion path expects the model to be saved in ONNX."
+      },
+      {
+        "term": "Plugins and dynamic shapes",
+        "explanation": "Custom layers are added through a plugin API, and working with dynamic shapes, refitting engines and DLA are documented advanced topics."
+      }
+    ],
+    "architecture": "The SDK separates the builder, an engine representation and the runtime. Builders take a network definition from an importer or API plus a builder config controlling precision, workspace memory pools and optimization settings, then emit a serialized engine. Runtimes deserialize the engine into an ICudaEngine and create execution contexts; object lifetimes, host and device memory allocation, threading and determinism are documented as runtime concerns. CUDA provides the underlying programming model and GPU kernels; the documentation covers lean and dispatch runtime options for shipping, multi-device inference, MIG partitions and green contexts. The open-source repository supplies ONNX parser and plugin sources plus samples, while the SDK libraries and C++ and Python APIs are distributed by NVIDIA through packages, containers and tar or zip installations.",
+    "how_it_works": "A trained network is exported to ONNX or defined through the Network Definition API and imported by the builder. The builder applies graph optimizations such as layer and tensor fusion, chooses supported precisions and calibrates lower-precision execution where requested, then times candidate kernels on the target GPU and records the selected implementation in the engine. Workspace memory limits bound the temporary allocations used during timing. At deployment, a runtime loads and deserializes the engine, allocates device memory for weights and creates an execution context for each concurrent thread or stream; inference calls bind input and output buffers and enqueue the recorded kernels on CUDA streams. Dynamic shape profiles, refitting and plugins extend this path, and trtexec exposes the conversion and profiling workflow from the command line.",
+    "applications": [
+      "Low-latency inference for vision and other non-generative models in C++ or Python services",
+      "Converting exported ONNX models into optimized engines for NVIDIA GPUs",
+      "Lower-precision inference with FP16, FP8 or INT8 quantization workflows",
+      "Embedded and edge deployment on NVIDIA platforms, including DLA targets"
+    ],
+    "advantages": [
+      "Kernel selection, layer fusion and precision calibration are performed for the specific target GPU",
+      "A serialized engine contains the optimized plan, so deployment uses a lighter runtime phase",
+      "Multiple import paths and explicit C++ and Python APIs support different production stacks",
+      "trtexec, Polygraphy, ONNX GraphSurgeon and Nsight Deep Learning Designer provide documented tooling"
+    ],
+    "limitations": [
+      "The SDK is proprietary; only plugins, the ONNX parser and samples are released as open-source components",
+      "Engines are compiled for a target GPU and TensorRT version, so portability requires rebuilding or checking compatibility",
+      "Precision calibration and workspace limits need configuration and sufficient host memory during the build",
+      "Support depends on NVIDIA hardware and CUDA driver versions listed in the support matrix"
+    ],
+    "ecosystem": "The developer site describes a TensorRT suite with TensorRT-LLM, TensorRT Edge-LLM and TensorRT RTX alongside the core SDK. Documentation covers an ONNX opset guide, Polygraphy and ONNX GraphSurgeon APIs, trtexec, sample support, performance best practices, a layer fusion catalog and migration guides. Import paths include ONNX, Torch-TensorRT, Hugging Face/Optimum and the Network Definition API, and ONNX Runtime provides a TensorRT Execution Provider. NVIDIA Triton Inference Server lists TensorRT among its backends. Installation methods include pip packages, Debian and RPM packages, tar and zip files and containers. Choosing a serving layer or import path is a deployment decision, not a TensorRT requirement.",
+    "alternatives": [
+      "onnxruntime",
+      "cuda",
+      "rocm",
+      "tensorflow"
+    ],
+    "example_code": {
+      "language": "bash",
+      "caption": "Convert an ONNX model into an engine with the trtexec command-line tool.",
+      "code": "trtexec --onnx=resnet50/model.onnx --saveEngine=resnet_engine_intro.engine"
+    },
+    "configuration_example": null,
+    "learning_resources": [
+      {
+        "title": "NVIDIA TensorRT documentation",
+        "url": "https://docs.nvidia.com/deeplearning/tensorrt/latest/"
+      },
+      {
+        "title": "How TensorRT Works",
+        "url": "https://docs.nvidia.com/deeplearning/tensorrt/latest/architecture/how-trt-works.html"
+      },
+      {
+        "title": "Example Deployment Using ONNX",
+        "url": "https://docs.nvidia.com/deeplearning/tensorrt/latest/getting-started/quick-start-onnx-deployment.html"
+      },
+      {
+        "title": "TensorRT SDK",
+        "url": "https://developer.nvidia.com/tensorrt"
+      }
+    ],
+    "meta": {
+      "first_release": "2017",
+      "maintenance_status": "active",
+      "license": "proprietary",
+      "primary_language": "C++",
+      "official_url": "https://developer.nvidia.com/tensorrt",
+      "documentation_url": "https://docs.nvidia.com/deeplearning/tensorrt/latest/",
+      "repository_url": "https://github.com/NVIDIA/TensorRT",
+      "deployment_models": [
+        "C++ or Python runtime linked into an application",
+        "installed through pip, Debian, RPM, tar, zip or container packages",
+        "cloud, data center, embedded and local RTX systems"
+      ]
+    },
+    "uncertain": [
+      "current version not verified",
+      "The 2017 first_release comes from Wikipedia's comparison table and a 2017 NVIDIA blog; an exact release date was not found in the sources fetched.",
+      "The GitHub repository covers only the open-source subset under Apache 2.0, not the proprietary SDK."
+    ],
+    "sources": [
+      {
+        "title": "TensorRT SDK page",
+        "url": "https://developer.nvidia.com/tensorrt",
+        "kind": "official",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "NVIDIA TensorRT documentation",
+        "url": "https://docs.nvidia.com/deeplearning/tensorrt/latest/",
+        "kind": "official",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "How TensorRT Works",
+        "url": "https://docs.nvidia.com/deeplearning/tensorrt/latest/architecture/how-trt-works.html",
+        "kind": "official",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "Example Deployment Using ONNX",
+        "url": "https://docs.nvidia.com/deeplearning/tensorrt/latest/getting-started/quick-start-onnx-deployment.html",
+        "kind": "official",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "TensorRT open-source components README",
+        "url": "https://raw.githubusercontent.com/NVIDIA/TensorRT/main/README.md",
+        "kind": "repository",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "tensorrt on the Python Package Index",
+        "url": "https://pypi.org/pypi/tensorrt/json",
+        "kind": "other",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "Comparison of deep learning software on Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Comparison_of_deep_learning_software",
+        "kind": "wikipedia",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "Deploying Deep Neural Networks with NVIDIA TensorRT",
+        "url": "https://developer.nvidia.com/blog/deploying-deep-learning-nvidia-tensorrt/",
+        "kind": "official",
+        "accessed": "2026-12-06"
+      }
+    ],
+    "versions": [],
+    "as_of": "2026-12-06"
+  },
+  {
+    "slug": "dvc",
+    "name": "DVC",
+    "category": "ai",
+    "subcategory": "data versioning and ML pipeline tool",
+    "summary": "DVC is a command-line tool and library that versions datasets and models alongside Git, defines reproducible pipelines and tracks local experiments.",
+    "description": "DVC (Data Version Control) is a command-line tool and VS Code extension for developing reproducible machine learning projects. It versions data and models by keeping small, human-readable metadata files in a Git repository while the actual files live in a cache outside Git, then pushes that cache to remote storage such as Amazon S3, Azure Blob Storage, Google Cloud Storage, SSH, HTTP, WebDAV or HDFS. The README describes DVC as similar to Git for data without a server, and Makefiles for ML: dvc.yaml declares stages with commands, dependencies, parameters and outputs, and only stages affected by a change are rerun. Experiment features run and compare variants locally using Git history, without a separate server; metrics, parameters and plots are tracked for comparison. The project is written in Python, distributed under Apache 2.0 and installed through pip, conda, brew, snap, choco or OS packages, with optional extras for particular remote storage types. DVC sits between source control, object storage and the training scripts themselves: it does not train models but records how each artifact was produced. Related tools include DVC Studio, the VS Code extension and DVCLive, and the documentation lists integrations with common ML frameworks.",
+    "origin_history": "The first dvc release recorded on the Python Package Index is version 0.8.2, uploaded in May 2017. The README describes the project as a command-line tool and VS Code extension to help develop reproducible machine learning projects, and the documentation covers upgrading to DVC 3.0. The PyPI metadata shows optional dependency groups for remote-storage protocols, and the LICENSE file is Apache License 2.0. The README's How DVC works section explains that Git stores code and DVC meta-files, while the data cache and remotes hold the data; this design has been consistent with the project's framing as a Git extension. A narrative founding announcement with a precise launch date was not read for this record, so the first release year comes from the package registry.",
+    "core_concepts": [
+      {
+        "term": "Git meta-files and cache",
+        "explanation": "Small .dvc files are committed to Git as placeholders; dvc add moves the original data into a project cache and links it back into the workspace."
+      },
+      {
+        "term": "Remote storage",
+        "explanation": "A DVC remote stores and backs up the data cache; the quickstart shows dvc remote add with an S3 URI and dvc push to share data."
+      },
+      {
+        "term": "dvc.yaml stages",
+        "explanation": "Stages declare a cmd, dependencies such as code and data, parameters and outputs; the only required part of a stage is the shell command it runs."
+      },
+      {
+        "term": "Pipelines and repro",
+        "explanation": "Stages form a computational graph; dvc repro runs only stages affected by changes to dependencies, parameters or commands, and results are recorded in dvc.lock."
+      },
+      {
+        "term": "Experiment tracking",
+        "explanation": "dvc exp run, dvc exp show and dvc exp apply run, compare and restore experiments locally using Git history, without an experiment server."
+      },
+      {
+        "term": "Metrics, parameters and plots",
+        "explanation": "Params are granular stage dependencies read from params.yaml or other files; metrics and plots are declared so experiment results can be compared."
+      }
+    ],
+    "architecture": "DVC is a Python package with a CLI and a small amount of state stored in the repository: a .dvc directory with configuration and cache, .dvc and dvc.yaml files, .dvcignore, and a dvc.lock file recording resolved stage state. The cache holds content-addressed copies of tracked files; remotes are configured in .dvc/config and accessed through optional dependency packages for the storage protocol. Pipeline definitions declare a directed graph of stages, whose dependencies and outputs are hashed to decide whether a stage must be rerun. Experiment management layers Git commits or references and metrics on top of this structure. The VS Code extension and DVC Studio are separate frontends; the core tool itself needs only a Git repository and, for sharing, a configured remote.",
+    "how_it_works": "dvc init creates internal files inside a Git project, which are committed to Git. dvc add hashes a file or directory, moves it into the project cache, links or copies it back into the workspace and writes a small .dvc metadata file that is committed instead of the data; the original path is added to .gitignore. dvc push and dvc pull transfer cached objects to and from a remote. A dvc.yaml stage lists cmd, deps, params and outs, and dvc repro or dvc exp run walks the stage graph, hashing inputs to skip unchanged stages and caching their outputs; dvc.lock records the resolved state. Experiments capture parameter values, metrics and plots so dvc exp show can compare them and dvc exp apply can restore one. Git remains the versioning system for code and metadata throughout.",
+    "applications": [
+      "Versioning large datasets and model files while keeping Git repositories small",
+      "Reproducing a training pipeline after a code, data or parameter change",
+      "Comparing local experiments by parameters, metrics and plots",
+      "Sharing cached artifacts through S3, Azure, Google Cloud or SSH storage"
+    ],
+    "advantages": [
+      "Data files stay out of Git while their version information is committed alongside code",
+      "Stage hashes allow only affected pipeline steps to be rerun",
+      "Experiment tracking works locally using existing Git hosting, with no server required",
+      "Apache 2.0 licensed with several installation channels and remote-storage options"
+    ],
+    "limitations": [
+      "A Git repository is required for normal use, so the tool inherits Git's workflow and metadata files",
+      "Optional dependency packages must be installed for particular remote storage types",
+      "The cache and remotes add a second storage layer to manage alongside Git",
+      "DVC records and reproduces pipelines but does not itself train models or provide compute"
+    ],
+    "ecosystem": "The documentation lists remote storage backends, ML framework integration guides including Keras, PyTorch, Scikit-learn, TensorFlow and XGBoost, and integrations with Amazon SageMaker, Databricks, Evidently and Hugging Face. PyPI metadata shows optional dependency groups for storage protocols, and the README names dvc-s3, dvc-azure, dvc-gdrive, dvc-gs, dvc-oss and dvc-ssh. DVC Studio, the VS Code extension and DVCLive provide additional frontends and logging APIs. Installation is available via pip, conda, brew, snap, choco and OS packages. Pairing DVC with a specific orchestrator or experiment service is a community convention rather than a requirement.",
+    "alternatives": [
+      "mlflow",
+      "git",
+      "airflow"
+    ],
+    "example_code": {
+      "language": "bash",
+      "caption": "Declare a pipeline stage and reproduce it, following the README quickstart.",
+      "code": "dvc stage add -n featurize -d images/ -o features/ python featurize.py\ndvc repro"
+    },
+    "configuration_example": {
+      "file": "dvc.yaml",
+      "language": "yaml",
+      "caption": "A minimal stage with a command, one dependency and one output, from the project structure guide.",
+      "code": "stages:\n  transpose:\n    cmd: ./trans.r rows.txt > columns.txt\n    deps:\n      - rows.txt\n    outs:\n      - columns.txt"
+    },
+    "learning_resources": [
+      {
+        "title": "DVC documentation",
+        "url": "https://dvc.org/doc"
+      },
+      {
+        "title": "Get Started with DVC",
+        "url": "https://dvc.org/doc/start/data-management/data-versioning"
+      },
+      {
+        "title": "dvc.yaml files",
+        "url": "https://dvc.org/doc/user-guide/project-structure/dvcyaml-files"
+      },
+      {
+        "title": "DVC README",
+        "url": "https://raw.githubusercontent.com/iterative/dvc/main/README.rst"
+      }
+    ],
+    "meta": {
+      "first_release": "2017",
+      "maintenance_status": "active",
+      "license": "Apache-2.0",
+      "primary_language": "Python",
+      "official_url": "https://dvc.org/",
+      "documentation_url": "https://dvc.org/doc",
+      "repository_url": "https://github.com/treeverse/dvc",
+      "deployment_models": [
+        "command-line tool inside a Git repository",
+        "local data cache with an optional remote storage backend",
+        "VS Code extension or DVC Studio frontend"
+      ]
+    },
+    "sources": [
+      {
+        "title": "DVC README",
+        "url": "https://raw.githubusercontent.com/iterative/dvc/main/README.rst",
+        "kind": "repository",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "Get Started with DVC",
+        "url": "https://dvc.org/doc/start/data-management/data-versioning",
+        "kind": "official",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "dvc.yaml files",
+        "url": "https://dvc.org/doc/user-guide/project-structure/dvcyaml-files",
+        "kind": "official",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "DVC documentation",
+        "url": "https://dvc.org/doc",
+        "kind": "official",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "DVC LICENSE",
+        "url": "https://raw.githubusercontent.com/iterative/dvc/main/LICENSE",
+        "kind": "repository",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "dvc on the Python Package Index",
+        "url": "https://pypi.org/pypi/dvc/json",
+        "kind": "other",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "Get Started: Data Pipelines",
+        "url": "https://dvc.org/doc/start/data-pipelines/data-pipelines",
+        "kind": "official",
+        "accessed": "2026-12-06"
+      }
+    ],
+    "versions": [],
+    "as_of": "2026-12-06",
+    "uncertain": [
+      "current version not verified"
+    ]
+  },
+  {
+    "slug": "airflow",
+    "name": "Apache Airflow",
+    "category": "devops",
+    "subcategory": "workflow orchestration platform",
+    "summary": "Apache Airflow is a Python platform for authoring, scheduling and monitoring workflows as directed acyclic graphs of tasks with dependencies.",
+    "description": "Apache Airflow is a workflow management platform for data engineering pipelines. Workflows are written in Python as DAGs (Dags in the project's current terminology): each Dag defines a schedule, a set of tasks, dependencies between them, callbacks and operational details such as retries and timeouts. Tasks usually take the form of Operators, Sensors or TaskFlow functions, and dependencies can be declared with >> and << operators or explicit methods. The home page lists a modular architecture using a message queue to orchestrate an arbitrary number of workers, pure-Python pipeline definitions, a web UI for monitoring and logs, Jinja templating and plug-and-play operators for cloud and third-party services. Documentation covers Dag runs, executors, XComs, variables, params, assets, backfill, message queues, auth managers and a task SDK. Executors run inside the scheduler process and decide where tasks execute: LocalExecutor, CeleryExecutor, KubernetesExecutor and others are documented, and multiple executors can be combined. A metadata database stores state; the setup guide lists supported PostgreSQL, MySQL and SQLite versions. Airflow is distributed under Apache License 2.0 and became an Apache Software Foundation top-level project in January 2019.",
+    "origin_history": "Wikipedia gives a release date of 3 June 2015 and says the project started at Airbnb in October 2014, with Maxime Beauchemin as original author, to manage the company's increasingly complex workflows. It was open source from the beginning, entered the Apache Incubator in March 2016 and became a top-level Apache Software Foundation project in January 2019. Wikipedia also notes that the platform follows a configuration-as-code principle, using Python scripts rather than markup languages so workflows can import libraries and classes. The earliest apache-airflow release on the Python Package Index is version 1.8.1 uploaded in May 2017. The current documentation is versioned, with core concepts and executor pages describing the 3.x architecture and a public interface for Airflow 3.0 and later. The LICENSE file is Apache License 2.0.",
+    "core_concepts": [
+      {
+        "term": "Dag",
+        "explanation": "A model encapsulating everything needed to execute a workflow: schedule, tasks, task dependencies, callbacks and operational parameters such as retries and timeouts."
+      },
+      {
+        "term": "Task, Operator, Sensor and TaskFlow",
+        "explanation": "Tasks are discrete units of work on workers; the documentation documents Operators, Sensors and the TaskFlow API as the usual ways to declare them."
+      },
+      {
+        "term": "Dag run and scheduling",
+        "explanation": "A Dag describes when to run; a Dag run is an instance of that workflow, and scheduling can be interval-based or driven by assets or external triggers."
+      },
+      {
+        "term": "Executor",
+        "explanation": "Executor logic runs inside the scheduler process and decides whether tasks execute locally or on remote workers; LocalExecutor, CeleryExecutor and KubernetesExecutor are documented options."
+      },
+      {
+        "term": "XComs, variables and params",
+        "explanation": "These are documented mechanisms for passing small values between tasks, storing configuration and parameterizing a Dag run."
+      },
+      {
+        "term": "Metadata database",
+        "explanation": "Airflow stores workflow and task state in a database; the setup guide lists PostgreSQL, MySQL and SQLite as supported engines."
+      }
+    ],
+    "architecture": "A Dag file in Python declares tasks and their dependencies; the scheduler parses it, creates Dag runs according to the schedule and queues task instances. Executor logic inside the scheduler hands tasks to local processes, Celery workers, Kubernetes pods or other configured executors, and the executor documentation notes that multiple executors can be used concurrently. A metadata database holds state for Dags, runs and tasks, and a web application serves the UI and logs. Jinja templating supplies runtime values to operators, while XComs exchange small values between tasks. Provider packages supply operators and hooks for external services, and the current documentation separates the task SDK and public interface from the core. Components are modular so worker count and executor choice can change without rewriting Dag definitions.",
+    "how_it_works": "The scheduler reads Python Dag files, resolves the dependency graph and decides which task instances are ready for a Dag run based on the schedule, previous states and any assets. Ready tasks are sent through the configured executor: with LocalExecutor they run as processes on the scheduler host, with CeleryExecutor they are queued for workers, and with KubernetesExecutor a pod is created for each task. Operators execute the work, using Jinja-templated fields and provider hooks; Sensors wait for a condition; TaskFlow-decorated functions pass return values through XComs. Task state and Dag state are written to the metadata database, which the UI reads to display status, logs and retries. Backfill runs a Dag over past intervals, and the auth manager and message queue aspects have their own documented configuration.",
+    "applications": [
+      "Scheduling ETL and data engineering pipelines as code",
+      "Coordinating tasks across cloud services through provider operators",
+      "Backfilling historical Dag runs and retrying failed tasks",
+      "Orchestrating ML and analytics jobs with dependencies and logs"
+    ],
+    "advantages": [
+      "Workflows are plain Python, so libraries, loops and dynamic generation are available in Dag definitions",
+      "A modular architecture and several executors allow different worker and isolation models",
+      "A built-in UI exposes status, logs, retries and Dag structure",
+      "Apache 2.0 licensed with a documented provider ecosystem and public interface"
+    ],
+    "limitations": [
+      "A metadata database and scheduler are required services, so deployment has several moving parts",
+      "The setup guide warns that MariaDB is not supported as a metadata backend despite similarities to MySQL",
+      "Containerized executors add startup latency because a pod or container must be created before the task runs",
+      "Dag files are parsed by the scheduler, so import-time code and dependencies affect scheduling"
+    ],
+    "ecosystem": "The home page lists plug-and-play operators for AWS, Google Cloud Platform, Azure and other services, and the site has a provider registry. The executor guide documents LocalExecutor, CeleryExecutor, KubernetesExecutor, BatchExecutor, EdgeExecutor, EcsExecutor and custom executor classes. The database setup guide lists supported PostgreSQL, MySQL and SQLite versions and SQLAlchemy connection settings. Jinja templating, a CLI, a public API, a task SDK and documentation for release policies, security and best practices are part of the project. Pairing Airflow with a specific object store or compute engine is done through provider packages and is a deployment choice rather than a requirement.",
+    "alternatives": [
+      "temporal",
+      "celery",
+      "dvc"
+    ],
+    "example_code": {
+      "language": "python",
+      "caption": "Declare a daily Dag with one task, using the current Airflow SDK.",
+      "code": "import datetime\nfrom airflow.sdk import DAG\nfrom airflow.providers.standard.operators.empty import EmptyOperator\n\nwith DAG(\n    dag_id=\"my_dag_name\",\n    start_date=datetime.datetime(2021, 1, 1),\n    schedule=\"@daily\",\n):\n    EmptyOperator(task_id=\"task\")"
+    },
+    "configuration_example": null,
+    "learning_resources": [
+      {
+        "title": "Apache Airflow documentation",
+        "url": "https://airflow.apache.org/docs/apache-airflow/stable/"
+      },
+      {
+        "title": "Dags core concept",
+        "url": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/dags.html"
+      },
+      {
+        "title": "Executor documentation",
+        "url": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/executor/index.html"
+      },
+      {
+        "title": "Setting up a database",
+        "url": "https://airflow.apache.org/docs/apache-airflow/stable/howto/set-up-database.html"
+      }
+    ],
+    "meta": {
+      "first_release": "2015-06-03",
+      "maintenance_status": "active",
+      "license": "Apache-2.0",
+      "primary_language": "Python",
+      "official_url": "https://airflow.apache.org/",
+      "documentation_url": "https://airflow.apache.org/docs/apache-airflow/stable/",
+      "repository_url": "https://github.com/apache/airflow",
+      "deployment_models": [
+        "scheduler, workers, web UI and metadata database on a single host or cluster",
+        "executors backed by local processes, Celery workers or Kubernetes pods",
+        "installed from PyPI or a container image"
+      ]
+    },
+    "sources": [
+      {
+        "title": "Apache Airflow home page",
+        "url": "https://airflow.apache.org/",
+        "kind": "official",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "Apache Airflow documentation",
+        "url": "https://airflow.apache.org/docs/apache-airflow/stable/",
+        "kind": "official",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "Dags core concept",
+        "url": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/dags.html",
+        "kind": "official",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "Executor documentation",
+        "url": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/executor/index.html",
+        "kind": "official",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "Setting up a database",
+        "url": "https://airflow.apache.org/docs/apache-airflow/stable/howto/set-up-database.html",
+        "kind": "official",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "Apache Airflow README",
+        "url": "https://raw.githubusercontent.com/apache/airflow/main/README.md",
+        "kind": "repository",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "Apache Airflow LICENSE",
+        "url": "https://raw.githubusercontent.com/apache/airflow/main/LICENSE",
+        "kind": "repository",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "Apache Airflow on Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Apache_Airflow",
+        "kind": "wikipedia",
+        "accessed": "2026-12-06"
+      },
+      {
+        "title": "apache-airflow on the Python Package Index",
+        "url": "https://pypi.org/pypi/apache-airflow/json",
+        "kind": "other",
+        "accessed": "2026-12-06"
+      }
+    ],
+    "versions": [],
+    "as_of": "2026-12-06",
+    "uncertain": [
+      "current version not verified"
+    ]
+  }
+]

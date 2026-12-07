@@ -1,0 +1,614 @@
+[
+ {
+  "source": "flink",
+  "target": "java",
+  "type": "BUILT_WITH",
+  "description": "Wikipedia says the core is a distributed streaming data-flow engine written in Java and Scala, and the docs describe TaskManagers as JVM processes.",
+  "requirement": "required",
+  "evidence": "https://en.wikipedia.org/wiki/Apache_Flink",
+  "confidence": "documented"
+ },
+ {
+  "source": "flink",
+  "target": "kafka",
+  "type": "INTEGRATES_WITH",
+  "description": "The stable documentation publishes a Kafka DataStream connector for reading from and writing to Kafka topics; it is one of many connectors, not a requirement.",
+  "requirement": "optional",
+  "evidence": "https://nightlies.apache.org/flink/flink-docs-stable/docs/connectors/datastream/kafka/",
+  "confidence": "verified"
+ },
+ {
+  "source": "flink",
+  "target": "kubernetes",
+  "type": "INTEGRATES_WITH",
+  "description": "The architecture page says Flink integrates with common cluster resource managers including Kubernetes, but can also run as a standalone cluster or a library.",
+  "requirement": "optional",
+  "evidence": "https://nightlies.apache.org/flink/flink-docs-stable/docs/concepts/flink-architecture/",
+  "confidence": "verified"
+ },
+ {
+  "source": "flink",
+  "target": "hadoop",
+  "type": "INTEGRATES_WITH",
+  "description": "The README lists a compatibility layer for Hadoop MapReduce and integration with YARN, HDFS and HBase; these are optional ecosystem integrations.",
+  "requirement": "optional",
+  "evidence": "https://raw.githubusercontent.com/apache/flink/master/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "flink",
+  "target": "beam",
+  "type": "COMPATIBLE_WITH",
+  "description": "The Apache Beam README lists Flink as one of the distributed processing backends for which a Beam runner exists.",
+  "requirement": "common-combination",
+  "evidence": "https://raw.githubusercontent.com/apache/beam/master/README.md",
+  "confidence": "documented"
+ },
+ {
+  "source": "beam",
+  "target": "flink",
+  "type": "RUNS_ON",
+  "description": "The Beam README lists Apache Flink among the runners that execute Beam pipelines on distributed processing backends; the runner is chosen with pipeline options.",
+  "requirement": "common-combination",
+  "evidence": "https://raw.githubusercontent.com/apache/beam/master/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "beam",
+  "target": "spark",
+  "type": "RUNS_ON",
+  "description": "The Python quickstart shows --runner SparkRunner and the README names Apache Spark as a processing backend for Beam pipelines.",
+  "requirement": "common-combination",
+  "evidence": "https://beam.apache.org/get-started/quickstart-py/",
+  "confidence": "verified"
+ },
+ {
+  "source": "beam",
+  "target": "google-cloud",
+  "type": "RUNS_ON",
+  "description": "Google Cloud Dataflow is named as a runner in the README and the quickstart documents --runner DataflowRunner; Dataflow is a Google Cloud service.",
+  "requirement": "optional",
+  "evidence": "https://raw.githubusercontent.com/apache/beam/master/README.md",
+  "confidence": "documented"
+ },
+ {
+  "source": "beam",
+  "target": "hazelcast",
+  "type": "RUNS_ON",
+  "description": "The README lists Hazelcast Jet among the distributed processing backends for which Beam provides runners.",
+  "requirement": "optional",
+  "evidence": "https://raw.githubusercontent.com/apache/beam/master/README.md",
+  "confidence": "documented"
+ },
+ {
+  "source": "beam",
+  "target": "kafka",
+  "type": "INTEGRATES_WITH",
+  "description": "The programming guide uses KafkaIO and Kafka as examples of unbounded key/value sources in its windowing discussion.",
+  "requirement": "common-combination",
+  "evidence": "https://beam.apache.org/documentation/programming-guide/",
+  "confidence": "documented"
+ },
+ {
+  "source": "celery",
+  "target": "python",
+  "type": "BUILT_WITH",
+  "description": "The introduction to Celery states that it is written in Python, although its protocol can be implemented in any language.",
+  "requirement": "required",
+  "evidence": "https://docs.celeryq.dev/en/stable/getting-started/introduction.html",
+  "confidence": "verified"
+ },
+ {
+  "source": "celery",
+  "target": "rabbitmq",
+  "type": "DEPENDS_ON",
+  "description": "Celery requires a message transport; the docs call RabbitMQ and Redis the feature-complete broker transports, so either can fill that role.",
+  "requirement": "optional",
+  "evidence": "https://docs.celeryq.dev/en/stable/getting-started/introduction.html",
+  "confidence": "verified"
+ },
+ {
+  "source": "celery",
+  "target": "redis",
+  "type": "DEPENDS_ON",
+  "description": "Redis is the other feature-complete broker transport and can also serve as a result backend, but a broker other than Redis can be chosen.",
+  "requirement": "optional",
+  "evidence": "https://docs.celeryq.dev/en/stable/getting-started/introduction.html",
+  "confidence": "verified"
+ },
+ {
+  "source": "celery",
+  "target": "sqlalchemy",
+  "type": "INTEGRATES_WITH",
+  "description": "The first-steps guide lists SQLAlchemy/Django ORM among the built-in result backends, which are optional for storing states and results.",
+  "requirement": "optional",
+  "evidence": "https://docs.celeryq.dev/en/stable/getting-started/first-steps-with-celery.html",
+  "confidence": "verified"
+ },
+ {
+  "source": "celery",
+  "target": "django",
+  "type": "INTEGRATES_WITH",
+  "description": "The first-steps guide lists the Django ORM as a result-backend option and discusses Django integration bundles as optional.",
+  "requirement": "optional",
+  "evidence": "https://docs.celeryq.dev/en/stable/getting-started/first-steps-with-celery.html",
+  "confidence": "documented"
+ },
+ {
+  "source": "celery",
+  "target": "memcached",
+  "type": "INTEGRATES_WITH",
+  "description": "The introduction lists Memcached as one of the supported result backends, which are optional additions to a Celery deployment.",
+  "requirement": "optional",
+  "evidence": "https://docs.celeryq.dev/en/stable/getting-started/introduction.html",
+  "confidence": "verified"
+ },
+ {
+  "source": "debezium",
+  "target": "kafka",
+  "type": "INTEGRATES_WITH",
+  "description": "The README says the classic deployment reuses Kafka and Kafka Connect for durable, ordered change events, while the home page documents runtimes that do not need Kafka.",
+  "requirement": "common-combination",
+  "evidence": "https://raw.githubusercontent.com/debezium/debezium/main/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "debezium",
+  "target": "postgresql",
+  "type": "INTEGRATES_WITH",
+  "description": "The PostgreSQL connector documentation describes reading PostgreSQL logical decoding output and provides a connector configuration example.",
+  "requirement": "optional",
+  "evidence": "https://debezium.io/documentation/reference/stable/connectors/postgresql.html",
+  "confidence": "verified"
+ },
+ {
+  "source": "debezium",
+  "target": "mysql",
+  "type": "INTEGRATES_WITH",
+  "description": "The releases and home pages list MySQL as a supported source database; the 2.7 series split the MariaDB connector from MySQL.",
+  "requirement": "optional",
+  "evidence": "https://debezium.io/releases/",
+  "confidence": "verified"
+ },
+ {
+  "source": "debezium",
+  "target": "avro",
+  "type": "INTEGRATES_WITH",
+  "description": "The PostgreSQL connector page says the topic prefix forms the namespace of the corresponding Avro schema when the Avro converter is used.",
+  "requirement": "optional",
+  "evidence": "https://debezium.io/documentation/reference/stable/connectors/postgresql.html",
+  "confidence": "verified"
+ },
+ {
+  "source": "debezium",
+  "target": "vitess",
+  "type": "INTEGRATES_WITH",
+  "description": "The release overview lists a Vitess source connector and its tested versions, and the 2.7 series notes about total ordering information for it.",
+  "requirement": "optional",
+  "evidence": "https://debezium.io/releases/",
+  "confidence": "verified"
+ },
+ {
+  "source": "debezium",
+  "target": "kubernetes",
+  "type": "INTEGRATES_WITH",
+  "description": "The home page describes a Debezium Operator that reconciles pipeline custom resources on Kubernetes and a Debezium Platform that manages them.",
+  "requirement": "optional",
+  "evidence": "https://debezium.io/",
+  "confidence": "verified"
+ },
+ {
+  "source": "debezium",
+  "target": "java",
+  "type": "BUILT_WITH",
+  "description": "The README says Debezium uses Java and Maven among its build tools, and the releases page documents a switch to Java 17/21 in the 3.0 series.",
+  "requirement": "required",
+  "evidence": "https://raw.githubusercontent.com/debezium/debezium/main/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "avro",
+  "target": "kafka",
+  "type": "INTEGRATES_WITH",
+  "description": "The specification's single-object encoding section explicitly discusses storing Avro records for weeks in an Apache Kafka topic and resolving schemas by fingerprint.",
+  "requirement": "common-combination",
+  "evidence": "https://avro.apache.org/docs/1.12.0/specification/",
+  "confidence": "documented"
+ },
+ {
+  "source": "avro",
+  "target": "debezium",
+  "type": "INTEGRATES_WITH",
+  "description": "The Debezium PostgreSQL connector documentation mentions the Avro converter and the namespace of the corresponding Avro schema.",
+  "requirement": "optional",
+  "evidence": "https://debezium.io/documentation/reference/stable/connectors/postgresql.html",
+  "confidence": "verified"
+ },
+ {
+  "source": "avro",
+  "target": "http",
+  "type": "COMMUNICATES_WITH",
+  "description": "The specification defines HTTP as a stateless transport for Avro protocol messages, using POST and the avro/binary content type.",
+  "requirement": "optional",
+  "evidence": "https://avro.apache.org/docs/1.12.0/specification/",
+  "confidence": "verified"
+ },
+ {
+  "source": "avro",
+  "target": "protobuf",
+  "type": "ALTERNATIVE_TO",
+  "description": "Both define schemas and compact binary encodings for typed data; Avro carries schemas in JSON and resolves writer and reader schemas, so this is a conceptual comparison.",
+  "requirement": "conceptual",
+  "evidence": "https://avro.apache.org/docs/1.12.0/specification/",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "avro",
+  "target": "thrift",
+  "type": "ALTERNATIVE_TO",
+  "description": "Avro is a serialization system and Thrift an IDL and RPC stack; both provide typed binary encodings, so the overlap is conceptual rather than a shared lineage.",
+  "requirement": "conceptual",
+  "evidence": "https://avro.apache.org/docs/1.12.0/specification/",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "thrift",
+  "target": "cpp",
+  "type": "BUILT_WITH",
+  "description": "The README states that the Thrift compiler is implemented in C++; the generated code and runtime libraries cover many other languages.",
+  "requirement": "required",
+  "evidence": "https://raw.githubusercontent.com/apache/thrift/master/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "thrift",
+  "target": "java",
+  "type": "COMPILES_TO",
+  "description": "The IDL documentation says the code generator produces code for target languages, and Wikipedia lists Java among the supported implementations.",
+  "requirement": "optional",
+  "evidence": "https://en.wikipedia.org/wiki/Apache_Thrift",
+  "confidence": "documented"
+ },
+ {
+  "source": "thrift",
+  "target": "python",
+  "type": "COMPILES_TO",
+  "description": "The IDL documentation lists py as a namespace scope and the home page includes Python among languages with generated code and libraries.",
+  "requirement": "optional",
+  "evidence": "https://thrift.apache.org/docs/idl",
+  "confidence": "verified"
+ },
+ {
+  "source": "thrift",
+  "target": "grpc",
+  "type": "ALTERNATIVE_TO",
+  "description": "Thrift is a code-generation RPC stack with its own IDL and protocols; gRPC is another cross-language RPC approach, so this is a conceptual alternative.",
+  "requirement": "conceptual",
+  "evidence": "https://thrift.apache.org/",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "thrift",
+  "target": "protobuf",
+  "type": "ALTERNATIVE_TO",
+  "description": "Thrift's IDL and binary protocol cover typed serialization as well as RPC; Protocol Buffers is a separate schema-based serialization format.",
+  "requirement": "conceptual",
+  "evidence": "https://en.wikipedia.org/wiki/Apache_Thrift",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "thrift",
+  "target": "cpp",
+  "type": "COMPILES_TO",
+  "description": "The IDL page lists cpp as a namespace scope and Wikipedia lists C++ supported implementations; choosing C++ output is an option of the compiler.",
+  "requirement": "optional",
+  "evidence": "https://thrift.apache.org/docs/idl",
+  "confidence": "verified"
+ },
+ {
+  "source": "dapr",
+  "target": "go",
+  "type": "BUILT_WITH",
+  "description": "Wikipedia says the Dapr source code is written in Go, and the README links Go tooling for the repository.",
+  "requirement": "required",
+  "evidence": "https://en.wikipedia.org/wiki/Dapr",
+  "confidence": "documented"
+ },
+ {
+  "source": "dapr",
+  "target": "kubernetes",
+  "type": "RUNS_ON",
+  "description": "The sidecar overview says the Kubernetes control plane injects daprd into annotated pods; self-hosted mode is a documented alternative.",
+  "requirement": "optional",
+  "evidence": "https://docs.dapr.io/concepts/dapr-services/sidecar/",
+  "confidence": "verified"
+ },
+ {
+  "source": "dapr",
+  "target": "redis",
+  "type": "INTEGRATES_WITH",
+  "description": "The Redis component reference documents state.redis and pubsub.redis component types, so Redis can back state and pub/sub building blocks.",
+  "requirement": "optional",
+  "evidence": "https://docs.dapr.io/reference/components-reference/supported-state-stores/setup-redis/",
+  "confidence": "verified"
+ },
+ {
+  "source": "dapr",
+  "target": "consul",
+  "type": "INTEGRATES_WITH",
+  "description": "The components page names the Consul name resolution component for clusters of VMs, alongside Kubernetes DNS and self-hosted mDNS.",
+  "requirement": "optional",
+  "evidence": "https://docs.dapr.io/concepts/components-concept/",
+  "confidence": "verified"
+ },
+ {
+  "source": "dapr",
+  "target": "grpc",
+  "type": "COMMUNICATES_WITH",
+  "description": "The building blocks and sidecar pages state that applications call sidecar APIs over local HTTP or gRPC endpoints.",
+  "requirement": "optional",
+  "evidence": "https://docs.dapr.io/concepts/building-blocks-concept/",
+  "confidence": "verified"
+ },
+ {
+  "source": "dapr",
+  "target": "http",
+  "type": "COMMUNICATES_WITH",
+  "description": "Building blocks are documented as HTTP or gRPC APIs with endpoints such as /v1.0/state and /v1.0/invoke.",
+  "requirement": "optional",
+  "evidence": "https://docs.dapr.io/concepts/building-blocks-concept/",
+  "confidence": "verified"
+ },
+ {
+  "source": "hazelcast",
+  "target": "java",
+  "type": "BUILT_WITH",
+  "description": "The documentation says Hazelcast is implemented in Java, with embedded or client/server mode and clients in several languages.",
+  "requirement": "required",
+  "evidence": "https://docs.hazelcast.com/hazelcast/5.5/",
+  "confidence": "verified"
+ },
+ {
+  "source": "hazelcast",
+  "target": "raft",
+  "type": "IMPLEMENTS",
+  "description": "The CP Subsystem documentation says each CP group runs the Raft consensus algorithm; the subsystem is an optional strongly consistent layer.",
+  "requirement": "optional",
+  "evidence": "https://docs.hazelcast.com/hazelcast/latest/cp-subsystem/cp-subsystem",
+  "confidence": "verified"
+ },
+ {
+  "source": "hazelcast",
+  "target": "kafka",
+  "type": "INTEGRATES_WITH",
+  "description": "The README lists Kafka among its connector library for data pipelines; a connector is an optional integration.",
+  "requirement": "optional",
+  "evidence": "https://raw.githubusercontent.com/hazelcast/hazelcast/master/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "hazelcast",
+  "target": "hadoop",
+  "type": "INTEGRATES_WITH",
+  "description": "The README lists Hadoop in the connector library used by pipelines, alongside Kafka, S3 and relational databases.",
+  "requirement": "optional",
+  "evidence": "https://raw.githubusercontent.com/hazelcast/hazelcast/master/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "hazelcast",
+  "target": "memcached",
+  "type": "COMPATIBLE_WITH",
+  "description": "Wikipedia says Hazelcast offers a Memcached alternative with a protocol-compatible interface, and the docs say it speaks the Memcache protocol.",
+  "requirement": "optional",
+  "evidence": "https://en.wikipedia.org/wiki/Hazelcast",
+  "confidence": "documented"
+ },
+ {
+  "source": "hazelcast",
+  "target": "redis",
+  "type": "ALTERNATIVE_TO",
+  "description": "Both provide in-memory key/value structures; Hazelcast partitions data across members with backups, so the comparison is conceptual.",
+  "requirement": "conceptual",
+  "evidence": "https://docs.hazelcast.com/hazelcast/latest/data-structures/map",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "hazelcast",
+  "target": "kubernetes",
+  "type": "INTEGRATES_WITH",
+  "description": "Wikipedia and the documentation list Docker and Kubernetes deployment options for a Hazelcast cluster, including an operator.",
+  "requirement": "optional",
+  "evidence": "https://en.wikipedia.org/wiki/Hazelcast",
+  "confidence": "documented"
+ },
+ {
+  "source": "ceph",
+  "target": "cpp",
+  "type": "BUILT_WITH",
+  "description": "Wikipedia lists C++, Python and Rust as implementation languages for Ceph; C++ is the first listed and is used here as the primary language.",
+  "requirement": "required",
+  "evidence": "https://en.wikipedia.org/wiki/Ceph_(software)",
+  "confidence": "documented"
+ },
+ {
+  "source": "ceph",
+  "target": "paxos",
+  "type": "IMPLEMENTS",
+  "description": "The monitor configuration reference says Ceph Monitors use a single Paxos instance to agree on the master cluster map.",
+  "requirement": "required",
+  "evidence": "https://docs.ceph.com/en/latest/rados/configuration/mon-config-ref/",
+  "confidence": "verified"
+ },
+ {
+  "source": "ceph",
+  "target": "qemu",
+  "type": "INTEGRATES_WITH",
+  "description": "The Ceph Clients page says QEMU/KVM hosts use librbd to provide a block device to guests; QEMU is one way to consume RBD images.",
+  "requirement": "optional",
+  "evidence": "https://docs.ceph.com/en/latest/architecture/ceph-clients/",
+  "confidence": "verified"
+ },
+ {
+  "source": "ceph",
+  "target": "kvm",
+  "type": "INTEGRATES_WITH",
+  "description": "Wikipedia and the clients page describe RBD integration with Kernel-based Virtual Machines through QEMU/KVM and libvirt.",
+  "requirement": "common-combination",
+  "evidence": "https://docs.ceph.com/en/latest/architecture/ceph-clients/",
+  "confidence": "verified"
+ },
+ {
+  "source": "ceph",
+  "target": "openstack",
+  "type": "INTEGRATES_WITH",
+  "description": "The Ceph Clients page says thin-provisioned Ceph Block Devices can be used with QEMU and libvirt to support OpenStack among other cloud stacks.",
+  "requirement": "common-combination",
+  "evidence": "https://docs.ceph.com/en/latest/architecture/ceph-clients/",
+  "confidence": "verified"
+ },
+ {
+  "source": "ceph",
+  "target": "prometheus",
+  "type": "INTEGRATES_WITH",
+  "description": "Wikipedia lists manager interfaces to external monitoring systems such as Prometheus and Zabbix, and a Prometheus module for ceph-mgr.",
+  "requirement": "optional",
+  "evidence": "https://en.wikipedia.org/wiki/Ceph_(software)",
+  "confidence": "documented"
+ },
+ {
+  "source": "ceph",
+  "target": "linux-kernel",
+  "type": "INTEGRATES_WITH",
+  "description": "Wikipedia says the Ceph client was merged into Linux kernel 2.6.34 in 2010, and the clients page describes CephFS and RBD kernel objects.",
+  "requirement": "historical",
+  "evidence": "https://en.wikipedia.org/wiki/Ceph_(software)",
+  "confidence": "documented"
+ },
+ {
+  "source": "vitess",
+  "target": "go",
+  "type": "BUILT_WITH",
+  "description": "The repository go.mod declares the module vitess.io/vitess with a Go version, so the implementation is Go.",
+  "requirement": "required",
+  "evidence": "https://raw.githubusercontent.com/vitessio/vitess/main/go.mod",
+  "confidence": "verified"
+ },
+ {
+  "source": "vitess",
+  "target": "mysql",
+  "type": "DEPENDS_ON",
+  "description": "The What Is Vitess page says Vitess shards data across multiple MySQL instances; it is a clustering system for MySQL and Percona Server for MySQL.",
+  "requirement": "required",
+  "evidence": "https://vitess.io/docs/overview/whatisvitess/",
+  "confidence": "verified"
+ },
+ {
+  "source": "vitess",
+  "target": "etcd",
+  "type": "DEPENDS_ON",
+  "description": "The What Is Vitess page lists etcd, ZooKeeper or Consul as the consistent topology service; one of them is needed but any of the three can be chosen.",
+  "requirement": "optional",
+  "evidence": "https://vitess.io/docs/overview/whatisvitess/",
+  "confidence": "verified"
+ },
+ {
+  "source": "vitess",
+  "target": "zookeeper",
+  "type": "DEPENDS_ON",
+  "description": "ZooKeeper is listed as an alternative topology service alongside etcd and Consul.",
+  "requirement": "optional",
+  "evidence": "https://vitess.io/docs/overview/whatisvitess/",
+  "confidence": "verified"
+ },
+ {
+  "source": "vitess",
+  "target": "consul",
+  "type": "DEPENDS_ON",
+  "description": "Consul is listed as an alternative topology service alongside etcd and ZooKeeper.",
+  "requirement": "optional",
+  "evidence": "https://vitess.io/docs/overview/whatisvitess/",
+  "confidence": "verified"
+ },
+ {
+  "source": "vitess",
+  "target": "kubernetes",
+  "type": "RUNS_ON",
+  "description": "The Vitess home page links a Kubernetes quickstart and the docs describe an operator, alongside public cloud, private cloud and dedicated hardware deployments.",
+  "requirement": "optional",
+  "evidence": "https://vitess.io/",
+  "confidence": "verified"
+ },
+ {
+  "source": "vitess",
+  "target": "debezium",
+  "type": "COMPATIBLE_WITH",
+  "description": "The Debezium release overview lists a Vitess source connector with tested database versions, so Debezium can capture changes from Vitess.",
+  "requirement": "optional",
+  "evidence": "https://debezium.io/releases/",
+  "confidence": "verified"
+ },
+ {
+  "source": "paxos",
+  "target": "raft",
+  "type": "ALTERNATIVE_TO",
+  "description": "Wikipedia lists Raft under see also for Paxos; both are consensus algorithms, so this is a conceptual comparison rather than descent.",
+  "requirement": "conceptual",
+  "evidence": "https://en.wikipedia.org/wiki/Paxos_(computer_science)",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "paxos",
+  "target": "zookeeper",
+  "type": "ALTERNATIVE_TO",
+  "description": "Wikipedia notes that Neo4j HA replaced Apache ZooKeeper with a Paxos implementation; the algorithm and the coordination service are conceptual alternatives here.",
+  "requirement": "conceptual",
+  "evidence": "https://en.wikipedia.org/wiki/Paxos_(computer_science)",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "paxos",
+  "target": "ceph",
+  "type": "COMPATIBLE_WITH",
+  "description": "The Ceph monitor configuration reference says Ceph Monitors use a single Paxos instance for cluster map consensus; the algorithm is applied in that service.",
+  "requirement": "conceptual",
+  "evidence": "https://docs.ceph.com/en/latest/rados/configuration/mon-config-ref/",
+  "confidence": "verified"
+ },
+ {
+  "source": "akka",
+  "target": "scala",
+  "type": "BUILT_WITH",
+  "description": "Wikipedia says Akka is mainly written in Scala and lists Java and Scala as its implementation and binding languages.",
+  "requirement": "required",
+  "evidence": "https://en.wikipedia.org/wiki/Akka_(toolkit)",
+  "confidence": "documented"
+ },
+ {
+  "source": "akka",
+  "target": "erlang",
+  "type": "INSPIRED_BY",
+  "description": "Wikipedia says Bonér created Akka inspired by Erlang's library support for concurrent, distributed, event-driven applications.",
+  "requirement": "historical",
+  "evidence": "https://en.wikipedia.org/wiki/Akka_(toolkit)",
+  "confidence": "documented"
+ },
+ {
+  "source": "akka",
+  "target": "grpc",
+  "type": "INTEGRATES_WITH",
+  "description": "Wikipedia lists HTTP, gRPC and other protocols among the actor model support provided through the Alpakka module and Akka libraries.",
+  "requirement": "optional",
+  "evidence": "https://en.wikipedia.org/wiki/Akka_(toolkit)",
+  "confidence": "documented"
+ },
+ {
+  "source": "akka",
+  "target": "play-framework",
+  "type": "INTEGRATES_WITH",
+  "description": "Wikipedia places Play framework and Scala with Akka in the Lightbend Platform, and the Akka LICENSE grants limited use of akka-streams binaries in Play Framework.",
+  "requirement": "common-combination",
+  "evidence": "https://raw.githubusercontent.com/akka/akka/main/LICENSE",
+  "confidence": "verified"
+ }
+]

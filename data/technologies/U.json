@@ -1,0 +1,1673 @@
+[
+ {
+  "slug": "coredns",
+  "name": "CoreDNS",
+  "category": "networking",
+  "subcategory": "plugin-based DNS server and service discovery",
+  "summary": "CoreDNS is a DNS server and forwarder written in Go that chains plugins, each performing a DNS function such as serving zones, forwarding, caching or service discovery.",
+  "description": "CoreDNS is a DNS server and forwarder written in Go and licensed under the Apache License Version 2. Its defining idea is that functionality is outsourced into plugins: the site says CoreDNS chains plugins and each plugin performs a DNS function, such as Kubernetes service discovery, Prometheus metrics, rewriting queries or serving zone files. The README lists many built-in capabilities, including serving zone files with DNSSEC support, signing zones on the fly, secondary and primary zone transfers, caching, load balancing responses, forwarding to recursive resolvers, logging, metrics, rewriting queries and integrating with cloud DNS services. It can listen over UDP/TCP DNS, DNS over TLS, DNS over HTTP/2 and HTTP/3, DNS over QUIC and gRPC. The manual describes a server defined by the zones it serves and the port it listens on, with its own plugin chain whose static order is defined in plugin.cfg; a query is routed to the most specific zone by longest suffix match, then passes through that chain. Configuration is a Corefile of server blocks. CoreDNS is a Cloud Native Computing Foundation graduated project and integrates with Kubernetes through the kubernetes plugin, or with etcd and cloud providers through their plugins.",
+  "origin_history": "The CoreDNS-001 release announcement, dated 18 September 2016, calls it the first release and says CoreDNS started life as a fork of the Caddy web server, with the aim of replacing SkyDNS; that release added a Kubernetes plugin and became the first server-type plugin in Caddy, allowing about 9000 lines of forked code to be removed. The announcement credits a group of contributors including Miek Gieben. A follow-up post dated 29 September 2016 says the DNS plugin could be selected on Caddy's download page while the CoreDNS developers continued to ship their own DNS-only binaries. The fetched CNCF Wikipedia page lists CoreDNS as a DNS server that chains plugins and says its CNCF graduation was announced in 2019. The current site describes it as a CNCF graduated project hosted by the Linux Foundation, with development on GitHub; its home page lists version 1.14.6 released on 10 July 2026.",
+  "core_concepts": [
+   {
+    "term": "Plugin chain",
+    "explanation": "Each configured server has a static chain of plugins defined by plugin.cfg; a plugin may answer, pass to the next, fall through, or attach a hint to inspect the eventual response."
+   },
+   {
+    "term": "Server block and Corefile",
+    "explanation": "A Corefile defines server blocks by zone and optional port, with the plugin directives for that server inside the block."
+   },
+   {
+    "term": "Longest suffix match",
+    "explanation": "Where several servers listen on the same port, the query goes to the server with the most specific matching zone suffix."
+   },
+   {
+    "term": "Fallthrough",
+    "explanation": "A plugin can process a query partway and then call the next plugin; if no plugin answers, CoreDNS returns SERVFAIL."
+   },
+   {
+    "term": "Service discovery plugins",
+    "explanation": "The kubernetes plugin reads zone data from a cluster, and the etcd, route53, clouddns and azure plugins connect to those backends."
+   },
+   {
+    "term": "Encrypted DNS transports",
+    "explanation": "The README lists DNS over TLS, DNS over HTTP/2 and HTTP/3 and DNS over QUIC alongside traditional UDP/TCP DNS."
+   },
+   {
+    "term": "Metrics and DNSSEC",
+    "explanation": "The prometheus and metrics plugins expose metrics, while file, auto, dnssec and sign handle zone data and on-the-fly signing."
+   }
+  ],
+  "architecture": "CoreDNS is a single Go binary whose behaviour is assembled from plugins that implement a common plugin API. The manual says that once the Corefile is parsed, CoreDNS runs servers; each server owns the zones on a port and has its own plugin chain in a fixed order from plugin.cfg. Queries arriving on a port are matched to a server by longest suffix match on the zone, then walk that chain. The README lists external plugins that can be compiled into the binary, and the site notes that you can compile CoreDNS with only the plugins you need; writing plugins requires Go. About 30 plugins ship in the default install. If no Corefile exists, the whoami plugin is loaded so the server answers with the client's address and port. A management surface of plugins covers DNSSEC signing, zone transfers, caching, forwarding, logging, rewriting and metrics, while transport support is part of the server itself.",
+  "how_it_works": "On startup CoreDNS reads its Corefile, builds server definitions and compiles plugin chains; with no Corefile it loads whoami. A DNS message arrives on one of the supported transports and the server chooses the chain whose zone is the longest suffix match for the query name. The chain then runs in its static order: each plugin inspects the query, and either produces a response (stopping the chain), declines and calls the next plugin, enables fallthrough after partial handling, or registers a hint so it can observe the eventual response. If no plugin handles the query, CoreDNS returns SERVFAIL. A file or auto plugin reads zone data and can serve DNSSEC-signed records, while a kubernetes plugin answers from cluster objects; forward sends queries to another resolver, cache stores answers, rewrite changes qname, qtype or qclass, and prometheus exposes counters. The built-in ordering means administrators select and configure plugins but do not reorder the chain in a Corefile.",
+  "applications": [
+   "Cluster DNS and service discovery in Kubernetes",
+   "Authoritative DNS server serving zone files with DNSSEC signing",
+   "Forwarding resolver with caching and query logging",
+   "Service discovery backed by etcd or cloud DNS services"
+  ],
+  "advantages": [
+   "Plugin chaining lets one binary serve many roles with only the needed features compiled in",
+   "The kubernetes, etcd and cloud provider plugins connect DNS directly to service registries",
+   "Traditional DNS, encrypted DNS transports and gRPC listen modes are supported by one server",
+   "Metrics, logging, rewriting, caching and DNSSEC are available as standard plugins"
+  ],
+  "limitations": [
+   "Plugin chain order is fixed in plugin.cfg, so configuration cannot reorder how plugins interact",
+   "If every plugin declines a query, the server returns SERVFAIL rather than recursing by default",
+   "Serving from cluster or etcd backends makes DNS availability depend on that backend and its API",
+   "Writing a new plugin requires Go and compiling a custom binary with the external plugin"
+  ],
+  "ecosystem": "CoreDNS is a CNCF graduated project; development happens on GitHub and the site names a community Slack channel. coredns.io publishes plugin documentation, a manual covering configuration and plugin writing, and a list of external plugins. Its home page names users and says CoreDNS integrates with Kubernetes, etcd, Azure DNS, GCP Cloud DNS and AWS Route53; the README lists prometheus metrics and route53 among the built-in plugins. The repository's README documents compilation from source and points to the plugins and explugins pages. Community conventions include deploying CoreDNS as cluster DNS with a Corefile managed alongside cluster configuration, and exposing its prometheus plugin to external monitoring; those deployment patterns are documented integrations rather than requirements of the server.",
+  "alternatives": [
+   "dns",
+   "nginx",
+   "envoy",
+   "consul"
+  ],
+  "example_code": {
+   "language": "shell",
+   "caption": "Query the whoami plugin on a non-default port, from the CoreDNS manual.",
+   "code": "dig @localhost -p 1053 a whoami.example.org"
+  },
+  "configuration_example": {
+   "file": "Corefile",
+   "language": "text",
+   "caption": "Server blocks with the kubernetes and forward plugins, from the plugin documentation.",
+   "code": "cluster.local:53 {\n    kubernetes cluster.local\n}\nexample.local {\n    forward . 10.100.0.10:53\n}\n. {\n    forward . 8.8.8.8:53\n}"
+  },
+  "learning_resources": [
+   {
+    "title": "CoreDNS home",
+    "url": "https://coredns.io/"
+   },
+   {
+    "title": "CoreDNS manual",
+    "url": "https://coredns.io/manual/toc/"
+   },
+   {
+    "title": "CoreDNS plugins",
+    "url": "https://coredns.io/plugins/kubernetes/"
+   }
+  ],
+  "meta": {
+   "first_release": "2016-09-18",
+   "maintenance_status": "active",
+   "license": "Apache-2.0",
+   "primary_language": "Go",
+   "official_url": "https://coredns.io/",
+   "documentation_url": "https://coredns.io/manual/toc/",
+   "repository_url": "https://github.com/coredns/coredns",
+   "deployment_models": [
+    "standalone authoritative or forwarding DNS server process",
+    "cluster DNS in Kubernetes with the kubernetes plugin",
+    "service discovery backed by etcd or cloud DNS plugins"
+   ]
+  },
+  "versions": [],
+  "as_of": "2026-12-06",
+  "sources": [
+   {
+    "title": "CoreDNS home",
+    "url": "https://coredns.io/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "CoreDNS README",
+    "url": "https://raw.githubusercontent.com/coredns/coredns/master/README.md",
+    "kind": "repository",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "CoreDNS manual",
+    "url": "https://coredns.io/manual/toc/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "CoreDNS-001 release announcement",
+    "url": "https://coredns.io/2016/09/18/coredns-001-release/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "CoreDNS kubernetes plugin",
+    "url": "https://coredns.io/plugins/kubernetes/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Cloud Native Computing Foundation (Wikipedia)",
+    "url": "https://en.wikipedia.org/wiki/CoreDNS",
+    "kind": "wikipedia",
+    "accessed": "2026-12-06"
+   }
+  ],
+  "uncertain": [
+   "current version not verified",
+   "The Wikipedia URL for CoreDNS redirects to the Cloud Native Computing Foundation article, which only states the graduation year."
+  ]
+ },
+ {
+  "slug": "frrouting",
+  "name": "FRRouting",
+  "category": "networking",
+  "subcategory": "IP routing protocol suite for Unix-like systems",
+  "summary": "FRRouting (FRR) is a free IP routing protocol suite for Linux and Unix that runs separate protocol daemons coordinated by a zebra routing manager and configured with a VTY shell.",
+  "description": "FRRouting is free software that implements and manages IPv4 and IPv6 routing protocols on nearly all Linux and BSD distributions and modern CPU architectures, according to its README. The frrouting.org site lists BGP, OSPF, RIP, IS-IS, PIM, LDP, BFD, Babel, PBR, OpenFabric and VRRP, with alpha support for EIGRP and NHRP; the README adds OSPFv2, OSPFv3, RIPv1, RIPv2, RIPng, PIM variants and NHRP to that list. It describes seamless integration with native Linux/Unix IP networking stacks and use cases ranging from connecting hosts, virtual machines and containers to advertising network services, LAN switching and routing, Internet access routers and Internet peering. The user guide says FRR handles full Internet routing tables, runs on all modern *NIX systems including Linux and the BSDs, and that feature support varies by platform; it includes a feature matrix. Configuration is done through an integrated VTY shell and per-daemon configuration files, with route maps, filtering, a northbound gRPC interface and a frr-reload.py script. The suite is distributed under GPLv2-or-later per the README, and development is modelled after the Linux kernel according to the user guide.",
+  "origin_history": "Wikipedia says FRRouting was created as a fork of Quagga, which itself was a fork of GNU Zebra, and gives 3 April 2017 as the release date. The project site says FRR has its roots in Quagga and was started by many long-time Quagga developers who combined their efforts to improve on Quagga's foundation; the user guide also calls FRR a fork of the Quagga project. Wikipedia lists C and Python as implementation languages, Linux, OpenBSD, FreeBSD and NetBSD as operating systems and GNU GPLv2 as the licence, with Quagga as predecessor. frrouting.org carries a 2017-2026 copyright and describes the FRRouting Project as a Linux Foundation Collaborative Project. Wikipedia lists a stable release dated 1 July 2026. Development is community-based: the README points to public mailing lists, Slack, a developer guide and a documented patch-submission workflow.",
+  "core_concepts": [
+   {
+    "term": "Protocol daemons",
+    "explanation": "Separate processes implement each routing protocol; the README lists BGP, OSPF, RIP, IS-IS, PIM, LDP, BFD, Babel, PBR, OpenFabric, VRRP and others."
+   },
+   {
+    "term": "zebra",
+    "explanation": "The user guide describes zebra as an IP routing manager providing kernel routing table updates, interface lookups and redistribution of routes between protocols."
+   },
+   {
+    "term": "VTY shell and configuration",
+    "explanation": "An integrated shell exposes configuration and show commands across daemons; frr-reload.py and the basic setup sections of the guide cover applying configuration."
+   },
+   {
+    "term": "Route maps and filtering",
+    "explanation": "The user guide documents filtering, route maps, affinity maps and nexthop groups for controlling which routes are accepted and advertised."
+   },
+   {
+    "term": "Northbound management",
+    "explanation": "The README says the mgmtd daemon applies YANG configuration to daemons through a northbound API, with centralised configuration still in progress."
+   },
+   {
+    "term": "Kernel interface and VRF",
+    "explanation": "The user guide has dedicated kernel interface and VRF sections; zebra's invocation options include a Linux VRF backend and associated VRF creation."
+   },
+   {
+    "term": "Feature matrix",
+    "explanation": "Not every protocol or feature is available on every platform, so the user guide's feature matrix defines what a given system supports."
+   }
+  ],
+  "architecture": "FRR is a suite of cooperating user-space daemons on a Unix-like host. Each routing protocol has its own daemon; zebra is the IP routing manager that installs routes into the kernel routing table, performs interface lookups and redistributes routes between daemons. The user guide documents the kernel interface, VRFs, a VTY shell, basic commands, extended logging targets and a northbound gRPC interface. Configuration traditionally lives in per-daemon files and a unified shell; the README describes an in-progress centralised configuration path where mgmtd applies YANG configuration through the northbound API, noting that not all daemons have migrated. Because FRR integrates with the host's native IP networking stack, protocol daemons compute routes and zebra programs the kernel forwarding state. Platform-specific limitations are captured in a feature matrix, and the user guide covers SNMP support and scripting alongside the protocol chapters.",
+  "how_it_works": "An operator installs FRR from source or a package repository, enables the required daemons and writes their configuration. Each protocol daemon establishes sessions or adjacencies with peers, exchanges routing information and computes candidate routes according to that protocol; the BGP chapter, for example, documents router bgp, neighbor remote-as and network commands. Candidate routes are passed to zebra, which selects what to install and applies kernel routing table updates and interface lookups; zebra can also redistribute routes between daemons and supports VRF backends. Route maps, filters and route policies control import, export and redistribution. Operators inspect and change state with vtysh commands such as show ip bgp, and frr-reload.py applies configuration changes; the northbound gRPC interface and mgmtd provide another, still-migrating configuration path. The host kernel then forwards packets using the routes FRR installed, which is why FRR can serve both as a router for a network and as a routing stack on an individual host.",
+  "applications": [
+   "Internet peering and BGP route servers with full routing tables",
+   "Datacentre and leaf-spine routing with OSPF, IS-IS or BGP",
+   "Routing for hosts, virtual machines and containers on Linux",
+   "Multicast, MPLS label distribution, BFD and policy-based routing deployments"
+  ],
+  "advantages": [
+   "A single suite implements many IPv4 and IPv6 protocols with a common configuration shell",
+   "Native integration with Linux and Unix kernel routing tables and interfaces",
+   "Free software with documented contribution workflow, developer guide and public mailing lists",
+   "Policy tools such as route maps, filtering, nexthop groups and VRF support are documented"
+  ],
+  "limitations": [
+   "Not every protocol or feature is available on every platform, so the feature matrix has to be consulted",
+   "EIGRP and NHRP support is marked alpha on the project site and README",
+   "Centralised mgmtd configuration is a work in progress and not all daemons have migrated",
+   "It runs on Unix-like operating systems and depends on their kernel networking behaviour"
+  ],
+  "ecosystem": "The user guide at docs.frrouting.org documents installation, basic setup, the VTY shell, northbound gRPC, filtering, route maps, kernel interface, SNMP support, scripting and each protocol daemon, plus a platform feature matrix; the developer guide covers building and patch workflow. frrouting.org describes FRR as a Linux Foundation Collaborative Project and lists contributors and community links; the README points to public development, users and announcements mailing lists and Slack, with APT packages at deb.frrouting.org and RPM packages at rpm.frrouting.org. Wikipedia names Quagga and GNU Zebra in the lineage. Community conventions include generating frr.conf from automation and combining FRR with Linux networking tools; those are operator practices rather than parts of the suite.",
+  "alternatives": [
+   "bgp",
+   "linux-kernel",
+   "coredns"
+  ],
+  "example_code": {
+   "language": "shell",
+   "caption": "Inspect a BGP route through the VTY shell, from the BGP chapter.",
+   "code": "vtysh -c 'show ip bgp 172.16.16.1/32'"
+  },
+  "configuration_example": {
+   "file": "frr.conf",
+   "language": "text",
+   "caption": "A BGP instance with neighbours, from the FRR BGP documentation.",
+   "code": "router bgp 1\n neighbor 10.0.0.1 remote-as 20\n neighbor 10.0.0.2 remote-as 30\n !"
+  },
+  "learning_resources": [
+   {
+    "title": "FRRouting project",
+    "url": "https://frrouting.org/"
+   },
+   {
+    "title": "FRRouting user guide",
+    "url": "https://docs.frrouting.org/en/latest/"
+   },
+   {
+    "title": "FRR BGP documentation",
+    "url": "https://docs.frrouting.org/en/latest/bgp.html"
+   }
+  ],
+  "meta": {
+   "first_release": "2017-04-03",
+   "maintenance_status": "active",
+   "license": "GPL-2.0-or-later",
+   "primary_language": "C",
+   "official_url": "https://frrouting.org/",
+   "documentation_url": "https://docs.frrouting.org/en/latest/",
+   "repository_url": "https://github.com/FRRouting/frr",
+   "deployment_models": [
+    "routing daemons on Linux and BSD hosts",
+    "host, VM or container networking integrated with the kernel",
+    "Internet peering and datacentre routers with full routing tables"
+   ]
+  },
+  "versions": [],
+  "as_of": "2026-12-06",
+  "sources": [
+   {
+    "title": "FRRouting project",
+    "url": "https://frrouting.org/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "FRR README",
+    "url": "https://raw.githubusercontent.com/FRRouting/frr/master/README.md",
+    "kind": "repository",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "FRRouting user guide",
+    "url": "https://docs.frrouting.org/en/latest/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "FRR zebra documentation",
+    "url": "https://docs.frrouting.org/en/latest/zebra.html",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "FRR BGP documentation",
+    "url": "https://docs.frrouting.org/en/latest/bgp.html",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "FRRouting (Wikipedia)",
+    "url": "https://en.wikipedia.org/wiki/FRRouting",
+    "kind": "wikipedia",
+    "accessed": "2026-12-06"
+   }
+  ],
+  "uncertain": [
+   "current version not verified",
+   "Wikipedia and the user guide say GNU GPLv2 while the README describes the combined work as GPLv2-or-later; the licence field follows the README."
+  ]
+ },
+ {
+  "slug": "graphql",
+  "name": "GraphQL",
+  "category": "networking",
+  "subcategory": "API query language and execution specification",
+  "summary": "GraphQL is a query language and execution specification for typed APIs, where clients name the fields they want and a service resolves them against a schema.",
+  "description": "GraphQL is a query language and execution engine for client-server applications, created at Facebook in 2012 and developed as an open standard from 2015. A service publishes a schema in the GraphQL type system: object, interface and union types, scalars, enums, input objects, fields with arguments, and directives. Clients send documents containing operations: queries for reads, mutations for writes, and subscriptions for long-lived requests that deliver data in response to source events. Variables and fragments let requests be parameterised and reused. Because the client names the fields it wants, the response has the shape of that selection, so an application can retrieve several related resources in one request rather than calling several endpoints. The specification covers the language and its grammar, static validation, introspection of the type system, and the execution and response algorithms; it deliberately does not prescribe a transport, storage engine or programming language. graphql.org notes that HTTP is the most common transport in practice, usually a single URL with JSON bodies, and that its guidance aligns with a separate GraphQL-over-HTTP draft specification. Introspection makes the schema queryable with GraphQL itself, which is the basis for documentation and client tooling. Implementations exist in many languages, and the GraphQL Foundation hosts the specification work.",
+  "origin_history": "The October 2021 specification says the query language and execution engine were originally created at Facebook in 2012 and that development of the open standard started in 2015; graphql.org says Facebook's mobile apps have used GraphQL since 2012 and the specification was open-sourced in 2015. Wikipedia dates the public release to 14 September 2015 and says development began in 2012, with a draft specification and reference implementation released as open source in 2015. The specification states it was licensed under OWFa 1.0 in 2017 and is made available by the Joint Development Foundation. Wikipedia says GraphQL moved to the newly established GraphQL Foundation, hosted by the Linux Foundation, in 2018, and that the schema definition language became part of the specification on 9 February 2018.",
+  "core_concepts": [
+   {
+    "term": "Schema and type system",
+    "explanation": "Every service defines an application-specific type system; an operation is validated and executed within that schema, whose root operation types are query, mutation and subscription."
+   },
+   {
+    "term": "Documents and operations",
+    "explanation": "A document contains operations plus fragments, a common unit of composition for reused data requirements; executable documents need at least one operation definition."
+   },
+   {
+    "term": "Fields, arguments and variables",
+    "explanation": "Selections name fields and nested subfields; variables are declared at the top of an operation and supplied with the request for substitution during execution."
+   },
+   {
+    "term": "Validation",
+    "explanation": "Given a document, tools can check that it is syntactically correct and valid against the type system before execution, so many errors are caught at development time."
+   },
+   {
+    "term": "Execution and resolvers",
+    "explanation": "The executor walks the validated selection set and calls field resolvers to produce values; the specification describes this as algorithms that implementations may optimise."
+   },
+   {
+    "term": "Introspection",
+    "explanation": "A service's type system can be queried with the GraphQL language itself, including descriptions attached to definitions, which supports generic tools and client libraries."
+   },
+   {
+    "term": "Directives",
+    "explanation": "Directives alter execution or validation behaviour, such as conditionally including or skipping a field; services may define additional custom directives."
+   }
+  ],
+  "architecture": "The specification separates the language, the type system, validation, introspection and execution. A GraphQL service holds a schema: the types and directives it supports plus the root operation types that determine where each operation begins. Incoming documents are parsed, validated against that schema and then executed by an engine that resolves each field; graphql.org's best-practice material names resolvers as the mechanism connecting schema fields to underlying code and data. Introspection is part of the same type system, so tools can read the schema over the same query interface. Transport sits outside the language: graphql.org describes HTTP as the common choice, with a single endpoint such as /graphql and JSON serialisation, and states that the GraphQL-over-HTTP details come from a separate draft specification. Subscriptions are described as long-lived requests typically backed by a separate publish/subscribe system.",
+  "how_it_works": "A request is a GraphQL document. The service parses it, applies the specification's static validation rules to the operation and the type system, and rejects invalid documents before execution. For a valid operation, the executor starts at the appropriate root type, walks the selection set and calls a resolver for each field, substituting the supplied variables and applying directives such as skip and include. Values are assembled into a response whose shape follows the selections; graphql.org documents a top-level data field, an errors field and extensions for custom metadata. Errors and nullability interact at the field level, so field-level authorisation and error policy are service decisions. Introspection queries use reserved names beginning with two underscores to read the schema. Over HTTP, graphql.org says a server must handle POST for queries and mutations, that GET may be used for queries only, and that clients should indicate supported response media types with the Accept header. Subscriptions need a long-lived transport, chosen by the server.",
+  "applications": [
+   "Typed API layer for web and mobile clients that select only the fields they need",
+   "A unified data layer across multiple back-end services",
+   "Real-time updates through subscription operations",
+   "Documentation, code generation and client libraries driven by schema introspection"
+  ],
+  "advantages": [
+   "Clients specify their data requirements, avoiding over-fetching and reducing several resource loads to one request",
+   "Strong typing lets tools validate documents against the schema before execution",
+   "Introspection makes the schema self-describing and supports generic tooling",
+   "Fields and types can be added and old fields deprecated without numbered API versions"
+  ],
+  "limitations": [
+   "A single endpoint and POST-heavy traffic make conventional HTTP and CDN caching harder to apply; graphql.org publishes dedicated caching guidance",
+   "Arbitrary query depth and resolver fan-out require explicit limits and attention to N+1 queries",
+   "Subscriptions keep document, variables and context alive for the connection's lifetime, complicating horizontal scaling",
+   "The specification does not define a transport, authorisation or file uploads, so servers must supply that policy"
+  ],
+  "ecosystem": "The specification is edited in Markdown in the graphql/graphql-spec repository, with tagged permalinks for released editions and a draft tracking the main branch; the README names GraphQL.js as the reference implementation. The GraphQL Foundation hosts the project and, per Wikipedia, runs an annual GraphQL Conference. graphql.org publishes learn and best-practice lessons covering serving over HTTP, authorisation, pagination, caching, performance, security, federation and schema governance, and lists tutorials built around GraphQL.js, Apollo, Yoga and Hasura. GraphiQL appears on the project's home page as an interactive query tool. It is a community convention to use introspection for schema exploration, client code generation and schema change checks; these tools are not specified by the language. Wikipedia names Java, JavaScript, Ruby and Scala among implementation languages.",
+  "alternatives": [
+   "openapi",
+   "grpc",
+   "soap",
+   "json-rpc",
+   "trpc"
+  ],
+  "example_code": {
+   "language": "graphql",
+   "caption": "A parameterised query with a variable and a nested selection.",
+   "code": "query GetHuman($id: ID!) {\n  human(id: $id) {\n    name\n    homePlanet\n  }\n}"
+  },
+  "configuration_example": null,
+  "learning_resources": [
+   {
+    "title": "GraphQL home",
+    "url": "https://graphql.org/"
+   },
+   {
+    "title": "Learn GraphQL",
+    "url": "https://graphql.org/learn/"
+   },
+   {
+    "title": "GraphQL October 2021 specification",
+    "url": "https://spec.graphql.org/October2021/"
+   },
+   {
+    "title": "Serving over HTTP",
+    "url": "https://graphql.org/learn/serving-over-http/"
+   }
+  ],
+  "meta": {
+   "first_release": "2015-09-14",
+   "maintenance_status": "active",
+   "license": "OWFa 1.0",
+   "primary_language": null,
+   "official_url": "https://graphql.org/",
+   "documentation_url": "https://graphql.org/learn/",
+   "repository_url": "https://github.com/graphql/graphql-spec",
+   "deployment_models": [
+    "execution engine inside an application server process",
+    "single HTTP endpoint serving JSON documents",
+    "separate implementations in many programming languages"
+   ]
+  },
+  "versions": [],
+  "as_of": "2026-12-06",
+  "sources": [
+   {
+    "title": "GraphQL October 2021 specification",
+    "url": "https://spec.graphql.org/October2021/",
+    "kind": "specification",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "GraphQL home",
+    "url": "https://graphql.org/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Serving over HTTP",
+    "url": "https://graphql.org/learn/serving-over-http/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "GraphQL subscriptions",
+    "url": "https://graphql.org/learn/subscriptions/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "graphql-spec README",
+    "url": "https://raw.githubusercontent.com/graphql/graphql-spec/main/README.md",
+    "kind": "repository",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "GraphQL (Wikipedia)",
+    "url": "https://en.wikipedia.org/wiki/GraphQL",
+    "kind": "wikipedia",
+    "accessed": "2026-12-06"
+   }
+  ],
+  "uncertain": [
+   "current version not verified",
+   "The separate GraphQL-over-HTTP specification is described at graphql.org as a draft; its own text was not fetched."
+  ]
+ },
+ {
+  "slug": "ipsec",
+  "name": "IPsec",
+  "category": "security",
+  "subcategory": "IP-layer security protocol suite",
+  "summary": "IPsec is an IETF protocol suite that protects IP traffic with AH, ESP, security associations and key exchange, providing authentication, integrity, confidentiality and replay protection.",
+  "description": "IPsec is a suite of open standards for security at the Internet Protocol layer. RFC 4301 specifies the base architecture for IPsec-compliant systems in both IPv4 and IPv6: it describes the requirements for implementations, the fundamental components and how they fit into the IP environment. The RFC lists those components as the AH and ESP security protocols, security associations and their management, key management (manual and the Internet Key Exchange), and the cryptographic algorithms used for authentication and encryption. IPsec creates a boundary between unprotected and protected interfaces for a host or network; the access control policy decides whether packets crossing the boundary pass unimpeded, receive security services through AH or ESP, or are discarded. Wikipedia describes the services as network-level peer authentication, data origin authentication, integrity, confidentiality and replay protection. AH provides connectionless integrity and data origin authentication, while ESP adds confidentiality and limited traffic-flow confidentiality; Wikipedia gives IP protocol numbers 51 for AH and 50 for ESP. Security associations record the algorithms, keys and parameters shared by two parties, and are created manually or through IKE, with IKEv2 defined in RFC 7296. Transport and tunnel modes determine whether the original IP header or a whole inner packet is protected.",
+  "origin_history": "Wikipedia's history describes early encryption work sponsored by ARPA and the NSA's Secure Data Network Systems programme, then says the US Naval Research Laboratory was funded by DARPA in 1992 to implement IPv6 and IP encryption, producing the IETF standards-track specifications RFC 1825 through RFC 1827. The IETF formed its IP Security Working Group in 1992. Wikipedia states that the original IPsec protocols were published as RFC 1825 through RFC 1829 in 1995, superseded in 1998 by RFC 2401 and RFC 2412, and that IKE was defined to create and manage security associations. RFC 4301, dated December 2005, is the current base architecture and obsoletes RFC 2401; its text says the spelling IPsec is preferred. RFC 7296, dated October 2014, obsoletes RFC 5996 and advances IKEv2 to an Internet Standard. Wikipedia notes that IPsec was developed alongside IPv6 and was originally required in standards-compliant IPv6 implementations before RFC 6434 made it only a recommendation, while remaining optional for IPv4.",
+  "core_concepts": [
+   {
+    "term": "Security association (SA)",
+    "explanation": "Two parties agree shared attributes such as algorithms and keys; an SA is identified by a Security Parameter Index together with the destination address."
+   },
+   {
+    "term": "Security Policy Database (SPD)",
+    "explanation": "RFC 4301 defines an ordered policy database whose entries decide whether traffic is discarded, bypasses IPsec, or is protected by AH or ESP."
+   },
+   {
+    "term": "Security Association Database (SAD)",
+    "explanation": "The companion database holds the parameters of active SAs, and SPD entries and PFP flags determine how SAD entries are derived."
+   },
+   {
+    "term": "Authentication Header (AH)",
+    "explanation": "AH gives connectionless integrity and data origin authentication for IP datagrams and protects against replay and header modification, but does not encrypt."
+   },
+   {
+    "term": "Encapsulating Security Payload (ESP)",
+    "explanation": "ESP provides confidentiality as well as integrity, origin authentication and anti-replay; Wikipedia says encryption-only and authentication-only configurations exist."
+   },
+   {
+    "term": "Transport and tunnel modes",
+    "explanation": "Transport mode protects the payload with the original header, while tunnel mode encapsulates the whole inner IP packet with a new outer header."
+   },
+   {
+    "term": "IKEv2 key exchange",
+    "explanation": "RFC 7296 defines IKE_SA_INIT, IKE_AUTH, CREATE_CHILD_SA and INFORMATIONAL exchanges to establish, rekey and maintain SAs."
+   }
+  ],
+  "architecture": "RFC 4301 describes a boundary between unprotected and protected interfaces on a host, security gateway or network, with access control applied to packets crossing it. Its fundamental components are the security protocols (AH and ESP), security associations and their management, key management through manual configuration or IKE, and cryptographic algorithms; separate RFCs define the protocols and the algorithms. Two major databases structure an implementation: the SPD holds ordered policy entries with selectors, and the SAD holds active SA state; RFC 4301 also defines the relationship between them and PFP flags for instantiating selectors. RFC 4301 says IPsec can protect paths between a pair of hosts, a pair of security gateways, or a gateway and a host, with different mandatory combinations for compliant hosts and gateways. Wikipedia describes implementation options: in the operating system's IP stack, as a bump-in-the-stack layer, or with kernel SAs managed by a user-space IKE daemon through an API such as PF_KEY. Wikipedia states IPsec is part of the IPv4 suite, optional for IPv4, and developed in conjunction with IPv6.",
+  "how_it_works": "For an outbound packet the implementation looks up the packet's selectors in the SPD; the entry says to discard it, let it pass, or apply AH or ESP protection with an SA. If a suitable SA exists in the SAD, the packet gets a Security Parameter Index and the negotiated integrity or encryption processing; if not, key management creates one. IKEv2 begins with IKE_SA_INIT, which negotiates cryptographic algorithms, exchanges nonces and Diffie-Hellman values, followed by IKE_AUTH for authentication and the first Child SA; later CREATE_CHILD_SA and INFORMATIONAL exchanges rekey or maintain associations. RFC 7296 says IKE normally listens and sends on UDP port 500, with UDP port 4500 used for NAT traversal where UDP-encapsulated ESP and IKE share the port. With ESP in transport mode the original IP header stays outside the integrity protection, while in tunnel mode the entire inner packet is encapsulated and protected; AH authenticates header fields that are not mutable in transit. The receiving side uses the SPI and destination address to find the SA and verify or decrypt the packet before applying inbound policy.",
+  "applications": [
+   "Site-to-site VPN tunnels between security gateways",
+   "Remote-access VPN connections between a host and a gateway",
+   "Host-to-host protection of IP traffic without changing applications",
+   "Encrypting and authenticating traffic at the IP layer for IPv4 and IPv6"
+  ],
+  "advantages": [
+   "Protection is applied at the IP layer, so applications do not need to implement it",
+   "AH, ESP, transport mode and tunnel mode allow different integrity and confidentiality combinations",
+   "IKEv2 provides standardised authentication, key exchange and rekeying",
+   "RFC 4301 defines explicit policy databases and selectors for access control"
+  ],
+  "limitations": [
+   "Configuration requires policy, selectors, algorithms, keys and an IKE implementation, which is more complex than an application-level tunnel",
+   "Wikipedia says AH does not protect mutable header fields and ESP transport mode does not authenticate the entire IP packet",
+   "NAT traversal needs additional encapsulation and UDP port handling, which RFC 4301 explicitly leaves to other documents",
+   "Wikipedia notes IPsec is optional for IPv4 and now only recommended for IPv6, so support is not universal"
+  ],
+  "ecosystem": "IPsec is defined across an IETF RFC series: RFC 4301 for the architecture, RFC 4302 and RFC 4303 for AH and ESP, RFC 7296 for IKEv2 and further documents for cryptographic algorithms, NAT traversal and MOBIKE; Wikipedia lists these in its references and standards sections. RFC 4301 explicitly says it is not a security architecture for the whole Internet and only addresses the IP layer. Wikipedia's implementation section describes IPsec-capable operating-system stacks, bump-in-the-stack implementations and kernel SAs managed from user space through PF_KEY. Wikipedia also discusses NAT traversal, IPSECKEY DNS records, KINK and later standards work on post-quantum key exchange drafts. Community conventions include deploying IKEv2 daemons with certificate or pre-shared-key authentication and defining traffic selectors as protection policies; those are implementation choices rather than a single mandated configuration.",
+  "alternatives": [
+   "openvpn",
+   "wireguard",
+   "tls",
+   "ssh"
+  ],
+  "example_code": {
+   "language": "text",
+   "caption": "The IKE_SA_INIT exchange notation from RFC 7296.",
+   "code": "Initiator                         Responder\n-------------------------------------------------------------------\nHDR, SAi1, KEi, Ni  -->\n                          <--  HDR, SAr1, KEr, Nr, [CERTREQ]"
+  },
+  "configuration_example": null,
+  "learning_resources": [
+   {
+    "title": "RFC 4301: Security Architecture for IP",
+    "url": "https://www.rfc-editor.org/rfc/rfc4301.txt"
+   },
+   {
+    "title": "RFC 7296: Internet Key Exchange Protocol Version 2",
+    "url": "https://www.rfc-editor.org/rfc/rfc7296.txt"
+   }
+  ],
+  "meta": {
+   "first_release": "1995",
+   "maintenance_status": "standard-stable",
+   "license": "Open standard (IETF RFC; no software licence)",
+   "primary_language": null,
+   "official_url": "https://www.rfc-editor.org/rfc/rfc4301.txt",
+   "documentation_url": "https://www.rfc-editor.org/rfc/rfc7296.txt",
+   "repository_url": null,
+   "deployment_models": [
+    "IPsec implemented in an operating-system IP stack",
+    "security gateway protecting a network boundary",
+    "host, gateway or gateway-to-host paths in transport or tunnel mode"
+   ]
+  },
+  "versions": [],
+  "as_of": "2026-12-06",
+  "sources": [
+   {
+    "title": "RFC 4301: Security Architecture for IP",
+    "url": "https://www.rfc-editor.org/rfc/rfc4301.txt",
+    "kind": "standard",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "RFC 7296: Internet Key Exchange Protocol Version 2",
+    "url": "https://www.rfc-editor.org/rfc/rfc7296.txt",
+    "kind": "standard",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "IPsec (Wikipedia)",
+    "url": "https://en.wikipedia.org/wiki/IPsec",
+    "kind": "wikipedia",
+    "accessed": "2026-12-06"
+   }
+  ],
+  "uncertain": [
+   "RFC 4302, RFC 4303, RFC 1825 and RFC 2401 are referenced in the fetched material but their texts were not fetched.",
+   "Wikipedia's infobox lists 1996 as the year started, while its history says the first RFCs were published in 1995."
+  ]
+ },
+ {
+  "slug": "nfs",
+  "name": "NFS",
+  "category": "networking",
+  "subcategory": "distributed file system protocol",
+  "summary": "NFS is a distributed file system protocol that lets clients access files on a remote server as local storage, using ONC RPC calls and, in later versions, stateful sessions.",
+  "description": "The Network File System (NFS) is a distributed file system protocol originally developed by Sun Microsystems in 1984 that lets a user on a client computer access files over a network much like local storage. Wikipedia says NFS builds on the Open Network Computing Remote Procedure Call (ONC RPC) system; RFC 1094 describes NFS as one RPC program addressed by host address, program number and procedure number, with its specification written using the RPC data description language and XDR representation. A separate mount protocol lets a server hand out an initial file handle, and subsequent operations use file handles to refer to files and directories. The protocol's design changed substantially across versions: version 2 was intended to be as stateless as possible and originally ran only over UDP, with locking handled outside the core protocol; version 3 kept a stateless server but addressed the synchronous write bottleneck with unsafe writes and a COMMIT procedure. Version 4 introduced a stateful protocol, mandates stronger security and uses a single port 2049, simplifying firewall traversal, while version 4.1 adds sessions, compound operations and parallel NFS. Wikipedia notes that after the first experimental version, all later versions were developed as open standards, with the IETF specifying version 4.",
+  "origin_history": "Wikipedia says Sun Microsystems developed NFS in 1984 and used version 1 only for in-house experiments; when substantial changes were made, the released version was called v2 so that version interoperation and RPC version fallback could be tested. Wikipedia's references include a 1985 USENIX paper on the design and implementation of the Sun Network Filesystem, and it records vendor-neutral interoperability testing at Connectathons from 1986. Version 2 was defined in RFC 1094 in March 1989, with version 3 in RFC 1813 in June 1995. Wikipedia describes agreements between Sun and the Internet Society that gave the IETF change control over ONC RPC and later over NFS (excluding versions 2 and 3), which produced the IETF's version 4 specification in 2003; RFC 3010 appeared in December 2000, RFC 3530 in April 2003 and RFC 7530 in March 2015. Version 4.1 came in RFC 5661 (January 2010), revised as RFC 8881 in August 2020, and version 4.2 in RFC 7862 in November 2016.",
+  "core_concepts": [
+   {
+    "term": "ONC RPC and XDR",
+    "explanation": "NFS is an RPC program whose procedures are addressed by host, program and procedure number, with data described in the RPC language and XDR representation."
+   },
+   {
+    "term": "File handles and the mount protocol",
+    "explanation": "RFC 1094 says a supporting mount protocol hands out remote file handles, which later requests use to refer to files and directories."
+   },
+   {
+    "term": "Stateless and stateful versions",
+    "explanation": "RFC 1094 intended a stateless server so clients simply retry after failure; Wikipedia says version 4 introduced a stateful protocol."
+   },
+   {
+    "term": "Synchronous and unsafe writes",
+    "explanation": "RFC 1813 says v3 addressed the v2 synchronous-write bottleneck with unsafe writes and a COMMIT procedure for stable storage."
+   },
+   {
+    "term": "Exports and single-port v4",
+    "explanation": "A server declares which directories are exported and to whom; Wikipedia notes v4 uses only port 2049 on UDP or TCP, easing firewall use."
+   },
+   {
+    "term": "COMPOUND operations and sessions",
+    "explanation": "RFC 8881 covers COMPOUND and CB_COMPOUND procedures, CREATE_SESSION and client and session identifiers for v4.1."
+   },
+   {
+    "term": "Parallel NFS (pNFS)",
+    "explanation": "Version 4.1 separates metadata from data location, letting clients access several data servers directly; RFC 8881 defines the requirements for pNFS layout types."
+   }
+  ],
+  "architecture": "A client mounts an exported server directory into its local file system namespace; the Linux nfs(5) manual shows fstab entries of the form server:/export /mnt, with options such as nfsvers or vers to choose a version and sec to choose security. Requests are remote procedure calls; RFC 1094 defines a program of procedures with XDR-described arguments and results and a separate mount protocol that supplies the initial file handle. Version 2 and version 3 assume a stateless server and put locking outside the core protocol; Wikipedia lists the Network Lock Manager as an adjunct for advisory locking. Version 4 is stateful, bundles operations into COMPOUND procedures and uses a single port 2049, while v4.1 adds a session layer, client IDs and callbacks. RFC 8881's table of contents shows sessions, pNFS and layout types as part of the v4.1 architecture. Servers control which clients see which directories through exports; the Linux exports(5) manual documents options such as rw, ro, root squashing and security requirements.",
+  "how_it_works": "An operator exports a directory and the client mounts it, obtaining a file handle through the mount mechanism; on Linux the mount options select the protocol version, transport and security flavour. File operations are then RPC calls carrying that handle and XDR-encoded arguments. In version 2, the server is stateless and writes are synchronous so a client can safely retry after a failure; version 3 allows unsafe writes and a separate COMMIT to stable storage, which RFC 1813 says removes the write throughput bottleneck. Version 4 consolidates operations into COMPOUND requests, keeps state such as opens and locks, and uses port 2049; v4.1 adds sessions with CREATE_SESSION and BIND_CONN_TO_SESSION, plus CB_COMPOUND callbacks from server to client. With pNFS, a client asks the metadata server for a layout and then reads or writes directly against data servers. Linux nfs(5) documents transport methods where NFS clients send requests via RPCs and the RPC client discovers remote service endpoints, and notes cache coherence behaviour for data and metadata; the exports(5) manual lists options including Kerberos-based security and UID squashing.",
+  "applications": [
+   "Shared home directories and file shares on Unix-like networks",
+   "Mounted shared storage for servers, virtual machines and clusters",
+   "Network access to datasets in high-performance or parallel storage systems",
+   "Read-only exports of software or content to many clients"
+  ],
+  "advantages": [
+   "Clients use ordinary local file operations against a remote export",
+   "An open IETF standard with multiple versions and documented interoperability testing",
+   "Version 4 needs only port 2049, which simplifies firewall traversal",
+   "Version 4.1 sessions and pNFS support clustered and parallel data access"
+  ],
+  "limitations": [
+   "Version 2's synchronous writes limited throughput, and its stateless design put locking in separate protocols",
+   "Wikipedia notes that earlier versions relied on adjuncts such as the Network Lock Manager and the MOUNT protocol",
+   "Cache coherence and attribute caching need care; the Linux nfs(5) manual documents data and metadata coherence behaviour",
+   "Clients and servers must agree on a version and security flavour, and older setups need auxiliary RPC services"
+  ],
+  "ecosystem": "Wikipedia says the protocol is an open IETF standard and lists RFC 1094, RFC 1813, RFC 3010, RFC 3530, RFC 7530, RFC 5661, RFC 8881 and RFC 7862 across its versions; the fetched RFC texts describe the v2, v3 and v4.1 specifications. The Linux nfs(5) and exports(5) manual pages document mount options, fstab entries, transport methods, security flavours and export options. Wikipedia lists client and server support across Solaris, AIX, HP-UX, BSD systems, Linux distributions, macOS and Windows, and mentions the Connectathons as a vendor-neutral interoperability tradition. Adjunct protocols such as the Network Lock Manager and the mount protocol, plus pNFS layouts and Kerberos-based security, form the surrounding ecosystem; choosing mount options or export policies is an operator convention, not part of the core protocol.",
+  "alternatives": [
+   "ceph",
+   "minio",
+   "ipfs"
+  ],
+  "example_code": {
+   "language": "text",
+   "caption": "An fstab entry that mounts NFS version 4 with Kerberos authentication, from Linux nfs(5).",
+   "code": "server:/export /mnt nfs4 sec=krb5 0 0"
+  },
+  "configuration_example": {
+   "file": "exports",
+   "language": "text",
+   "caption": "A short sample /etc/exports file, adapted from the Linux exports(5) manual.",
+   "code": "# sample /etc/exports file\n/export 192.0.2.0/24(rw,sync)\n/pub *(ro,insecure,all_squash)"
+  },
+  "learning_resources": [
+   {
+    "title": "RFC 1094: NFS version 2",
+    "url": "https://www.rfc-editor.org/rfc/rfc1094.txt"
+   },
+   {
+    "title": "RFC 1813: NFS version 3",
+    "url": "https://www.rfc-editor.org/rfc/rfc1813.txt"
+   },
+   {
+    "title": "RFC 8881: NFS version 4.1",
+    "url": "https://www.rfc-editor.org/rfc/rfc8881.txt"
+   },
+   {
+    "title": "Linux nfs(5) manual",
+    "url": "https://man7.org/linux/man-pages/man5/nfs.5.html"
+   }
+  ],
+  "meta": {
+   "first_release": "1984",
+   "maintenance_status": "standard-stable",
+   "license": "Open standard (IETF RFC; no software licence)",
+   "primary_language": null,
+   "official_url": "https://www.rfc-editor.org/rfc/rfc8881.txt",
+   "documentation_url": "https://man7.org/linux/man-pages/man5/nfs.5.html",
+   "repository_url": null,
+   "deployment_models": [
+    "client mounting a remote export into a local directory tree",
+    "server exporting directories over UDP or TCP",
+    "clustered or parallel access with v4.1 sessions and pNFS layouts"
+   ]
+  },
+  "versions": [],
+  "as_of": "2026-12-06",
+  "sources": [
+   {
+    "title": "RFC 1094: NFS: Network File System",
+    "url": "https://www.rfc-editor.org/rfc/rfc1094.txt",
+    "kind": "standard",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "RFC 1813: NFS Version 3 Protocol",
+    "url": "https://www.rfc-editor.org/rfc/rfc1813.txt",
+    "kind": "standard",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "RFC 8881: NFS version 4.1",
+    "url": "https://www.rfc-editor.org/rfc/rfc8881.txt",
+    "kind": "standard",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Network File System (Wikipedia)",
+    "url": "https://en.wikipedia.org/wiki/Network_File_System",
+    "kind": "wikipedia",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Linux nfs(5) manual",
+    "url": "https://man7.org/linux/man-pages/man5/nfs.5.html",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Linux exports(5) manual",
+    "url": "https://man7.org/linux/man-pages/man5/exports.5.html",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   }
+  ],
+  "uncertain": [
+   "RFC 3010, RFC 3530, RFC 7530, RFC 5661 and RFC 7862 are referenced in Wikipedia but their texts were not fetched.",
+   "The example exports file adapts lines from the Linux exports(5) sample rather than reproducing a deployed configuration."
+  ]
+ },
+ {
+  "slug": "openapi",
+  "name": "OpenAPI Specification",
+  "category": "networking",
+  "subcategory": "HTTP API description specification",
+  "summary": "The OpenAPI Specification defines a language-agnostic document format for describing HTTP APIs so that tools can generate documentation, clients, servers and tests.",
+  "description": "The OpenAPI Specification (OAS) defines a standard, programming-language-agnostic interface description for HTTP APIs. An OpenAPI document lets people and programs discover a service's capabilities without reading source code, extra documentation or captured network traffic; the project README lists interactive documentation, code generation for clients and servers, and test automation as use cases. Documents are written in YAML or JSON and may be served as static files or generated dynamically by an application. The document structure includes an openapi version string, an info object with title and version, paths holding operations with parameters, request bodies and responses, reusable components, security requirements and, since 3.1, top-level webhooks. In version 3.1, data types come from JSON Schema Draft 2020-12 and the Schema Object is a superset of that dialect. The specification does not require rewriting an existing API, does not bind software to a service, and does not mandate design-first or code-first development; the service only has to be describable in the OAS structure. The README notes that not every style of HTTP API can be described, although REST APIs are supported. The specification is developed by the OpenAPI Initiative, a Linux Foundation Collaborative Project, with a Technical Steering Committee.",
+  "origin_history": "Wikipedia dates the start of the work to 2010 and the first release of the Swagger Specification 1.0 to 10 August 2011; Swagger 2.0 followed on 8 September 2014. The specification was originally developed to support the Swagger framework. In March 2015 SmartBear Software acquired the Swagger API specification from Reverb Technologies, Wordnik's parent company, and in November 2015 announced its donation to the new OpenAPI Initiative under the Linux Foundation, with founding members including 3scale, Apigee, Capital One, Google, IBM, Intuit, Microsoft, PayPal and Restlet. On 1 January 2016 the Swagger specification was renamed the OpenAPI Specification. Wikipedia records the release of 3.0.0 in July 2017, 3.1.0 in February 2021 and 3.2.0 in September 2025. Wikipedia also names MuleSoft's RAML and Apiary's API Blueprint as roughly contemporary formats whose producers later joined the initiative.",
+  "core_concepts": [
+   {
+    "term": "OpenAPI document",
+    "explanation": "A self-contained or composite resource describing an API in YAML or JSON; a 3.1 document must contain at least one of paths, components or webhooks."
+   },
+   {
+    "term": "Paths and operations",
+    "explanation": "Path items group HTTP operations such as get or post, each with parameters, request bodies, responses and descriptions of what it does."
+   },
+   {
+    "term": "Components and references",
+    "explanation": "Reusable schemas, parameters, responses and security schemes live in components and can be referenced, with relative reference rules described by the specification."
+   },
+   {
+    "term": "Schema Object",
+    "explanation": "In 3.1 the Schema Object is a superset of JSON Schema Draft 2020-12, so data types and validation use that dialect's vocabulary."
+   },
+   {
+    "term": "Security requirements",
+    "explanation": "A list of alternative security mechanisms for the API; individual operations can override it and an empty requirement makes security optional."
+   },
+   {
+    "term": "Webhooks",
+    "explanation": "Top-level webhooks describe incoming requests initiated outside a normal API call, for instance after out-of-band registration; they are related to callbacks."
+   },
+   {
+    "term": "Versioning scheme",
+    "explanation": "The specification uses major.minor.patch: major.minor designates the feature set, while patch versions only correct or clarify the document."
+   }
+  ],
+  "architecture": "An OpenAPI description is a document with a fixed top-level shape rather than a running service. The 3.1 specification lists required and optional fields including openapi, info, jsonSchemaDialect, servers, paths, webhooks, components, security, tags and externalDocs, then defines each object and its fixed fields. Operations reference reusable components; schema objects follow JSON Schema Draft 2020-12 with URI and $ref rules. The specification's HTML renderings at spec.openapis.org are the authoritative published versions; the repository holds Markdown sources for all published versions and shares build, test, schema publication and release infrastructure with other initiative repositories through OAI/build-infra. A Technical Steering Committee guides development of the next version, while conformance concerns the document's structure, not any server implementation.",
+  "how_it_works": "An API producer writes or generates a document describing the service's paths, operations, parameters, payloads, responses and security schemes. A consumer parses the YAML or JSON, resolves references into components, and uses the Schema Object's JSON Schema vocabulary to understand payload types and formats; rich text in descriptions uses CommonMark where tooling renders it. Tools then produce interactive documentation, client and server code, or automated test cases without inspecting network traffic. Security requirements are declarative alternatives, and an operation may override them. Since 3.1, paths need not be present if components or webhooks are, which allows libraries of reusable components. The README notes that either design-first or code-first processes can produce the document, and that the described service need not be owned by whoever wrote the description. The description is a contract in document form; nothing in the specification enforces it at runtime.",
+  "applications": [
+   "Interactive reference documentation for HTTP APIs",
+   "Generating client libraries and server stubs",
+   "Generating or automating API test cases and conformance checks",
+   "Describing webhooks, security schemes and reusable schemas in API governance workflows"
+  ],
+  "advantages": [
+   "Programming-language-agnostic description in widely supported YAML or JSON",
+   "An existing API does not have to be rewritten and no software is bound to the service",
+   "Reusable components and JSON Schema alignment reduce duplicated type definitions",
+   "Machine-readable security declarations and SPDX license identifiers give tools consistent metadata"
+  ],
+  "limitations": [
+   "The specification is not intended to cover every possible style of HTTP API",
+   "A document can drift from the implementation because the specification does not enforce runtime behaviour",
+   "Descriptions must be written in the OAS structure to be useful, which constrains unusual API shapes",
+   "Tools advertise support for specific major.minor feature sets, so documents and tooling can be version-sensitive"
+  ],
+  "ecosystem": "The OpenAPI Initiative runs the specification as a Linux Foundation Collaborative Project; its repository holds the Markdown sources, an implementations list, examples, contributing guidelines and a MAINTAINERS file for the Technical Steering Committee, which holds weekly open calls. Published HTML renderings are served at spec.openapis.org and introductory material at learn.openapis.org. Wikipedia names RAML and API Blueprint as related formats and records that their producers joined the initiative. Community conventions include design-first workflows, schema linting and generating clients from a checked-in description; the README explicitly says the specification does not mandate a development process. Build, test, schema publication and release commands are shared across initiative repositories.",
+  "alternatives": [
+   "graphql",
+   "grpc",
+   "soap",
+   "json-rpc"
+  ],
+  "example_code": {
+   "language": "yaml",
+   "caption": "A minimal OpenAPI 3.1 document with one operation.",
+   "code": "openapi: 3.1.0\ninfo:\n  title: Example API\n  version: 1.0.0\npaths:\n  /ping:\n    get:\n      responses:\n        '200':\n          description: OK"
+  },
+  "configuration_example": null,
+  "learning_resources": [
+   {
+    "title": "OpenAPI Initiative",
+    "url": "https://www.openapis.org/"
+   },
+   {
+    "title": "OpenAPI Specification 3.1.0",
+    "url": "https://spec.openapis.org/oas/v3.1.0.html"
+   },
+   {
+    "title": "Learn OpenAPI",
+    "url": "https://learn.openapis.org/"
+   }
+  ],
+  "meta": {
+   "first_release": "2011-08-10",
+   "maintenance_status": "active",
+   "license": "Apache-2.0",
+   "primary_language": null,
+   "official_url": "https://www.openapis.org/",
+   "documentation_url": "https://spec.openapis.org/oas/v3.1.0.html",
+   "repository_url": "https://github.com/OAI/OpenAPI-Specification",
+   "deployment_models": [
+    "static YAML or JSON description file",
+    "description generated dynamically by an application",
+    "input to documentation, code-generation and test tooling"
+   ]
+  },
+  "versions": [],
+  "as_of": "2026-12-06",
+  "sources": [
+   {
+    "title": "OpenAPI Specification 3.1.0",
+    "url": "https://spec.openapis.org/oas/v3.1.0.html",
+    "kind": "specification",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "OpenAPI Specification README",
+    "url": "https://raw.githubusercontent.com/OAI/OpenAPI-Specification/main/README.md",
+    "kind": "repository",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "OpenAPI Specification (Wikipedia)",
+    "url": "https://en.wikipedia.org/wiki/OpenAPI_Specification",
+    "kind": "wikipedia",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "OpenAPI Initiative",
+    "url": "https://www.openapis.org/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   }
+  ],
+  "uncertain": [
+   "current version not verified",
+   "Features of version 3.2.0 are known from Wikipedia's history section rather than from its own specification text."
+  ]
+ },
+ {
+  "slug": "openvpn",
+  "name": "OpenVPN",
+  "category": "security",
+  "subcategory": "SSL/TLS virtual private network system",
+  "summary": "OpenVPN is an open-source VPN system that builds routed or bridged tunnels over UDP or TCP using a custom security protocol based on SSL/TLS and OpenSSL.",
+  "description": "OpenVPN implements virtual private network connections: Wikipedia describes secure point-to-point or site-to-site setups in routed or bridged configurations with both client and server applications, and the official how-to calls it a full-featured SSL VPN implementing OSI layer 2 or 3 secure network extension. It uses a custom security protocol based on SSL/TLS rather than IKE, IPsec, L2TP or PPTP; the Wikipedia article says it uses the OpenSSL library extensively for encryption of both data and control channels and TLS for key exchange, letting it use the ciphers OpenSSL provides. Peers can authenticate with pre-shared secret keys, certificates with a certificate authority, or username/password credentials; Wikipedia also mentions PKCS#11 smart cards and an additional HMAC packet authentication layer. OpenVPN runs over UDP or TCP, multiplexing its tunnels on a single port, and offers two virtual network interfaces through the universal TUN/TAP driver: a layer-3 IP tunnel (TUN) or a layer-2 Ethernet bridge (TAP). It works through NAT, firewalls and many proxy servers, and the server can push addresses, routing commands and connection options to clients. A plug-in and script interface allows extensions such as RADIUS authentication or dynamic firewall updates.",
+  "origin_history": "Wikipedia says OpenVPN was written by James Yonan and gives 13 May 2001 as the release date; it is free software under the GNU General Public License version 2, with commercial licenses also available. The fetched COPYING file states that OpenVPN is distributed under the GPL license version 2 and notes that the distribution contains components under different licenses. The official 2.x how-to says OpenVPN 2.0 expanded on 1.x by adding a scalable client/server mode where many clients connect to a single server process over one TCP or UDP port, and that 2.3 added complete IPv6 and PolarSSL support; Wikipedia likewise says full IPv6 support arrived from the 2.3.x series. Wikipedia notes the protocol uses a custom design based on SSL/TLS. Today openvpn.net distinguishes the open-source community edition from commercial Access Server and CloudConnexa products and hosts community documentation and source releases; Wikipedia names OpenVPN project / OpenVPN Inc. as the developer.",
+  "core_concepts": [
+   {
+    "term": "TLS control channel and data channel",
+    "explanation": "SSL/TLS handles key exchange and authentication while a separate data channel carries tunneled IP traffic; Wikipedia says OpenSSL encrypts both channels."
+   },
+   {
+    "term": "TUN and TAP",
+    "explanation": "The universal TUN/TAP driver offers a layer-3 IP tunnel or a layer-2 Ethernet interface for bridged configurations."
+   },
+   {
+    "term": "Authentication modes",
+    "explanation": "Peers can use pre-shared secret keys, certificate-based authentication with a certificate authority, or username/password credentials, plus smart cards via PKCS#11."
+   },
+   {
+    "term": "Single-port transport",
+    "explanation": "Tunnels are multiplexed over one UDP or TCP port; the shipped sample server configuration uses port 1194 with proto udp."
+   },
+   {
+    "term": "Pushed configuration",
+    "explanation": "A server can push IP addresses, routing commands and some connection options to clients; official docs cover pushing DHCP options and client-specific policies."
+   },
+   {
+    "term": "HMAC authentication",
+    "explanation": "Wikipedia describes an additional HMAC packet authentication layer with a tls-auth option and notes that control and data channel packet formats differ."
+   },
+   {
+    "term": "Plug-ins and scripts",
+    "explanation": "Third-party plug-ins or scripts can be called at defined entry points for logging, extended authentication, firewall updates or RADIUS integration."
+   }
+  ],
+  "architecture": "OpenVPN is a user-space daemon plus client software, available as a community edition on several platforms; the openvpn.net community page lists Windows installers with a GUI and a system service daemon and source tarballs. The process opens a TUN or TAP virtual interface and a UDP or TCP socket. A TLS-based control channel performs authentication and key exchange using OpenSSL, and a data channel moves encrypted packets between the virtual interface and the socket; Wikipedia notes that the two channels have different packet formats. Certificates, keys and HMAC keys come from files named in the configuration, and the server may run in a multi-client mode with a certificate authority issuing a certificate for each client. Configuration is a plain text file of directives such as port, proto, dev, ca, cert, key, server and keepalive; the server may also maintain client-specific rules and an address pool. Plug-ins and scripts are called at defined entry points.",
+  "how_it_works": "An operator generates keys and certificates, writes a server and client configuration and starts the daemon. On startup the process reads its configuration, opens the chosen TUN or TAP device and binds a single UDP or TCP port; the shipped sample uses UDP port 1194 with dev tun and a 10.8.0.0/24 server pool. A client connects and the peers authenticate through TLS using pre-shared keys, certificates or username/password credentials, negotiating the encryption and authentication settings and keys; Wikipedia notes perfect forward secrecy through periodic rekeying. Once the tunnel is up, IP packets written to the virtual interface are encrypted and sent over the socket, and received packets are decrypted and injected into the interface; routing or bridging decides where the traffic goes. The server can push addresses, routes and connection options, and keepalive and persist-tun directives control liveness and interface handling. Because the tunnel uses a single common port and can traverse HTTP proxies, it often works through NAT and firewalls.",
+  "applications": [
+   "Remote-access VPN for clients connecting to a private network",
+   "Site-to-site tunnels between networks in routed or bridged configurations",
+   "Securing traffic over untrusted networks and through NAT or firewall restrictions",
+   "Deployments needing certificate-based client authentication with pushed routes"
+  ],
+  "advantages": [
+   "Uses a single UDP or TCP port and works through most proxy servers, NAT and firewalls",
+   "Several authentication options including pre-shared keys, certificates and username/password",
+   "Choice of layer-3 routing or layer-2 bridging with TUN/TAP",
+   "Uses OpenSSL ciphers and can be extended with plug-ins or scripts"
+  ],
+  "limitations": [
+   "Wikipedia notes that TCP transport can suffer the TCP-over-TCP meltdown problem when the underlying link lacks spare bandwidth",
+   "Connections can be detected with deep packet inspection from known header data, even though contents stay encrypted",
+   "It uses its own SSL/TLS-based protocol rather than interoperating with IKE, IPsec, L2TP or PPTP",
+   "Certificate authorities, key distribution, routes and firewall rules must be configured and maintained by the operator"
+  ],
+  "ecosystem": "openvpn.net hosts the open-source community edition, installers and source tarballs alongside commercial Access Server and CloudConnexa products; its community documentation includes a 2.x how-to with sections on certificate authorities, configuration files, routing, pushed DHCP options, client-specific policies, alternative authentication methods, hardening, revocation and HTTP proxy use. The project's GitHub repository ships sample server and client configuration files, and Wikipedia mentions third-party plug-ins, scripts, PKCS#11 smart cards and a variety of router firmware packages. The fetched COPYING file explains that the distribution includes components under different licences. Community conventions include shipping profiles as .ovpn configuration files bundled with certificates and using a private certificate authority; those practices come from the documentation's setup workflow rather than from a protocol specification.",
+  "alternatives": [
+   "ipsec",
+   "wireguard",
+   "tls",
+   "ssh"
+  ],
+  "example_code": {
+   "language": "shell",
+   "caption": "Generate a secret key as shown in the official static-key mini-HOWTO, which marks that feature deprecated.",
+   "code": "openvpn --genkey --secret static.key"
+  },
+  "configuration_example": {
+   "file": "server.conf",
+   "language": "text",
+   "caption": "Directives from the sample server configuration in the project repository.",
+   "code": "port 1194\nproto udp\ndev tun\nca ca.crt\ncert server.crt\nkey server.key\nserver 10.8.0.0 255.255.255.0\nkeepalive 10 120\npersist-tun\nverb 3"
+  },
+  "learning_resources": [
+   {
+    "title": "OpenVPN community edition",
+    "url": "https://openvpn.net/community/"
+   },
+   {
+    "title": "OpenVPN community documentation",
+    "url": "https://openvpn.net/community-docs/"
+   },
+   {
+    "title": "OpenVPN 2.x how-to",
+    "url": "https://openvpn.net/community-docs/how-to.md"
+   }
+  ],
+  "meta": {
+   "first_release": "2001-05-13",
+   "maintenance_status": "active",
+   "license": "GPL-2.0",
+   "primary_language": "C",
+   "official_url": "https://openvpn.net/community/",
+   "documentation_url": "https://openvpn.net/community-docs/",
+   "repository_url": "https://github.com/OpenVPN/openvpn",
+   "deployment_models": [
+    "routed layer-3 tunnel with TUN",
+    "bridged layer-2 tunnel with TAP",
+    "client/server or point-to-point connection over one UDP or TCP port"
+   ]
+  },
+  "versions": [],
+  "as_of": "2026-12-06",
+  "sources": [
+   {
+    "title": "OpenVPN (Wikipedia)",
+    "url": "https://en.wikipedia.org/wiki/OpenVPN",
+    "kind": "wikipedia",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "OpenVPN community edition",
+    "url": "https://openvpn.net/community/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "OpenVPN 2.x how-to",
+    "url": "https://openvpn.net/community-docs/how-to.md",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "OpenVPN COPYING",
+    "url": "https://raw.githubusercontent.com/OpenVPN/openvpn/master/COPYING",
+    "kind": "repository",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "OpenVPN sample server.conf",
+    "url": "https://raw.githubusercontent.com/OpenVPN/openvpn/master/sample/sample-config-files/server.conf",
+    "kind": "repository",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "OpenVPN static key mini-HOWTO",
+    "url": "https://openvpn.net/community-docs/static-key-mini-howto.md",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   }
+  ],
+  "uncertain": [
+   "current version not verified",
+   "The wire-level packet formats are described in Wikipedia but were not checked against a protocol specification."
+  ]
+ },
+ {
+  "slug": "snmp",
+  "name": "SNMP",
+  "category": "networking",
+  "subcategory": "network management and monitoring protocol",
+  "summary": "SNMP is an IETF Internet Standard protocol for reading and changing management variables on IP-connected devices through managers, agents, MIB objects and UDP messages.",
+  "description": "The Simple Network Management Protocol (SNMP) is an Internet Standard protocol for collecting and organising information about managed devices on IP networks and for modifying that information to change device behaviour. Wikipedia describes it as a component of the Internet Protocol Suite comprising an application-layer protocol, a database schema and a set of data objects. One or more managers (network management stations) monitor devices, each of which runs an agent with local knowledge of its management information and translates it to or from SNMP form. Variables are organised in hierarchies described by a management information base (MIB) using object identifiers (OIDs); SNMP does not itself define which variables a device must offer, and MIBs use a subset of ASN.1 with basic encoding rules. A manager retrieves values with GetRequest or GetNextRequest, walks a MIB by iteration, changes variables with SetRequest, and receives unsolicited Trap notifications; later versions added GetBulkRequest, InformRequest and Report. All SNMP messages run over UDP, with agents receiving requests on port 161 and traps on port 162. RFC 1157 defined the original version, while RFC 3411 describes an architecture for SNMP management frameworks; Wikipedia says SNMPv3 (RFC 3411-3418, STD 62) is the current full Internet Standard, with USM authentication and encryption and VACM access control.",
+  "origin_history": "Wikipedia's version history says the first RFCs for what became SNMPv1 appeared in 1988 and were superseded in 1990 by RFC 1157, dated May 1990, which defines a simple network management protocol built on UDP and ASN.1; the fetched RFC notes it was a short-term approach to managing nodes in the Internet community while longer-term OSI management work continued. SNMPv2 was defined by RFC 1441 and RFC 1452, with GetBulkRequest and a party-based security model that was not widely adopted; the community-based SNMPv2c in RFC 1901-1908 kept v1's community scheme and became the de facto version 2. SNMPv3 added cryptographic security and is described by Wikipedia as a full Internet Standard (RFC 3411-3418, STD 62), with the IETF considering earlier versions obsolete or historic. RFC 3411, dated December 2002, is an architecture for describing SNMP management frameworks intended to allow standards to evolve over time. Wikipedia also lists proxy agents and secure transports such as TLS, DTLS and SSH through a transport security model.",
+  "core_concepts": [
+   {
+    "term": "Manager and agent",
+    "explanation": "A network management station monitors devices; an agent on each managed device exposes local management information in SNMP form."
+   },
+   {
+    "term": "MIB, OID and SMI",
+    "explanation": "Management data is a hierarchy of variables described by a MIB with object identifiers, using a subset of ASN.1 notation and basic encoding rules."
+   },
+   {
+    "term": "Protocol data units",
+    "explanation": "SNMPv1 defines five core PDUs; GetBulkRequest and InformRequest arrived in v2 and Report in v3, with traps as unsolicited agent notifications."
+   },
+   {
+    "term": "Variable bindings and atomic operations",
+    "explanation": "Requests specify variables as bindings; Wikipedia notes GetRequest and SetRequest are atomic operations with error-status and error-index fields in responses."
+   },
+   {
+    "term": "Community strings",
+    "explanation": "SNMPv1 and v2c use read-only, read-write and trap communities for trust; Wikipedia notes widely used default names create security problems."
+   },
+   {
+    "term": "SNMP engine and v3 security",
+    "explanation": "RFC 3411 describes an engine with message processing, security and access-control subsystems; v3 adds USM authentication and encryption and VACM."
+   },
+   {
+    "term": "UDP transport",
+    "explanation": "Wikipedia states all SNMP messages use UDP, with requests to agent port 161 and trap notifications on port 162, so trap delivery is not guaranteed."
+   }
+  ],
+  "architecture": "An SNMP system has managers, agents, management information and a protocol to move it. Agents keep local knowledge of their device and translate into SNMP's representation; MIBs define the hierarchy of variables that can be read or set, with object identifiers and ASN.1-based structure and encoding. RFC 3411's architecture describes an SNMP engine containing message processing, security, and access-control subsystems, plus applications such as command generators, command responders and notification originators, and names the SNMP manager and SNMP agent as entities. RFC 1157 defines the original five PDUs, the community-based authentication scheme, a message carried as a single transport datagram over UDP, and the rules for Get, GetNext, Set and Trap. The protocol layer itself is small: Wikipedia says the variables a device exposes are defined by MIBs, not by SNMP, which is why equipment vendors publish their own MIB hierarchies.",
+  "how_it_works": "A manager sends a UDP datagram containing an SNMP message with a version, community or v3 security parameters, a PDU type and variable bindings naming OIDs. The agent's message processing and security subsystems validate it; v1 and v2c use community strings for trust, while v3 adds authentication and privacy through the user-based security model and view-based access control. For a GetRequest the agent retrieves the requested values atomically and returns a Response with bindings, or error-status and error-index on failure. GetNextRequest returns the lexicographically next variable so a manager can walk the MIB, and GetBulkRequest retrieves multiple iterations in one exchange. SetRequest applies changes atomically, with read-write community or v3 access control. Traps are unsolicited agent-to-manager notifications and, because they run over UDP, delivery is not assured; InformRequest adds an acknowledged notification. RFC 1157 requires an implementation to accept a message of at least 484 bytes and says malformed messages are discarded after decoding fails. Managers typically poll for counters and receive traps for significant events.",
+  "applications": [
+   "Monitoring routers, switches, servers, printers and other managed devices",
+   "Collecting interface counters and device status for network management systems",
+   "Changing configuration variables on managed equipment",
+   "Receiving unsolicited event notifications from agents"
+  ],
+  "advantages": [
+   "An Internet Standard with a small, extensible design and a defined architecture for evolving frameworks",
+   "MIB hierarchies and OIDs let vendors define their own management data without changing the protocol",
+   "GetNextRequest and GetBulkRequest allow efficient MIB walks and bulk retrieval",
+   "SNMPv3 adds strong authentication and encryption to the original community-based scheme"
+  ],
+  "limitations": [
+   "Wikipedia says SNMPv1's widely implemented trivial authentication service leaves security dependent on the channel",
+   "Default community strings such as public and private are common and create well-known configuration risks",
+   "SNMP uses UDP, so trap delivery is not assured and a malformed request is silently discarded",
+   "Read-write access can be used to change device behaviour, so access control mistakes expose the network"
+  ],
+  "ecosystem": "The IETF standards series spans RFC 1157, the SNMPv2 documents and RFC 3411-3418 for v3 (STD 62); Wikipedia also lists RFC 3584 for v1/v2c coexistence, RFC 6353 for secure transports and the transport security model's SSH and TLS/DTLS options. RFC 3411 describes an architecture designed to accommodate further standards. Net-SNMP's documentation provides command-line tools such as snmpget and agent configuration through snmpd.conf directives like rocommunity, createUser and rouser. Community conventions include polling counters into monitoring systems, loading vendor MIB files to translate OIDs into names, and restricting communities or using SNMPv3 users; those are operator practices rather than protocol requirements.",
+  "alternatives": [
+   "prometheus",
+   "opentelemetry",
+   "grpc",
+   "ipsec"
+  ],
+  "example_code": {
+   "language": "shell",
+   "caption": "Read a system description with the Net-SNMP snmpget command.",
+   "code": "snmpget -c public zeus system.sysDescr.0"
+  },
+  "configuration_example": {
+   "file": "snmpd.conf",
+   "language": "text",
+   "caption": "Agent access directives documented in the Net-SNMP snmpd.conf manual.",
+   "code": "rocommunity public\ncreateUser myuser SHA \"authpass\" AES \"privpass\"\nrouser myuser priv"
+  },
+  "learning_resources": [
+   {
+    "title": "RFC 1157: A Simple Network Management Protocol",
+    "url": "https://www.rfc-editor.org/rfc/rfc1157.txt"
+   },
+   {
+    "title": "RFC 3411: Architecture for SNMP Management Frameworks",
+    "url": "https://www.rfc-editor.org/rfc/rfc3411.txt"
+   },
+   {
+    "title": "Net-SNMP snmpget manual",
+    "url": "https://www.net-snmp.org/docs/man/snmpget.html"
+   }
+  ],
+  "meta": {
+   "first_release": "1988",
+   "maintenance_status": "standard-stable",
+   "license": "Open standard (IETF RFC; no software licence)",
+   "primary_language": null,
+   "official_url": "https://www.rfc-editor.org/rfc/rfc3411.txt",
+   "documentation_url": "https://www.rfc-editor.org/rfc/rfc1157.txt",
+   "repository_url": null,
+   "deployment_models": [
+    "agent software on managed devices",
+    "network management station polling agents and collecting traps",
+    "UDP requests on port 161 with notifications on port 162"
+   ]
+  },
+  "versions": [],
+  "as_of": "2026-12-06",
+  "sources": [
+   {
+    "title": "RFC 1157: A Simple Network Management Protocol",
+    "url": "https://www.rfc-editor.org/rfc/rfc1157.txt",
+    "kind": "standard",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "RFC 3411: Architecture for SNMP Management Frameworks",
+    "url": "https://www.rfc-editor.org/rfc/rfc3411.txt",
+    "kind": "standard",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Simple Network Management Protocol (Wikipedia)",
+    "url": "https://en.wikipedia.org/wiki/Simple_Network_Management_Protocol",
+    "kind": "wikipedia",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Net-SNMP snmpget manual",
+    "url": "https://www.net-snmp.org/docs/man/snmpget.html",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Net-SNMP snmpd.conf manual",
+    "url": "https://www.net-snmp.org/docs/man/snmpd.conf.html",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   }
+  ],
+  "uncertain": [
+   "RFC 1441, RFC 1452, RFC 1901-1908, RFC 3412-3418 and RFC 6353 are discussed in the fetched sources but their texts were not fetched."
+  ]
+ },
+ {
+  "slug": "soap",
+  "name": "SOAP",
+  "category": "networking",
+  "subcategory": "XML messaging protocol for web services",
+  "summary": "SOAP is a W3C-specified XML messaging framework for web services, with an envelope, optional header blocks, a body, a processing model and separate protocol bindings.",
+  "description": "SOAP is a messaging protocol specification for exchanging structured information in the implementation of web services. A SOAP message is specified as an XML Information Set: an Envelope contains an optional Header with header blocks and a mandatory Body carrying the payload. The SOAP Version 1.2 specification is split into parts; Part 1 defines the messaging framework, including the processing model, extensibility model, protocol binding framework, message construct and use of URIs. Its processing model describes SOAP nodes (sender, intermediary and ultimate receiver), roles, and header blocks targeted at roles with a mustUnderstand attribute, so a message can travel along a path with intermediate processing. Faults are SOAP messages that report errors. A binding defines how a message is carried by an underlying application-layer protocol; Wikipedia says HTTP is by far the most common, with some legacy systems using SMTP, and the W3C primer gives the HTTP POST request/response payload as the concrete example. SOAP relies on XML namespaces and infosets rather than a binary encoding, and the W3C Recommendation is a stable document produced by the XML Protocol Working Group. The specification is extensible: additional features can be defined as SOAP modules and adjuncts, but a conforming implementation must satisfy the normative requirements of Part 1.",
+  "origin_history": "Wikipedia says SOAP was designed as an object-access protocol and released as XML-RPC in June 1998 as part of Frontier 5.1 by Dave Winer, Don Box, Bob Atkinson and Mohsen Al-Ghosein for Microsoft, where Atkinson and Al-Ghosein worked; the specification was not made available until it was submitted to the IETF on 13 September 1999. That Internet Draft did not reach RFC status. Version 1.1 was published as a W3C Note on 8 May 2000, and version 1.2 became a W3C Recommendation on 24 June 2003; the fetched Part 1 text is the second edition of 27 April 2007. Wikipedia notes that the name originally stood for Simple Object Access Protocol but version 1.2 dropped the acronym meaning, and that the XML Protocol Working Group maintained the specification until it closed on 10 July 2009. The W3C primer describes its second edition as incorporating accumulated errata rather than a new version.",
+  "core_concepts": [
+   {
+    "term": "Envelope, Header and Body",
+    "explanation": "The message construct is an XML Information Set whose Envelope holds optional header blocks for control information and a Body holding the actual payload."
+   },
+   {
+    "term": "SOAP nodes and roles",
+    "explanation": "A node generates, accepts, processes or relays messages; a receiver can act in multiple roles and processes header blocks targeted at its roles."
+   },
+   {
+    "term": "mustUnderstand",
+    "explanation": "Header blocks can be marked as mandatory for a targeted role; the specification defines conformance rules for processing such attribute information."
+   },
+   {
+    "term": "Processing model and message path",
+    "explanation": "Nodes between the initial sender and ultimate receiver are intermediaries that process targeted header blocks before forwarding the message."
+   },
+   {
+    "term": "Protocol binding framework",
+    "explanation": "A binding describes how a SOAP message is carried by an underlying protocol, such as an HTTP entity-body, and which features the binding supplies."
+   },
+   {
+    "term": "Extensibility with modules",
+    "explanation": "SOAP features can be described as modules that add semantics for header blocks; Part 1 also defines adjuncts that implementations may adopt."
+   },
+   {
+    "term": "SOAP faults",
+    "explanation": "A fault is a SOAP message used to report errors within the processing model rather than an out-of-band error channel."
+   }
+  ],
+  "architecture": "SOAP Version 1.2 consists of three parts; Part 1 is the messaging framework and defines the message construct, processing model, extensibility model, protocol binding framework and URI use. The message is an XML infoset whose envelope namespace for 1.2 is http://www.w3.org/2003/05/soap-envelope; examples in the specification use XML 1.0 serialisation but the specification defines messages in terms of the infoset. A distributed processing model connects the initial sender, any number of intermediaries and the ultimate receiver, with roles determining which header blocks each node must handle. Bindings are separate specifications, so the same message construct can be carried in an HTTP entity-body or another application-layer protocol. Conformance is defined in Part 1 for both SOAP nodes and implementations, and Wikipedia notes that the specification is maintained as a W3C Recommendation with royalty-free implementations.",
+  "how_it_works": "A sender constructs an XML infoset with an Envelope, optional Header blocks and a Body, using the SOAP 1.2 envelope namespace. A binding serialises it into an underlying protocol message; with the HTTP binding described in the W3C primer it is usually the payload of an HTTP POST request and its response, or the response to an HTTP GET. Each SOAP node on the message path examines header blocks targeted at roles it assumes, honours mustUnderstand where required, and either processes and forwards or acts as the ultimate receiver. If processing fails, the node produces a SOAP fault message. Header blocks carry control and extension data, which keeps the Body as the payload. Because the framework is extensible, features such as message optimisation are defined separately: the primer lists MTOM, XOP and the Resource Representation SOAP Header Block as related specifications. SOAP 1.2 supersedes all previous SOAP versions according to Part 1.",
+  "applications": [
+   "Enterprise web services exchanging structured XML documents",
+   "Remote procedure call style interactions between systems",
+   "Messages that need intermediaries to process targeted header blocks along a path",
+   "Service integrations that use HTTP as a transport for XML envelopes"
+  ],
+  "advantages": [
+   "A W3C Recommendation defines conformance, a processing model and explicit extensibility rules",
+   "Envelope and header-block design allows intermediaries and out-of-band features without changing the body",
+   "Bindings separate message semantics from the underlying application-layer protocol",
+   "Uses the XML Information Set and namespaces, so message structure is tool-readable"
+  ],
+  "limitations": [
+   "XML infoset messages and namespaces make envelopes verbose compared with compact encodings",
+   "The 1.1 W3C Note and the 1.2 Recommendation are different specifications, so version transition matters",
+   "Wikipedia notes the Internet Draft never reached RFC status, so SOAP's standards status comes from W3C",
+   "Intermediary roles, mustUnderstand and optional modules add processing rules that implementations must honour"
+  ],
+  "ecosystem": "The W3C XML Protocol Working Group produced SOAP Version 1.2 in three parts plus a non-normative primer, an implementation report and a list of related specifications such as MTOM and XOP for optimising binary content. The primer documents basic usage scenarios, fault scenarios and the HTTP binding, while Part 1 defines conformance for nodes and implementations. Wikipedia describes SOAP's architecture as layers of specifications for message format, processing, encoding and bindings, and lists WSDL and related WS-* specifications in the surrounding web-services ecosystem. The XML Protocol Working Group closed on 10 July 2009, so the Recommendation is a stable document rather than a living draft. SOAP implementations are royalty-free according to Wikipedia's infobox; community conventions such as generating client stubs from a WSDL description are outside the SOAP specification itself.",
+  "alternatives": [
+   "graphql",
+   "openapi",
+   "grpc",
+   "json-rpc"
+  ],
+  "example_code": {
+   "language": "xml",
+   "caption": "SOAP 1.2 message with a header block and a body, from the W3C specification.",
+   "code": "<env:Envelope xmlns:env=\"http://www.w3.org/2003/05/soap-envelope\">\n  <env:Header>\n    <n:alertcontrol xmlns:n=\"http://example.org/alertcontrol\">\n      <n:priority>1</n:priority>\n    </n:alertcontrol>\n  </env:Header>\n  <env:Body>\n    <m:alert xmlns:m=\"http://example.org/alert\">\n      <m:msg>Pick up Mary at school at 2pm</m:msg>\n    </m:alert>\n  </env:Body>\n</env:Envelope>"
+  },
+  "configuration_example": null,
+  "learning_resources": [
+   {
+    "title": "SOAP Version 1.2 Part 1: Messaging Framework",
+    "url": "https://www.w3.org/TR/soap12-part1/"
+   },
+   {
+    "title": "SOAP Version 1.2 Part 0: Primer",
+    "url": "https://www.w3.org/TR/soap12-part0/"
+   }
+  ],
+  "meta": {
+   "first_release": "1998-06",
+   "maintenance_status": "standard-stable",
+   "license": "W3C copyright; royalty-free implementations",
+   "primary_language": null,
+   "official_url": "https://www.w3.org/TR/soap12-part1/",
+   "documentation_url": "https://www.w3.org/TR/soap12-part0/",
+   "repository_url": null,
+   "deployment_models": [
+    "messages carried by an HTTP binding",
+    "messages carried by other application-layer protocols such as SMTP",
+    "SOAP nodes implemented in web-service client and server software"
+   ]
+  },
+  "versions": [],
+  "as_of": "2026-12-06",
+  "sources": [
+   {
+    "title": "SOAP Version 1.2 Part 1: Messaging Framework",
+    "url": "https://www.w3.org/TR/soap12-part1/",
+    "kind": "specification",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "SOAP Version 1.2 Part 0: Primer",
+    "url": "https://www.w3.org/TR/soap12-part0/",
+    "kind": "specification",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "SOAP (Wikipedia)",
+    "url": "https://en.wikipedia.org/wiki/SOAP",
+    "kind": "wikipedia",
+    "accessed": "2026-12-06"
+   }
+  ],
+  "uncertain": [
+   "WSDL is mentioned in Wikipedia's surrounding web-services context, but the WSDL specification itself was not fetched.",
+   "The 24 June 2003 Recommendation date and the 2000 W3C Note date are taken from Wikipedia's history section."
+  ]
+ },
+ {
+  "slug": "sse",
+  "name": "Server-Sent Events",
+  "category": "networking",
+  "subcategory": "HTTP server-push streaming format and browser API",
+  "summary": "Server-Sent Events is a browser server-push mechanism in which an EventSource client keeps an HTTP connection open and reads a text/event-stream of named events.",
+  "description": "Server-Sent Events (SSE) is a server-push technology that lets a client receive automatic updates from a server over HTTP: after an initial client connection, the server can keep sending data. The WHATWG HTML Living Standard introduces the EventSource interface for this purpose; a page creates an EventSource object with a URL and registers handlers for events. The server responds with the text/event-stream MIME type and a UTF-8 stream of lines made of fields such as data, event, id and retry, with a blank line dispatching each event. Wikipedia describes SSE as designed to enhance native cross-browser streaming through the EventSource JavaScript API, commonly used for message updates and continuous data streams into a browser. The client side handles reconnection: the EventSource object has CONNECTING, OPEN and CLOSED states, and the specification defines a reconnection time and a Last-Event-ID header so a stream can resume after an interruption. The channel is one-way from server to client; applications that need to send data upward use ordinary HTTP requests. Wikipedia records that the W3C published Server-Sent Events as a Recommendation on 3 February 2015, while the WHATWG maintains the Living Standard section 9.2.",
+  "origin_history": "Wikipedia's history says the SSE mechanism was first specified by Ian Hickson as part of the WHATWG Web Applications 1.0 proposal starting in 2004. In September 2006 the Opera browser implemented the experimental technology under the name Server-Sent Events; Wikipedia's references include Arve Bersvendsen's 1 September 2006 article on event streaming to web browsers. After years of Working Drafts and Candidate Recommendations, the W3C published Server-Sent Events as a Recommendation on 3 February 2015. The WHATWG HTML Living Standard now carries the specification as section 9.2, and MDN publishes a using guide for the EventSource interface. Wikipedia states that all modern browsers support server-sent events and lists Firefox 6+, Chrome 6+, Opera 11.5+, Safari 5+, Edge 79+ and Brave.",
+  "core_concepts": [
+   {
+    "term": "EventSource interface",
+    "explanation": "The browser API created with a URL and optional withCredentials setting; it exposes readyState, url, close() and dispatches events as they arrive."
+   },
+   {
+    "term": "text/event-stream",
+    "explanation": "The MIME type of the response body; the specification requires a 200 status with that content type, and the stream is always decoded as UTF-8."
+   },
+   {
+    "term": "Event stream fields",
+    "explanation": "Lines contain data, event, id and retry fields; data lines are appended with line feeds, event sets the event type, and unknown fields are ignored."
+   },
+   {
+    "term": "Blank-line dispatch",
+    "explanation": "An empty line dispatches the buffered event; an incomplete event at the end of a stream is not dispatched, and a leading colon marks a comment line."
+   },
+   {
+    "term": "Last-Event-ID",
+    "explanation": "The last event ID buffer is sent in a Last-Event-ID HTTP header on reconnection, letting the server resume a stream where it left off."
+   },
+   {
+    "term": "Reconnection time",
+    "explanation": "A retry field of ASCII digits sets the stream's reconnection time in the specification, controlling when the client reestablishes the connection."
+   },
+   {
+    "term": "Named events",
+    "explanation": "An event field sets the event type buffer so clients can register handlers for named events instead of only the default message event."
+   }
+  ],
+  "architecture": "The specification is split between a client processing model in the WHATWG HTML Living Standard and a simple server-side framing format. EventSource uses the fetch machinery: the constructor parses the URL, creates a potential-CORS request with an optional credentials mode, sets the cache mode to no-store, and may send Accept: text/event-stream. A 200 response with Content-Type text/event-stream is interpreted line by line; other statuses or content types fail the connection, and network errors cause the connection to be reestablished. The processing model has a parser that buffers data, event type, last event ID and reconnection time until a blank line dispatches a MessageEvent. readyState reflects CONNECTING, OPEN or CLOSED, and close() stops reconnection. The specification also covers HTTP 301 and 307 redirects, stopping reconnection with HTTP 204, garbage collection and implementation advice for proxies and connectionless push.",
+  "how_it_works": "A server holds an HTTP response open and writes UTF-8 lines. Each line is examined: a colon separates field name from value, one optional space after the colon is ignored, a line beginning with a colon is a comment, and an empty line dispatches the event. data fields accumulate with a line feed between them, an event field sets the event type, an id field updates the last event ID, and a retry field sets the reconnection time. In a browser, dispatching queues a task that fires a MessageEvent on the EventSource object with that data and lastEventId, unless readyState is CLOSED. If the response body ends, the client reestablishes the connection; on reconnection it sends the Last-Event-ID header with the stored ID so the server can replay missed events. HTTP 301 and 307 redirects are followed like normal HTTP requests, while a 204 No Content response stops reconnection. Applications can use named event handlers or the default onmessage handler, and must manage server-side backpressure when sending many events.",
+  "applications": [
+   "Live message feeds, notifications and activity streams in a web page",
+   "Streaming status or progress updates for long-running server work",
+   "Continuous metrics or log lines displayed in a dashboard",
+   "One-way real-time delivery of GraphQL subscription events"
+  ],
+  "advantages": [
+   "Plain HTTP and UTF-8 text framing work with existing web servers and intermediaries",
+   "The browser handles reconnection and resends Last-Event-ID automatically",
+   "Named events, comments and a server-controlled retry interval are part of the stream format",
+   "The client API is small: construct an EventSource and register event handlers"
+  ],
+  "limitations": [
+   "The stream is one-way; client-to-server messages need a separate request channel",
+   "Event streams are always decoded as UTF-8, with no way to specify another encoding or send binary payloads",
+   "The specification requires a 200 response with text/event-stream, so proxies or servers that buffer bodies can break delivery",
+   "Wikipedia notes that high-frequency streams need backpressure handling, buffering, rate limiting or batching to avoid saturating clients"
+  ],
+  "ecosystem": "The WHATWG HTML Living Standard section 9.2 and MDN's using guide are the main references; Wikipedia notes that the W3C also published a Recommendation in 2015. The EventSource interface is supported across current browser engines per the compatibility table embedded in the Living Standard. MDN's page lists an EventSource polyfill for Node.js and points to WebSockets as a related API; community conventions include using SSE for one-way notification feeds and pairing it with ordinary HTTP POST requests for client messages. Wikipedia's browser list and the specification's compatibility annotations identify the widely supported client side; server implementations simply emit the text/event-stream framing and set the declared content type. The Living Standard also gives implementation advice on connectionless push and proxy behaviour.",
+  "alternatives": [
+   "websocket",
+   "webrtc",
+   "http2",
+   "graphql"
+  ],
+  "example_code": {
+   "language": "text",
+   "caption": "A text/event-stream fragment with a comment, retry hint, named event and ID.",
+   "code": ": heartbeat\nretry: 10000\n\ndata: first event\nid: 1\n\nevent: add\ndata: 73857293\n"
+  },
+  "configuration_example": null,
+  "learning_resources": [
+   {
+    "title": "HTML Living Standard: Server-sent events",
+    "url": "https://html.spec.whatwg.org/multipage/server-sent-events.html"
+   },
+   {
+    "title": "MDN: Using server-sent events",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events"
+   }
+  ],
+  "meta": {
+   "first_release": "2004",
+   "maintenance_status": "standard-stable",
+   "license": "Open standard (WHATWG Living Standard and W3C Recommendation; no software licence)",
+   "primary_language": null,
+   "official_url": "https://html.spec.whatwg.org/multipage/server-sent-events.html",
+   "documentation_url": "https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events",
+   "repository_url": null,
+   "deployment_models": [
+    "EventSource API in a web browser",
+    "server endpoint emitting an HTTP text/event-stream response",
+    "EventSource-compatible processing in other user agents"
+   ]
+  },
+  "versions": [],
+  "as_of": "2026-12-06",
+  "sources": [
+   {
+    "title": "HTML Living Standard: Server-sent events",
+    "url": "https://html.spec.whatwg.org/multipage/server-sent-events.html",
+    "kind": "specification",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Server-sent events (Wikipedia)",
+    "url": "https://en.wikipedia.org/wiki/Server-sent_events",
+    "kind": "wikipedia",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "MDN: Using server-sent events",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   }
+  ],
+  "uncertain": [
+   "The W3C Recommendation document itself was not fetched; its publication date comes from Wikipedia.",
+   "The example stream is assembled from the field rules and examples in the Living Standard."
+  ]
+ },
+ {
+  "slug": "varnish",
+  "name": "Varnish Cache",
+  "category": "networking",
+  "subcategory": "reverse HTTP caching proxy and accelerator",
+  "summary": "Varnish Cache is a reverse caching proxy for HTTP, configured with the Varnish Configuration Language to control request routing, caching policy and responses.",
+  "description": "Varnish Cache is a reverse caching proxy used as an HTTP accelerator for content-heavy dynamic web sites and APIs. Wikipedia says it was designed as an HTTP accelerator rather than as a client-side cache or an origin server, and that it focuses exclusively on HTTP, unlike proxy servers that also support other protocols. Its principal configuration mechanism is Varnish Configuration Language (VCL), a domain-specific language of subroutines called at defined points in request handling; the project's documentation says VCL is translated into binary code that runs when requests arrive, and that built-in VCL supplies default behaviour when a subroutine does not return an action. VCL can select backends, rewrite requests and responses and decide caching behaviour from arbitrary properties of the exchange. Architecturally Varnish stores data in virtual memory, letting the operating system decide what is paged to disk; it is heavily threaded, with a worker thread per client connection and an overflow queue when the thread limit is reached. Log data goes to shared memory so that monitoring, filtering and writing to disk can be done by separate programs. Wikipedia lists load balancing with round-robin and random directors, health checks, Edge Side Includes, streaming pass and fetch, and grace and saint modes as features.",
+  "origin_history": "Wikipedia says the project was initiated by the online branch of the Norwegian tabloid newspaper Verdens Gang, with Danish independent consultant Poul-Henning Kamp as architect and lead developer; management, infrastructure and additional development were originally provided by the Norwegian Linux consulting company Linpro, and support and development were later spun off into Varnish Software. The copyright line in the fetched LICENSE begins with 2006 Verdens Gang AS. Wikipedia records version 1.0 in 2006, 2.0 in 2008, 3.0 in 2011, 4.0 in 2014, 5.0 in 2016, 6.0 in March 2018 and 7.0 in September 2021, with 9.0.0 as the stable release listed. Wikipedia describes the project as free and open-source software under a two-clause BSD license, and the fetched LICENSE carries SPDX-License-Identifier: BSD-2-Clause. The Wikipedia article now titles the project Vinyl Cache with Varnish Cache as another name, and the fetched GitHub README says the repository has moved to code.vinyl-cache.org with the main branch changing from master to main.",
+  "core_concepts": [
+   {
+    "term": "VCL subroutines",
+    "explanation": "VCL files are organised into subroutines executed at different stages, such as when a request arrives or when content is fetched from a backend."
+   },
+   {
+    "term": "Compiled VCL",
+    "explanation": "Varnish translates VCL into binary code executed on incoming requests; built-in VCL supplies default actions when a subroutine reaches its end."
+   },
+   {
+    "term": "Backend and directors",
+    "explanation": "A backend declaration names an origin host and port; Wikipedia describes round-robin and random directors with weighting and basic health checks for load balancing."
+   },
+   {
+    "term": "Virtual-memory storage",
+    "explanation": "Cached data lives in virtual memory, with the operating system deciding what stays resident and what is paged out to disk."
+   },
+   {
+    "term": "Worker threads",
+    "explanation": "Each client connection is handled by a worker thread; when the thread limit is reached, connections go to an overflow queue with a configured limit."
+   },
+   {
+    "term": "Shared-memory logging",
+    "explanation": "Log data is written to shared memory to minimise fast-path system calls, and a separate application formats, filters and stores it."
+   },
+   {
+    "term": "Grace and saint modes",
+    "explanation": "Wikipedia describes grace mode serving cached content past expiry when a backend fails, and saint mode quarantining a failing backend in a load-balanced pool."
+   }
+  ],
+  "architecture": "A running Varnish instance sits in front of origin servers and accepts client HTTP connections. The documentation describes every inbound request flowing through VCL, which can direct requests to particular backends and alter requests or responses; VCL is compiled to binary code, and a command-line management interface allows new VCL to be compiled, loaded and activated without restarting, according to Wikipedia. Runtime parameters control limits such as minimum and maximum worker threads and timeouts. Cached objects live in virtual memory while the operating system handles paging; logging goes to shared memory and is consumed by separate tools. Wikipedia describes the monitoring tools varnishstat for in-memory counters covering cache hits, evictions, threads and backend health, and varnishlog for per-request detail. The accelerator is intentionally HTTP-only, and optional features such as ESI fragment stitching, directors and grace/saint modes extend the request path.",
+  "how_it_works": "A client connection is assigned to a worker thread, and the request enters the compiled VCL state machine. VCL subroutines can inspect the URL, headers and other request properties, choose a backend, change the request, decide whether to look in the cache, pass straight to the origin, or take other actions; if a subroutine ends without an action, the built-in VCL runs. Cacheable responses are stored with their policy, and later requests can be served from memory without contacting the origin. Wikipedia notes that grace mode can return cached versions past their expiry when a server fails, while saint mode temporarily excludes a failing backend from a load-balanced pool. VCL can also assemble Edge Side Include fragments and apply load-balancing directors with backend health checks. Logging is written into shared memory rather than to disk in the request path; varnishstat reads counters from memory, and varnishlog reads detailed records for debugging. VCL changes and runtime parameters can be applied through the management interface without a restart.",
+  "applications": [
+   "Reverse proxy caching in front of content-heavy web sites and APIs",
+   "Load balancing HTTP traffic across several origin servers",
+   "Custom request routing, header rewriting and cache policy with VCL",
+   "Serving stale cached content during backend failures and stitching ESI fragments"
+  ],
+  "advantages": [
+   "VCL is compiled to binary code, so complex per-request policy has low runtime overhead",
+   "Virtual-memory storage lets the operating system handle paging instead of duplicate caching",
+   "New VCL and runtime parameters can be loaded through the management interface without restarting",
+   "Shared-memory logging and tools such as varnishstat and varnishlog give detailed operational visibility"
+  ],
+  "limitations": [
+   "It is focused exclusively on HTTP, so other protocols are not handled",
+   "Worker thread and overflow queue limits mean excess connections can be rejected under overload",
+   "Most policy decisions are left to VCL, so operators must write and maintain a domain-specific program",
+   "Grace mode can serve expired content, which must be weighed against freshness requirements"
+  ],
+  "ecosystem": "The project's documentation lives in the repository's Sphinx user guide and at docs.varnish-software.com, alongside commercial products from Varnish Software such as Varnish Enterprise, a VCL-based web application firewall, a controller and a Helm chart; those are commercial offerings, not part of the open-source accelerator. The fetched README points to the new repository location at code.vinyl-cache.org and to the project's site, while Wikipedia describes commercial support and lists monitoring tools shipped with Varnish Cache. Wikipedia mentions varnishstat and varnishlog, load-balancing directors, ESI support and grace/saint modes as part of the surrounding toolkit. Community conventions include writing custom VCL subroutines for cache policy and exporting shared-memory counters into monitoring systems; the shipped tools provide the data, while external dashboards are an operator choice.",
+  "alternatives": [
+   "nginx",
+   "haproxy",
+   "envoy",
+   "apache-http-server",
+   "caddy",
+   "traefik"
+  ],
+  "example_code": {
+   "language": "vcl",
+   "caption": "A VCL subroutine that removes cookies for image requests.",
+   "code": "sub vcl_recv {\n  if (req.url ~ \"^/images\") {\n    unset req.http.cookie;\n  }\n}"
+  },
+  "configuration_example": {
+   "file": "default.vcl",
+   "language": "vcl",
+   "caption": "Declaring an origin backend, from the project's user guide.",
+   "code": "backend default {\n    .host = \"127.0.0.1\";\n    .port = \"8080\";\n}"
+  },
+  "learning_resources": [
+   {
+    "title": "Vinyl Cache site",
+    "url": "https://vinyl-cache.org/"
+   },
+   {
+    "title": "Varnish Software documentation",
+    "url": "https://docs.varnish-software.com/"
+   },
+   {
+    "title": "VCL user guide",
+    "url": "https://raw.githubusercontent.com/varnishcache/varnish-cache/master/doc/sphinx/users-guide/vcl.rst"
+   }
+  ],
+  "meta": {
+   "first_release": "2006",
+   "maintenance_status": "active",
+   "license": "BSD-2-Clause",
+   "primary_language": "C",
+   "official_url": "https://vinyl-cache.org/",
+   "documentation_url": "https://docs.varnish-software.com/",
+   "repository_url": "https://code.vinyl-cache.org/vinyl-cache/vinyl-cache",
+   "deployment_models": [
+    "reverse proxy in front of origin servers",
+    "HTTP accelerator on BSD, Linux and Unix",
+    "load balancer with weighted directors and backend health checks"
+   ]
+  },
+  "versions": [],
+  "as_of": "2026-12-06",
+  "sources": [
+   {
+    "title": "Varnish Cache / Vinyl Cache (Wikipedia)",
+    "url": "https://en.wikipedia.org/wiki/Varnish_(software)",
+    "kind": "wikipedia",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Varnish Cache README",
+    "url": "https://raw.githubusercontent.com/varnishcache/varnish-cache/master/README.rst",
+    "kind": "repository",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Varnish Cache LICENSE",
+    "url": "https://raw.githubusercontent.com/varnishcache/varnish-cache/master/LICENSE",
+    "kind": "repository",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "VCL user guide",
+    "url": "https://raw.githubusercontent.com/varnishcache/varnish-cache/master/doc/sphinx/users-guide/vcl.rst",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Varnish Software documentation",
+    "url": "https://docs.varnish-software.com/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "Vinyl Cache site",
+    "url": "https://vinyl-cache.org/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   }
+  ],
+  "uncertain": [
+   "current version not verified",
+   "The project's rename to Vinyl Cache and its repository move are reported by Wikipedia and the fetched GitHub README; the timing of the rename was not verified."
+  ]
+ },
+ {
+  "slug": "webrtc",
+  "name": "WebRTC",
+  "category": "networking",
+  "subcategory": "browser real-time communication APIs and protocol suite",
+  "summary": "WebRTC is an open standard and set of browser APIs for peer-to-peer audio, video and arbitrary data, defined jointly by W3C API specifications and IETF protocol specifications.",
+  "description": "WebRTC (Web Real-Time Communication) provides browsers and native applications with real-time communication through application programming interfaces. Wikipedia describes it as a free and open-source project that lets audio, video and streaming work inside a web page through direct peer-to-peer communication without installing plugins. The work has two parts, according to RFC 8825: an IETF protocol specification and a series of W3C documents defining JavaScript APIs, together aiming to let suitably authorised JavaScript in any page set up audio, video and auxiliary data communication. The main API objects are getUserMedia for access to local media devices, RTCPeerConnection for the connection between peers, and RTCDataChannel for bidirectional arbitrary data. The W3C specification defines its ECMAScript APIs in WebIDL and covers ICE candidate handling, offer/answer options, certificates and bundle policy; RFC 8825 is the roadmap to the protocol specifications and defines the terms used across the WebRTC suite. Applications need their own signaling to discover peers and exchange session descriptions, since Wikipedia states that the WebRTC API includes no provisions for signaling. ICE, STUN and TURN handle connectivity and NAT traversal, and media is carried over secure transports with a negotiated set of codecs.",
+  "origin_history": "Wikipedia says Google bought Global IP Solutions (GIPS), a VoIP and videoconferencing company with codecs and echo cancellation components, in May 2010, open-sourced the technology and worked with the IETF and W3C; in May 2011 Google released the open-source WebRTC project for browser-based real-time communication. The W3C draft API grew out of preliminary work in the WHATWG called the ConnectionPeer API, with a pre-standards implementation at Ericsson Labs. Wikipedia records that WebRTC 1.0 moved from Working Draft to Candidate Recommendation in November 2017 and to Recommendation in January 2021; the fetched W3C specification is a W3C Recommendation dated 13 March 2025 that includes candidate amendments. Wikipedia names Apple, Google, Microsoft, Mozilla and Opera as supporters and notes both W3C and IETF published WebRTC specifications. RFC 8825, the IETF overview, was published as a roadmap describing the relationship between the API and protocol specifications.",
+  "core_concepts": [
+   {
+    "term": "getUserMedia and MediaStream",
+    "explanation": "An application obtains local camera and microphone tracks through the media capture API; the W3C specification extends MediaStream and MediaStreamTrack."
+   },
+   {
+    "term": "RTCPeerConnection",
+    "explanation": "The central API object establishes peer-to-peer communication, handling signal processing, codecs, security, bandwidth management and ICE state."
+   },
+   {
+    "term": "Signaling and offer/answer",
+    "explanation": "The API does not mandate signaling; applications exchange session descriptions to negotiate media, and the W3C specification defines offer/answer option dictionaries."
+   },
+   {
+    "term": "ICE, STUN and TURN",
+    "explanation": "Interactive Connectivity Establishment gathers candidates, with STUN for address discovery and TURN relays when direct paths fail; the W3C spec has an ICE transport policy and candidate pool size."
+   },
+   {
+    "term": "DTLS, SRTP and SCTP",
+    "explanation": "Media is protected by DTLS-keyed SRTP, and Wikipedia states RTCDataChannel data is transported using SCTP over DTLS, with certificates selected by the connection."
+   },
+   {
+    "term": "RTCDataChannel",
+    "explanation": "A bidirectional channel for arbitrary application data between peers, with an API similar to WebSockets according to Wikipedia."
+   },
+   {
+    "term": "Codec requirements",
+    "explanation": "WebRTC defines a set of codecs compliant browsers must implement; Wikipedia cites RFC 7478 requiring PCMA/PCMU, telephone-event DTMF and Opus for audio."
+   }
+  ],
+  "architecture": "RFC 8825 describes WebRTC as a protocol specification done in the IETF plus a JavaScript API specification defined in W3C documents; the protocol does not assume that all implementations use the browser API, so a browser can interoperate with another device implementing the protocol. In the browser, ECMAScript APIs are specified in WebIDL: RTCPeerConnection holds ICE servers and transport policy, certificates, bundle policy and an ICE candidate pool, while media streams and tracks come from the media capture specification. The API drives an ICE agent that gathers candidates, and an offer/answer negotiation produces the session description. Data channels and media use different transport arrangements: Wikipedia states RTCDataChannel uses SCTP over DTLS and that RTP is used internally as SRTP. A separate signaling channel, chosen by the application, carries offers, answers and candidates between peers; STUN servers and TURN relays are infrastructure outside the browser API.",
+  "how_it_works": "An application first calls getUserMedia for local audio and video tracks and adds them to an RTCPeerConnection configured with ICE servers. One peer creates an offer and sets it as its local description; the W3C specification's offer/answer dictionaries control that process, and RFC 8825 notes that session setup commonly exchanges SDP through a signaling service that remains outside WebRTC itself. The application passes the description and gathered ICE candidates to the remote peer over its own signaling channel, which sets the remote description and adds the candidates. The ICE agent checks candidate pairs with STUN and selects a workable path, falling back to a TURN relay when direct connectivity is blocked. DTLS establishes keys for protected media and data transport, then SRTP carries real-time media and SCTP over DTLS carries data channels. Codecs are negotiated from the required and optionally supported sets. Applications handle reconnection, track changes and bandwidth conditions through the API's events and state.",
+  "applications": [
+   "Browser voice and video calls and conferencing pages",
+   "Peer-to-peer file or game-state transfer over data channels",
+   "Screen sharing and live media streaming from a web page",
+   "Real-time communication features in native mobile and IoT applications"
+  ],
+  "advantages": [
+   "Peer-to-peer media paths reduce the need for a central media server when direct connectivity works",
+   "Standard browser APIs remove the need for plugins or a native application install",
+   "ICE with STUN and TURN provides a defined approach to NAT traversal and relay fallback",
+   "Media and data channels are protected with negotiated keys, and required codecs give a baseline for interoperability"
+  ],
+  "limitations": [
+   "The API has no signaling protocol, so every deployment must build or adopt a separate session-setup service",
+   "Restrictive networks may require a TURN relay, which adds infrastructure and carries the media traffic",
+   "Wikipedia reports that WebRTC can expose a user's real IP address through STUN requests, a privacy concern tied to how it operates",
+   "Wikipedia notes WebRTC cannot be tunneled over Tor because Tor does not support UDP, and codec support varies between browsers"
+  ],
+  "ecosystem": "Standards work is split between the W3C WebRTC Working Group, which publishes the API specification and an implementation report, and the IETF, whose RFC 8825 overview describes the protocol side and links the rest of the suite. webrtc.org describes WebRTC as available on all modern browsers and native clients and offers an introduction and a codelab for the JavaScript APIs. Wikipedia names a C++ reference implementation with a BSD license at webrtc.googlesource.com, and lists Apple, Google, Microsoft, Mozilla and Opera as supporters. Wikipedia also notes that although no signaling protocol is mandated, SIP over WebSockets is often used, and mentions XMPP and MQTT among the options; that choice is an application convention rather than part of WebRTC. RFC 7478 and related RFCs define required codecs and processing capabilities.",
+  "alternatives": [
+   "websocket",
+   "sse",
+   "mqtt",
+   "http3"
+  ],
+  "example_code": {
+   "language": "javascript",
+   "caption": "Create a peer connection, add a local track and produce an offer.",
+   "code": "const pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.example.org' }] });\nconst stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: true });\nfor (const track of stream.getTracks()) pc.addTrack(track, stream);\npc.onicecandidate = e => { if (e.candidate) sendCandidate(e.candidate); };\nconst offer = await pc.createOffer();\nawait pc.setLocalDescription(offer);\nsendOffer(offer);"
+  },
+  "configuration_example": null,
+  "learning_resources": [
+   {
+    "title": "WebRTC home",
+    "url": "https://webrtc.org/"
+   },
+   {
+    "title": "W3C WebRTC 1.0 specification",
+    "url": "https://www.w3.org/TR/webrtc/"
+   },
+   {
+    "title": "RFC 8825: Overview of WebRTC",
+    "url": "https://www.rfc-editor.org/rfc/rfc8825.txt"
+   }
+  ],
+  "meta": {
+   "first_release": "2011-05",
+   "maintenance_status": "active",
+   "license": "BSD license",
+   "primary_language": "C++",
+   "official_url": "https://webrtc.org/",
+   "documentation_url": "https://www.w3.org/TR/webrtc/",
+   "repository_url": "https://webrtc.googlesource.com/",
+   "deployment_models": [
+    "JavaScript APIs in a web browser",
+    "native client libraries for mobile and other devices",
+    "peer-to-peer connection with optional TURN relay"
+   ]
+  },
+  "versions": [],
+  "as_of": "2026-12-06",
+  "sources": [
+   {
+    "title": "W3C WebRTC 1.0 specification",
+    "url": "https://www.w3.org/TR/webrtc/",
+    "kind": "specification",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "RFC 8825: Overview of WebRTC",
+    "url": "https://www.rfc-editor.org/rfc/rfc8825.txt",
+    "kind": "standard",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "WebRTC (Wikipedia)",
+    "url": "https://en.wikipedia.org/wiki/WebRTC",
+    "kind": "wikipedia",
+    "accessed": "2026-12-06"
+   },
+   {
+    "title": "WebRTC home",
+    "url": "https://webrtc.org/",
+    "kind": "official",
+    "accessed": "2026-12-06"
+   }
+  ],
+  "uncertain": [
+   "current version not verified",
+   "RFC 7478 codec requirements and RFC 8831 data channel details are cited by the fetched Wikipedia article and RFC 8825, but those RFCs were not fetched.",
+   "The placeholder signaling functions in the example illustrate application-provided signaling, which the API does not specify."
+  ]
+ }
+]

@@ -1,0 +1,605 @@
+[
+ {
+  "source": "graphql",
+  "target": "http",
+  "type": "COMPATIBLE_WITH",
+  "description": "graphql.org says the language specification does not require particular client-server protocols, but HTTP is the most common choice, with a single endpoint and JSON bodies.",
+  "requirement": "common-combination",
+  "evidence": "https://graphql.org/learn/serving-over-http/",
+  "confidence": "verified"
+ },
+ {
+  "source": "graphql",
+  "target": "websocket",
+  "type": "COMPATIBLE_WITH",
+  "description": "The GraphQL subscriptions lesson says the specification does not choose a transport and that subscriptions are often implemented with WebSockets or server-sent events.",
+  "requirement": "optional",
+  "evidence": "https://graphql.org/learn/subscriptions/",
+  "confidence": "verified"
+ },
+ {
+  "source": "graphql",
+  "target": "sse",
+  "type": "COMPATIBLE_WITH",
+  "description": "graphql.org names server-sent events as one of the transports commonly used for subscription operations, since GraphQL leaves the transport to the server.",
+  "requirement": "optional",
+  "evidence": "https://graphql.org/learn/subscriptions/",
+  "confidence": "verified"
+ },
+ {
+  "source": "graphql",
+  "target": "openapi",
+  "type": "ALTERNATIVE_TO",
+  "description": "A fixed HTTP interface description and a typed query language are two different ways to define an API contract for clients.",
+  "requirement": "conceptual",
+  "evidence": "https://raw.githubusercontent.com/OAI/OpenAPI-Specification/main/README.md",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "graphql",
+  "target": "soap",
+  "type": "ALTERNATIVE_TO",
+  "description": "Both address structured client-server requests over a network, but SOAP defines an XML envelope and processing model while GraphQL defines a schema and query language.",
+  "requirement": "conceptual",
+  "evidence": "https://www.w3.org/TR/soap12-part1/",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "openapi",
+  "target": "http",
+  "type": "COMPATIBLE_WITH",
+  "description": "The project README defines the OAS as a programming-language-agnostic interface description for HTTP APIs, with paths, operations, parameters and responses.",
+  "requirement": "required",
+  "evidence": "https://raw.githubusercontent.com/OAI/OpenAPI-Specification/main/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "openapi",
+  "target": "graphql",
+  "type": "ALTERNATIVE_TO",
+  "description": "Describing fixed HTTP operations in a document and exposing a typed schema with client-selected fields are alternative API description approaches.",
+  "requirement": "conceptual",
+  "evidence": "https://spec.graphql.org/October2021/",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "openapi",
+  "target": "grpc",
+  "type": "ALTERNATIVE_TO",
+  "description": "The README says the specification does not cover every possible style of HTTP API; a separate RPC framework is one conceptual alternative for API contracts.",
+  "requirement": "conceptual",
+  "evidence": "https://raw.githubusercontent.com/OAI/OpenAPI-Specification/main/README.md",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "openapi",
+  "target": "soap",
+  "type": "ALTERNATIVE_TO",
+  "description": "Both describe service interfaces, but the OAS describes HTTP APIs with paths and operations while SOAP specifies XML messages and a processing model.",
+  "requirement": "conceptual",
+  "evidence": "https://en.wikipedia.org/wiki/SOAP",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "openapi",
+  "target": "oauth",
+  "type": "COMPATIBLE_WITH",
+  "description": "The 3.1 specification declares alternative security requirements for an API, and Wikipedia lists an OAuth2 device flow among later specification features.",
+  "requirement": "optional",
+  "evidence": "https://spec.openapis.org/oas/v3.1.0.html",
+  "confidence": "verified"
+ },
+ {
+  "source": "soap",
+  "target": "http",
+  "type": "COMPATIBLE_WITH",
+  "description": "Wikipedia says SOAP relies on application-layer protocols, most often HTTP, and the W3C primer shows messages carried in an HTTP POST request and response.",
+  "requirement": "common-combination",
+  "evidence": "https://www.w3.org/TR/soap12-part0/",
+  "confidence": "verified"
+ },
+ {
+  "source": "soap",
+  "target": "openapi",
+  "type": "ALTERNATIVE_TO",
+  "description": "An XML envelope with a processing model and a machine-readable HTTP API description are different conventions for defining a web service contract.",
+  "requirement": "conceptual",
+  "evidence": "https://raw.githubusercontent.com/OAI/OpenAPI-Specification/main/README.md",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "soap",
+  "target": "grpc",
+  "type": "ALTERNATIVE_TO",
+  "description": "Both support remote procedure call style interactions between systems, but SOAP carries XML infosets while a modern RPC framework defines its own interface and encoding.",
+  "requirement": "conceptual",
+  "evidence": "https://www.w3.org/TR/soap12-part1/",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "soap",
+  "target": "json-rpc",
+  "type": "ALTERNATIVE_TO",
+  "description": "SOAP's primer documents remote procedure call message exchanges; a lightweight JSON RPC protocol addresses the same general shape of interaction differently.",
+  "requirement": "conceptual",
+  "evidence": "https://www.w3.org/TR/soap12-part0/",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "soap",
+  "target": "tls",
+  "type": "COMPATIBLE_WITH",
+  "description": "SOAP messages are carried by a binding; the W3C primer describes URIs and HTTP in the message exchange, so transport security is supplied by the underlying binding.",
+  "requirement": "optional",
+  "evidence": "https://www.w3.org/TR/soap12-part0/",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "webrtc",
+  "target": "javascript",
+  "type": "BUILT_WITH",
+  "description": "RFC 8825 describes one part of WebRTC as a JavaScript API specification in W3C documents, and the W3C document defines ECMAScript APIs in WebIDL.",
+  "requirement": "required",
+  "evidence": "https://www.rfc-editor.org/rfc/rfc8825.txt",
+  "confidence": "verified"
+ },
+ {
+  "source": "webrtc",
+  "target": "cpp",
+  "type": "BUILT_WITH",
+  "description": "Wikipedia's infobox lists C++ and JavaScript as implementation languages for the WebRTC project and its APIs.",
+  "requirement": "common-combination",
+  "evidence": "https://en.wikipedia.org/wiki/WebRTC",
+  "confidence": "documented"
+ },
+ {
+  "source": "webrtc",
+  "target": "udp",
+  "type": "RUNS_ON",
+  "description": "Wikipedia notes that WebRTC, like HTTP/3 and QUIC, cannot be tunneled over Tor because Tor does not support UDP, and requires TURN servers in that case.",
+  "requirement": "common-combination",
+  "evidence": "https://en.wikipedia.org/wiki/WebRTC",
+  "confidence": "documented"
+ },
+ {
+  "source": "webrtc",
+  "target": "websocket",
+  "type": "COMPATIBLE_WITH",
+  "description": "Wikipedia says no signaling protocol is mandated, but SIP over WebSockets is often used; RTCDataChannel itself uses a WebSocket-like API.",
+  "requirement": "common-combination",
+  "evidence": "https://en.wikipedia.org/wiki/WebRTC",
+  "confidence": "documented"
+ },
+ {
+  "source": "webrtc",
+  "target": "mqtt",
+  "type": "COMPATIBLE_WITH",
+  "description": "Wikipedia lists MQTT among the protocols applications may rely on for the signaling that the WebRTC API does not provide.",
+  "requirement": "optional",
+  "evidence": "https://en.wikipedia.org/wiki/WebRTC",
+  "confidence": "documented"
+ },
+ {
+  "source": "sse",
+  "target": "http",
+  "type": "DEPENDS_ON",
+  "description": "The WHATWG Living Standard builds EventSource on a potential-CORS request through fetch and requires a 200 response with text/event-stream content type.",
+  "requirement": "required",
+  "evidence": "https://html.spec.whatwg.org/multipage/server-sent-events.html",
+  "confidence": "verified"
+ },
+ {
+  "source": "sse",
+  "target": "javascript",
+  "type": "BUILT_WITH",
+  "description": "Wikipedia says SSE is designed around a JavaScript API called EventSource, and the Living Standard defines that interface in WebIDL as an EventTarget.",
+  "requirement": "common-combination",
+  "evidence": "https://html.spec.whatwg.org/multipage/server-sent-events.html",
+  "confidence": "verified"
+ },
+ {
+  "source": "sse",
+  "target": "websocket",
+  "type": "ALTERNATIVE_TO",
+  "description": "Wikipedia lists WebSocket alongside server-sent events; both deliver live data to browsers but SSE uses a one-way HTTP event stream.",
+  "requirement": "conceptual",
+  "evidence": "https://en.wikipedia.org/wiki/Server-sent_events",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "sse",
+  "target": "graphql",
+  "type": "COMPATIBLE_WITH",
+  "description": "The GraphQL subscriptions lesson names server-sent events as one of the transports often used for subscription operations.",
+  "requirement": "optional",
+  "evidence": "https://graphql.org/learn/subscriptions/",
+  "confidence": "verified"
+ },
+ {
+  "source": "sse",
+  "target": "webrtc",
+  "type": "ALTERNATIVE_TO",
+  "description": "A one-way HTTP event stream and peer-to-peer real-time media or data channels solve different real-time delivery problems.",
+  "requirement": "conceptual",
+  "evidence": "https://html.spec.whatwg.org/multipage/server-sent-events.html",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "varnish",
+  "target": "http",
+  "type": "DEPENDS_ON",
+  "description": "Wikipedia says Varnish Cache is focused exclusively on HTTP, unlike proxy servers that also handle FTP, SMTP and other protocols; VCL controls HTTP request handling.",
+  "requirement": "required",
+  "evidence": "https://en.wikipedia.org/wiki/Varnish_(software)",
+  "confidence": "documented"
+ },
+ {
+  "source": "varnish",
+  "target": "c",
+  "type": "BUILT_WITH",
+  "description": "Wikipedia's infobox lists C as the implementation language of the cache.",
+  "requirement": "required",
+  "evidence": "https://en.wikipedia.org/wiki/Varnish_(software)",
+  "confidence": "documented"
+ },
+ {
+  "source": "varnish",
+  "target": "http2",
+  "type": "COMPATIBLE_WITH",
+  "description": "The project's site lists HTTP/2 parsing and attack advisories among its security notices, showing HTTP/2 traffic is handled by the cache.",
+  "requirement": "common-combination",
+  "evidence": "https://vinyl-cache.org/",
+  "confidence": "verified"
+ },
+ {
+  "source": "varnish",
+  "target": "nginx",
+  "type": "ALTERNATIVE_TO",
+  "description": "Wikipedia contrasts Varnish Cache with Apache and Nginx, which are primarily origin servers, while Varnish was designed as an HTTP accelerator.",
+  "requirement": "conceptual",
+  "evidence": "https://en.wikipedia.org/wiki/Varnish_(software)",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "varnish",
+  "target": "apache-http-server",
+  "type": "ALTERNATIVE_TO",
+  "description": "Wikipedia names Apache HTTP Server as primarily an origin server in contrast with the caching accelerator; deployments choose one role or combine them.",
+  "requirement": "conceptual",
+  "evidence": "https://en.wikipedia.org/wiki/Varnish_(software)",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "varnish",
+  "target": "linux-kernel",
+  "type": "RUNS_ON",
+  "description": "Wikipedia lists Linux among the operating systems and says Varnish stores data in virtual memory, leaving paging decisions to the operating system.",
+  "requirement": "common-combination",
+  "evidence": "https://en.wikipedia.org/wiki/Varnish_(software)",
+  "confidence": "documented"
+ },
+ {
+  "source": "coredns",
+  "target": "dns",
+  "type": "IMPLEMENTS",
+  "description": "CoreDNS is a real DNS server and forwarder: its site calls it a DNS server, and the manual describes routing DNS queries through plugin chains.",
+  "requirement": "required",
+  "evidence": "https://coredns.io/",
+  "confidence": "verified"
+ },
+ {
+  "source": "coredns",
+  "target": "go",
+  "type": "BUILT_WITH",
+  "description": "The CoreDNS site says CoreDNS is written in Go and licensed under the Apache License Version 2; the manual says writing plugins also requires Go.",
+  "requirement": "required",
+  "evidence": "https://coredns.io/",
+  "confidence": "verified"
+ },
+ {
+  "source": "coredns",
+  "target": "kubernetes",
+  "type": "INTEGRATES_WITH",
+  "description": "coredns.io says CoreDNS integrates with Kubernetes via the kubernetes plugin, documented for reading zone data from a cluster and replacing kube-dns.",
+  "requirement": "optional",
+  "evidence": "https://coredns.io/plugins/kubernetes/",
+  "confidence": "verified"
+ },
+ {
+  "source": "coredns",
+  "target": "etcd",
+  "type": "INTEGRATES_WITH",
+  "description": "coredns.io names etcd as a service-discovery integration through the etcd plugin; the README lists using etcd as a backend.",
+  "requirement": "optional",
+  "evidence": "https://coredns.io/",
+  "confidence": "verified"
+ },
+ {
+  "source": "coredns",
+  "target": "prometheus",
+  "type": "INTEGRATES_WITH",
+  "description": "The README lists Provide metrics (by using Prometheus) among built-in capabilities, and the site lists prometheus metrics as a plugin function.",
+  "requirement": "optional",
+  "evidence": "https://raw.githubusercontent.com/coredns/coredns/master/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "coredns",
+  "target": "tls",
+  "type": "COMPATIBLE_WITH",
+  "description": "The README says CoreDNS can listen for DNS requests over TLS (DoT, RFC 7858) as well as traditional UDP/TCP DNS.",
+  "requirement": "optional",
+  "evidence": "https://raw.githubusercontent.com/coredns/coredns/master/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "coredns",
+  "target": "grpc",
+  "type": "COMPATIBLE_WITH",
+  "description": "The README lists gRPC among the transports CoreDNS can listen on and explicitly notes it is not a standard.",
+  "requirement": "optional",
+  "evidence": "https://raw.githubusercontent.com/coredns/coredns/master/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "openvpn",
+  "target": "tls",
+  "type": "DEPENDS_ON",
+  "description": "The official how-to calls OpenVPN a full-featured SSL VPN using SSL/TLS, and Wikipedia says its custom security protocol uses SSL/TLS for key exchange.",
+  "requirement": "required",
+  "evidence": "https://openvpn.net/community-docs/how-to.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "openvpn",
+  "target": "openssl",
+  "type": "BUILT_WITH",
+  "description": "The project's COPYING file contains a special exception for linking OpenVPN with the OpenSSL library, and Wikipedia says OpenSSL encrypts both channels.",
+  "requirement": "required",
+  "evidence": "https://raw.githubusercontent.com/OpenVPN/openvpn/master/COPYING",
+  "confidence": "verified"
+ },
+ {
+  "source": "openvpn",
+  "target": "udp",
+  "type": "COMPATIBLE_WITH",
+  "description": "Wikipedia says OpenVPN can run over UDP or TCP, and the shipped sample server configuration sets proto udp on port 1194.",
+  "requirement": "optional",
+  "evidence": "https://raw.githubusercontent.com/OpenVPN/openvpn/master/sample/sample-config-files/server.conf",
+  "confidence": "verified"
+ },
+ {
+  "source": "openvpn",
+  "target": "tcp",
+  "type": "COMPATIBLE_WITH",
+  "description": "Wikipedia says OpenVPN can run over UDP or TCP transports, multiplexing tunnels on a single port; TCP mode has documented performance caveats.",
+  "requirement": "optional",
+  "evidence": "https://en.wikipedia.org/wiki/OpenVPN",
+  "confidence": "documented"
+ },
+ {
+  "source": "openvpn",
+  "target": "ipsec",
+  "type": "ALTERNATIVE_TO",
+  "description": "Wikipedia explicitly calls OpenVPN's use of common network protocols a desirable alternative to IPsec where an ISP blocks particular VPN protocols.",
+  "requirement": "conceptual",
+  "evidence": "https://en.wikipedia.org/wiki/OpenVPN",
+  "confidence": "documented"
+ },
+ {
+  "source": "openvpn",
+  "target": "ipv6",
+  "type": "COMPATIBLE_WITH",
+  "description": "Wikipedia says the 2.3.x series fully supports IPv6 inside the tunnel and for establishing connections; the how-to likewise records complete IPv6 in 2.3.",
+  "requirement": "optional",
+  "evidence": "https://openvpn.net/community-docs/how-to.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "openvpn",
+  "target": "http",
+  "type": "COMPATIBLE_WITH",
+  "description": "Wikipedia says OpenVPN works through most proxy servers including HTTP, and the official how-to has a section on connecting via an HTTP proxy.",
+  "requirement": "optional",
+  "evidence": "https://openvpn.net/community-docs/how-to.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "ipsec",
+  "target": "ipv6",
+  "type": "COMPATIBLE_WITH",
+  "description": "RFC 4301 describes the base architecture for IPsec-compliant systems in both the IPv4 and IPv6 environments.",
+  "requirement": "common-combination",
+  "evidence": "https://www.rfc-editor.org/rfc/rfc4301.txt",
+  "confidence": "verified"
+ },
+ {
+  "source": "ipsec",
+  "target": "udp",
+  "type": "COMPATIBLE_WITH",
+  "description": "RFC 7296 says IKE normally listens and sends on UDP port 500 and that port 4500 carries UDP-encapsulated ESP and IKE for NAT traversal.",
+  "requirement": "optional",
+  "evidence": "https://www.rfc-editor.org/rfc/rfc7296.txt",
+  "confidence": "verified"
+ },
+ {
+  "source": "ipsec",
+  "target": "openvpn",
+  "type": "ALTERNATIVE_TO",
+  "description": "Wikipedia's OpenVPN article frames its SSL/TLS-based VPN as an alternative to IPsec in networks that block specific VPN protocols.",
+  "requirement": "conceptual",
+  "evidence": "https://en.wikipedia.org/wiki/OpenVPN",
+  "confidence": "documented"
+ },
+ {
+  "source": "ipsec",
+  "target": "wireguard",
+  "type": "ALTERNATIVE_TO",
+  "description": "Wikipedia's IPsec article lists WireGuard among related VPN technologies; both provide encrypted tunnels at the network layer.",
+  "requirement": "conceptual",
+  "evidence": "https://en.wikipedia.org/wiki/IPsec",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "ipsec",
+  "target": "snmp",
+  "type": "INSPIRED_BY",
+  "description": "Wikipedia says the Authentication Header was derived in part from earlier IETF work on authentication for SNMP version 2.",
+  "requirement": "historical",
+  "evidence": "https://en.wikipedia.org/wiki/IPsec",
+  "confidence": "documented"
+ },
+ {
+  "source": "ipsec",
+  "target": "linux-kernel",
+  "type": "COMPATIBLE_WITH",
+  "description": "Wikipedia says IPsec can be implemented in the IP stack of an operating system and that with kernel implementations, IKE negotiation runs in user space.",
+  "requirement": "common-combination",
+  "evidence": "https://en.wikipedia.org/wiki/IPsec",
+  "confidence": "documented"
+ },
+ {
+  "source": "frrouting",
+  "target": "bgp",
+  "type": "IMPLEMENTS",
+  "description": "FRRouting is an implementation of BGP: the project site and README list BGP among its protocols and the user guide documents router bgp and neighbour commands.",
+  "requirement": "required",
+  "evidence": "https://docs.frrouting.org/en/latest/bgp.html",
+  "confidence": "verified"
+ },
+ {
+  "source": "frrouting",
+  "target": "linux-kernel",
+  "type": "RUNS_ON",
+  "description": "The zebra daemon provides kernel routing table updates and interface lookups, and frrouting.org describes seamless integration with native Linux/Unix IP networking stacks.",
+  "requirement": "common-combination",
+  "evidence": "https://docs.frrouting.org/en/latest/zebra.html",
+  "confidence": "verified"
+ },
+ {
+  "source": "frrouting",
+  "target": "c",
+  "type": "BUILT_WITH",
+  "description": "Wikipedia's infobox lists C and Python as the implementation languages of the routing suite.",
+  "requirement": "required",
+  "evidence": "https://en.wikipedia.org/wiki/FRRouting",
+  "confidence": "documented"
+ },
+ {
+  "source": "frrouting",
+  "target": "grpc",
+  "type": "COMPATIBLE_WITH",
+  "description": "The user guide lists a northbound gRPC interface, and the README describes mgmtd applying YANG configuration through the northbound API.",
+  "requirement": "optional",
+  "evidence": "https://docs.frrouting.org/en/latest/",
+  "confidence": "verified"
+ },
+ {
+  "source": "frrouting",
+  "target": "snmp",
+  "type": "INTEGRATES_WITH",
+  "description": "The FRRouting user guide includes an SNMP Support chapter among its general and protocol documentation.",
+  "requirement": "optional",
+  "evidence": "https://docs.frrouting.org/en/latest/",
+  "confidence": "verified"
+ },
+ {
+  "source": "frrouting",
+  "target": "ipv6",
+  "type": "COMPATIBLE_WITH",
+  "description": "The README says FRR implements and manages various IPv4 and IPv6 routing protocols, and the user guide has an IPv6 Support chapter.",
+  "requirement": "common-combination",
+  "evidence": "https://raw.githubusercontent.com/FRRouting/frr/master/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "snmp",
+  "target": "udp",
+  "type": "RUNS_ON",
+  "description": "RFC 1157 specifies the exchange of messages via UDP, although it notes the protocol was designed to be independent of a variety of transport services.",
+  "requirement": "common-combination",
+  "evidence": "https://www.rfc-editor.org/rfc/rfc1157.txt",
+  "confidence": "verified"
+ },
+ {
+  "source": "snmp",
+  "target": "tls",
+  "type": "COMPATIBLE_WITH",
+  "description": "Wikipedia describes a Transport Security Model with TLS/DTLS and SSH transports and lists RFC 6353 secure SNMP with its own ports.",
+  "requirement": "optional",
+  "evidence": "https://en.wikipedia.org/wiki/Simple_Network_Management_Protocol",
+  "confidence": "documented"
+ },
+ {
+  "source": "snmp",
+  "target": "ssh",
+  "type": "COMPATIBLE_WITH",
+  "description": "Wikipedia says the Transport Security Model defines SSH and TLS/DTLS transports for authenticated and encrypted SNMP messages.",
+  "requirement": "optional",
+  "evidence": "https://en.wikipedia.org/wiki/Simple_Network_Management_Protocol",
+  "confidence": "documented"
+ },
+ {
+  "source": "snmp",
+  "target": "prometheus",
+  "type": "ALTERNATIVE_TO",
+  "description": "SNMP polling exposes management data as MIB variables, while a metrics system is another approach to collecting device and service observations.",
+  "requirement": "conceptual",
+  "evidence": "https://www.rfc-editor.org/rfc/rfc3411.txt",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "snmp",
+  "target": "opentelemetry",
+  "type": "ALTERNATIVE_TO",
+  "description": "An Internet Standard for reading device variables and a telemetry framework are different conventions for exposing observations.",
+  "requirement": "conceptual",
+  "evidence": "https://en.wikipedia.org/wiki/Simple_Network_Management_Protocol",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "nfs",
+  "target": "tcp",
+  "type": "COMPATIBLE_WITH",
+  "description": "Wikipedia says NFSv4 uses a single UDP or TCP port 2049, and the Linux nfs(5) manual gives examples of mounting over TCP.",
+  "requirement": "common-combination",
+  "evidence": "https://man7.org/linux/man-pages/man5/nfs.5.html",
+  "confidence": "verified"
+ },
+ {
+  "source": "nfs",
+  "target": "udp",
+  "type": "COMPATIBLE_WITH",
+  "description": "Wikipedia says version 2 originally operated only over UDP and that v4 uses one UDP or TCP port; the Linux manual documents transport methods.",
+  "requirement": "common-combination",
+  "evidence": "https://en.wikipedia.org/wiki/Network_File_System",
+  "confidence": "documented"
+ },
+ {
+  "source": "nfs",
+  "target": "ipv6",
+  "type": "COMPATIBLE_WITH",
+  "description": "The Linux nfs(5) manual gives an example of mounting an NFS server using a raw IPv6 link-local address, and exports(5) shows IPv6 export entries.",
+  "requirement": "optional",
+  "evidence": "https://man7.org/linux/man-pages/man5/nfs.5.html",
+  "confidence": "verified"
+ },
+ {
+  "source": "nfs",
+  "target": "linux-kernel",
+  "type": "COMPATIBLE_WITH",
+  "description": "Wikipedia lists Linux distributions among client operating systems, and the Linux nfs(5) manual describes mounting exports into the local file system.",
+  "requirement": "common-combination",
+  "evidence": "https://man7.org/linux/man-pages/man5/nfs.5.html",
+  "confidence": "verified"
+ },
+ {
+  "source": "nfs",
+  "target": "ceph",
+  "type": "ALTERNATIVE_TO",
+  "description": "A network file system protocol that mounts remote exports and a distributed storage system are alternative designs for shared storage.",
+  "requirement": "conceptual",
+  "evidence": "https://en.wikipedia.org/wiki/Network_File_System",
+  "confidence": "conceptual"
+ }
+]

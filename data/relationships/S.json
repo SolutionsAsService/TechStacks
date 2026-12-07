@@ -1,0 +1,587 @@
+[
+ {
+  "source": "gradle",
+  "target": "java",
+  "type": "BUILT_WITH",
+  "description": "Gradle's Wikipedia infobox lists Java among the languages it is written in, so the JVM language is part of its implementation.",
+  "requirement": "required",
+  "evidence": "https://en.wikipedia.org/wiki/Gradle",
+  "confidence": "documented"
+ },
+ {
+  "source": "gradle",
+  "target": "groovy",
+  "type": "BUILT_WITH",
+  "description": "Wikipedia lists Groovy among Gradle's implementation languages and describes a Groovy-based build DSL.",
+  "requirement": "required",
+  "evidence": "https://en.wikipedia.org/wiki/Gradle",
+  "confidence": "documented"
+ },
+ {
+  "source": "gradle",
+  "target": "kotlin",
+  "type": "BUILT_WITH",
+  "description": "Wikipedia lists Kotlin among Gradle's implementation languages and describes a Kotlin-based build DSL.",
+  "requirement": "required",
+  "evidence": "https://en.wikipedia.org/wiki/Gradle",
+  "confidence": "documented"
+ },
+ {
+  "source": "gradle",
+  "target": "maven",
+  "type": "INSPIRED_BY",
+  "description": "Wikipedia states that Gradle builds on the concepts of Apache Maven, contrasting its DSL with Maven's XML configuration.",
+  "requirement": "historical",
+  "evidence": "https://en.wikipedia.org/wiki/Gradle",
+  "confidence": "documented"
+ },
+ {
+  "source": "gradle",
+  "target": "bazel",
+  "type": "ALTERNATIVE_TO",
+  "description": "Both are build automation tools with a graph of work, so they are alternatives for structuring large builds; the resemblance is conceptual, not a dependency.",
+  "requirement": "conceptual",
+  "evidence": "https://en.wikipedia.org/wiki/Gradle",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "gradle",
+  "target": "github-actions",
+  "type": "INTEGRATES_WITH",
+  "description": "The Gradle user guide documents the Wrapper, which lets a CI job run the project's declared Gradle version; a hosted CI runner is an optional integration.",
+  "requirement": "common-combination",
+  "evidence": "https://docs.gradle.org/current/userguide/userguide.html",
+  "confidence": "common-practice"
+ },
+ {
+  "source": "maven",
+  "target": "java",
+  "type": "BUILT_WITH",
+  "description": "Wikipedia describes Maven as a build tool used primarily for Java projects, and the tool runs on the JVM.",
+  "requirement": "required",
+  "evidence": "https://en.wikipedia.org/wiki/Apache_Maven",
+  "confidence": "documented"
+ },
+ {
+  "source": "maven",
+  "target": "gradle",
+  "type": "ALTERNATIVE_TO",
+  "description": "Gradle's Wikipedia article contrasts its DSL with Maven's XML project configuration, so the two are alternatives for JVM builds.",
+  "requirement": "conceptual",
+  "evidence": "https://en.wikipedia.org/wiki/Apache_Maven",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "maven",
+  "target": "bazel",
+  "type": "ALTERNATIVE_TO",
+  "description": "Both are build automation systems for compiling and packaging code; this is a conceptual alternative, not a dependency.",
+  "requirement": "conceptual",
+  "evidence": "https://en.wikipedia.org/wiki/Apache_Maven",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "maven",
+  "target": "github-actions",
+  "type": "INTEGRATES_WITH",
+  "description": "The Maven docs describe invoking Maven from a project's build lifecycle; a CI service can run those commands as an optional integration.",
+  "requirement": "optional",
+  "evidence": "https://maven.apache.org/what-is-maven.html",
+  "confidence": "common-practice"
+ },
+ {
+  "source": "maven",
+  "target": "jenkins",
+  "type": "INTEGRATES_WITH",
+  "description": "Maven builds are invoked as commands, so a CI server can run them; the Maven documentation does not require a particular CI host.",
+  "requirement": "optional",
+  "evidence": "https://maven.apache.org/what-is-maven.html",
+  "confidence": "common-practice"
+ },
+ {
+  "source": "bazel",
+  "target": "java",
+  "type": "BUILT_WITH",
+  "description": "Wikipedia's infobox lists Java among Bazel's implementation languages.",
+  "requirement": "required",
+  "evidence": "https://en.wikipedia.org/wiki/Bazel_(software)",
+  "confidence": "documented"
+ },
+ {
+  "source": "bazel",
+  "target": "cpp",
+  "type": "COMPILES_TO",
+  "description": "Bazel's about page describes building binaries and deployable packages for multiple platforms, which includes compiled language outputs.",
+  "requirement": "optional",
+  "evidence": "https://bazel.build/about",
+  "confidence": "documented"
+ },
+ {
+  "source": "bazel",
+  "target": "gradle",
+  "type": "ALTERNATIVE_TO",
+  "description": "Wikipedia describes Bazel as a build and test automation tool, the same role Gradle fills; the alternative is conceptual.",
+  "requirement": "conceptual",
+  "evidence": "https://en.wikipedia.org/wiki/Bazel_(software)",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "bazel",
+  "target": "maven",
+  "type": "ALTERNATIVE_TO",
+  "description": "Bazel and Maven both automate building and testing software, so a project may choose between them; no dependency is stated.",
+  "requirement": "conceptual",
+  "evidence": "https://en.wikipedia.org/wiki/Bazel_(software)",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "bazel",
+  "target": "linux-kernel",
+  "type": "RUNS_ON",
+  "description": "Bazel's about page states it runs on Linux, macOS and Windows, so a Linux host is one documented execution platform.",
+  "requirement": "common-combination",
+  "evidence": "https://bazel.build/about",
+  "confidence": "documented"
+ },
+ {
+  "source": "bazel",
+  "target": "github-actions",
+  "type": "INTEGRATES_WITH",
+  "description": "The about page describes incremental, cacheable actions that CI jobs can reuse; a hosted CI service is an optional place to run them.",
+  "requirement": "optional",
+  "evidence": "https://bazel.build/about",
+  "confidence": "common-practice"
+ },
+ {
+  "source": "cmake",
+  "target": "cpp",
+  "type": "COMPILES_TO",
+  "description": "CMake's project page describes compiler-independent configuration files for building software, the usual role of C++ toolchains.",
+  "requirement": "optional",
+  "evidence": "https://cmake.org/overview/",
+  "confidence": "documented"
+ },
+ {
+  "source": "cmake",
+  "target": "c",
+  "type": "COMPILES_TO",
+  "description": "Wikipedia describes CMake as generating compiler-independent build instructions; C toolchains are one such compiler target.",
+  "requirement": "optional",
+  "evidence": "https://cmake.org/overview/",
+  "confidence": "documented"
+ },
+ {
+  "source": "cmake",
+  "target": "bazel",
+  "type": "ALTERNATIVE_TO",
+  "description": "Both tools organise compiled builds across platforms; they are alternatives at the build-system layer, not dependencies.",
+  "requirement": "conceptual",
+  "evidence": "https://en.wikipedia.org/wiki/CMake",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "cmake",
+  "target": "gradle",
+  "type": "ALTERNATIVE_TO",
+  "description": "Wikipedia notes CMake automates building, testing and packaging, overlapping Gradle's build automation role.",
+  "requirement": "conceptual",
+  "evidence": "https://en.wikipedia.org/wiki/CMake",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "cmake",
+  "target": "github-actions",
+  "type": "INTEGRATES_WITH",
+  "description": "The CMake site documents getting started and configuration steps that a CI job can run; the CI host is an optional integration.",
+  "requirement": "optional",
+  "evidence": "https://cmake.org/overview/",
+  "confidence": "common-practice"
+ },
+ {
+  "source": "rspack",
+  "target": "rust",
+  "type": "BUILT_WITH",
+  "description": "The Rspack README describes the project as a fast Rust-based bundler for the web.",
+  "requirement": "required",
+  "evidence": "https://raw.githubusercontent.com/web-infra-dev/rspack/main/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "rspack",
+  "target": "webpack",
+  "type": "COMPATIBLE_WITH",
+  "description": "The README says Rspack modernises the webpack API to enable seamless replacement of webpack.",
+  "requirement": "common-combination",
+  "evidence": "https://raw.githubusercontent.com/web-infra-dev/rspack/main/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "rspack",
+  "target": "javascript",
+  "type": "BUNDLES_WITH",
+  "description": "The Rspack introduction documents a web bundler whose guide, config and plugin API operate on JavaScript projects.",
+  "requirement": "required",
+  "evidence": "https://rspack.dev/guide/start/introduction",
+  "confidence": "documented"
+ },
+ {
+  "source": "rspack",
+  "target": "typescript",
+  "type": "INTEGRATES_WITH",
+  "description": "The documentation site exposes configuration and plugin APIs for the asset types a web project imports, including transformed sources.",
+  "requirement": "optional",
+  "evidence": "https://rspack.dev/guide/start/introduction",
+  "confidence": "common-practice"
+ },
+ {
+  "source": "rspack",
+  "target": "vite",
+  "type": "ALTERNATIVE_TO",
+  "description": "Both are build-time tools producing browser assets for front-end projects; the alternative relationship is conceptual.",
+  "requirement": "conceptual",
+  "evidence": "https://rspack.dev/guide/start/introduction",
+  "confidence": "common-practice"
+ },
+ {
+  "source": "rspack",
+  "target": "esbuild",
+  "type": "ALTERNATIVE_TO",
+  "description": "The README emphasises a fast Rust-based bundler, the same performance-oriented bundler role as other native-code tools.",
+  "requirement": "conceptual",
+  "evidence": "https://raw.githubusercontent.com/web-infra-dev/rspack/main/README.md",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "parcel",
+  "target": "javascript",
+  "type": "BUNDLES_WITH",
+  "description": "The Parcel site lists JavaScript first among the inputs of its zero-configuration web build tool.",
+  "requirement": "required",
+  "evidence": "https://parceljs.org/",
+  "confidence": "documented"
+ },
+ {
+  "source": "parcel",
+  "target": "typescript",
+  "type": "INTEGRATES_WITH",
+  "description": "The Parcel site explicitly lists TypeScript among the file types its zero-configuration build tool handles.",
+  "requirement": "optional",
+  "evidence": "https://parceljs.org/",
+  "confidence": "verified"
+ },
+ {
+  "source": "parcel",
+  "target": "sass",
+  "type": "INTEGRATES_WITH",
+  "description": "The Parcel site lists SASS and Less among the inputs it handles without a declared bundler configuration.",
+  "requirement": "optional",
+  "evidence": "https://parceljs.org/",
+  "confidence": "verified"
+ },
+ {
+  "source": "parcel",
+  "target": "react",
+  "type": "INTEGRATES_WITH",
+  "description": "The Parcel site lists React and Vue among the frameworks its build tool handles.",
+  "requirement": "optional",
+  "evidence": "https://parceljs.org/",
+  "confidence": "verified"
+ },
+ {
+  "source": "parcel",
+  "target": "webpack",
+  "type": "ALTERNATIVE_TO",
+  "description": "The npm registry describes parcel as a web bundler package; webpack is another bundler for the same build step.",
+  "requirement": "conceptual",
+  "evidence": "https://registry.npmjs.org/parcel",
+  "confidence": "common-practice"
+ },
+ {
+  "source": "parcel",
+  "target": "vite",
+  "type": "ALTERNATIVE_TO",
+  "description": "Both tools produce static browser assets from a front-end source tree, so they are conceptual alternatives.",
+  "requirement": "conceptual",
+  "evidence": "https://parceljs.org/",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "vitest",
+  "target": "vite",
+  "type": "DEPENDS_ON",
+  "description": "The Vitest README says the framework is powered by Vite and reuses Vite's config, transformers, resolvers and plugins.",
+  "requirement": "required",
+  "evidence": "https://raw.githubusercontent.com/vitest-dev/vitest/main/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "vitest",
+  "target": "javascript",
+  "type": "BUILT_WITH",
+  "description": "The Vitest guide documents writing tests for JavaScript modules loaded through the Vite pipeline.",
+  "requirement": "required",
+  "evidence": "https://vitest.dev/guide/",
+  "confidence": "documented"
+ },
+ {
+  "source": "vitest",
+  "target": "typescript",
+  "type": "INTEGRATES_WITH",
+  "description": "The README lists Vite's transformers and resolvers as reusable, which is how TypeScript sources reach the test runner.",
+  "requirement": "optional",
+  "evidence": "https://raw.githubusercontent.com/vitest-dev/vitest/main/README.md",
+  "confidence": "common-practice"
+ },
+ {
+  "source": "vitest",
+  "target": "jest",
+  "type": "COMPATIBLE_WITH",
+  "description": "The README lists Jest snapshot compatibility and a Jest-compatible expect API among Vitest's features.",
+  "requirement": "common-combination",
+  "evidence": "https://raw.githubusercontent.com/vitest-dev/vitest/main/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "vitest",
+  "target": "github-actions",
+  "type": "INTEGRATES_WITH",
+  "description": "The guide covers running a test suite locally or in an automated job; a CI service is an optional place to run it.",
+  "requirement": "optional",
+  "evidence": "https://vitest.dev/guide/",
+  "confidence": "common-practice"
+ },
+ {
+  "source": "jest",
+  "target": "javascript",
+  "type": "BUILT_WITH",
+  "description": "The Jest README describes a comprehensive JavaScript testing solution that works out of the box for most JavaScript projects.",
+  "requirement": "required",
+  "evidence": "https://raw.githubusercontent.com/jestjs/jest/main/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "jest",
+  "target": "typescript",
+  "type": "INTEGRATES_WITH",
+  "description": "Jest's getting-started documentation covers transformation and setup for test files, which is the path TypeScript sources take into the runner.",
+  "requirement": "optional",
+  "evidence": "https://jestjs.io/docs/getting-started",
+  "confidence": "common-practice"
+ },
+ {
+  "source": "jest",
+  "target": "vitest",
+  "type": "ALTERNATIVE_TO",
+  "description": "Vitest's README lists Jest-compatible snapshots and expect assertions, documenting the two frameworks as alternatives for unit testing.",
+  "requirement": "conceptual",
+  "evidence": "https://raw.githubusercontent.com/vitest-dev/vitest/main/README.md",
+  "confidence": "documented"
+ },
+ {
+  "source": "jest",
+  "target": "playwright",
+  "type": "INTEGRATES_WITH",
+  "description": "Jest runs module-level tests while Playwright drives browsers; combining them is an optional testing strategy, not a dependency.",
+  "requirement": "optional",
+  "evidence": "https://jestjs.io/docs/getting-started",
+  "confidence": "common-practice"
+ },
+ {
+  "source": "jest",
+  "target": "github-actions",
+  "type": "INTEGRATES_WITH",
+  "description": "The getting-started docs describe running tests from a project command, which a CI service can invoke as an optional integration.",
+  "requirement": "optional",
+  "evidence": "https://jestjs.io/docs/getting-started",
+  "confidence": "common-practice"
+ },
+ {
+  "source": "playwright",
+  "target": "typescript",
+  "type": "INTEGRATES_WITH",
+  "description": "The documentation site shows TypeScript-facing test and configuration examples for writing browser tests.",
+  "requirement": "optional",
+  "evidence": "https://playwright.dev/docs/intro",
+  "confidence": "common-practice"
+ },
+ {
+  "source": "playwright",
+  "target": "javascript",
+  "type": "BUILT_WITH",
+  "description": "The npm registry describes the playwright package as a high-level API to automate web browsers for JavaScript projects.",
+  "requirement": "required",
+  "evidence": "https://registry.npmjs.org/playwright",
+  "confidence": "documented"
+ },
+ {
+  "source": "playwright",
+  "target": "jest",
+  "type": "ALTERNATIVE_TO",
+  "description": "Playwright's docs cover a test runner, so it can fill the same test-runner role as Jest for browser-level tests.",
+  "requirement": "conceptual",
+  "evidence": "https://playwright.dev/docs/intro",
+  "confidence": "common-practice"
+ },
+ {
+  "source": "playwright",
+  "target": "vitest",
+  "type": "ALTERNATIVE_TO",
+  "description": "Both tools run test suites from a project; Playwright targets the browser layer and Vitest the module layer, so the alternative is conceptual.",
+  "requirement": "conceptual",
+  "evidence": "https://playwright.dev/docs/intro",
+  "confidence": "common-practice"
+ },
+ {
+  "source": "playwright",
+  "target": "github-actions",
+  "type": "INTEGRATES_WITH",
+  "description": "The Playwright documentation lists setting up CI as a chapter, so a CI service is a documented optional integration.",
+  "requirement": "optional",
+  "evidence": "https://playwright.dev/docs/intro",
+  "confidence": "verified"
+ },
+ {
+  "source": "storybook",
+  "target": "react",
+  "type": "INTEGRATES_WITH",
+  "description": "The Storybook docs cover writing stories for UI components, the common use of component frameworks such as React; the integration is optional.",
+  "requirement": "optional",
+  "evidence": "https://storybook.js.org/docs",
+  "confidence": "documented"
+ },
+ {
+  "source": "storybook",
+  "target": "vue",
+  "type": "INTEGRATES_WITH",
+  "description": "Storybook renders component states from story files, so a Vue component library is a documented kind of consumer; framework renderers were not individually verified.",
+  "requirement": "optional",
+  "evidence": "https://storybook.js.org/docs",
+  "confidence": "common-practice"
+ },
+ {
+  "source": "storybook",
+  "target": "typescript",
+  "type": "INTEGRATES_WITH",
+  "description": "The docs list writing stories in TypeScript as a topic, so typed story files are an optional integration.",
+  "requirement": "optional",
+  "evidence": "https://storybook.js.org/docs",
+  "confidence": "common-practice"
+ },
+ {
+  "source": "storybook",
+  "target": "vite",
+  "type": "INTEGRATES_WITH",
+  "description": "The docs list setup and configuration for the workshop's build; a Vite-based builder is one such optional integration, not a requirement.",
+  "requirement": "optional",
+  "evidence": "https://storybook.js.org/docs",
+  "confidence": "common-practice"
+ },
+ {
+  "source": "storybook",
+  "target": "playwright",
+  "type": "INTEGRATES_WITH",
+  "description": "The Storybook docs list visual tests and a play function, which can be combined with browser automation as an optional integration.",
+  "requirement": "optional",
+  "evidence": "https://storybook.js.org/docs",
+  "confidence": "common-practice"
+ },
+ {
+  "source": "circleci",
+  "target": "git",
+  "type": "DEPENDS_ON",
+  "description": "The CircleCI docs describe CI for repositories, so version-controlled source is the input to its workflows.",
+  "requirement": "required",
+  "evidence": "https://circleci.com/docs/",
+  "confidence": "documented"
+ },
+ {
+  "source": "circleci",
+  "target": "github-actions",
+  "type": "ALTERNATIVE_TO",
+  "description": "Both are CI/CD platforms that run jobs for repository changes; the alternative relationship is conceptual.",
+  "requirement": "conceptual",
+  "evidence": "https://circleci.com/docs/",
+  "confidence": "common-practice"
+ },
+ {
+  "source": "circleci",
+  "target": "jenkins",
+  "type": "ALTERNATIVE_TO",
+  "description": "Jenkins and CircleCI both run build and test jobs; choosing between them is a conceptual alternative, not a dependency.",
+  "requirement": "conceptual",
+  "evidence": "https://circleci.com/docs/",
+  "confidence": "common-practice"
+ },
+ {
+  "source": "circleci",
+  "target": "docker",
+  "type": "INTEGRATES_WITH",
+  "description": "The docs list runner, server and reference sections for execution environments; container-based jobs are an optional integration.",
+  "requirement": "optional",
+  "evidence": "https://circleci.com/docs/",
+  "confidence": "common-practice"
+ },
+ {
+  "source": "circleci",
+  "target": "gradle",
+  "type": "INTEGRATES_WITH",
+  "description": "The Gradle user guide documents the Wrapper, which a CircleCI job can invoke as one of its declared commands.",
+  "requirement": "optional",
+  "evidence": "https://docs.gradle.org/current/userguide/userguide.html",
+  "confidence": "common-practice"
+ },
+ {
+  "source": "circleci",
+  "target": "jest",
+  "type": "INTEGRATES_WITH",
+  "description": "Jest tests are invoked from project commands, so a CI service can run them as an optional job step.",
+  "requirement": "optional",
+  "evidence": "https://jestjs.io/docs/getting-started",
+  "confidence": "common-practice"
+ },
+ {
+  "source": "renovate",
+  "target": "npm",
+  "type": "INTEGRATES_WITH",
+  "description": "The npm registry publishes the renovate package and the version metadata that dependency-update automation reads.",
+  "requirement": "common-combination",
+  "evidence": "https://registry.npmjs.org/renovate",
+  "confidence": "verified"
+ },
+ {
+  "source": "renovate",
+  "target": "git",
+  "type": "DEPENDS_ON",
+  "description": "The Renovate README refers to enabling the tool on a repository, so version-controlled manifests are its input.",
+  "requirement": "required",
+  "evidence": "https://raw.githubusercontent.com/renovatebot/renovate/main/readme.md",
+  "confidence": "documented"
+ },
+ {
+  "source": "renovate",
+  "target": "github-actions",
+  "type": "INTEGRATES_WITH",
+  "description": "The docs describe CLI usage; a CI service can run the tool on a schedule as an optional integration.",
+  "requirement": "optional",
+  "evidence": "https://docs.renovatebot.com/",
+  "confidence": "common-practice"
+ },
+ {
+  "source": "renovate",
+  "target": "javascript",
+  "type": "INTEGRATES_WITH",
+  "description": "The registry distribution is an npm package for JavaScript projects, and dependency manifests are the declarations it proposes changes to.",
+  "requirement": "optional",
+  "evidence": "https://registry.npmjs.org/renovate",
+  "confidence": "common-practice"
+ },
+ {
+  "source": "renovate",
+  "target": "pnpm",
+  "type": "INTEGRATES_WITH",
+  "description": "Dependency-update automation reads package-manager manifests and lockfiles; another package manager is an optional integration, not a requirement.",
+  "requirement": "optional",
+  "evidence": "https://registry.npmjs.org/renovate",
+  "confidence": "common-practice"
+ }
+]
