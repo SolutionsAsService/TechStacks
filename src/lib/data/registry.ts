@@ -88,6 +88,15 @@ const R: Row[] = [
   ['dapr', 'Dapr', 'distributed', ['distributed-systems', 'containers'], 'Y'], ['hazelcast', 'Hazelcast', 'distributed', ['distributed-systems'], 'Y'], ['ceph', 'Ceph', 'distributed', ['distributed-systems', 'databases'], 'Y'], ['vitess', 'Vitess', 'distributed', ['distributed-systems', 'databases', 'containers'], 'Y'], ['paxos', 'Paxos', 'distributed', ['distributed-systems'], 'Y'], ['akka', 'Akka', 'distributed', ['distributed-systems', 'backend'], 'Y'],
   ['bitcoin', 'Bitcoin', 'distributed', ['web3', 'distributed-systems'], 'Z'], ['lightning-network', 'Lightning Network', 'distributed', ['web3', 'networking'], 'Z'], ['chainlink', 'Chainlink', 'distributed', ['web3'], 'Z'], ['the-graph', 'The Graph', 'distributed', ['web3'], 'Z'], ['vyper', 'Vyper', 'languages', ['web3', 'languages'], 'Z'], ['ethers', 'ethers.js', 'backend', ['web3', 'javascript'], 'Z'],
   ['viem', 'viem', 'backend', ['web3', 'javascript'], 'Z'], ['openzeppelin', 'OpenZeppelin Contracts', 'security', ['web3', 'security'], 'Z'], ['slither', 'Slither', 'security', ['web3', 'security', 'devops'], 'Z'], ['arbitrum', 'Arbitrum', 'distributed', ['web3'], 'Z'], ['optimism', 'Optimism', 'distributed', ['web3'], 'Z'], ['near-protocol', 'NEAR Protocol', 'distributed', ['web3'], 'Z'],
+  // group AA: compilers, package and test tooling; group AB: protocols, data and messaging
+  ['llvm', 'LLVM', 'languages', ['languages', 'backend'], 'AA'], ['gcc', 'GNU Compiler Collection', 'languages', ['languages'], 'AA'], ['clang', 'Clang', 'languages', ['languages'], 'AA'],
+  ['cargo', 'Cargo', 'devops', ['devops', 'languages'], 'AA'], ['pip', 'pip', 'devops', ['devops', 'languages'], 'AA'], ['make', 'GNU Make', 'devops', ['devops'], 'AA'],
+  ['ninja', 'Ninja', 'devops', ['devops'], 'AA'], ['meson', 'Meson', 'devops', ['devops'], 'AA'], ['pytest', 'pytest', 'devops', ['devops', 'languages'], 'AA'],
+  ['cypress', 'Cypress', 'devops', ['devops', 'javascript'], 'AA'], ['selenium', 'Selenium', 'devops', ['devops'], 'AA'], ['gdb', 'GNU Debugger', 'devops', ['devops', 'languages'], 'AA'],
+  ['smtp', 'SMTP', 'networking', ['networking'], 'AB'], ['imap', 'IMAP', 'networking', ['networking'], 'AB'], ['ftp', 'FTP', 'networking', ['networking'], 'AB'],
+  ['ldap', 'LDAP', 'networking', ['networking', 'security'], 'AB'], ['kerberos', 'Kerberos', 'security', ['security', 'networking'], 'AB'], ['webauthn', 'WebAuthn', 'security', ['security', 'networking'], 'AB'],
+  ['zeromq', 'ZeroMQ', 'distributed', ['distributed-systems', 'networking'], 'AB'], ['activemq', 'Apache ActiveMQ', 'distributed', ['distributed-systems'], 'AB'], ['dbt', 'dbt', 'databases', ['databases', 'ai'], 'AB'],
+  ['trino', 'Trino', 'databases', ['databases', 'ai'], 'AB'], ['snowflake', 'Snowflake', 'databases', ['databases', 'cloud'], 'AB'], ['wireshark', 'Wireshark', 'networking', ['networking', 'security'], 'AB'],
 ];
 export interface RegistryEntry { slug: string; name: string; category: Category; sections: Section[]; group: string }
 export const REGISTRY: RegistryEntry[] = R.map(([slug, name, category, sections, group]) => ({ slug, name, category, sections, group }));
@@ -102,7 +111,7 @@ export type RelType = (typeof REL_TYPES)[number];
 export const STACK_SLUGS = ['lamp', 'lemp', 'mean', 'mern', 'mevn', 'jamstack', 'ruby-on-rails', 'django', 'aspnet', 'java-enterprise', 'dotnet-enterprise', 't3', 'sveltekit-stack', 'modern-vue', 'modern-go', 'modern-rust', 'fastapi-stack', 'cloud-native-java', 'kubernetes-platform', 'gitops', 'self-hosted-infrastructure', 'ai-ml-infrastructure'] as const;
 export const ARCHITECTURE_SLUGS = ['monolith', 'modular-monolith', 'microservices', 'three-tier', 'client-server', 'serverless', 'event-driven', 'peer-to-peer', 'distributed-systems', 'hexagonal', 'clean-architecture', 'cqrs', 'event-sourcing', 'service-mesh', 'edge-computing', 'multi-region', 'high-availability'] as const;
 export const INFRA_DIAGRAM_SLUGS = ['request-path', 'physical-server', 'virtualized-server', 'kubernetes-cluster', 'multi-region-cloud', 'high-availability-setup'] as const;
-export const COMPARISON_SLUGS = ['go-vs-rust', 'nodejs-vs-bun', 'postgresql-vs-mongodb', 'redis-vs-valkey', 'docker-vs-podman', 'kubernetes-vs-nomad', 'nginx-vs-caddy', 'sveltekit-vs-astro', 'terraform-vs-opentofu', 'kafka-vs-nats', 'react-vs-svelte', 'postgresql-vs-mysql', 'http-vs-grpc', 'redis-vs-memcached', 'istio-vs-linkerd', 'ansible-vs-terraform', 'jenkins-vs-github-actions'] as const;
+export const COMPARISON_SLUGS = ['go-vs-rust', 'nodejs-vs-bun', 'postgresql-vs-mongodb', 'redis-vs-valkey', 'docker-vs-podman', 'kubernetes-vs-nomad', 'nginx-vs-caddy', 'sveltekit-vs-astro', 'terraform-vs-opentofu', 'kafka-vs-nats', 'react-vs-svelte', 'postgresql-vs-mysql', 'http-vs-grpc', 'redis-vs-memcached', 'istio-vs-linkerd', 'ansible-vs-terraform', 'jenkins-vs-github-actions', 'gcc-vs-clang', 'cypress-vs-playwright', 'trino-vs-clickhouse', 'zeromq-vs-kafka'] as const;
 export const LESSONS: { slug: string; title: string; level: 'beginner' | 'intermediate' | 'advanced' }[] = [
   { slug: 'how-computers-work', title: 'How computers work', level: 'beginner' }, { slug: 'programming-fundamentals', title: 'Programming fundamentals', level: 'beginner' }, { slug: 'how-the-web-works', title: 'How the web works', level: 'beginner' },
   { slug: 'introduction-to-linux', title: 'Introduction to Linux', level: 'beginner' }, { slug: 'introduction-to-databases', title: 'Introduction to databases', level: 'beginner' },
@@ -118,4 +127,6 @@ export const LESSONS: { slug: string; title: string; level: 'beginner' | 'interm
   { slug: 'web-security-basics', title: 'Web security basics', level: 'beginner' },
   { slug: 'infrastructure-as-code', title: 'Infrastructure as code', level: 'intermediate' },
   { slug: 'service-meshes-and-gateways', title: 'Service meshes and API gateways', level: 'advanced' },
+  { slug: 'build-systems-and-toolchains', title: 'Build systems and toolchains', level: 'intermediate' },
+  { slug: 'email-and-messaging-protocols', title: 'Email and messaging protocols', level: 'intermediate' },
 ];

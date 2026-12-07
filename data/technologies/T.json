@@ -1805,7 +1805,7 @@
    "license": "LGPL-2.1-or-later (some components GPL-2.0 or BSD)",
    "primary_language": "C",
    "official_url": "https://linuxcontainers.org/",
-   "documentation_url": "https://linuxcontainers.org/lxc/",
+   "documentation_url": "https://raw.githubusercontent.com/lxc/lxc/main/README.md",
    "repository_url": "https://github.com/lxc/lxc",
    "deployment_models": [
     "userspace container runtime on a Linux host",
@@ -1835,7 +1835,7 @@
   ],
   "uncertain": [
    "current version not verified",
-   "The linuxcontainers.org introduction page could not be fetched in this session; technical details here come from Wikipedia and the project README."
+   "The linuxcontainers.org introduction page could not be fetched in this session; the fetched project README is used as the documentation URL, and technical details here come from Wikipedia and that README."
   ],
   "versions": [],
   "as_of": "2026-12-06"

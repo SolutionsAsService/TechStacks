@@ -1,0 +1,1630 @@
+[
+ {
+  "slug": "llvm",
+  "name": "LLVM",
+  "category": "languages",
+  "subcategory": "compiler infrastructure",
+  "summary": "LLVM is a collection of modular compiler and toolchain libraries built around a language-independent intermediate representation used for optimisation and code generation.",
+  "description": "LLVM is a collection of modular and reusable compiler and toolchain technologies. Its own overview states that the name is not an acronym and that the project began as research at the University of Illinois aimed at a modern, SSA-based compilation strategy supporting static and dynamic compilation of arbitrary programming languages. The LLVM Core libraries provide a source- and target-independent optimiser and code generation support for many CPUs, built around a well-specified code representation called LLVM IR. The language reference describes that IR as a Static Single Assignment based representation with type safety and low-level operations, designed to be the common representation used throughout all phases of compilation, and available in three equivalent forms: in-memory compiler IR, on-disk bitcode for fast loading by a JIT compiler, and human-readable assembly. Optimisation is implemented as passes that traverse part of a program to collect information or transform it. LLVM is an umbrella project rather than one compiler: its overview lists Clang, Flang, LLDB, libc++, libc, compiler-rt and the machine-code framework as subprojects, and frontends for other languages are separate pieces that emit IR for the core libraries to optimise and lower. This separation of frontend, optimiser and code generator is the reason a language implementation can reuse LLVM instead of writing its own backend.",
+  "origin_history": "Wikipedia's infobox gives 2003 as LLVM's release date and names Chris Lattner and Vikram Adve as authors and the LLVM Developer Group as developer; the same article's history says the project started in 2000 at the University of Illinois Urbana-Champaign under Adve and Lattner. The LLVM overview describes its origin as a University of Illinois research project with the goal of an SSA-based compilation strategy for arbitrary languages, and notes that it has since become an umbrella project used in commercial, open-source and academic work. The overview also states that the name LLVM is the full name of the project rather than an acronym, and that project code is licensed under the Apache 2.0 License with LLVM exceptions; that license is present in the fetched LLVM LICENSE.TXT. Wikipedia lists C++ as the implementation language.",
+  "core_concepts": [
+   {
+    "term": "LLVM IR",
+    "explanation": "The typed, SSA-based common code representation used throughout the compilation strategy, described in the language reference manual."
+   },
+   {
+    "term": "Static Single Assignment",
+    "explanation": "A form of representation in which each value is assigned once, which the language reference names as the basis of LLVM IR."
+   },
+   {
+    "term": "Optimisation passes",
+    "explanation": "Analyses and transformations that traverse part of a program, as described in LLVM's Analysis and Transform Passes document."
+   },
+   {
+    "term": "Three equivalent forms",
+    "explanation": "LLVM IR exists as in-memory compiler IR, on-disk bitcode and human-readable assembly language, all equivalent."
+   },
+   {
+    "term": "LLVM Core",
+    "explanation": "The source- and target-independent optimiser plus code generation support for many CPUs, built around LLVM IR."
+   },
+   {
+    "term": "Umbrella subprojects",
+    "explanation": "LLVM's overview lists Clang, Flang, LLDB, libc++, libc, compiler-rt and other tools as separate projects under LLVM."
+   }
+  ],
+  "architecture": "LLVM is organised as a set of libraries around LLVM IR. A frontend parses a source language and emits IR; the LLVM Core libraries hold a source- and target-independent optimiser and code generation support for many CPUs; analysis and transform passes operate on the IR; code generation lowers it for a chosen target. The IR has three equivalent forms: in-memory, bitcode on disk, and human-readable assembly. The project is an umbrella: Clang, Flang, LLDB, libc++, libc, compiler-rt, sanitizers and the LLVM machine-code framework are separate subprojects built on the core libraries, so a language implementation supplies its own frontend rather than extending a single monolithic compiler.",
+  "how_it_works": "A compiler frontend lowers source code into LLVM IR, a typed SSA representation whose language reference defines well-formedness rules beyond what the parser accepts. The optimiser runs analysis and transform passes over that IR; the passes document notes that the known passes can be listed with opt -print-passes. Code generation then lowers the optimised IR for a target CPU or another target such as WebAssembly. Because the in-memory IR, bitcode files and textual assembly are equivalent, the same representation can be inspected, written to disk for fast loading by a JIT compiler, or transformed further. The LLVM Core libraries expose these stages as reusable components; toolchain utilities such as opt, llc, llvm-as and llvm-dis surround them.",
+  "applications": [
+   "Serving as the optimiser and code generator for language frontends such as Clang",
+   "Building just-in-time compilers that load on-disk bitcode",
+   "Implementing sanitizers, coverage and static-analysis tools on compiler libraries",
+   "Compiling to many CPU targets or to WebAssembly from one IR"
+  ],
+  "advantages": [
+   "Modular, reusable compiler and toolchain libraries rather than one fixed compiler",
+   "A source- and target-independent optimiser with code generation for many CPUs",
+   "The IR has three equivalent forms, which supports tooling, debugging and JIT loading",
+   "A defined IR and pass structure lets new language frontends target existing backends"
+  ],
+  "limitations": [
+   "The LLVM Core libraries are not a complete compiler: a frontend and runtime components are still needed",
+   "IR has well-formedness rules beyond syntax, so text accepted by the parser can still be an invalid module",
+   "The IR is low-level and typed, so high-level language semantics must be lowered explicitly by a frontend",
+   "As an umbrella of many subprojects, using LLVM means working with a large collection of components"
+  ],
+  "ecosystem": "The LLVM overview lists Clang, Flang, LLDB, libc++, libc, compiler-rt and the machine-code subproject, and mentions sanitizers such as AddressSanitizer, ThreadSanitizer and MemorySanitizer. The documentation set includes the LLVM Language Reference Manual, the Analysis and Transform Passes document and command guides, and the site lists utilities including opt, llc, llvm-as, llvm-cov and scan-build. Community and development channels named on the site are Discourse, mailing lists, Discord, code review and a calendar, with releases and APT and RPM packages distributed from llvm.org. Wikipedia's article lists many languages with LLVM frontends, including Rust and Swift; these are separate implementations rather than parts of LLVM Core.",
+  "alternatives": [
+   "gcc",
+   "graalvm"
+  ],
+  "example_code": {
+   "language": "llvm-ir",
+   "caption": "A minimal LLVM IR function that adds two 32-bit integers.",
+   "code": "define i32 @add(i32 %a, i32 %b) {\nentry:\n  %sum = add i32 %a, %b\n  ret i32 %sum\n}\n"
+  },
+  "configuration_example": {
+   "file": "command",
+   "language": "bash",
+   "caption": "Listing the optimisation passes known to the opt tool.",
+   "code": "opt -print-passes\n"
+  },
+  "learning_resources": [
+   {
+    "title": "LLVM overview",
+    "url": "https://llvm.org/"
+   },
+   {
+    "title": "LLVM Language Reference Manual",
+    "url": "https://llvm.org/docs/LangRef.html"
+   },
+   {
+    "title": "LLVM's Analysis and Transform Passes",
+    "url": "https://llvm.org/docs/Passes.html"
+   },
+   {
+    "title": "LLVM on Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/LLVM"
+   }
+  ],
+  "meta": {
+   "first_release": "2003",
+   "maintenance_status": "active",
+   "license": "Apache-2.0 WITH LLVM-exception",
+   "primary_language": "C++",
+   "official_url": "https://llvm.org/",
+   "documentation_url": "https://llvm.org/docs/LangRef.html",
+   "repository_url": null,
+   "deployment_models": [
+    "compiler libraries embedded in a toolchain",
+    "local command-line toolchain",
+    "CI build toolchain"
+   ]
+  },
+  "sources": [
+   {
+    "title": "LLVM overview",
+    "url": "https://llvm.org/",
+    "kind": "official",
+    "accessed": "2026-12-07"
+   },
+   {
+    "title": "LLVM Language Reference Manual",
+    "url": "https://llvm.org/docs/LangRef.html",
+    "kind": "official",
+    "accessed": "2026-12-07"
+   },
+   {
+    "title": "LLVM on Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/LLVM",
+    "kind": "wikipedia",
+    "accessed": "2026-12-07"
+   },
+   {
+    "title": "LLVM LICENSE.TXT",
+    "url": "https://raw.githubusercontent.com/llvm/llvm-project/main/llvm/LICENSE.TXT",
+    "kind": "repository",
+    "accessed": "2026-12-07"
+   }
+  ],
+  "uncertain": [
+   "current version not verified",
+   "The Wikipedia infobox gives 2003 as the release year while the article's history says the project started in 2000.",
+   "Repository page URL not verified from a fetched source."
+  ],
+  "as_of": "2026-12-07",
+  "versions": []
+ },
+ {
+  "slug": "gcc",
+  "name": "GNU Compiler Collection",
+  "category": "languages",
+  "subcategory": "compiler collection",
+  "summary": "The GNU Compiler Collection is a set of compiler front ends and libraries from the GNU Project that builds several languages for many targets.",
+  "description": "The GNU Compiler Collection is a collection of compilers from the GNU Project supporting various programming languages, hardware architectures and operating systems; the Free Software Foundation distributes it as free software under the GNU General Public License. Its own home page lists front ends for C, C++, Objective-C, Objective-C++, Fortran, Ada, Go, D, Modula-2, COBOL, Rust and Algol 68, plus libraries such as libstdc++, and says GCC was originally written as the compiler for the GNU operating system. Invoking gcc normally performs preprocessing, compilation, assembly and linking; -c stops before the linker and leaves object files, g++ is the driver for C++, and options control the preprocessor, the compiler, the assembler and the linker separately. GCC's debugging options documentation describes -g producing debug information in the operating system's native format, -ggdb for GDB, and -gdwarf for DWARF versions 2 to 5. Wikipedia calls GCC a key component of the GNU toolchain used for most projects related to GNU and the Linux kernel. The home page notes native and cross targets, a steering committee, regular releases and sources available via Git and weekly snapshots; the compiler is a toolchain driver with per-language front ends feeding shared optimisation and code generation machinery.",
+  "origin_history": "Wikipedia's infobox gives 1987-03-22 as the first release, names Richard Stallman as author and the GNU Project as developer, and lists C and C++ as implementation languages. Its article says GCC 1.0 was released in 1987 by Richard Stallman under the name GNU C Compiler because it handled only C, that C++ support was added in December of that year, and that front ends for other languages were developed later. The GCC home page states that the collection was originally written as the compiler for the GNU operating system, which was developed to be entirely free software. The Wikipedia infobox gives the license as GPLv3 or later with the GCC Runtime Library Exception; the same article notes that operating systems such as FreeBSD and macOS later moved to the Clang compiler, largely for licensing reasons.",
+  "core_concepts": [
+   {
+    "term": "Compiler driver",
+    "explanation": "The gcc command normally runs preprocessing, compilation, assembly and linking; g++ is used for C++ programs."
+   },
+   {
+    "term": "Language front ends",
+    "explanation": "The collection lists separate front ends for C, C++, Fortran, Ada, Go, D, Rust and other languages, alongside libraries."
+   },
+   {
+    "term": "Compilation stages",
+    "explanation": "Options such as -c can stop the process at an intermediate stage, leaving object files from the assembler."
+   },
+   {
+    "term": "Debug information",
+    "explanation": "The -g, -ggdb and -gdwarf options select native, GDB-oriented or versioned DWARF debug output."
+   },
+   {
+    "term": "Native and cross targets",
+    "explanation": "The home page describes releases that work on a variety of native and cross targets, including GNU/Linux."
+   },
+   {
+    "term": "GPL with runtime exception",
+    "explanation": "The Wikipedia infobox gives GPLv3 or later with the GCC Runtime Library Exception as the license."
+   }
+  ],
+  "architecture": "GCC is a collection of front ends plus supporting libraries behind a command-line driver. The gcc (or g++ ) executable takes option and file operands and normally runs preprocessing, compilation, assembly and linking; overall options stop at an intermediate stage, while -f and -W style options tune the compiler and warnings. The home page lists front ends for many languages and libraries such as libstdc++, and describes native and cross targets. Debugging information is emitted in the platform's native format or in an explicitly selected format such as DWARF. Development is organised by a steering committee with sources in Git, weekly snapshots, release branches and a bug tracker.",
+  "how_it_works": "The driver reads options and source file names, then runs the stages of preprocessing, compilation, assembly and linking in order. Passing -c stops before the linker and produces object files. Many options have positive and negative -f or -W forms; the manual notes that order matters when the same kind of option is repeated, for example repeated -L directories are searched in the order given and the placement of -l is significant. With -g the compiler emits debug information in the operating system's native format (stabs, COFF, XCOFF or DWARF); -ggdb selects the most expressive format with GDB extensions and -gdwarf selects DWARF explicitly. GCC permits -g together with -O , while noting that optimised code can behave surprisingly during debugging, and offers -Og as an optimisation level aimed at debugging.",
+  "applications": [
+   "Building C and C++ programs and libraries on Unix-like systems",
+   "Compiling GNU toolchain components and the Linux kernel",
+   "Cross-compiling for a different target architecture",
+   "Producing debug builds whose information GDB can read"
+  ],
+  "advantages": [
+   "Front ends for many languages in one collection with shared libraries",
+   "Wikipedia describes GCC as ported to more platforms and instruction set architectures than any other compiler",
+   "Documented control over each compilation stage and over debug information formats",
+   "Regular releases, Git sources and weekly snapshots from the GNU Project"
+  ],
+  "limitations": [
+   "The GPL with the GCC Runtime Library Exception carries distribution obligations for modified compilers",
+   "Wikipedia reports roughly 15 million lines of code in 2019, making the codebase large",
+   "The manual notes that option order matters for repeated -L options and for the placement of -l",
+   "Optimisation with -g -O can make variables disappear or control flow surprising during debugging"
+  ],
+  "ecosystem": "The GCC home page links installation instructions, manuals, a FAQ, a wiki, download mirrors, Git access, weekly snapshots, a development plan, a bug tracker and mailing lists. It records news from GNU Tools Cauldron and FOSDEM developer rooms, names a steering committee for major decisions, and lists supported releases alongside a development branch. The documentation includes the GCC Command Options manual and Options for Debugging Your Program. Wikipedia describes GCC as a key component of the GNU toolchain used for most GNU and Linux kernel projects; combining GCC with GNU Make is documented as a required build dependency for GCC itself since version 3.4, and with GDB for debug information is described in GCC's own manual.",
+  "alternatives": [
+   "clang"
+  ],
+  "example_code": {
+   "language": "bash",
+   "caption": "Compiling a C file to an object file and then linking it with the gcc driver.",
+   "code": "gcc -c main.c -o main.o\ngcc main.o -o main\n"
+  },
+  "configuration_example": {
+   "file": "command",
+   "language": "bash",
+   "caption": "Compiling with debugging information that a debugger such as GDB can read.",
+   "code": "gcc -g main.c -o main\n"
+  },
+  "learning_resources": [
+   {
+    "title": "GCC home page",
+    "url": "https://gcc.gnu.org/"
+   },
+   {
+    "title": "GCC Command Options",
+    "url": "https://gcc.gnu.org/onlinedocs/gcc/Invoking-GCC.html"
+   },
+   {
+    "title": "Options for Debugging Your Program",
+    "url": "https://gcc.gnu.org/onlinedocs/gcc/Debugging-Options.html"
+   },
+   {
+    "title": "GNU Compiler Collection on Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/GNU_Compiler_Collection"
+   }
+  ],
+  "meta": {
+   "first_release": "1987-03-22",
+   "maintenance_status": "active",
+   "license": "GPL-3.0-or-later with GCC Runtime Library Exception",
+   "primary_language": "C",
+   "official_url": "https://gcc.gnu.org/",
+   "documentation_url": "https://gcc.gnu.org/onlinedocs/gcc/Invoking-GCC.html",
+   "repository_url": null,
+   "deployment_models": [
+    "local compiler toolchain",
+    "cross-compilation toolchain",
+    "CI build toolchain"
+   ]
+  },
+  "sources": [
+   {
+    "title": "GCC home page",
+    "url": "https://gcc.gnu.org/",
+    "kind": "official",
+    "accessed": "2026-12-07"
+   },
+   {
+    "title": "GCC Command Options",
+    "url": "https://gcc.gnu.org/onlinedocs/gcc/Invoking-GCC.html",
+    "kind": "official",
+    "accessed": "2026-12-07"
+   },
+   {
+    "title": "Options for Debugging Your Program",
+    "url": "https://gcc.gnu.org/onlinedocs/gcc/Debugging-Options.html",
+    "kind": "official",
+    "accessed": "2026-12-07"
+   },
+   {
+    "title": "GNU Compiler Collection on Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/GNU_Compiler_Collection",
+    "kind": "wikipedia",
+    "accessed": "2026-12-07"
+   }
+  ],
+  "uncertain": [
+   "current version not verified",
+   "The 1987-03-22 date and the GPLv3+ with GCC Runtime Library Exception come from the Wikipedia infobox.",
+   "Repository page URL not verified from a fetched source."
+  ],
+  "as_of": "2026-12-07",
+  "versions": []
+ },
+ {
+  "slug": "clang",
+  "name": "Clang",
+  "category": "languages",
+  "subcategory": "compiler front end",
+  "summary": "Clang is a C language family compiler front end and tooling infrastructure for LLVM, used as a drop-in replacement for GCC in many builds.",
+  "description": "Clang is a compiler front end for the C language family and a tooling infrastructure for the LLVM project. Its home page lists C, C++, Objective C/C++, OpenCL and CUDA among the languages and frameworks it handles, and says both a GCC-compatible compiler driver ( clang ) and an MSVC-compatible driver ( clang-cl.exe ) are provided. Wikipedia describes it as a front end for C, C++, Objective-C and Objective-C++ and for frameworks such as OpenMP, OpenCL, RenderScript, CUDA, SYCL and HIP, and states that it acts as a drop-in replacement for the GNU Compiler Collection, supporting most of its compiling flags and unofficial language extensions; it also says Clang operates in tandem with the LLVM compiler back end and has been an LLVM subproject since LLVM 2.6. Clang's own stated goals include expressive diagnostics, fast compiles with low memory use, GCC and MSVC compatibility, a modular library-based architecture, support for diverse clients such as refactoring and static analysis, and tight IDE integration. The features page demonstrates a diagnostic that pinpoints the relevant operator with a caret and highlighted ranges. The project includes a static analyzer and code analysis tools built on the same frontend libraries.",
+  "origin_history": "Wikipedia's infobox gives 2007-09-26 as Clang's first release and names Chris Lattner as author and the LLVM Developer Group as developer, with C++ as the implementation language. Its article says the LLVM project originally intended to use GCC's front end but found that source large and hard to integrate, that Apple's software used Objective-C which GCC developers treated as a low priority, and that GCC's GPLv3 license required distributors of extensions to make source available. Clang's home page frames the motivation as a need for better diagnostics, better IDE integration, a license compatible with commercial products, and a compiler that is easy to develop and maintain. The Wikipedia article records that Apple was among the early contributors and that Clang later became a subproject of LLVM. Wikipedia's infobox gives the license as Apache 2.0 with LLVM Exceptions.",
+  "core_concepts": [
+   {
+    "term": "C language family frontend",
+    "explanation": "Clang parses C, C++, Objective C/C++ and other listed frameworks and hands the result to LLVM."
+   },
+   {
+    "term": "Library-based architecture",
+    "explanation": "The project's goals describe modular libraries so refactoring, static analysis and IDE clients can reuse the parser."
+   },
+   {
+    "term": "Expressive diagnostics",
+    "explanation": "Diagnostics aim to pinpoint what is wrong with carets, source ranges and clear wording; the features page shows an example."
+   },
+   {
+    "term": "Compatible compiler drivers",
+    "explanation": "The clang driver is GCC-compatible and clang-cl.exe is MSVC-compatible according to the project home page."
+   },
+   {
+    "term": "Static analyzer",
+    "explanation": "Wikipedia notes Clang includes a static analyzer and several code analysis tools built on the frontend."
+   },
+   {
+    "term": "Single unified parser",
+    "explanation": "The features page names a single unified parser for C, Objective C, C++ and Objective C++ as an internal design goal."
+   }
+  ],
+  "architecture": "Clang is structured as a frontend and tooling layer above LLVM: a single unified parser handles the C language family, and library-based components expose the parsed program to clients such as the static analyzer, refactoring tools and IDEs. Two drivers, clang and clang-cl.exe , provide GCC-compatible and MSVC-compatible command lines. The frontend emits code for the LLVM compiler back end, so LLVM supplies optimisation and target code generation while Clang supplies parsing, diagnostics and source-level tooling. Wikipedia states that Clang has been an LLVM subproject since LLVM 2.6. The features page lists conformance with C/C++/Objective-C standards and their variants as an internal goal.",
+  "how_it_works": "The driver accepts source files and options, much like GCC; the frontend parses them into a representation that the libraries expose to other tools. Diagnostics are generated with source locations, so the features page can show a caret under the exact operator and highlight the ranges of an invalid expression. Clang then produces LLVM IR for the LLVM back end, which performs optimisation and target code generation. Because the parser is a library, the same frontend can be reused by the static analyzer, code-analysis tools and IDE integrations rather than being a single closed compiler binary. clang -fsyntax-only runs the parsing and diagnostics stages without producing output, as shown on the features page.",
+  "applications": [
+   "Compiling C, C++ and Objective-C programs with LLVM as the back end",
+   "Replacing GCC in build systems that use its compiler flags",
+   "Source-level tooling: static analysis, refactoring and IDE integration",
+   "Compiling CUDA and OpenCL code through the supported front ends"
+  ],
+  "advantages": [
+   "Expressive diagnostics with source ranges and carets, documented on the features page",
+   "GCC-compatible driver supporting most GCC flags and unofficial extensions per Wikipedia",
+   "Modular libraries allow other tools to reuse the parser",
+   "Fast compiles and low memory use are stated project goals"
+  ],
+  "limitations": [
+   "Optimisation and code generation are supplied by LLVM, so Clang is not a standalone compiler stack",
+   "Wikipedia records that Clang's output quality historically lagged behind GCC and that by 2019 it was slower than GCC at compiling the Linux kernel",
+   "GCC compatibility covers most flags and extensions, so projects using unusual ones may need changes",
+   "Driver compatibility differs by platform: clang-cl.exe targets MSVC-style command lines"
+  ],
+  "ecosystem": "The Clang site links a user's manual, language compatibility, language extensions, C and C++ status pages, internals documentation, Clang Tools and automatic bug-finding pages, doxygen output, the cfe-commits list, a forum and Discord channel. Wikipedia says Clang is used in production to build performance-critical software including Chrome and Firefox, and lists contributors including Apple, IBM, Microsoft, Google, ARM and Sony. LLVM's overview lists Clang as an LLVM-native C/C++/Objective-C compiler and names the Clang Static Analyzer and clang-tidy as tools built on the frontend as a library. Community convention rather than a requirement is the use of Clang with LLVM's LLDB debugger and libc++ library; no such hard dependency was verified here.",
+  "alternatives": [
+   "gcc"
+  ],
+  "example_code": {
+   "language": "bash",
+   "caption": "Running Clang's parser and diagnostics on a C file without producing output.",
+   "code": "clang -fsyntax-only t.c\n"
+  },
+  "configuration_example": null,
+  "learning_resources": [
+   {
+    "title": "Clang home page",
+    "url": "https://clang.llvm.org/"
+   },
+   {
+    "title": "Clang Features and Goals",
+    "url": "https://clang.llvm.org/features.html"
+   },
+   {
+    "title": "Clang on Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Clang"
+   },
+   {
+    "title": "LLVM Language Reference Manual",
+    "url": "https://llvm.org/docs/LangRef.html"
+   }
+  ],
+  "meta": {
+   "first_release": "2007-09-26",
+   "maintenance_status": "unknown",
+   "license": "Apache-2.0 WITH LLVM-exception",
+   "primary_language": "C++",
+   "official_url": "https://clang.llvm.org/",
+   "documentation_url": "https://clang.llvm.org/features.html",
+   "repository_url": null,
+   "deployment_models": [
+    "local compiler toolchain",
+    "CI build toolchain",
+    "frontend libraries embedded in source-level tools"
+   ]
+  },
+  "sources": [
+   {
+    "title": "Clang home page",
+    "url": "https://clang.llvm.org/",
+    "kind": "official",
+    "accessed": "2026-12-07"
+   },
+   {
+    "title": "Clang Features and Goals",
+    "url": "https://clang.llvm.org/features.html",
+    "kind": "official",
+    "accessed": "2026-12-07"
+   },
+   {
+    "title": "Clang on Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Clang",
+    "kind": "wikipedia",
+    "accessed": "2026-12-07"
+   },
+   {
+    "title": "LLVM overview",
+    "url": "https://llvm.org/",
+    "kind": "official",
+    "accessed": "2026-12-07"
+   }
+  ],
+  "uncertain": [
+   "current version not verified",
+   "Maintenance status not verified from a fetched release source.",
+   "The 2007-09-26 date and Apache 2.0 with LLVM Exceptions license come from the Wikipedia infobox.",
+   "Repository page URL not verified from a fetched source."
+  ],
+  "as_of": "2026-12-07",
+  "versions": []
+ },
+ {
+  "slug": "cargo",
+  "name": "Cargo",
+  "category": "devops",
+  "subcategory": "package manager and build tool",
+  "summary": "Cargo is the Rust package manager and build tool: it declares dependencies in a manifest, fetches them and invokes the compiler with repeatable commands.",
+  "description": "Cargo is the Rust package manager. The Cargo Book says it downloads a Rust package's dependencies, compiles packages, makes distributable packages and uploads them to crates.io, the Rust community's package registry. Its 'Why Cargo Exists' chapter explains the problem it solves: invoking rustc directly requires naming files and flags explicitly, and obtaining the correct versions of transitive dependencies by hand is error-prone. Cargo introduces a higher-level package abstraction, two metadata files, dependency fetching and building, invocation of rustc or another build tool with the correct parameters, and conventions that normalise commands across projects. The Rust article on Wikipedia calls Cargo Rust's build system and package manager, notes that Cargo.toml and Cargo.lock support reproducible builds, and says Cargo by default sources dependencies from crates.io while git repositories, local folders and other sources can also be specified; the Cargo reference documents git dependencies with a git key in [dependencies]. The manifest reference lists [package] fields such as name, version, edition, rust-version, description, license and repository, and a [dependencies] section. Cargo sits between the developer and the compiler: it resolves and fetches packages, then drives the build and test commands.",
+  "origin_history": "The crates.io API records the cargo crate as created on 2015-07-04 with a 0.0.1 version published that day; that is a lower bound for the first public release of the Cargo tool, not a verified launch date. The Cargo Book and the Cargo README describe Cargo as the Rust package manager that downloads dependencies and compiles a project, and the README states that the Cargo binary distributed with Rust is maintained by the Cargo team for the wider ecosystem. Wikipedia's Rust article describes Cargo as Rust's build system and package manager, with crates.io as the official registry and reproducible builds through Cargo.toml and Cargo.lock. The project's own Cargo.toml gives the license as MIT OR Apache-2.0 and the repository as the rust-lang/cargo GitHub repository. No founding announcement or original release date was fetched here.",
+  "core_concepts": [
+   {
+    "term": "Package and crate",
+    "explanation": "The Cargo Book calls a Rust library or executable a crate and introduces a package abstraction above it."
+   },
+   {
+    "term": "Cargo.toml",
+    "explanation": "The manifest declares package metadata and dependencies; the reference lists name, version, edition and license among its fields."
+   },
+   {
+    "term": "Cargo.lock",
+    "explanation": "Wikipedia's Rust article says Cargo supports reproducible builds through Cargo.toml and Cargo.lock."
+   },
+   {
+    "term": "crates.io registry",
+    "explanation": "The Cargo Book names crates.io as the Rust community's package registry from which Cargo fetches dependencies."
+   },
+   {
+    "term": "Conventions over commands",
+    "explanation": "The 'Why Cargo Exists' chapter says Cargo normalises build commands so one command works across Cargo-based projects."
+   },
+   {
+    "term": "Git dependencies",
+    "explanation": "The reference documents a git key in [dependencies] for crates located in a git repository."
+   }
+  ],
+  "architecture": "Cargo is a command-line tool layered over rustc. A package is described by Cargo.toml metadata and a dependency section; Cargo.lock records the resolved set for reproducible builds, per Wikipedia's Rust article. The tool reads those files, resolves dependencies from crates.io by default or from git repositories and local paths, then fetches and builds them before invoking the compiler with the correct parameters. The Cargo Book describes the same command set applying to different artifacts, so build ( cargo build ) and test ( cargo test ) are uniform across projects. Cargo is itself a Rust crate: its repository Cargo.toml declares a workspace of crates with a Rust version and edition, and the Cargo README explains compiling it from source. Publishing distributes packages to the registry.",
+  "how_it_works": "The 'Why Cargo Exists' chapter lists four things Cargo does: introduce metadata files, fetch and build dependencies, invoke rustc or another build tool with the correct parameters, and provide conventions. On a build, Cargo reads the manifest, resolves the dependency graph including transitive dependencies from the registry, and arranges for those crates to be built and linked into the project. The manifest reference documents edition and rust-version keys that affect which Rust edition a package is compiled with and the minimum supported Rust version. A lock file pins the resolved versions; git dependencies are specified with a git key and can be combined with rev, tag or branch. Cargo's command-line chapter documents cargo test for running a package's tests; subcommands can be extended without changing Cargo itself, as the README notes for community subcommands.",
+  "applications": [
+   "Building Rust packages and libraries with repeatable commands",
+   "Fetching and pinning dependencies from crates.io or git repositories",
+   "Running a Rust package's test suite with cargo test",
+   "Publishing Rust crates to the community registry"
+  ],
+  "advantages": [
+   "Declarative manifests and lock files support reproducible builds",
+   "Dependency resolution and fetching remove manual rustc invocations",
+   "Uniform commands work across Cargo-based projects",
+   "Multiple sources including crates.io, git repositories and local paths are documented"
+  ],
+  "limitations": [
+   "Cargo's conventions tie a project to its manifest and directory layout",
+   "Resolving transitive dependencies requires access to a registry or other declared source",
+   "The two metadata files and their resolution rules are an extra layer over plain rustc",
+   "The crates.io crate is maintained primarily for Cargo's own use, as the README notes for library consumption"
+  ],
+  "ecosystem": "The Cargo Book is the official documentation and covers a getting-started guide, reference chapters such as The Manifest Format and Specifying Dependencies, command chapters such as cargo test, a FAQ, a glossary and a changelog. crates.io is the Rust community registry; the crates.io API entry for the cargo crate lists the crate's description, repository, homepage and version history. The README lists requirements for compiling Cargo from source (cargo, rustc, a C compiler and git), mentions optional system libraries such as libcurl and libgit2, and points to a wiki of community-developed third-party subcommands; those subcommands are a community convention, not a requirement. Wikipedia's Rust article names rustup as the usual way to install the Rust toolchain, an optional companion rather than a Cargo dependency.",
+  "alternatives": [
+   "npm",
+   "pip",
+   "make"
+  ],
+  "example_code": {
+   "language": "bash",
+   "caption": "Building a Rust package and running its tests with Cargo.",
+   "code": "cargo build\ncargo test\n"
+  },
+  "configuration_example": {
+   "file": "Cargo.toml",
+   "language": "toml",
+   "caption": "A minimal package manifest declaring an edition and a dependency section.",
+   "code": "[package]\nname = \"hello\"\nversion = \"0.1.0\"\nedition = \"2024\"\n\n[dependencies]\n"
+  },
+  "learning_resources": [
+   {
+    "title": "The Cargo Book",
+    "url": "https://doc.rust-lang.org/cargo/"
+   },
+   {
+    "title": "Why Cargo Exists",
+    "url": "https://doc.rust-lang.org/cargo/guide/why-cargo-exists.html"
+   },
+   {
+    "title": "The Manifest Format",
+    "url": "https://doc.rust-lang.org/cargo/reference/manifest.html"
+   },
+   {
+    "title": "Specifying Dependencies",
+    "url": "https://doc.rust-lang.org/cargo/reference/specifying-dependencies.html"
+   }
+  ],
+  "meta": {
+   "first_release": "2015-07-04",
+   "maintenance_status": "active",
+   "license": "MIT OR Apache-2.0",
+   "primary_language": "Rust",
+   "official_url": "https://doc.rust-lang.org/cargo/",
+   "documentation_url": "https://doc.rust-lang.org/cargo/reference/manifest.html",
+   "repository_url": "https://raw.githubusercontent.com/rust-lang/cargo/master/README.md",
+   "deployment_models": [
+    "local command-line tool",
+    "CI build step",
+    "package registry publisher"
+   ]
+  },
+  "sources": [
+   {
+    "title": "The Cargo Book",
+    "url": "https://doc.rust-lang.org/cargo/",
+    "kind": "official",
+    "accessed": "2026-12-07"
+   },
+   {
+    "title": "Why Cargo Exists",
+    "url": "https://doc.rust-lang.org/cargo/guide/why-cargo-exists.html",
+    "kind": "official",
+    "accessed": "2026-12-07"
+   },
+   {
+    "title": "cargo crate on crates.io API",
+    "url": "https://crates.io/api/v1/crates/cargo",
+    "kind": "other",
+    "accessed": "2026-12-07"
+   },
+   {
+    "title": "Cargo repository Cargo.toml",
+    "url": "https://raw.githubusercontent.com/rust-lang/cargo/master/Cargo.toml",
+    "kind": "repository",
+    "accessed": "2026-12-07"
+   }
+  ],
+  "uncertain": [
+   "current version not verified",
+   "The 2015-07-04 first release is the crates.io creation and 0.0.1 publish of the cargo crate, a lower bound rather than a verified first Cargo release.",
+   "repository_url points to the fetched README in the project repository rather than a repository page."
+  ],
+  "as_of": "2026-12-07",
+  "versions": []
+ },
+ {
+  "slug": "pip",
+  "name": "pip",
+  "category": "devops",
+  "subcategory": "package installer",
+  "summary": "pip is the package installer for Python: it installs distributions from the Python Package Index or another index, with requirements files and dependency resolution.",
+  "description": "pip is the package installer for Python. Its documentation says it installs packages from the Python Package Index and other indexes, and its README describes a release every three months. Wikipedia describes pip as a package manager written in Python that installs and manages software packages, recommends it (via the Python Software Foundation) for installing Python applications and their dependencies during deployment, and notes that pip can be configured to use repositories other than PyPI as long as they comply with PEP 503. The pip install reference documents several forms of invocation: python -m pip install followed by a requirement specifier, by -r and a requirements file, by a VCS project URL, by a local project path, or by an archive URL or path. The requirements file format page explains that such files are a list of items to be installed by pip, that plain package names are allowed, and that they can refer to other requirement files or constraints files. The documentation index lists caching, dependency resolution, configuration, repeatable installs, secure installs, VCS support and a build-system interface, and states explicitly that pip is not a workflow management tool. pip sits at install time: it resolves and fetches distributions into a Python environment rather than building the project itself.",
+  "origin_history": "Wikipedia's infobox gives 2008-10-28 as pip's first release, names Ian Bicking as author, and gives Python as its implementation language and MIT as its license; the reference it cites for that date is the pip 0.2 page on PyPI. The PyPI JSON API confirms that the earliest recorded pip release is 0.2 uploaded on 2008-10-28. The README calls pip 'The Python Package Installer' and points to the Python Packaging User Guide for the tool recommendation. Wikipedia says pip connects to the online repository of public packages called the Python Package Index and can use other repositories complying with PEP 503. The PSF recommendation and the current license expression MIT are corroborated by the fetched Wikipedia article and PyPI metadata respectively. No detailed founding narrative was fetched here.",
+  "core_concepts": [
+   {
+    "term": "Requirement specifier",
+    "explanation": "pip install accepts a requirement specifier naming a distribution to install from an index, documented in the command reference."
+   },
+   {
+    "term": "Requirements file",
+    "explanation": "A list of items to be installed, commonly named requirements.txt, passed to pip install with -r."
+   },
+   {
+    "term": "Package index",
+    "explanation": "The Python Package Index is the online repository of public packages; other PEP 503 compliant indexes can be configured."
+   },
+   {
+    "term": "Dependency resolution",
+    "explanation": "The documentation index lists a dedicated topic guide on how pip resolves dependencies."
+   },
+   {
+    "term": "Repeatable installs",
+    "explanation": "The documentation includes a topic guide on repeatable installs and a requirements file format with constraints files."
+   },
+   {
+    "term": "Build system interface",
+    "explanation": "pip's reference section documents a build system interface, distinct from workflow management which the docs say pip does not do."
+   }
+  ],
+  "architecture": "pip is a command-line installer usually invoked as python -m pip (or py -m pip on Windows). Its command reference documents pip install, uninstall, inspect, list, show, freeze, check, lock, download, wheel, hash, cache and config. The installer reads requirement specifiers or requirements files, contacts an index to find distributions, resolves dependencies, and installs them into a Python environment. Configuration can come from files and command-line options; caching and authentication are separate topic guides. The documentation ties the requirements file format to pip's own command-line options, and notes that the full syntax is intended for consumption by pip rather than as a stable interchange format. pip is a library user of an index service rather than a service itself.",
+  "how_it_works": "On pip install , the usage forms in the command reference accept a requirement specifier, -r with a requirements file, a VCS project URL, a local project path, or an archive URL or path. The requirements file format allows plain names, comments, pinned specifiers, references to other requirements files with -r and constraints files with -c. pip resolves the requested and transitive dependencies, uses the index to locate distributions, and installs them; the documentation set lists dedicated guides on dependency resolution, caching, HTTPS certificates and authentication. pip records installed distributions and can list, show, freeze, check or inspect them; the docs also describe an installation report and a JSON output specification for pip inspect. The project's own README states that updates are released regularly, with a new version every three months.",
+  "applications": [
+   "Installing Python packages and their dependencies from PyPI",
+   "Installing from a requirements file in a virtual environment or CI job",
+   "Installing from a VCS URL, local project path or archive",
+   "Producing a pinned requirements set for repeatable installs"
+  ],
+  "advantages": [
+   "Simple, documented command forms for indexes, requirement files, VCS URLs and local projects",
+   "Works with alternative indexes that comply with PEP 503",
+   "Requirements and constraints files support repeatable installs",
+   "Detailed official documentation on resolution, caching and configuration"
+  ],
+  "limitations": [
+   "The docs state plainly that pip is not a workflow management tool",
+   "Requirements files are closely tied to pip's own command-line options and internal details",
+   "Installing from an index requires that index to be reachable and compliant",
+   "Wikipedia notes pip installs into a Python environment; environment isolation is left to tools such as venv"
+  ],
+  "ecosystem": "pip's documentation covers getting started, installation, a user guide, topic guides (authentication, caching, configuration, dependency resolution, repeatable and secure installs, VCS support, managing a different Python interpreter) and reference chapters for commands, the build system interface, requirement specifiers, requirements files and pip inspect. Its README points to the Python Packaging User Guide, the PyPI project page, release notes, a release process, a GitHub repository, a Discourse channel and the PSF Code of Conduct. The PyPI JSON API provides pip's own release metadata including upload dates and the MIT license expression. By convention, projects supply requirements.txt or use pip inside a virtual environment; the pytest getting-started guide documents installing pytest with pip inside venv, which is an integration rather than a pip requirement.",
+  "alternatives": [
+   "npm",
+   "cargo"
+  ],
+  "example_code": {
+   "language": "bash",
+   "caption": "Installing the packages listed in a requirements file using the documented -r form.",
+   "code": "python -m pip install -r requirements.txt\n"
+  },
+  "configuration_example": {
+   "file": "requirements.txt",
+   "language": "text",
+   "caption": "A requirements file using plain package names and a comment.",
+   "code": "# test and browser automation dependencies\npytest\nselenium\n"
+  },
+  "learning_resources": [
+   {
+    "title": "pip documentation",
+    "url": "https://pip.pypa.io/en/stable/"
+   },
+   {
+    "title": "pip install",
+    "url": "https://pip.pypa.io/en/stable/cli/pip_install/"
+   },
+   {
+    "title": "Requirements File Format",
+    "url": "https://pip.pypa.io/en/stable/reference/requirements-file-format/"
+   },
+   {
+    "title": "pip on Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Pip_(package_manager)"
+   }
+  ],
+  "meta": {
+   "first_release": "2008-10-28",
+   "maintenance_status": "active",
+   "license": "MIT",
+   "primary_language": "Python",
+   "official_url": "https://pip.pypa.io/en/stable/",
+   "documentation_url": "https://pip.pypa.io/en/stable/cli/pip_install/",
+   "repository_url": "https://raw.githubusercontent.com/pypa/pip/main/README.rst",
+   "deployment_models": [
+    "local command-line tool",
+    "virtual environment installer",
+    "CI install step"
+   ]
+  },
+  "sources": [
+   {
+    "title": "pip documentation",
+    "url": "https://pip.pypa.io/en/stable/",
+    "kind": "official",
+    "accessed": "2026-12-07"
+   },
+   {
+    "title": "pip install",
+    "url": "https://pip.pypa.io/en/stable/cli/pip_install/",
+    "kind": "official",
+    "accessed": "2026-12-07"
+   },
+   {
+    "title": "pip on Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Pip_(package_manager)",
+    "kind": "wikipedia",
+    "accessed": "2026-12-07"
+   },
+   {
+    "title": "pip on the PyPI JSON API",
+    "url": "https://pypi.org/pypi/pip/json",
+    "kind": "other",
+    "accessed": "2026-12-07"
+   }
+  ],
+  "uncertain": [
+   "current version not verified",
+   "The 2008-10-28 first release and MIT license come from the Wikipedia infobox, corroborated by the earliest 0.2 upload in the PyPI API.",
+   "repository_url points to the fetched README in the project repository rather than a repository page."
+  ],
+  "as_of": "2026-12-07",
+  "versions": []
+ },
+ {
+  "slug": "make",
+  "name": "GNU Make",
+  "category": "devops",
+  "subcategory": "build automation tool",
+  "summary": "GNU Make is a command-line build automation tool that uses a makefile of rules and dependencies to update only the files a change affects.",
+  "description": "Make is a command-line tool that performs actions ordered by configured dependencies described in a makefile. The GNU Make home page says it controls the generation of executables and other non-source files from a program's source files, that the makefile lists each non-source file and how to compute it from other files, and that Make figures out automatically which files need updating and in what order. A rule names a target, its dependencies and the shell commands that build it; if a target is newer than all of its dependencies it is already up to date. Make's home page stresses that it is not limited to any particular language: the commands can run a compiler, linker, archiver, TeX or documentation tool, and Make can control installation, uninstallation or generating tag tables. Wikipedia describes Make as a technology as well as a tool, with BSD make, GNU make and Microsoft nmake as implementations or dialects. The GNU Make manual documents variables, implicit rules, parallel execution with -j or --jobs, order-only prerequisites, recursive use of make, and makefile conventions. Make sits below compilers and test runners: it schedules shell recipes according to file timestamps and declared dependency edges.",
+  "origin_history": "Wikipedia's Make article says Stuart Feldman created Make while at Bell Labs and that an early version was completed in April 1976; its infobox gives April 1976 as the first appearance and C as the implementation language. The article describes the origin as a response to a coworker's frustration with a wasted morning debugging a correct program, and records that Feldman received the 2003 ACM Software System Award for authoring Make. It lists BSD make, GNU make and Microsoft nmake among implementations and notes that Make influenced Ant, Rake and MSBuild. The GNU Make home page states that Make is currently maintained by Paul Smith and is free software under version 3 of the GNU General Public License or any later version. The Wikipedia article also says GNU Make has been required for building software systems including GCC (since version 3.4), the Linux kernel and Mozilla Firefox. The 1976 date belongs to the original Make tool rather than to a verified GNU Make release.",
+  "core_concepts": [
+   {
+    "term": "Makefile",
+    "explanation": "The file that lists non-source files and the shell commands that compute them from other files, per the GNU Make home page."
+   },
+   {
+    "term": "Rule and target",
+    "explanation": "A rule tells Make how to build a target file from source files and lists the dependencies of that target."
+   },
+   {
+    "term": "Timestamp comparison",
+    "explanation": "If a target is newer than all its dependencies it is up to date, so only affected files are rebuilt."
+   },
+   {
+    "term": "Variables and implicit rules",
+    "explanation": "The GNU Make manual documents variables, implicit rules and pattern matching as ways to avoid repeating recipe lines."
+   },
+   {
+    "term": "Parallel execution",
+    "explanation": "The manual says the -j or --jobs option tells Make to execute several recipes at once."
+   },
+   {
+    "term": "Order-only prerequisites",
+    "explanation": "The manual uses directory targets that must exist before other targets without triggering rebuilds when their timestamps change."
+   }
+  ],
+  "architecture": "Make reads a makefile (or makefiles) into a set of rules: each rule declares a target, its prerequisites and a recipe of shell commands. The resulting dependency graph is evaluated from the first target or from targets named on the command line; prerequisites are updated first. The GNU Make manual adds variables, implicit and pattern rules, include directives, functions, order-only prerequisites and recursive invocation of make. Recipes are executed by an operating-system shell, so the tool itself is language-agnostic; the manual has chapters on choosing the shell and on parallel execution. Makefiles can also be considered goals themselves and be remade before the build. No compiler or test framework is built in: those are invoked as commands in recipes.",
+  "how_it_works": "Make parses the makefile, then for each requested target decides which files ought to be brought up to date and which actually need updating. It compares the target's modification time with the times of its dependencies: a target newer than all its dependencies is left alone, otherwise its recipe runs after the prerequisites are rebuilt. This gives incremental rebuilds and a correct update order when one generated file depends on another. Recipes run as shell commands, one shell per line by default, with variables expanded by Make. The manual documents -j / --jobs for running several recipes simultaneously, a jobserver mechanism for sharing job slots, and the .WAIT or order-only mechanics for constraining order. Because dependency information is declared by the author, an omitted dependency can leave a target stale; Wikipedia's article notes that compiler-assisted dependency generation is one route to simplify this.",
+  "applications": [
+   "Building executables and libraries from source in C or C++ projects",
+   "Driving installation, uninstallation, documentation and tag-table generation",
+   "Coordinating compiler, linker and archiver commands in a large build",
+   "Serving as the required build tool for projects such as GCC and the Linux kernel"
+  ],
+  "advantages": [
+   "Only files affected by a change are rebuilt, using timestamps and declared dependencies",
+   "Language-agnostic: recipes are ordinary shell commands",
+   "Variables, implicit rules and pattern rules reduce repetition in makefiles",
+   "Parallel execution with -j is documented in the GNU Make manual"
+  ],
+  "limitations": [
+   "Dependency edges must be declared correctly or targets can remain stale",
+   "Recipes are shell commands, so portability depends on the available shell and tools",
+   "Wikipedia lists several dialects and implementations, so makefiles may not be portable between them",
+   "Timestamp-based decisions can misbehave when directory timestamps change, which the manual addresses with order-only prerequisites"
+  ],
+  "ecosystem": "The GNU Make home page links downloads, documentation, mailing lists, a maintainer and licensing information; the manual covers rules, recipes, variables, implicit rules, parallel execution, makefile conventions and integration with GNU Make. Wikipedia lists BSD make, GNU make and Microsoft nmake as dialects or implementations and names Ant, Rake and MSBuild as tools influenced by Make. Its article gives an example makefile that requires the gcc compiler and GNU Make, using compiler-assisted dependency generation into a .depend file; that combination is a common convention rather than a Make requirement. Wikipedia also states that GNU Make is required for building GCC, the Linux kernel, Apache OpenOffice, LibreOffice and Mozilla Firefox. Command-line wrappers and higher-level generators are community conventions around makefiles.",
+  "alternatives": [
+   "ninja",
+   "meson",
+   "bazel"
+  ],
+  "example_code": {
+   "language": "make",
+   "caption": "A small makefile linking an object file into a program.",
+   "code": "all: hello\nhello: main.o\n\tcc -o hello main.o\nmain.o: main.c\n\tcc -c main.c\n"
+  },
+  "configuration_example": {
+   "file": "command",
+   "language": "bash",
+   "caption": "Running up to four recipes in parallel, as documented in the GNU Make manual.",
+   "code": "make -j4\n"
+  },
+  "learning_resources": [
+   {
+    "title": "GNU Make home page",
+    "url": "https://www.gnu.org/software/make/"
+   },
+   {
+    "title": "GNU Make manual",
+    "url": "https://www.gnu.org/software/make/manual/make.html"
+   },
+   {
+    "title": "Make (software) on Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Make_(software)"
+   },
+   {
+    "title": "Make REST summary on Wikipedia",
+    "url": "https://en.wikipedia.org/api/rest_v1/page/summary/GNU_Make"
+   }
+  ],
+  "meta": {
+   "first_release": "1976-04",
+   "maintenance_status": "unknown",
+   "license": "GPL-3.0-or-later",
+   "primary_language": "C",
+   "official_url": "https://www.gnu.org/software/make/",
+   "documentation_url": "https://www.gnu.org/software/make/manual/make.html",
+   "repository_url": null,
+   "deployment_models": [
+    "local command-line build tool",
+    "CI build step",
+    "build layer inside a distribution toolchain"
+   ]
+  },
+  "sources": [
+   {
+    "title": "GNU Make home page",
+    "url": "https://www.gnu.org/software/make/",
+    "kind": "official",
+    "accessed": "2026-12-07"
+   },
+   {
+    "title": "GNU Make manual",
+    "url": "https://www.gnu.org/software/make/manual/make.html",
+    "kind": "official",
+    "accessed": "2026-12-07"
+   },
+   {
+    "title": "Make (software) on Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Make_(software)",
+    "kind": "wikipedia",
+    "accessed": "2026-12-07"
+   },
+   {
+    "title": "Make REST summary on Wikipedia",
+    "url": "https://en.wikipedia.org/api/rest_v1/page/summary/GNU_Make",
+    "kind": "wikipedia",
+    "accessed": "2026-12-07"
+   }
+  ],
+  "uncertain": [
+   "current version not verified",
+   "The 1976-04 first release belongs to the original Make tool described in the Wikipedia article, not a verified GNU Make release date.",
+   "Maintenance status not verified from a fetched release source.",
+   "Repository page URL not verified from a fetched source."
+  ],
+  "as_of": "2026-12-07",
+  "versions": []
+ },
+ {
+  "slug": "ninja",
+  "name": "Ninja",
+  "category": "devops",
+  "subcategory": "low-level build system",
+  "summary": "Ninja is a small, speed-focused build system whose build.ninja files are meant to be generated by a higher-level build system.",
+  "description": "Ninja is a small build system with a focus on speed. Its home page says it differs from other build systems in two respects: its input files are designed to be generated by a higher-level build system, and it is designed to run builds as fast as possible. The site compares Ninja to an assembler while other build systems are high-level languages: build files are human-readable but not convenient to write by hand, and the constrained language lets Ninja evaluate incremental builds quickly. The manual describes a build file (default name build.ninja ) as a list of rules, which are short names for commands such as running a compiler, plus build statements saying which rule applies to which inputs and outputs; build statements describe the dependency graph while rules describe how to generate files along an edge. Running ninja by default looks for build.ninja and builds all out-of-date targets as determined by file modification times. The manual documents variables, the phony rule, pools, the console pool, .ninja_log and .ninja_deps, C/C++ header dependencies via depfile and deps, dynamic dependencies and a Ninja file reference. Wikipedia's infobox gives C++ and Python as implementation languages, Apache 2.0 as the license and 2012 as the first release.",
+  "origin_history": "Wikipedia's Ninja infobox says Ninja was developed by Evan Martin, a Google employee, and gives 2012 as the first release with C++ and Python as implementation languages and the Apache License 2.0. The Wikipedia summary states that Ninja focuses on speed, is designed to have its input files generated by a higher-level build system, and aims to run builds as fast as possible. The Ninja home page repeats these two design points and describes its low-level approach as suitable for embedding in more featureful build systems, naming Google Chrome, parts of Android, LLVM and CMake's Ninja backend as users. Its README says the only required file is the resulting ninja binary and that Ninja can be built via a custom Python generator script or via CMake. The Wikipedia article's screenshot caption shows Ninja compiling dav1d in conjunction with a Meson configuration. No detailed founding narrative beyond these statements was fetched.",
+  "core_concepts": [
+   {
+    "term": "build.ninja",
+    "explanation": "The default build file name; the manual says it holds rules and build statements describing the dependency graph."
+   },
+   {
+    "term": "Rules and build statements",
+    "explanation": "Rules are short names for commands, while build statements say which rule builds which outputs from which inputs."
+   },
+   {
+    "term": "Generated input files",
+    "explanation": "Ninja's site states its build files are designed to be produced by a higher-level build system rather than written by hand."
+   },
+   {
+    "term": "The Ninja log",
+    "explanation": "The manual says .ninja_log records command lines so Ninja can rebuild when the command for an existing output changes."
+   },
+   {
+    "term": "Header dependencies",
+    "explanation": "The manual documents depfile and deps for C/C++ header dependencies, with a .ninja_deps file."
+   },
+   {
+    "term": "Pools and phony rules",
+    "explanation": "The manual documents the phony rule for aliases and pools including the console pool for constraining concurrency."
+   }
+  ],
+  "architecture": "Ninja is a single executable that reads a generated build.ninja file. Rules declare reusable command templates with variables such as $in and $out; build statements connect inputs to outputs and thereby form the dependency graph. The manual says Ninja finds dependencies between files and runs the commands needed to make a target up to date, using file modification times. A log of recorded command lines (.ninja_log) detects when a command changed, while .ninja_deps stores header dependencies; depfile and deps let compilers report those dependencies. The phony rule creates aliases, pools constrain parallelism, and dynamic dependencies allow generated build statements. Ninja is deliberately an execution layer: generators such as CMake and Meson produce the files it consumes.",
+  "how_it_works": "On startup Ninja loads build.ninja from the current directory (or the specified targets), expands variables and rules, and decides which outputs are out of date from modification times and recorded dependency information. The manual's syntax example defines cflags = -Wall, a cc rule with command = gcc $cflags -c $in -o $out and a build foo.o: cc foo.c statement. It then executes the necessary commands in parallel where the graph allows, honouring pools and the console pool. The .ninja_log records command lines and timestamps, so a changed command triggers a rebuild even when files are otherwise current; .ninja_deps holds header dependencies discovered from compiler depfiles. Built-in tools such as -t targets and -t compdb can list targets or emit a compilation database. Because the input language is constrained, Ninja's site says incremental builds can be evaluated quickly.",
+  "applications": [
+   "Serving as the execution backend for CMake or Meson generated builds",
+   "Building large projects such as Google Chrome, parts of Android and LLVM",
+   "Fast incremental rebuilds from generated build files",
+   "Producing a compilation database from generated build statements"
+  ],
+  "advantages": [
+   "Constrained build files allow fast evaluation of incremental builds",
+   "Designed to run builds quickly, the stated focus of the project",
+   "Generated input files let higher-level systems own configuration while Ninja owns execution",
+   "Records commands and header dependencies so changed commands or headers trigger rebuilds"
+  ],
+  "limitations": [
+   "Build files are human-readable but not convenient to write by hand",
+   "A higher-level generator is effectively needed for ordinary projects",
+   "The low-level language has no configuration features beyond its documented variables, rules and pools",
+   "Wikipedia lists 2012 as the first release while the site names a 2025 last release; no newer release was verified"
+  ],
+  "ecosystem": "The Ninja home page links the manual, a mailing list, an IRC channel and a GitHub repository, and lists CMake's Ninja backend among its uses. The manual's generator section names gn (used for Chrome, v8, node.js and Fuchsia), CMake since version 2.8.8, and other meta-build systems; CMake's own Ninja generator documentation says it generates build.ninja into the build tree. Meson's quickstart lists Ninja as the requirement for its Ninja backend and the Meson tutorial builds a sample project with ninja. The repository README mentions Python and CMake ways to build Ninja itself, misc/ files for shell completion and editor modes, and a distributed Python module ninja_syntax.py for writing Ninja files. These generators are integrations and community conventions, not Ninja dependencies.",
+  "alternatives": [
+   "make",
+   "bazel",
+   "gradle"
+  ],
+  "example_code": {
+   "language": "ninja",
+   "caption": "A minimal build.ninja file from the Ninja manual's syntax example.",
+   "code": "cflags = -Wall\nrule cc\n  command = gcc $cflags -c $in -o $out\nbuild foo.o: cc foo.c\n"
+  },
+  "configuration_example": {
+   "file": "command",
+   "language": "bash",
+   "caption": "Listing targets with one of Ninja's built-in tools.",
+   "code": "ninja -t targets\n"
+  },
+  "learning_resources": [
+   {
+    "title": "Ninja home page",
+    "url": "https://ninja-build.org/"
+   },
+   {
+    "title": "The Ninja build system manual",
+    "url": "https://ninja-build.org/manual.html"
+   },
+   {
+    "title": "Ninja README",
+    "url": "https://raw.githubusercontent.com/ninja-build/ninja/master/README.md"
+   },
+   {
+    "title": "Ninja on Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Ninja_(build_system)"
+   }
+  ],
+  "meta": {
+   "first_release": "2012",
+   "maintenance_status": "unknown",
+   "license": "Apache-2.0",
+   "primary_language": "C++",
+   "official_url": "https://ninja-build.org/",
+   "documentation_url": "https://ninja-build.org/manual.html",
+   "repository_url": "https://raw.githubusercontent.com/ninja-build/ninja/master/README.md",
+   "deployment_models": [
+    "local command-line build tool",
+    "CI build step",
+    "execution backend of a meta-build system"
+   ]
+  },
+  "sources": [
+   {
+    "title": "Ninja home page",
+    "url": "https://ninja-build.org/",
+    "kind": "official",
+    "accessed": "2026-12-07"
+   },
+   {
+    "title": "The Ninja build system manual",
+    "url": "https://ninja-build.org/manual.html",
+    "kind": "official",
+    "accessed": "2026-12-07"
+   },
+   {
+    "title": "Ninja on Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Ninja_(build_system)",
+    "kind": "wikipedia",
+    "accessed": "2026-12-07"
+   },
+   {
+    "title": "Ninja README",
+    "url": "https://raw.githubusercontent.com/ninja-build/ninja/master/README.md",
+    "kind": "repository",
+    "accessed": "2026-12-07"
+   }
+  ],
+  "uncertain": [
+   "current version not verified",
+   "Maintenance status not verified: the Ninja site names a 2025 last release, so activity within the last year was not confirmed.",
+   "The 2012 first release and Apache 2.0 license come from the Wikipedia infobox.",
+   "repository_url points to the fetched README in the project repository rather than a repository page."
+  ],
+  "as_of": "2026-12-07",
+  "versions": []
+ },
+ {
+  "slug": "meson",
+  "name": "Meson",
+  "category": "devops",
+  "subcategory": "build system generator",
+  "summary": "Meson is an open-source build system with a readable, non-Turing-complete DSL that configures an out-of-tree build directory and drives a backend such as Ninja.",
+  "description": "Meson is an open-source build system described on its home page as fast and user friendly, with the design point that time spent writing or debugging build definitions is wasted. That page lists multiplatform support for Linux, macOS, Windows, GCC, Clang and Visual Studio; supported languages including C, C++, C#, D, Fortran, Java and Rust; build definitions in a readable, non-Turing-complete DSL; cross compilation; a built-in multiplatform dependency provider; and fast full and incremental builds. The Wikipedia summary calls Meson a software build automation tool that adopts a convention-over-configuration approach to minimise the data needed for common operations, and gives the Apache License 2.0. The Syntax page describes a strongly typed language whose building blocks are variables, numbers, booleans, strings, arrays, function calls, method calls, if statements and includes; objects are immutable and only integer numbers are supported. The quickstart requires Python 3 plus Ninja only for the Ninja backend, since Meson can also generate native Visual Studio and Xcode project files, and shows meson setup builddir, meson compile and meson test. Meson is a generator and configuration layer: it describes targets and dependencies, then produces files for a separate low-level build tool.",
+  "origin_history": "Wikipedia's Meson (software) infobox gives 2013-03-02 as the first release, names Jussi Pakkanen as developer, and lists Python as the implementation language and Apache 2.0 as the license; its summary describes a convention-over-configuration design under that license. The Meson home page says the project's main design point is to minimise time spent writing or debugging build definitions, and that community discussion happens in the #mesonbuild web chat on Matrix or OFTC IRC and in GitHub Discussions, with development on the GitHub project and no contributor licence agreement. The PyPI JSON API lists Jussi Pakkanen as author, the Apache License Version 2.0, the mesonbuild.com homepage and a GitHub source URL. Meson's own quickstart documents Python 3 and Ninja as requirements and pip3 install meson as an installation route. No detailed founding narrative was fetched here.",
+  "core_concepts": [
+   {
+    "term": "meson.build",
+    "explanation": "The Meson tutorial puts the build description in a file called meson.build next to the source, using project() and executable() calls."
+   },
+   {
+    "term": "Non-Turing-complete DSL",
+    "explanation": "The home page names a readable, non-Turing-complete DSL for build definitions; the Syntax page details its strongly typed building blocks."
+   },
+   {
+    "term": "Out-of-tree build directory",
+    "explanation": "The quickstart requires a separate build directory and says Meson does not allow in-source builds."
+   },
+   {
+    "term": "Backends",
+    "explanation": "The quickstart says Ninja is needed only for the Ninja backend and that Meson can generate native Visual Studio and Xcode project files."
+   },
+   {
+    "term": "Dependency provider",
+    "explanation": "The home page lists a built-in multiplatform dependency provider that works together with distribution packages."
+   },
+   {
+    "term": "Subprojects and WrapDB",
+    "explanation": "The manual index lists subprojects and the home page lists WrapDB packages and a Wrap dependency system manual."
+   }
+  ],
+  "architecture": "A project supplies meson.build files written in Meson's DSL; the tool reads them during meson setup to configure a separate build directory and emit files for a backend. The Syntax page says the language is strongly typed, with immutable objects, integer-only numbers, variables, arrays, function and method calls, if statements and includes, and that usually one statement occupies one line. The manual index lists build targets, include directories, installation, compiler arguments, configuration, dependencies, threads, external commands, cross compilation, unit tests, subprojects, modules, IDE integration and custom build targets. The quickstart notes that Meson automatically adds compiler flags for debug information and warnings (-g and -Wall) and that a build directory holds all artifacts, enabling several configurations at once. The Ninja backend is one of several backends; the tutorial compiles its sample by running ninja in the build directory or the backend-agnostic meson compile.",
+  "how_it_works": "The developer writes meson.build with a project() declaration and target declarations such as executable('demo', 'main.c'), as the Meson tutorial shows. Running meson setup builddir configures a separate build directory, printing the project name and the native compiler it selected; Meson refuses in-source builds. It evaluates the DSL, checks dependencies and compilers, adds default compiler flags such as -g and -Wall, and generates backend files (build.ninja for the Ninja backend). meson compile or ninja then performs the build, and meson test runs the declared tests. Because all artifacts live in the build directory, several build trees with different configurations can coexist; meson compile detects changes to both source and build definition files. Built-in options and build options configure properties, while modules and a dependency provider handle external libraries and common build operations.",
+  "applications": [
+   "Configuring and building C, C++ and other compiled-language projects",
+   "Generating Ninja, Visual Studio or Xcode build files from one description",
+   "Cross compilation for other operating systems or bare metal targets",
+   "Running a project's unit tests through the declared test setup"
+  ],
+  "advantages": [
+   "Readable, non-Turing-complete DSL keeps build definitions short",
+   "Separate build directories allow multiple configurations at once",
+   "Several backends are supported, so Ninja is not a hard requirement",
+   "Built-in dependency provider, subprojects and unit-test integration are documented"
+  ],
+  "limitations": [
+   "Python 3 is required, and Ninja is required when using the Ninja backend",
+   "The DSL is constrained: only integer numbers, immutable objects and the documented statement forms exist",
+   "In-source builds are not permitted, so a build directory must be created",
+   "Unusual requirements may need custom build targets or modules rather than plain DSL constructs"
+  ],
+  "ecosystem": "The Meson home page links tutorials, a quickstart, a manual, a reference manual, modules documentation, an FAQ, release notes, a community web chat and GitHub Discussions. The manual index covers syntax, build targets, dependencies, cross compilation, unit tests, subprojects, modules, IDE integration and build system converters. WrapDB packages and the Wrap dependency system provide packaged dependencies, and the site lists projects using Meson as learning resources. The quickstart documents installation from a package manager, from pip3 and from a cloned git repository; pypi.org publishes the meson package whose metadata names the Apache license. Community convention rather than a requirement is the use of a builddir subdirectory for the default build tree, as noted in the quickstart.",
+  "alternatives": [
+   "cmake",
+   "make",
+   "bazel"
+  ],
+  "example_code": {
+   "language": "bash",
+   "caption": "Configuring a build directory, compiling and running the declared tests.",
+   "code": "meson setup builddir\ncd builddir\nmeson compile\nmeson test\n"
+  },
+  "configuration_example": {
+   "file": "meson.build",
+   "language": "meson",
+   "caption": "The minimal Meson build description from the official tutorial.",
+   "code": "project('tutorial', 'c')\nexecutable('demo', 'main.c')\n"
+  },
+  "learning_resources": [
+   {
+    "title": "The Meson Build system",
+    "url": "https://mesonbuild.com/"
+   },
+   {
+    "title": "Meson Tutorial",
+    "url": "https://mesonbuild.com/Tutorial.html"
+   },
+   {
+    "title": "Meson Quickstart Guide",
+    "url": "https://mesonbuild.com/Quick-guide.html"
+   },
+   {
+    "title": "Meson Syntax",
+    "url": "https://mesonbuild.com/Syntax.html"
+   }
+  ],
+  "meta": {
+   "first_release": "2013-03-02",
+   "maintenance_status": "active",
+   "license": "Apache-2.0",
+   "primary_language": "Python",
+   "official_url": "https://mesonbuild.com/",
+   "documentation_url": "https://mesonbuild.com/Manual.html",
+   "repository_url": null,
+   "deployment_models": [
+    "local command-line build generator",
+    "CI build configuration step",
+    "cross-compilation configuration layer"
+   ]
+  },
+  "sources": [
+   {
+    "title": "The Meson Build system",
+    "url": "https://mesonbuild.com/",
+    "kind": "official",
+    "accessed": "2026-12-07"
+   },
+   {
+    "title": "Meson Quickstart Guide",
+    "url": "https://mesonbuild.com/Quick-guide.html",
+    "kind": "official",
+    "accessed": "2026-12-07"
+   },
+   {
+    "title": "Meson Tutorial",
+    "url": "https://mesonbuild.com/Tutorial.html",
+    "kind": "official",
+    "accessed": "2026-12-07"
+   },
+   {
+    "title": "Meson (software) on Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Meson_(software)",
+    "kind": "wikipedia",
+    "accessed": "2026-12-07"
+   }
+  ],
+  "uncertain": [
+   "current version not verified",
+   "The 2013-03-02 first release, Python implementation language and Apache 2.0 license come from the Wikipedia infobox.",
+   "Repository page URL not verified from a fetched source."
+  ],
+  "as_of": "2026-12-07",
+  "versions": []
+ },
+ {
+  "slug": "pytest",
+  "name": "pytest",
+  "category": "devops",
+  "subcategory": "testing framework",
+  "summary": "pytest is a Python testing framework with plain assert statements, fixtures, parametrisation and auto-discovery of test modules and functions.",
+  "description": "pytest is a Python testing framework that originated from the PyPy project. Wikipedia says it can be used for unit, integration, end-to-end and functional tests, and names parametrized testing, fixtures and assert rewriting among its features: fixtures provide context by passing parameter names into test cases, parameterisation removes duplicate code for multiple input and output sets, and rewritten assert statements give detailed failure output. The official getting-started guide installs pytest into a virtual environment with pip, creates a file such as test_sample.py containing a function and a test, and runs it with the pytest command; it demonstrates how a plain assert failure is reported with the expression values expanded. The same documentation index lists how-to guides for invoking pytest, assertions, fixtures, marks, parametrizing fixtures and tests, subtests, temporary directories, monkeypatching, doctests, re-running failures, logging, skipping and xfail, plugins and writing hooks. The fixtures guide documents @pytest.fixture with scopes such as module and params for parametrised fixtures. The framework is a test runner and assertion library, not a browser or a CI service: it collects tests written in Python and reports their outcomes.",
+  "origin_history": "Wikipedia's pytest article describes an effort by third-party packages to address shortcomings of Python's built-in unittest module. It says the work originated in PyPy, that a framework called utest emerged in mid 2004, that a complementary library called std was devised at EuroPython 2004 laying out principles such as assert rewriting, and that in late 2004 std was renamed to py and std.utest became py.test; the py library was then separated from PyPy. The article records that pytest 2.0.0 was released in November 2010 as a package separate from py, that it was called py.test until August 2016, and that pytest 3.0.0 made pytest the recommended command-line entry point. The PyPI JSON API shows the earliest pytest upload as 2.0.0 on 2010-11-25, consistent with that history. Wikipedia's infobox gives Python as the implementation language and the MIT License; the PyPI metadata gives an MIT license expression. No first public release date for the original py.test was fetched.",
+  "core_concepts": [
+   {
+    "term": "Test discovery",
+    "explanation": "The README lists auto-discovery of test modules and functions as a feature; the getting-started guide uses a file named test_sample.py."
+   },
+   {
+    "term": "Assert rewriting",
+    "explanation": "Wikipedia says rewritten assert statements provide detailed output about a failure; the README calls this detailed assertion introspection."
+   },
+   {
+    "term": "Fixtures",
+    "explanation": "The fixtures guide documents @pytest.fixture functions that supply context to tests, with scope and params options."
+   },
+   {
+    "term": "Parametrisation",
+    "explanation": "Wikipedia says parameterisation eliminates duplicate code for testing multiple sets of input and output; the docs have a dedicated how-to guide."
+   },
+   {
+    "term": "Marks",
+    "explanation": "The documentation index lists a how-to guide on marking test functions with attributes, together with skipping and xfail."
+   },
+   {
+    "term": "Plugin architecture",
+    "explanation": "The README describes a rich plugin architecture with many external plugins and links a pytest Plugin List in the docs."
+   }
+  ],
+  "architecture": "pytest is a Python framework invoked by the pytest command. It collects test modules and functions according to discovery rules, builds a fixture graph for each test, rewrites assert statements in collected test modules so failures can display intermediate values, and reports results with a session summary. The documentation index organises this into how-to guides, reference guides (API, fixtures, configuration, exit codes) and explanation chapters (anatomy of a test, fixtures, good integration practices, import mechanisms, CI pipelines). Fixtures are declared with @pytest.fixture and requested by name in a test's parameters, with scopes controlling how often they run. Plugins and hooks extend collection, reporting and fixtures; the README says unittest or trial suites can be run out of the box. CI detection is described as adapting some behaviours when running inside a pipeline.",
+  "how_it_works": "The getting-started guide installs pytest in a virtual environment and runs the pytest command, which prints a test session header, collects items, and reports each outcome. For a failing plain assert, pytest shows the assertion expression with the evaluated values, the failing frame and a short summary; this comes from assert rewriting. Fixtures are called before a test (and may finalise after it), with @pytest.fixture(scope='module') making one instance per module and params producing one run per parameter value, as the fixtures guide shows. Parametrisation and marks further control which test cases run. The CI Pipelines explanation says pytest can detect a CI environment and adapt some behaviours; hooks and plugins provide extension points. The documentation also covers configuration files, exit codes, output capture, warnings, logging and re-running failed tests.",
+  "applications": [
+   "Writing and running unit tests for Python libraries",
+   "Integration and functional tests that need shared fixtures",
+   "End-to-end tests where pytest drives other libraries",
+   "Running existing unittest test suites in the same session"
+  ],
+  "advantages": [
+   "Plain assert statements with detailed introspection instead of many assertion methods",
+   "Modular, scoped and parametrisable fixtures for test context",
+   "Auto-discovery and a large documented plugin architecture",
+   "Official guides cover marks, parametrisation, CI behaviour and unittest compatibility"
+  ],
+  "limitations": [
+   "Tests are Python code collected under pytest's discovery rules, so other languages need separate runners",
+   "Fixture scopes and parametrisation add a framework model to learn",
+   "Wikipedia's history describes a long rename from py.test and a split from the py library, which can make older material confusing",
+   "A plugin-heavy configuration depends on third-party plugins whose versions are not controlled by pytest"
+  ],
+  "ecosystem": "The official documentation includes getting-started, how-to guides, reference guides, explanation chapters, a changelog, a backwards compatibility policy, a history and a Python version support page, plus a pytest Plugin List. The README links the PyPI project page, a conda-forge package, GitHub Actions status, a Discord channel, Libera chat, an Open Collective page and a changelog. Its stated features include running unittest or trial suites out of the box, Python 3.10+ or PyPy3, and over 1300 external plugins; that figure is a community-convention claim in the project README. The getting-started guide documents pip install -U pytest inside venv as an install route, and the CI Pipelines explanation covers running tests in a pipeline. These are integrations, not pytest dependencies.",
+  "alternatives": [
+   "jest",
+   "cypress"
+  ],
+  "example_code": {
+   "language": "python",
+   "caption": "A small test module using a plain assert, in the style of the pytest getting-started guide.",
+   "code": "# content of test_sample.py\ndef inc(x):\n    return x + 1\n\ndef test_answer():\n    assert inc(3) == 4\n"
+  },
+  "configuration_example": {
+   "file": "command",
+   "language": "bash",
+   "caption": "Installing pytest into a virtual environment and running the collected tests.",
+   "code": "pip install -U pytest\npytest\n"
+  },
+  "learning_resources": [
+   {
+    "title": "pytest documentation",
+    "url": "https://docs.pytest.org/en/stable/"
+   },
+   {
+    "title": "pytest getting started",
+    "url": "https://docs.pytest.org/en/stable/getting-started.html"
+   },
+   {
+    "title": "How to use fixtures",
+    "url": "https://docs.pytest.org/en/stable/how-to/fixtures.html"
+   },
+   {
+    "title": "pytest on Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Pytest"
+   }
+  ],
+  "meta": {
+   "first_release": "2004",
+   "maintenance_status": "active",
+   "license": "MIT",
+   "primary_language": "Python",
+   "official_url": "https://docs.pytest.org/en/stable/",
+   "documentation_url": "https://docs.pytest.org/en/stable/getting-started.html",
+   "repository_url": "https://raw.githubusercontent.com/pytest-dev/pytest/main/README.rst",
+   "deployment_models": [
+    "local test runner",
+    "virtual environment test runner",
+    "CI test step"
+   ]
+  },
+  "sources": [
+   {
+    "title": "pytest documentation",
+    "url": "https://docs.pytest.org/en/stable/",
+    "kind": "official",
+    "accessed": "2026-12-07"
+   },
+   {
+    "title": "pytest getting started",
+    "url": "https://docs.pytest.org/en/stable/getting-started.html",
+    "kind": "official",
+    "accessed": "2026-12-07"
+   },
+   {
+    "title": "pytest on Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Pytest",
+    "kind": "wikipedia",
+    "accessed": "2026-12-07"
+   },
+   {
+    "title": "pytest on the PyPI JSON API",
+    "url": "https://pypi.org/pypi/pytest/json",
+    "kind": "other",
+    "accessed": "2026-12-07"
+   }
+  ],
+  "uncertain": [
+   "current version not verified",
+   "The 2004 first release is the origin of the py.test antecedent described in Wikipedia's history; PyPI's first pytest package upload is 2.0.0 on 2010-11-25, so the date is hedged.",
+   "The MIT license comes from the Wikipedia infobox and the PyPI license expression.",
+   "repository_url points to the fetched README in the project repository rather than a repository page."
+  ],
+  "as_of": "2026-12-07",
+  "versions": []
+ },
+ {
+  "slug": "cypress",
+  "name": "Cypress",
+  "category": "devops",
+  "subcategory": "browser test automation framework",
+  "summary": "Cypress is a locally installed test runner for web applications whose JavaScript or TypeScript specs drive a browser through chained commands and assertions.",
+  "description": "Wikipedia describes Cypress as a frontend test automation framework for regression testing of web applications, covering end-to-end, integration and unit tests, running on Windows, Linux and macOS; it says the Cypress app is open source under the MIT License while Cypress Cloud is a commercial software-as-a-service product with free and paid plans. The official 'Why Cypress' page describes a locally installed Cypress App for writing and running tests and a paid Cypress Cloud service for recording runs and surfacing results and analytics, and lists end-to-end testing, component testing, accessibility testing and UI Coverage among its products. The first-test guide shows specs built with describe, it and expect from bundled Mocha and Chai, a Command Log displaying suites, tests and assertions, automatic reload when specs change, and cy.visit() to open a page; it states Cypress can test anything that runs in a browser. The installation guide requires Node.js 22.x, 24.x or >=26.x and a supported package manager, documents npm install cypress --save-dev and npx cypress open, and explains that a postinstall script downloads the Cypress binary into a binary cache. The configuration reference describes cypress.config.js (or .ts, .mjs, .cjs) using defineConfig and setupNodeEvents. Cypress is a test runner around a browser, not a browser itself or a hosted CI provider.",
+  "origin_history": "Wikipedia's Cypress infobox gives 2017-09-10 as the first release, citing the Cypress changelog's 'Public Beta Launch' entry, and gives JavaScript as the implementation language and MIT as the license; its summary notes that the Cypress app is open source while Cypress Cloud is commercial. The npm registry metadata for cypress records a created date in March 2014 and early published versions in 2015, so the Wikipedia date is a public-beta launch rather than the first package publish. The official documentation's 'Why Cypress' page describes the app as free, open source and locally installed, and Cypress Cloud as a paid service, with components such as component testing and accessibility checks added to the platform. The installation guide lists supported package managers (npm, Yarn, pnpm and Bun) and Node.js versions. No detailed founding narrative beyond these statements was fetched.",
+  "core_concepts": [
+   {
+    "term": "Cypress App",
+    "explanation": "The free, open-source, locally installed app for writing and running tests, as described on the official Why Cypress page."
+   },
+   {
+    "term": "Cypress Cloud",
+    "explanation": "Wikipedia and the official page describe a commercial service for recording test runs, results and analytics."
+   },
+   {
+    "term": "Specs and bundled libraries",
+    "explanation": "The first-test guide says describe and it come from Mocha and expect from Chai, which Cypress bundles."
+   },
+   {
+    "term": "Command Log",
+    "explanation": "The first-test guide describes a visual log of suites, tests, assertions, commands and page events during a run."
+   },
+   {
+    "term": "Automatic waiting",
+    "explanation": "The Why Cypress page names automatic waiting as removing timing logic that other tools require by hand."
+   },
+   {
+    "term": "cypress.config.js",
+    "explanation": "The configuration reference says this file (or .ts, .mjs, .cjs) stores Cypress-specific configuration using defineConfig."
+   }
+  ],
+  "architecture": "A project installs the Cypress npm package, whose postinstall script downloads a binary into a binary cache, and opens the Cypress App locally. Specs are JavaScript or TypeScript files using Mocha-style describe/it and Chai-style assertions; the runner executes chained cy commands against a browser and displays the Command Log, error views, stack traces and code frames in the app. A configuration file defines e2e or component settings and a setupNodeEvents hook. Cypress Cloud is an optional remote service for recording runs, test replay and analytics. In CI, the cypress run command executes specs inside a provider, with official Docker images available; the npm package declares a bin entry and Node.js engine constraints. End-to-end and component testing are separate modes chosen when the app is opened.",
+  "how_it_works": "After npm install cypress --save-dev and npx cypress open, the app guides the creation of a spec and a configuration file. A spec such as describe('My First Test', () => { it('Visits the Kitchen Sink', () => { cy.visit('https://example.cypress.io') }) }) is run inside a browser; Cypress monitors spec files and reloads them on change. Commands are chained, with automatic waiting on application state, and the Command Log displays each command and assertion with snapshots for later inspection. Failures produce a detailed error view with a stack trace and code frame. Configuration lives in cypress.config.js or an equivalent extension, using defineConfig and setupNodeEvents for Node-side hooks. For CI, the documentation describes installing Cypress and running cypress run, optionally recording to Cypress Cloud and parallelising with --parallel.",
+  "applications": [
+   "End-to-end regression tests of web applications in a browser",
+   "Component testing of frontend components",
+   "Accessibility checks and UI coverage analysis through the documented products",
+   "Running browser specs in a CI pipeline on every push or pull request"
+  ],
+  "advantages": [
+   "Bundled Mocha and Chai plus plain cy commands keep specs short",
+   "Automatic waiting removes hand-written timing logic in tests",
+   "Command Log, snapshots, stack traces and code frames help diagnose failures",
+   "Documented support for end-to-end and component testing and for CI providers"
+  ],
+  "limitations": [
+   "Node.js 22.x, 24.x or >=26.x is required by the installation guide",
+   "The binary is downloaded by a postinstall script; newer npm versions block such scripts by default unless approved",
+   "Cypress Cloud, which records and analyses runs, is a commercial service rather than part of the open-source app",
+   "The tool tests what runs in a browser, so non-browser code needs a different test runner"
+  ],
+  "ecosystem": "The npm registry entry for cypress declares an MIT license, a homepage, a GitHub repository, a bin entry and Node.js engine constraints. The installation guide lists npm, Yarn Classic and Modern, pnpm and Bun as supported package managers and documents system requirements for macOS, Linux and Windows. The CI guide names GitHub Actions, CircleCI, GitLab CI, Jenkins and AWS CodeBuild, an official Cypress GitHub Action, start-server-and-test, Docker images and example configurations. Configuration reference covers cypress.config.js, .ts, .mjs and .cjs variants and ESM versus CommonJS syntax. Community convention rather than a requirement is the use of a CI provider with the start-server-and-test module to boot the application before running specs.",
+  "alternatives": [
+   "selenium",
+   "playwright"
+  ],
+  "example_code": {
+   "language": "javascript",
+   "caption": "A first end-to-end spec from the official Cypress App guide.",
+   "code": "describe('My First Test', () => {\n  it('Visits the Kitchen Sink', () => {\n    cy.visit('https://example.cypress.io')\n  })\n})\n"
+  },
+  "configuration_example": {
+   "file": "cypress.config.js",
+   "language": "javascript",
+   "caption": "A CommonJS Cypress configuration file using defineConfig, from the configuration reference.",
+   "code": "const { defineConfig } = require('cypress')\nmodule.exports = defineConfig({\n  e2e: {\n    setupNodeEvents(on, config) {\n      return config\n    },\n  },\n})\n"
+  },
+  "learning_resources": [
+   {
+    "title": "Cypress Documentation",
+    "url": "https://docs.cypress.io/"
+   },
+   {
+    "title": "Why Cypress?",
+    "url": "https://docs.cypress.io/app/get-started/why-cypress"
+   },
+   {
+    "title": "Install Cypress",
+    "url": "https://docs.cypress.io/app/get-started/install-cypress"
+   },
+   {
+    "title": "Cypress Configuration",
+    "url": "https://docs.cypress.io/app/references/configuration"
+   }
+  ],
+  "meta": {
+   "first_release": "2017-09-10",
+   "maintenance_status": "active",
+   "license": "MIT",
+   "primary_language": "JavaScript",
+   "official_url": "https://docs.cypress.io/",
+   "documentation_url": "https://docs.cypress.io/app/references/configuration",
+   "repository_url": "https://raw.githubusercontent.com/cypress-io/cypress/develop/README.md",
+   "deployment_models": [
+    "locally installed test app",
+    "CI test step",
+    "optional cloud recording service"
+   ]
+  },
+  "sources": [
+   {
+    "title": "Why Cypress?",
+    "url": "https://docs.cypress.io/app/get-started/why-cypress",
+    "kind": "official",
+    "accessed": "2026-12-07"
+   },
+   {
+    "title": "Install Cypress",
+    "url": "https://docs.cypress.io/app/get-started/install-cypress",
+    "kind": "official",
+    "accessed": "2026-12-07"
+   },
+   {
+    "title": "Cypress (software) on Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Cypress_(software)",
+    "kind": "wikipedia",
+    "accessed": "2026-12-07"
+   },
+   {
+    "title": "cypress on the npm registry",
+    "url": "https://registry.npmjs.org/cypress",
+    "kind": "other",
+    "accessed": "2026-12-07"
+   }
+  ],
+  "uncertain": [
+   "current version not verified",
+   "The 2017-09-10 first release is the public beta launch from the Wikipedia infobox; the npm registry shows earlier package publishes.",
+   "The MIT license is from the Wikipedia infobox and the npm registry metadata.",
+   "repository_url points to the fetched README in the project repository rather than a repository page."
+  ],
+  "as_of": "2026-12-07",
+  "versions": []
+ },
+ {
+  "slug": "selenium",
+  "name": "Selenium",
+  "category": "devops",
+  "subcategory": "browser automation project",
+  "summary": "Selenium is an open-source umbrella project for browser automation, providing WebDriver language bindings, a W3C wire protocol implementation and a Grid for remote browsers.",
+  "description": "Selenium is an open-source umbrella project for tools and libraries supporting browser automation. Wikipedia describes a playback tool for authoring functional tests across most modern browsers, a test domain-specific language (Selenese), bindings for languages including JavaScript (Node.js), C#, Groovy, Java, Perl, PHP, Python, Ruby and Scala, support for Windows, Linux and macOS, and the Apache License 2.0. The official documentation describes extensions to emulate user interaction with browsers, a distribution server for scaling browser allocation, and infrastructure for implementations of the W3C WebDriver specification that lets the same code drive all major browsers. It states that WebDriver drives a browser natively, locally or on a remote machine using the Selenium server, and that Selenium WebDriver refers both to language bindings and to the browser-controlling implementations; the docs call WebDriver a W3C Recommendation. The W3C document fetched here defines a remote control interface with a platform- and language-neutral wire protocol, requires an HTTP compliant wire protocol on remote ends whose endpoints map to commands, and defines local ends, remote ends, node types and readiness states. Selenium Grid routes commands from a client to remote browser instances, and Selenium Manager automates driver and browser management for the bindings.",
+  "origin_history": "Wikipedia's Selenium (software) infobox gives 2004 as the first release, lists Java for Selenium Server and official support for JavaScript (Node.js), Python, Ruby, Java and C# among the WebDriver bindings, and gives the Apache License 2.0. Its summary calls Selenium an open-source umbrella project for browser automation and mentions a playback tool and the Selenese test domain-specific language. The official documentation says the project brings together browser vendors, engineers and enthusiasts, is made possible by volunteer contributors, holds an annual conference and is published under a Software Freedom Conservancy copyright notice. Selenium's docs describe WebDriver BiDi as the W3C standard bidirectional protocol created with browser vendors, adding a WebSocket connection so scripts can react to browser events; they also name Selenium Manager, implemented in Rust, as the default driver and browser manager. The fetched W3C WebDriver document is a Working Draft of a newer level dated 26 November 2026. The PyPI JSON API shows the official Python bindings package with an Apache-2.0 license expression.",
+  "core_concepts": [
+   {
+    "term": "WebDriver",
+    "explanation": "The docs say WebDriver drives a browser natively and refers both to language bindings and to the implementations of the browser-controlling code."
+   },
+   {
+    "term": "Local and remote ends",
+    "explanation": "The W3C specification defines a local end that speaks the protocol and a remote end that hosts its server side."
+   },
+   {
+    "term": "Wire protocol",
+    "explanation": "The W3C document requires an HTTP compliant wire protocol where endpoints map to different commands."
+   },
+   {
+    "term": "Selenium Grid",
+    "explanation": "The Grid documentation says it routes WebDriver commands to remote browser instances for parallel execution on multiple machines."
+   },
+   {
+    "term": "Selenium Manager",
+    "explanation": "The documentation describes a command-line tool implemented in Rust that provides automated driver and browser management for Selenium."
+   },
+   {
+    "term": "WebDriver BiDi",
+    "explanation": "Selenium's docs describe a W3C bidirectional protocol adding a WebSocket connection so scripts can stream and react to browser events."
+   }
+  ],
+  "architecture": "Selenium is an umbrella of language bindings, browser drivers, a server-side protocol implementation and optional distribution components. A test program uses a binding (the local end in W3C terms) to send commands over an HTTP compliant wire protocol to a remote end, which per the specification can be an intermediary node or an endpoint node and must be indistinguishable from a remote end to the local end. Browser-specific drivers control the browser; Selenium Manager supplies drivers and browsers automatically for the bindings by default. Selenium Grid adds components that route client commands to remote browser instances, enabling parallel runs across machines, browser versions and platforms. Selenium IDE provides a separate playback tool, and WebDriver BiDi adds a WebSocket connection for browser events alongside the classic command protocol.",
+  "how_it_works": "A script such as the documentation's Python example creates webdriver.Chrome(), calls driver.get() and driver.quit(). The binding acts as the local end and sends WebDriver commands to the remote end; the W3C document specifies that remote ends provide an HTTP compliant wire protocol whose endpoints map to commands, with a readiness state indicating whether new connections can be accepted. Selenium Manager is used by default by the bindings, so a matching driver (and a browser if needed) is found without extra code. For distributed runs, Grid routes those commands to remote browser instances, with documented components and configuration. WebDriver BiDi adds a WebSocket connection so scripts can react to network requests, console messages and JavaScript errors. Because the protocol is language-neutral, bindings in Java, Python, C#, Ruby, JavaScript and Kotlin can drive the same browser implementations.",
+  "applications": [
+   "Automating browsers for end-to-end web application tests",
+   "Running the same test code against several browsers and platforms",
+   "Parallel test execution on remote machines through Selenium Grid",
+   "Browser automation tasks that need event streams via WebDriver BiDi"
+  ],
+  "advantages": [
+   "Language-neutral W3C WebDriver protocol with bindings in several languages",
+   "Open-source umbrella project under the Apache License 2.0",
+   "Grid supports parallel execution, different browser versions and cross-platform testing",
+   "Selenium Manager automates driver and browser management by default"
+  ],
+  "limitations": [
+   "WebDriver drives a browser; assertions and test structure must come from a separate test framework",
+   "Remote execution requires a Selenium server or Grid deployment, adding components to operate",
+   "Browser drivers and browsers must be managed for a session, which is why Selenium Manager exists",
+   "The W3C WebDriver document fetched here is a Working Draft of a newer level, so those protocol details are not a finished specification"
+  ],
+  "ecosystem": "The official documentation covers WebDriver, Selenium Grid, Selenium IDE, Selenium Manager, supported browsers, waiting strategies, web elements, the Actions API and WebDriver BiDi, with a getting-started guide and task-based guides. The Selenium getting-started page shows installing bindings with Maven, pip, dotnet, gem and npm, and the PyPI API publishes the official Python bindings. Wikipedia lists official language support including JavaScript (Node.js), Python, Ruby, Java and C#, and names Selenese as a test domain-specific language. The documentation says the project brings browser vendors together, is maintained by volunteers, holds an annual conference and is associated with Software Freedom Conservancy. Combining Selenium with a test runner such as pytest is a common convention rather than a stated dependency.",
+  "alternatives": [
+   "cypress",
+   "playwright"
+  ],
+  "example_code": {
+   "language": "python",
+   "caption": "The minimal Python WebDriver script from the Selenium documentation.",
+   "code": "from selenium import webdriver\ndriver = webdriver.Chrome()\ndriver.get(\"https://selenium.dev\")\ndriver.quit()\n"
+  },
+  "configuration_example": {
+   "file": "command",
+   "language": "bash",
+   "caption": "Installing the official Python bindings as documented in the Selenium getting-started guide.",
+   "code": "pip install selenium\n"
+  },
+  "learning_resources": [
+   {
+    "title": "The Selenium Browser Automation Project",
+    "url": "https://www.selenium.dev/documentation/"
+   },
+   {
+    "title": "WebDriver documentation",
+    "url": "https://www.selenium.dev/documentation/webdriver/"
+   },
+   {
+    "title": "Selenium Grid documentation",
+    "url": "https://www.selenium.dev/documentation/grid/"
+   },
+   {
+    "title": "W3C WebDriver specification",
+    "url": "https://www.w3.org/TR/webdriver/"
+   }
+  ],
+  "meta": {
+   "first_release": "2004",
+   "maintenance_status": "active",
+   "license": "Apache-2.0",
+   "primary_language": null,
+   "official_url": "https://www.selenium.dev/",
+   "documentation_url": "https://www.selenium.dev/documentation/",
+   "repository_url": "https://raw.githubusercontent.com/SeleniumHQ/selenium/trunk/README.md",
+   "deployment_models": [
+    "local browser automation",
+    "remote Selenium server",
+    "distributed Selenium Grid"
+   ]
+  },
+  "sources": [
+   {
+    "title": "The Selenium Browser Automation Project",
+    "url": "https://www.selenium.dev/documentation/",
+    "kind": "official",
+    "accessed": "2026-12-07"
+   },
+   {
+    "title": "WebDriver documentation",
+    "url": "https://www.selenium.dev/documentation/webdriver/",
+    "kind": "official",
+    "accessed": "2026-12-07"
+   },
+   {
+    "title": "W3C WebDriver specification",
+    "url": "https://www.w3.org/TR/webdriver/",
+    "kind": "specification",
+    "accessed": "2026-12-07"
+   },
+   {
+    "title": "Selenium (software) on Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Selenium_(software)",
+    "kind": "wikipedia",
+    "accessed": "2026-12-07"
+   }
+  ],
+  "uncertain": [
+   "current version not verified",
+   "The 2004 first release and Apache 2.0 license come from the Wikipedia infobox.",
+   "primary_language is null because the documentation lists several official language bindings and Java only for Selenium Server.",
+   "repository_url points to the fetched README in the project repository rather than a repository page."
+  ],
+  "as_of": "2026-12-07",
+  "versions": []
+ },
+ {
+  "slug": "gdb",
+  "name": "GNU Debugger",
+  "category": "devops",
+  "subcategory": "source-level debugger",
+  "summary": "GDB, the GNU Debugger, is a portable command-line debugger that starts or attaches to a program, stops it on conditions and inspects its state.",
+  "description": "GDB, the GNU Project debugger, lets a user see what is going on inside another program while it executes, or what that program was doing when it crashed. Its home page lists four main kinds of things it does: start a program with conditions that might affect its behaviour, stop it on specified conditions, examine what happened when it stopped, and change things in the program to experiment with correcting a bug. The same page says the program being debugged may run on the same machine (native), on another machine (remote) or on a simulator, and that GDB runs on most popular UNIX and Microsoft Windows variants as well as Mac OS X; it lists supported languages including Ada, Assembly, C, C++, D, Fortran, Go, Objective-C, OpenCL, Modula-2, Pascal and Rust. Wikipedia's summary describes a portable debugger that works for many languages, detects problems while a program runs and allows examination of variables and machine registers. The GDB User Manual index documents breakpoints, watchpoints and catchpoints, continuing and stepping, signals, threads, forks, checkpoints, the stack and multiple inferiors, plus GDB/MI. GCC's debugging-options manual says debug information from -g is information GDB can work with, and -ggdb selects the most expressive format with GDB extensions. GDB is a debugger driven by symbol and line information in the executable, not a compiler or a test framework.",
+  "origin_history": "Wikipedia's GNU Debugger infobox gives 1986 as the first release, names the GNU Project as developer, lists C, C++ and Python as implementation languages and gives GPLv3 as the license; the summary describes a portable debugger for many Unix-like systems and many programming languages. The GDB home page says GDB is the GNU Project debugger, lists four main kinds of things it does and names the platforms and languages it supports. Its news section records a GDB 11.1 release announcement in September 2021, whose items include GDB/MI changes, TUI improvements and Python enhancements. The sourceware.org documentation page links a GDB User Manual generated from current sources, an internals manual, translations and reference material on debug formats and standards. The Python extension chapter says GDB can be extended with Python when configured using --with-python. No detailed account of the original 1986 release was fetched here.",
+  "core_concepts": [
+   {
+    "term": "Inferior",
+    "explanation": "The program being debugged; the GDB home page says it may run natively, remotely or on a simulator."
+   },
+   {
+    "term": "Breakpoints, watchpoints and catchpoints",
+    "explanation": "The GDB manual has a chapter on setting these and on conditions, command lists and disabling them."
+   },
+   {
+    "term": "Examining the stack",
+    "explanation": "The manual index includes a chapter on examining the stack, alongside continuing and stepping."
+   },
+   {
+    "term": "Debug information",
+    "explanation": "GCC's manual says -g emits information GDB can work with and -ggdb produces information for use by GDB."
+   },
+   {
+    "term": "GDB/MI",
+    "explanation": "The manual and the GDB home page's release notes document a machine-oriented interface for controlling GDB."
+   },
+   {
+    "term": "Python extension",
+    "explanation": "The GDB manual says GDB can be extended with Python when configured with --with-python, with Python commands and an API."
+   }
+  ],
+  "architecture": "GDB is a command-line debugger that controls an inferior process using the operating system's process and symbol facilities. The manual index organises its commands into starting a program, stopping and continuing (breakpoints, watchpoints, catchpoints, stepping, signals, threads, forks, checkpoints), examining the stack and data, and interfaces such as GDB/MI and a text user interface. A Python extension chapter describes Python commands, a Python API, auto-loading and Python modules. GCC's debugging options explain the compiler side: -g produces debug information in the operating system's native format (stabs, COFF, XCOFF or DWARF), -gdwarf selects DWARF versions 2 to 5, and -ggdb includes GDB extensions. Wikipedia's infobox lists C, C++ and Python as implementation languages of GDB itself. The debugger can work with a program on the same machine, a remote machine or a simulator.",
+  "how_it_works": "GDB starts the program with the requested arguments and environment, or attaches to an already-running process, and can inspect it on the same machine, remotely or on a simulator. Using the symbol and line information in the executable, it maps source locations to addresses, so break conditions and step commands can refer to source lines or functions; GCC's -g option is required in almost all cases to produce that information, and -Og is suggested when optimisation would make debugging surprising. When the inferior stops, GDB lets the user examine variables, machine registers and the stack, and change values to test a fix. Breakpoints, watchpoints and catchpoints can have conditions and command lists; the manual documents continuing, stepping, signals, threads, forks and checkpoints. The Python extension adds commands, convenience functions and an API for scripting GDB when the debugger was configured with --with-python.",
+  "applications": [
+   "Debugging C, C++ and other compiled programs from the command line",
+   "Inspecting a program after a crash using its state and debug information",
+   "Setting conditional breakpoints and watchpoints on variables or expressions",
+   "Scripting debugger behaviour through the Python API or GDB/MI"
+  ],
+  "advantages": [
+   "The home page lists four clear capabilities: start, stop, examine and change a running program",
+   "Supports many languages and native, remote or simulated execution",
+   "Detailed manual covering breakpoints, threads, signals, checkpoints, stack and interfaces",
+   "Works with standard debug information formats emitted by GCC, including DWARF"
+  ],
+  "limitations": [
+   "Debug information is needed: GCC's manual says -g is required in almost all cases",
+   "The Python extension is available only when GDB was configured with --with-python",
+   "Optimised code can behave surprisingly during debugging; GCC's manual discusses -g with -O and offers -Og",
+   "Interaction is command-line and symbol oriented, so a separate frontend is needed for a graphical interface"
+  ],
+  "ecosystem": "The sourceware.org GDB documentation page links the online GDB User Manual (single page and PDF), an internals manual, translations and reference material on object files, debugging formats, ELF and DWARF. The GDB home page lists maintainers, contributing instructions, current git, download, news, a schedule, a wiki, IRC and mailing lists. Its release notes mention GDB/MI changes, TUI improvements and Python enhancements; the manual's Python chapter documents Python commands, a Python API, auto-loading and Python modules, with Guile as another extension language. GCC's Options for Debugging Your Program documents -g, -ggdb and -gdwarf, and GDB's Wikipedia infobox lists C, C++ and Python as implementation languages. Using an IDE frontend over GDB/MI is a community convention rather than a documented GDB requirement.",
+  "alternatives": [],
+  "example_code": {
+   "language": "gdb",
+   "caption": "A short GDB session starting a program, breaking at main and inspecting it.",
+   "code": "gdb ./hello\n(gdb) break main\n(gdb) run\n(gdb) info locals\n(gdb) quit\n"
+  },
+  "configuration_example": null,
+  "learning_resources": [
+   {
+    "title": "GDB: The GNU Project Debugger",
+    "url": "https://www.gnu.org/software/gdb/"
+   },
+   {
+    "title": "GDB Documentation",
+    "url": "https://sourceware.org/gdb/documentation/"
+   },
+   {
+    "title": "GDB User Manual index",
+    "url": "https://sourceware.org/gdb/current/onlinedocs/gdb.html/index.html"
+   },
+   {
+    "title": "Extending GDB using Python",
+    "url": "https://sourceware.org/gdb/current/onlinedocs/gdb.html/Python.html"
+   }
+  ],
+  "meta": {
+   "first_release": "1986",
+   "maintenance_status": "unknown",
+   "license": "GPL-3.0",
+   "primary_language": "C",
+   "official_url": "https://www.gnu.org/software/gdb/",
+   "documentation_url": "https://sourceware.org/gdb/current/onlinedocs/gdb.html/index.html",
+   "repository_url": null,
+   "deployment_models": [
+    "local command-line debugger",
+    "remote debugging session",
+    "debugger behind an IDE or GDB/MI frontend"
+   ]
+  },
+  "sources": [
+   {
+    "title": "GDB: The GNU Project Debugger",
+    "url": "https://www.gnu.org/software/gdb/",
+    "kind": "official",
+    "accessed": "2026-12-07"
+   },
+   {
+    "title": "GDB Documentation",
+    "url": "https://sourceware.org/gdb/documentation/",
+    "kind": "official",
+    "accessed": "2026-12-07"
+   },
+   {
+    "title": "Extending GDB using Python",
+    "url": "https://sourceware.org/gdb/current/onlinedocs/gdb.html/Python.html",
+    "kind": "official",
+    "accessed": "2026-12-07"
+   },
+   {
+    "title": "GNU Debugger on Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/GNU_Debugger",
+    "kind": "wikipedia",
+    "accessed": "2026-12-07"
+   }
+  ],
+  "uncertain": [
+   "current version not verified",
+   "Maintenance status not verified from a fetched release source; the newest release announcement read on the GDB home page is from 2021.",
+   "The 1986 first release, GPLv3 license and implementation languages come from the Wikipedia infobox.",
+   "Repository page URL not verified from a fetched source."
+  ],
+  "as_of": "2026-12-07",
+  "versions": []
+ }
+]

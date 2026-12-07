@@ -1,0 +1,641 @@
+[
+ {
+  "source": "smtp",
+  "target": "tcp",
+  "type": "DEPENDS_ON",
+  "description": "RFC 5321 says SMTP needs a reliable ordered data stream channel and specifically specifies transport over TCP, while noting other transports are possible.",
+  "requirement": "required",
+  "evidence": "https://www.rfc-editor.org/rfc/rfc5321.txt",
+  "confidence": "verified"
+ },
+ {
+  "source": "smtp",
+  "target": "dns",
+  "type": "DEPENDS_ON",
+  "description": "RFC 5321 requires SMTP systems to look up MX resource records for a destination domain and describes the implicit MX rule used when none exist.",
+  "requirement": "required",
+  "evidence": "https://www.rfc-editor.org/rfc/rfc5321.txt",
+  "confidence": "verified"
+ },
+ {
+  "source": "smtp",
+  "target": "tls",
+  "type": "DEPENDS_ON",
+  "description": "RFC 3207 defines a STARTTLS extension that lets an SMTP client and server negotiate TLS; RFC 8314 recommends TLS for submission and access.",
+  "requirement": "optional",
+  "evidence": "https://www.rfc-editor.org/rfc/rfc3207.txt",
+  "confidence": "verified"
+ },
+ {
+  "source": "smtp",
+  "target": "imap",
+  "type": "COMPATIBLE_WITH",
+  "description": "Wikipedia says clients typically use SMTP only to submit outgoing mail, while IMAP and POP are widely used for retrieving messages.",
+  "requirement": "common-combination",
+  "evidence": "https://en.wikipedia.org/wiki/Simple_Mail_Transfer_Protocol",
+  "confidence": "documented"
+ },
+ {
+  "source": "smtp",
+  "target": "wireshark",
+  "type": "COMPATIBLE_WITH",
+  "description": "Wireshark publishes a display filter reference for the Simple Mail Transfer Protocol, so captured SMTP sessions can be decoded and filtered.",
+  "requirement": "optional",
+  "evidence": "https://www.wireshark.org/docs/dfref/s/smtp.html",
+  "confidence": "verified"
+ },
+ {
+  "source": "smtp",
+  "target": "ftp",
+  "type": "ALTERNATIVE_TO",
+  "description": "Wikipedia's SMTP history says RFC 772 proposed a Mail Transfer Protocol as a replacement for the use of FTP for network mail on the ARPANET.",
+  "requirement": "conceptual",
+  "evidence": "https://en.wikipedia.org/wiki/Simple_Mail_Transfer_Protocol",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "imap",
+  "target": "tcp",
+  "type": "DEPENDS_ON",
+  "description": "Wikipedia's infobox lists TCP, and RFC 9051 defines implicit TLS as TLS negotiated whenever a TCP connection is made on a dedicated port such as 993.",
+  "requirement": "required",
+  "evidence": "https://www.rfc-editor.org/rfc/rfc9051.txt",
+  "confidence": "verified"
+ },
+ {
+  "source": "imap",
+  "target": "tls",
+  "type": "DEPENDS_ON",
+  "description": "RFC 8314 recommends TLS for email submission and access and updates RFC 3501; RFC 9051 requires implementations to implement STARTTLS.",
+  "requirement": "optional",
+  "evidence": "https://www.rfc-editor.org/rfc/rfc8314.txt",
+  "confidence": "verified"
+ },
+ {
+  "source": "imap",
+  "target": "smtp",
+  "type": "COMPATIBLE_WITH",
+  "description": "The Wikipedia SMTP article says clients use SMTP for sending and IMAP or POP for retrieval, so mail systems commonly expose both services.",
+  "requirement": "common-combination",
+  "evidence": "https://en.wikipedia.org/wiki/Simple_Mail_Transfer_Protocol",
+  "confidence": "documented"
+ },
+ {
+  "source": "imap",
+  "target": "wireshark",
+  "type": "COMPATIBLE_WITH",
+  "description": "Wireshark's official display filter reference for the Internet Message Access Protocol documents fields for inspecting IMAP sessions.",
+  "requirement": "optional",
+  "evidence": "https://www.wireshark.org/docs/dfref/i/imap.html",
+  "confidence": "verified"
+ },
+ {
+  "source": "ftp",
+  "target": "tcp",
+  "type": "DEPENDS_ON",
+  "description": "RFC 959 assumes knowledge of TCP and defines separate control and data connections carried over it; Wikipedia lists ports 21 and 20.",
+  "requirement": "required",
+  "evidence": "https://www.rfc-editor.org/rfc/rfc959.txt",
+  "confidence": "verified"
+ },
+ {
+  "source": "ftp",
+  "target": "tls",
+  "type": "DEPENDS_ON",
+  "description": "RFC 4217 describes how FTP clients and servers implement security and authentication using TLS together with the RFC 2228 FTP security extensions.",
+  "requirement": "optional",
+  "evidence": "https://www.rfc-editor.org/rfc/rfc4217.txt",
+  "confidence": "verified"
+ },
+ {
+  "source": "ftp",
+  "target": "http",
+  "type": "ALTERNATIVE_TO",
+  "description": "Wikipedia says FTP clients were once integrated into web browsers through the ftp:// scheme and that Chrome and Firefox dropped FTP support in 2021; HTTP is the other web transfer protocol.",
+  "requirement": "conceptual",
+  "evidence": "https://en.wikipedia.org/wiki/File_Transfer_Protocol",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "ftp",
+  "target": "ipv6",
+  "type": "COMPATIBLE_WITH",
+  "description": "Wikipedia's FTP history names RFC 2428 as the amendment that added IPv6 support and defined an extended passive mode.",
+  "requirement": "optional",
+  "evidence": "https://en.wikipedia.org/wiki/File_Transfer_Protocol",
+  "confidence": "documented"
+ },
+ {
+  "source": "ftp",
+  "target": "wireshark",
+  "type": "COMPATIBLE_WITH",
+  "description": "The official Wireshark display filter reference for the File Transfer Protocol lists fields for decoding FTP control and data sessions.",
+  "requirement": "optional",
+  "evidence": "https://www.wireshark.org/docs/dfref/f/ftp.html",
+  "confidence": "verified"
+ },
+ {
+  "source": "ldap",
+  "target": "tcp",
+  "type": "DEPENDS_ON",
+  "description": "RFC 4511 section 5.2 maps BER-encoded LDAPMessage protocol data units directly onto the TCP bytestream and recommends a listener on port 389.",
+  "requirement": "required",
+  "evidence": "https://www.rfc-editor.org/rfc/rfc4511.txt",
+  "confidence": "verified"
+ },
+ {
+  "source": "ldap",
+  "target": "tls",
+  "type": "DEPENDS_ON",
+  "description": "RFC 4513 details establishing TLS with the StartTLS operation; Wikipedia describes LDAPS on port 636 as a common but never standardised alternative.",
+  "requirement": "optional",
+  "evidence": "https://www.rfc-editor.org/rfc/rfc4513.txt",
+  "confidence": "verified"
+ },
+ {
+  "source": "ldap",
+  "target": "kerberos",
+  "type": "COMPATIBLE_WITH",
+  "description": "RFC 4513 lists Kerberos tickets as an example of authentication credentials and details the SASL Bind method that carries such credentials.",
+  "requirement": "optional",
+  "evidence": "https://www.rfc-editor.org/rfc/rfc4513.txt",
+  "confidence": "verified"
+ },
+ {
+  "source": "ldap",
+  "target": "keycloak",
+  "type": "INTEGRATES_WITH",
+  "description": "The Keycloak server administration guide documents LDAP user federation providers, including an example image with a configured LDAP Federation provider.",
+  "requirement": "optional",
+  "evidence": "https://www.keycloak.org/docs/latest/server_admin/index.html",
+  "confidence": "verified"
+ },
+ {
+  "source": "ldap",
+  "target": "windows",
+  "type": "COMPATIBLE_WITH",
+  "description": "Wikipedia says LDAP is used as the basis for Microsoft's Active Directory, a widely deployed directory service on Windows Server.",
+  "requirement": "common-combination",
+  "evidence": "https://en.wikipedia.org/wiki/Lightweight_Directory_Access_Protocol",
+  "confidence": "documented"
+ },
+ {
+  "source": "ldap",
+  "target": "wireshark",
+  "type": "COMPATIBLE_WITH",
+  "description": "Wireshark's official display filter reference for the Lightweight Directory Access Protocol documents its dissected protocol fields.",
+  "requirement": "optional",
+  "evidence": "https://www.wireshark.org/docs/dfref/l/ldap.html",
+  "confidence": "verified"
+ },
+ {
+  "source": "kerberos",
+  "target": "udp",
+  "type": "COMPATIBLE_WITH",
+  "description": "Wikipedia says Kerberos uses UDP port 88 by default, and RFC 4120 says clients should try a request initially using the UDP transport.",
+  "requirement": "optional",
+  "evidence": "https://www.rfc-editor.org/rfc/rfc4120.txt",
+  "confidence": "verified"
+ },
+ {
+  "source": "kerberos",
+  "target": "tcp",
+  "type": "COMPATIBLE_WITH",
+  "description": "RFC 4120 says KDCs should listen on port 88 and describes clients retrying a request using the TCP transport when UDP does not succeed.",
+  "requirement": "optional",
+  "evidence": "https://www.rfc-editor.org/rfc/rfc4120.txt",
+  "confidence": "verified"
+ },
+ {
+  "source": "kerberos",
+  "target": "ldap",
+  "type": "COMPATIBLE_WITH",
+  "description": "RFC 4513 lists Kerberos tickets as an example of the authentication credentials that LDAP's negotiated mechanisms may use.",
+  "requirement": "optional",
+  "evidence": "https://www.rfc-editor.org/rfc/rfc4513.txt",
+  "confidence": "verified"
+ },
+ {
+  "source": "kerberos",
+  "target": "keycloak",
+  "type": "INTEGRATES_WITH",
+  "description": "The Keycloak server administration guide describes a FreeIPA image with Keycloak configured for SPNEGO/Kerberos authentication against the server.",
+  "requirement": "optional",
+  "evidence": "https://www.keycloak.org/docs/latest/server_admin/index.html",
+  "confidence": "verified"
+ },
+ {
+  "source": "kerberos",
+  "target": "windows",
+  "type": "COMPATIBLE_WITH",
+  "description": "Wikipedia's Kerberos description cites Active Directory in Windows Server as the database the Authentication Server checks, and the MIT site lists Kerberos for Windows.",
+  "requirement": "optional",
+  "evidence": "https://en.wikipedia.org/wiki/Kerberos_(protocol)",
+  "confidence": "documented"
+ },
+ {
+  "source": "kerberos",
+  "target": "wireshark",
+  "type": "COMPATIBLE_WITH",
+  "description": "The Wireshark display filter reference for Kerberos documents dissected fields for its protocol messages.",
+  "requirement": "optional",
+  "evidence": "https://www.wireshark.org/docs/dfref/k/kerberos.html",
+  "confidence": "verified"
+ },
+ {
+  "source": "webauthn",
+  "target": "tls",
+  "type": "DEPENDS_ON",
+  "description": "The Level 2 specification says user agents only expose the API in secure contexts, which for web contexts means a secure transport such as TLS.",
+  "requirement": "required",
+  "evidence": "https://www.w3.org/TR/webauthn-2/",
+  "confidence": "verified"
+ },
+ {
+  "source": "webauthn",
+  "target": "keycloak",
+  "type": "INTEGRATES_WITH",
+  "description": "The Keycloak server administration guide says Keycloak supports W3C Web Authentication and works as a WebAuthn Relying Party.",
+  "requirement": "optional",
+  "evidence": "https://www.keycloak.org/docs/latest/server_admin/index.html",
+  "confidence": "verified"
+ },
+ {
+  "source": "webauthn",
+  "target": "windows",
+  "type": "COMPATIBLE_WITH",
+  "description": "Wikipedia names Windows Hello among common platform authenticators that use hardware security features of the operating system.",
+  "requirement": "optional",
+  "evidence": "https://en.wikipedia.org/wiki/WebAuthn",
+  "confidence": "documented"
+ },
+ {
+  "source": "webauthn",
+  "target": "android",
+  "type": "COMPATIBLE_WITH",
+  "description": "Wikipedia lists Android among common platform authenticators for WebAuthn credentials.",
+  "requirement": "optional",
+  "evidence": "https://en.wikipedia.org/wiki/WebAuthn",
+  "confidence": "documented"
+ },
+ {
+  "source": "webauthn",
+  "target": "macos",
+  "type": "COMPATIBLE_WITH",
+  "description": "Wikipedia lists Apple Keychain among common platform authenticators for WebAuthn credentials.",
+  "requirement": "optional",
+  "evidence": "https://en.wikipedia.org/wiki/WebAuthn",
+  "confidence": "documented"
+ },
+ {
+  "source": "zeromq",
+  "target": "cpp",
+  "type": "BUILT_WITH",
+  "description": "The libzmq README says the library is mainly written in C++98 with some optional C++11 fragments.",
+  "requirement": "required",
+  "evidence": "https://raw.githubusercontent.com/zeromq/libzmq/master/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "zeromq",
+  "target": "tcp",
+  "type": "COMPATIBLE_WITH",
+  "description": "zeromq.org says sockets carry atomic messages over transports including in-process, inter-process, TCP and multicast.",
+  "requirement": "optional",
+  "evidence": "https://zeromq.org/",
+  "confidence": "verified"
+ },
+ {
+  "source": "zeromq",
+  "target": "udp",
+  "type": "COMPATIBLE_WITH",
+  "description": "zeromq.org lists UDP and multicast among its multi-transport options, and Wikipedia names PGM reliable multicast.",
+  "requirement": "optional",
+  "evidence": "https://zeromq.org/",
+  "confidence": "verified"
+ },
+ {
+  "source": "zeromq",
+  "target": "rabbitmq",
+  "type": "ALTERNATIVE_TO",
+  "description": "Wikipedia contrasts ZeroMQ's brokerless message queue with message-oriented middleware that uses a dedicated broker, of which RabbitMQ is an example.",
+  "requirement": "conceptual",
+  "evidence": "https://en.wikipedia.org/wiki/ZeroMQ",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "zeromq",
+  "target": "activemq",
+  "type": "ALTERNATIVE_TO",
+  "description": "Wikipedia says a ZeroMQ system can run without a dedicated message broker; Apache ActiveMQ is a broker-centred alternative in the same middleware category.",
+  "requirement": "conceptual",
+  "evidence": "https://en.wikipedia.org/wiki/ZeroMQ",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "zeromq",
+  "target": "amqp",
+  "type": "ALTERNATIVE_TO",
+  "description": "Wikipedia says iMatix left the AMQP workgroup in 2010 and did not plan to support AMQP/1.0 in favour of ZeroMQ, framing the two as alternative approaches.",
+  "requirement": "conceptual",
+  "evidence": "https://en.wikipedia.org/wiki/ZeroMQ",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "activemq",
+  "target": "java",
+  "type": "DEPENDS_ON",
+  "description": "The Apache ActiveMQ README says JDK 17 or newer is needed to run the broker, and its site describes it as Java-based.",
+  "requirement": "required",
+  "evidence": "https://raw.githubusercontent.com/apache/activemq/main/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "activemq",
+  "target": "java",
+  "type": "BUILT_WITH",
+  "description": "Wikipedia's infobox says ActiveMQ is written in Java and the project site calls it a Java-based message broker.",
+  "requirement": "required",
+  "evidence": "https://activemq.apache.org/",
+  "confidence": "verified"
+ },
+ {
+  "source": "activemq",
+  "target": "amqp",
+  "type": "COMPATIBLE_WITH",
+  "description": "The README lists AMQP among supported protocols and the site says multi-platform applications can integrate using the AMQP protocol.",
+  "requirement": "optional",
+  "evidence": "https://raw.githubusercontent.com/apache/activemq/main/README.md",
+  "confidence": "verified"
+ },
+ {
+  "source": "activemq",
+  "target": "mqtt",
+  "type": "COMPATIBLE_WITH",
+  "description": "The README lists MQTT and the project site says ActiveMQ can manage IoT devices with MQTT.",
+  "requirement": "optional",
+  "evidence": "https://activemq.apache.org/",
+  "confidence": "verified"
+ },
+ {
+  "source": "activemq",
+  "target": "websocket",
+  "type": "COMPATIBLE_WITH",
+  "description": "The README lists HTTP/WS and the site says web applications exchange messages using STOMP over WebSockets.",
+  "requirement": "optional",
+  "evidence": "https://activemq.apache.org/",
+  "confidence": "verified"
+ },
+ {
+  "source": "activemq",
+  "target": "zookeeper",
+  "type": "INTEGRATES_WITH",
+  "description": "Wikipedia says ActiveMQ Classic can use true replication with Apache ZooKeeper as one of its high-availability modes.",
+  "requirement": "optional",
+  "evidence": "https://en.wikipedia.org/wiki/Apache_ActiveMQ",
+  "confidence": "documented"
+ },
+ {
+  "source": "activemq",
+  "target": "rabbitmq",
+  "type": "ALTERNATIVE_TO",
+  "description": "Wikipedia's message-oriented middleware navigation lists Apache ActiveMQ, RabbitMQ and ZeroMQ together as separate broker implementations.",
+  "requirement": "conceptual",
+  "evidence": "https://en.wikipedia.org/wiki/ZeroMQ",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "dbt",
+  "target": "snowflake",
+  "type": "INTEGRATES_WITH",
+  "description": "The dbt supported data platforms page lists Snowflake as a generally available adapter, and the Snowflake documentation front page lists a dbt Projects tutorial.",
+  "requirement": "optional",
+  "evidence": "https://docs.getdbt.com/docs/supported-data-platforms",
+  "confidence": "verified"
+ },
+ {
+  "source": "dbt",
+  "target": "duckdb",
+  "type": "INTEGRATES_WITH",
+  "description": "The dbt v2 adapter lifecycle table lists DuckDB (CLI only) as generally available.",
+  "requirement": "optional",
+  "evidence": "https://docs.getdbt.com/docs/supported-data-platforms",
+  "confidence": "verified"
+ },
+ {
+  "source": "dbt",
+  "target": "spark",
+  "type": "INTEGRATES_WITH",
+  "description": "The dbt v2 adapter lifecycle table lists Apache Spark (CLI only) as a beta adapter.",
+  "requirement": "optional",
+  "evidence": "https://docs.getdbt.com/docs/supported-data-platforms",
+  "confidence": "verified"
+ },
+ {
+  "source": "dbt",
+  "target": "clickhouse",
+  "type": "INTEGRATES_WITH",
+  "description": "The dbt v2 adapter lifecycle table lists ClickHouse as a beta adapter.",
+  "requirement": "optional",
+  "evidence": "https://docs.getdbt.com/docs/supported-data-platforms",
+  "confidence": "verified"
+ },
+ {
+  "source": "dbt",
+  "target": "rust",
+  "type": "BUILT_WITH",
+  "description": "The dbt Developer Hub says the current generation of the dbt engine is written in Rust, and the README describes dbt v2.0 as a ground-up rewrite in Rust.",
+  "requirement": "required",
+  "evidence": "https://docs.getdbt.com/docs/introduction",
+  "confidence": "verified"
+ },
+ {
+  "source": "dbt",
+  "target": "python",
+  "type": "COMPATIBLE_WITH",
+  "description": "The Developer Hub says v1 is the original Python-based generation, and PyPI's dbt-core metadata classifies the package under Python programming language classifiers.",
+  "requirement": "optional",
+  "evidence": "https://pypi.org/pypi/dbt-core/json",
+  "confidence": "verified"
+ },
+ {
+  "source": "trino",
+  "target": "java",
+  "type": "BUILT_WITH",
+  "description": "Wikipedia says Trino is written in Java, and the concepts documentation says each node runs Trino in one JVM instance.",
+  "requirement": "required",
+  "evidence": "https://trino.io/docs/current/overview/concepts.html",
+  "confidence": "verified"
+ },
+ {
+  "source": "trino",
+  "target": "postgresql",
+  "type": "INTEGRATES_WITH",
+  "description": "The Trino connectors page lists a PostgreSQL connector, and its documentation describes catalogs configured with connector-specific properties.",
+  "requirement": "optional",
+  "evidence": "https://trino.io/docs/current/connector.html",
+  "confidence": "verified"
+ },
+ {
+  "source": "trino",
+  "target": "mysql",
+  "type": "INTEGRATES_WITH",
+  "description": "The Trino connectors page lists a MySQL connector, and Wikipedia names MySQL among the sources for federated queries.",
+  "requirement": "optional",
+  "evidence": "https://trino.io/docs/current/connector.html",
+  "confidence": "verified"
+ },
+ {
+  "source": "trino",
+  "target": "cassandra",
+  "type": "INTEGRATES_WITH",
+  "description": "The Trino connectors page lists a Cassandra connector, and Wikipedia names Cassandra among its federated query sources.",
+  "requirement": "optional",
+  "evidence": "https://trino.io/docs/current/connector.html",
+  "confidence": "verified"
+ },
+ {
+  "source": "trino",
+  "target": "kafka",
+  "type": "INTEGRATES_WITH",
+  "description": "The Trino connectors page lists a Kafka connector, and Wikipedia names Kafka among the sources Trino can query.",
+  "requirement": "optional",
+  "evidence": "https://trino.io/docs/current/connector.html",
+  "confidence": "verified"
+ },
+ {
+  "source": "trino",
+  "target": "snowflake",
+  "type": "INTEGRATES_WITH",
+  "description": "The Trino connectors page lists a Snowflake connector among the connectors used to access data sources through catalogs.",
+  "requirement": "optional",
+  "evidence": "https://trino.io/docs/current/connector.html",
+  "confidence": "verified"
+ },
+ {
+  "source": "trino",
+  "target": "elasticsearch",
+  "type": "INTEGRATES_WITH",
+  "description": "The Trino connectors page lists an Elasticsearch connector, and Wikipedia names Elasticsearch among its federated sources.",
+  "requirement": "optional",
+  "evidence": "https://trino.io/docs/current/connector.html",
+  "confidence": "verified"
+ },
+ {
+  "source": "snowflake",
+  "target": "aws",
+  "type": "RUNS_ON",
+  "description": "Wikipedia says Snowflake has run on Amazon Web Services since 2014 and that the platform operates on AWS, Azure and Google Cloud Platform.",
+  "requirement": "optional",
+  "evidence": "https://en.wikipedia.org/wiki/Snowflake_Inc.",
+  "confidence": "documented"
+ },
+ {
+  "source": "snowflake",
+  "target": "azure",
+  "type": "RUNS_ON",
+  "description": "Wikipedia says Snowflake has run on Microsoft Azure since 2018 as one of the public clouds hosting the platform.",
+  "requirement": "optional",
+  "evidence": "https://en.wikipedia.org/wiki/Snowflake_Inc.",
+  "confidence": "documented"
+ },
+ {
+  "source": "snowflake",
+  "target": "google-cloud",
+  "type": "RUNS_ON",
+  "description": "Wikipedia says Snowflake has run on Google Cloud Platform since 2019 as one of the public clouds hosting the platform.",
+  "requirement": "optional",
+  "evidence": "https://en.wikipedia.org/wiki/Snowflake_Inc.",
+  "confidence": "documented"
+ },
+ {
+  "source": "snowflake",
+  "target": "dbt",
+  "type": "INTEGRATES_WITH",
+  "description": "The Snowflake documentation front page lists the tutorial Getting started with dbt Projects on Snowflake among its tutorials.",
+  "requirement": "optional",
+  "evidence": "https://docs.snowflake.com/",
+  "confidence": "verified"
+ },
+ {
+  "source": "snowflake",
+  "target": "python",
+  "type": "COMPATIBLE_WITH",
+  "description": "Wikipedia says Snowpark lets developers write pipelines in Java, Scala and Python, and the key concepts doc says virtual warehouses run such code through Snowpark.",
+  "requirement": "optional",
+  "evidence": "https://docs.snowflake.com/en/user-guide/intro-key-concepts",
+  "confidence": "verified"
+ },
+ {
+  "source": "snowflake",
+  "target": "trino",
+  "type": "INTEGRATES_WITH",
+  "description": "The Trino connectors documentation lists a Snowflake connector among the connectors available for accessing different data sources.",
+  "requirement": "optional",
+  "evidence": "https://trino.io/docs/current/connector.html",
+  "confidence": "verified"
+ },
+ {
+  "source": "wireshark",
+  "target": "c",
+  "type": "BUILT_WITH",
+  "description": "Wikipedia's infobox says Wireshark is written in C, C++ and Lua.",
+  "requirement": "required",
+  "evidence": "https://en.wikipedia.org/wiki/Wireshark",
+  "confidence": "documented"
+ },
+ {
+  "source": "wireshark",
+  "target": "smtp",
+  "type": "COMPATIBLE_WITH",
+  "description": "The official Wireshark display filter reference for the Simple Mail Transfer Protocol documents its dissected protocol fields.",
+  "requirement": "optional",
+  "evidence": "https://www.wireshark.org/docs/dfref/s/smtp.html",
+  "confidence": "verified"
+ },
+ {
+  "source": "wireshark",
+  "target": "ftp",
+  "type": "COMPATIBLE_WITH",
+  "description": "The official Wireshark display filter reference for the File Transfer Protocol documents its dissected protocol fields.",
+  "requirement": "optional",
+  "evidence": "https://www.wireshark.org/docs/dfref/f/ftp.html",
+  "confidence": "verified"
+ },
+ {
+  "source": "wireshark",
+  "target": "ldap",
+  "type": "COMPATIBLE_WITH",
+  "description": "The official Wireshark display filter reference for the Lightweight Directory Access Protocol documents its dissected fields.",
+  "requirement": "optional",
+  "evidence": "https://www.wireshark.org/docs/dfref/l/ldap.html",
+  "confidence": "verified"
+ },
+ {
+  "source": "wireshark",
+  "target": "kerberos",
+  "type": "COMPATIBLE_WITH",
+  "description": "The official Wireshark display filter reference for Kerberos documents its dissected protocol fields.",
+  "requirement": "optional",
+  "evidence": "https://www.wireshark.org/docs/dfref/k/kerberos.html",
+  "confidence": "verified"
+ },
+ {
+  "source": "wireshark",
+  "target": "dns",
+  "type": "COMPATIBLE_WITH",
+  "description": "The official Wireshark display filter reference for the Domain Name System documents its dissected protocol fields.",
+  "requirement": "optional",
+  "evidence": "https://www.wireshark.org/docs/dfref/d/dns.html",
+  "confidence": "verified"
+ },
+ {
+  "source": "wireshark",
+  "target": "tls",
+  "type": "COMPATIBLE_WITH",
+  "description": "The official Wireshark display filter reference for Transport Layer Security documents its dissected protocol fields.",
+  "requirement": "optional",
+  "evidence": "https://www.wireshark.org/docs/dfref/t/tls.html",
+  "confidence": "verified"
+ }
+]

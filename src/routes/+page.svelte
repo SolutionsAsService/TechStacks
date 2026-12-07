@@ -7,31 +7,41 @@
   import { CAT, colorOf } from '$lib/design/categories';
   import { CATEGORIES, type Category } from '$lib/data/registry';
   import { SECTION } from '$lib/design/sections';
+  import { LAYERS } from '$lib/architecture/layers';
   let { data } = $props();
   const c = $derived(data.counts);
   const doors = $derived([
-    { href: '/map', label: 'Technology map', n: `${c.relationships} recorded links`, d: 'Typed, with evidence' },
-    { href: '/technologies', label: 'Technologies', n: `${c.technologies} entries`, d: 'Sourced and dated' },
-    { href: '/stacks', label: 'Stacks', n: `${c.stacks} stacks`, d: 'Classic and modern' },
-    { href: '/architectures', label: 'Architectures', n: `${c.architectures} patterns`, d: 'Interactive diagrams' },
-    { href: '/builder', label: 'Stack builder', n: 'Build your own', d: 'Compose and validate' },
-    { href: '/compare', label: 'Compare', n: `${c.comparisons} comparisons`, d: 'Balanced, no winners' },
-    { href: '/learn', label: 'Lessons', n: `${c.lessons} lessons`, d: 'Beginner to advanced' },
-    { href: '/history', label: 'History', n: `${c.milestones} milestones`, d: 'Lineage over time' }
+    { href: '/map', label: 'Technology map', n: `${c.relationships} evidenced links` },
+    { href: '/technologies', label: 'Technologies', n: `${c.technologies} sourced entries` },
+    { href: '/stacks', label: 'Stacks', n: `${c.stacks} classic and modern` },
+    { href: '/architectures', label: 'Architectures', n: `${c.architectures} patterns` },
+    { href: '/builder', label: 'Stack builder', n: `${LAYERS.length} layers` },
+    { href: '/compare', label: 'Compare', n: `${c.comparisons} comparisons` },
+    { href: '/learn', label: 'Lessons', n: `${c.lessons} lessons` },
+    { href: '/history', label: 'History', n: `${c.milestones} milestones` }
   ]);
   const arch = $derived(data.arch);
+  const labelOf = (t: string) => t.toLowerCase().replace(/_/g, ' ');
+  const facets = [
+    { label: 'What it is', text: 'A one-sentence summary, a subcategory and a longer explanation of where the technology sits.' },
+    { label: 'Where it came from', text: 'Origin and history, first release, maintenance status and the licence as written by the project.' },
+    { label: 'How it works', text: 'Core concepts, architecture and mechanics, written as explanation rather than a feature list.' },
+    { label: 'Where it fits', text: 'Applications, advantages and real limitations, kept balanced and specific.' },
+    { label: 'Try it', text: 'A short code or command example, and a configuration example where the technology has one.' },
+    { label: 'What is open', text: 'The sources that were read, the date they were read, and an explicit list of what could not be verified.' }
+  ];
 </script>
 
-<Seo title="StackAtlas" description="StackAtlas is an interactive map of the technology ecosystem: sourced encyclopedia entries, typed relationships, stacks, architectures, a stack builder, comparisons and learning paths." path="/" />
+<Seo title="StackAtlas" description="A sourced map of the software technology ecosystem: dated encyclopedia entries, typed and evidenced relationships, stacks, architecture diagrams, a stack builder, comparisons, lessons, a glossary and a historical atlas." path="/" />
 
 <main>
   <section class="border-b hair" aria-labelledby="hero-h">
     <div class="page grid items-center gap-x-10 gap-y-5 py-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:py-10">
       <div>
         <p class="mono-label m-0 mb-3">{c.technologies} technologies · {c.relationships} recorded relationships</p>
-        <h1 id="hero-h" class="text-[clamp(2.3rem,5.4vw,4.4rem)] leading-[1.02]">Explore the Architecture of Technology.</h1>
-        <p class="mt-4 max-w-xl text-[clamp(1.02rem,1.5vw,1.2rem)] leading-snug text-text2">From programming languages and frameworks to operating systems, networks, and distributed infrastructure. See how they connect, and where each claim comes from. <a href="/about" class="text-accent underline underline-offset-4">How this was made and what it leaves out</a>.</p>
-        <p class="mt-5 mb-0 flex flex-wrap gap-3"><a href="/map" class="btn btn-primary">Explore Technology Map</a><a href="/stacks" class="btn">Discover Technology Stacks</a></p>
+        <h1 id="hero-h" class="text-[clamp(2.3rem,5.4vw,4.4rem)] leading-[1.02]">The technology ecosystem, mapped.</h1>
+        <p class="mt-4 max-w-xl text-[clamp(1.02rem,1.5vw,1.2rem)] leading-snug text-text2">From programming languages and frameworks to operating systems, networks and distributed infrastructure. Each entry is sourced and dated; every connection says what kind of relationship it is and where the evidence came from. <a href="/about" class="text-accent underline underline-offset-4">How this was made, and what it leaves out</a>.</p>
+        <p class="mt-5 mb-0 flex flex-wrap gap-3"><a href="/map" class="btn btn-primary">Explore the map</a><a href="/stacks" class="btn">Browse technology stacks</a></p>
       </div>
       <div>
         <div class="panel rounded-lg p-2"><HeroGraph hero={data.hero} perCat={data.perCat} /></div>
@@ -49,7 +59,8 @@
 
   <div class="page grid gap-20 py-16">
     <section aria-labelledby="eco">
-      <div class="mb-6 flex flex-wrap items-end justify-between gap-3"><div><p class="mono-label m-0 mb-1">01</p><h2 id="eco" class="text-3xl">Explore the ecosystem</h2></div><a href="/technologies" class="btn">All technologies →</a></div>
+      <div class="mb-6 flex flex-wrap items-end justify-between gap-3"><div><p class="mono-label m-0 mb-1">01</p><h2 id="eco" class="text-3xl">Browse by category</h2></div><a href="/technologies" class="btn">All technologies →</a></div>
+      <p class="mt-0 mb-6 max-w-3xl text-text2">{CATEGORIES.length} categories, from programming languages and frontend frameworks to operating systems, networks and distributed systems. Each one leads to a filtered list of sourced entries.</p>
       <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {#each CATEGORIES as k}
           <a href="/technologies?category={k}" class="panel rounded-lg p-4 no-underline text-text" style="border-top: 3px solid {colorOf(k)}">
@@ -61,9 +72,35 @@
       </div>
     </section>
 
+    <section aria-labelledby="ent">
+      <div class="mb-6 flex flex-wrap items-end justify-between gap-3"><div><p class="mono-label m-0 mb-1">02</p><h2 id="ent" class="text-3xl">What an entry tells you</h2></div><a href="/technologies/{data.entry.slug}" class="btn">Read the {data.entry.name} entry →</a></div>
+      <p class="mt-0 mb-6 max-w-3xl text-text2">Every technology uses the same shape, so you always know where to look. The {data.entry.name} entry, for example, explains {data.entry.concepts.join(', ')}, cites {data.entry.sources} fetched sources and records {data.entry.uncertain} points it could not verify.</p>
+      <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {#each facets as f}<div class="panel rounded-lg p-4"><span class="block font-semibold">{f.label}</span><span class="mt-2 block text-[0.9375rem] leading-snug text-text2">{f.text}</span></div>{/each}
+      </div>
+    </section>
+
+    {#if data.edges.length}
+    <section aria-labelledby="edg">
+      <div class="mb-6 flex flex-wrap items-end justify-between gap-3"><div><p class="mono-label m-0 mb-1">03</p><h2 id="edg" class="text-3xl">Connections, typed and evidenced</h2></div><a href="/map" class="btn">Open the technology map →</a></div>
+      <p class="mt-0 mb-6 max-w-3xl text-text2">A link between two technologies says what kind of link it is, whether it is required or optional, and how confident the evidence is. An optional integration is never drawn as a dependency. Here are five real edges.</p>
+      <div class="grid gap-3 sm:grid-cols-2">
+        {#each data.edges as e}
+          <div class="panel rounded-lg p-4">
+            <span class="mono-label !text-[13px]">{labelOf(e.type)} · {e.requirement}</span>
+            <span class="mt-1 block font-semibold"><a href="/technologies/{e.source}" class="text-accent inline-flex min-h-[44px] items-center">{e.sourceName}</a> <span class="text-text2">→</span> <a href="/technologies/{e.target}" class="text-accent inline-flex min-h-[44px] items-center">{e.targetName}</a></span>
+            <span class="mt-2 block text-[0.9375rem] leading-snug text-text2">{e.description}</span>
+            <span class="mt-3 block text-[13px] text-muted">Confidence: {e.confidence} · <a href={e.evidence} rel="noopener" class="text-accent inline-flex min-h-[44px] items-center">source</a></span>
+          </div>
+        {/each}
+      </div>
+    </section>
+    {/if}
+
     {#if data.stacks.length}
     <section aria-labelledby="stk">
-      <div class="mb-6 flex flex-wrap items-end justify-between gap-3"><div><p class="mono-label m-0 mb-1">02</p><h2 id="stk" class="text-3xl">Popular technology stacks</h2></div><a href="/stacks" class="btn">All stacks →</a></div>
+      <div class="mb-6 flex flex-wrap items-end justify-between gap-3"><div><p class="mono-label m-0 mb-1">04</p><h2 id="stk" class="text-3xl">Named technology stacks</h2></div><a href="/stacks" class="btn">All stacks →</a></div>
+      <p class="mt-0 mb-6 max-w-3xl text-text2">Classic and modern combinations described as documented sets of layers, components and data flows. These are named stacks, not a ranking of how widely they are used.</p>
       <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {#each data.stacks as s}
           <a href="/stacks/{s.slug}" class="panel rounded-lg p-4 no-underline text-text"><span class="mono-label !text-[13px]">{s.kind}</span><span class="mt-1 block text-xl font-semibold">{s.name}</span><span class="mt-2 block text-[0.9375rem] text-text2 line-clamp-3">{s.summary}</span><span class="mt-3 block text-[13px] text-muted">{s.parts.join(' · ')}</span></a>
@@ -73,42 +110,72 @@
     {/if}
 
     <section aria-labelledby="inf">
-      <div class="mb-6"><p class="mono-label m-0 mb-1">03</p><h2 id="inf" class="text-3xl">Understand infrastructure</h2><p class="mt-2 max-w-2xl text-text2">How software runs on real machines: the kernel, the network path, the proxy, the container, the cloud.</p></div>
+      <div class="mb-6"><p class="mono-label m-0 mb-1">05</p><h2 id="inf" class="text-3xl">Understand infrastructure</h2><p class="mt-2 max-w-3xl text-text2">How software runs on real machines: the kernel, the network path, the proxy, the container, the cloud. The diagrams follow a request from the browser down to the hardware and out across regions.</p></div>
       <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
         {#each data.infra as s}<a href="/{s}" class="panel rounded-lg p-4 no-underline text-text"><span class="font-semibold">{SECTION[s as keyof typeof SECTION].label}</span><span class="mt-2 block text-[0.9375rem] text-text2">{SECTION[s as keyof typeof SECTION].blurb}</span></a>{/each}
       </div>
-      <p class="mt-4"><a href="/infrastructure" class="btn">Open the infrastructure explorer →</a></p>
+      {#if data.diagrams.length}<ul class="m-0 mt-5 p-0 list-none flex flex-wrap gap-2" aria-label="Infrastructure diagrams">{#each data.diagrams as d}<li><a href="/infrastructure" class="btn !px-3 !text-[0.9375rem]">{d.name}</a></li>{/each}</ul>{/if}
+      <p class="mt-4 mb-0"><a href="/infrastructure" class="btn">Open the infrastructure explorer →</a></p>
     </section>
 
     <section aria-labelledby="bld" class="panel rounded-lg p-6 md:p-10">
-      <p class="mono-label m-0 mb-1">04</p><h2 id="bld" class="text-3xl">Build your own stack</h2>
-      <p class="mt-3 max-w-2xl text-text2">Choose a technology for each of 22 layers. The builder draws the architecture, warns where a chosen technology needs something you have not chosen, suggests complements from real relationships and explains why, and exports SVG or PNG.</p>
+      <p class="mono-label m-0 mb-1">06</p><h2 id="bld" class="text-3xl">Build your own stack</h2>
+      <p class="mt-3 max-w-3xl text-text2">Pick a technology for each of {LAYERS.length} layers, from language and framework to database, runtime, cloud and monitoring. The builder draws the architecture, warns where a choice needs something you have not chosen, suggests complements from evidenced relationships and explains why, then exports SVG or PNG.</p>
       <p class="mt-5 mb-0 flex flex-wrap gap-3"><a href="/builder" class="btn btn-primary">Open the stack builder</a><a href="/builder?preset=sveltekit-go" class="btn">Start from SvelteKit + Go</a></p>
     </section>
 
     {#if arch}
     <section aria-labelledby="aow">
-      <div class="mb-6 flex flex-wrap items-end justify-between gap-3"><div><p class="mono-label m-0 mb-1">05</p><h2 id="aow" class="text-3xl">Featured architecture: {arch.name}</h2><p class="mt-2 max-w-2xl text-text2">{arch.summary}</p></div><a href="/architectures/{arch.slug}" class="btn">Read the full entry →</a></div>
+      <div class="mb-6 flex flex-wrap items-end justify-between gap-3"><div><p class="mono-label m-0 mb-1">07</p><h2 id="aow" class="text-3xl">Featured architecture: {arch.name}</h2><p class="mt-2 max-w-3xl text-text2">{arch.summary} Each node in the full entry lists its responsibilities, how it talks to its neighbours and where it can fail.</p></div><a href="/architectures/{arch.slug}" class="btn">Read the full entry →</a></div>
       {#if arch.layout}<Diagram layout={arch.layout} nodes={arch.nodes} techNames={arch.names} techCats={arch.cats as Record<string, Category>} title={arch.name} />{/if}
     </section>
     {/if}
 
     {#if data.comparisons.length}
     <section aria-labelledby="cmp">
-      <div class="mb-6 flex flex-wrap items-end justify-between gap-3"><div><p class="mono-label m-0 mb-1">06</p><h2 id="cmp" class="text-3xl">Technology comparisons</h2></div><a href="/compare" class="btn">All comparisons →</a></div>
+      <div class="mb-6 flex flex-wrap items-end justify-between gap-3"><div><p class="mono-label m-0 mb-1">08</p><h2 id="cmp" class="text-3xl">Technology comparisons</h2></div><a href="/compare" class="btn">All comparisons →</a></div>
+      <p class="mt-0 mb-6 max-w-3xl text-text2">The same criteria for every pair, with no winner declared. Each comparison says what the technologies are for, where each is a better fit and what the comparison does not settle.</p>
       <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">{#each data.comparisons as x}<a href="/compare/{x.slug}" class="panel rounded-lg p-4 no-underline text-text"><span class="font-semibold">{x.title}</span><span class="mt-2 block text-[0.9375rem] text-text2 line-clamp-3">{x.summary}</span></a>{/each}</div>
     </section>
     {/if}
 
     {#if data.lessons.length}
     <section aria-labelledby="lrn">
-      <div class="mb-6 flex flex-wrap items-end justify-between gap-3"><div><p class="mono-label m-0 mb-1">07</p><h2 id="lrn" class="text-3xl">Learning paths</h2></div><a href="/learn" class="btn">All lessons →</a></div>
+      <div class="mb-6 flex flex-wrap items-end justify-between gap-3"><div><p class="mono-label m-0 mb-1">09</p><h2 id="lrn" class="text-3xl">Lessons, from fundamentals to internals</h2></div><a href="/learn" class="btn">All lessons →</a></div>
+      <p class="mt-0 mb-6 max-w-3xl text-text2">Written explanations with a worked example, a diagram and links to the technologies involved. Start with how the web works or go straight to compiler architecture and database internals.</p>
       <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{#each data.lessons as l}<a href="/learn/{l.slug}" class="panel rounded-lg p-4 no-underline text-text"><span class="mono-label !text-[13px]">{l.level} · {l.minutes} min</span><span class="mt-1 block text-xl font-semibold">{l.title}</span><span class="mt-2 block text-[0.9375rem] text-text2 line-clamp-3">{l.summary}</span></a>{/each}</div>
     </section>
     {/if}
 
+    <section aria-labelledby="trms">
+      <div class="mb-6"><p class="mono-label m-0 mb-1">10</p><h2 id="trms" class="text-3xl">Terms and milestones</h2><p class="mt-2 max-w-3xl text-text2">The vocabulary behind the entries, and a dated view of how the pieces arrived. Lineage edges say whether one thing influenced another, forked from it, or merely resembles it.</p></div>
+      <div class="grid gap-8 lg:grid-cols-2">
+        <div>
+          <h3 class="text-xl mb-3">From the glossary</h3>
+          <dl class="m-0 grid gap-3">{#each data.glossary as g}<div class="panel rounded-lg p-4"><dt class="font-semibold"><a href="/glossary#{g.slug}" class="text-accent inline-flex min-h-[44px] items-center">{g.term}</a></dt><dd class="m-0 mt-1 text-[0.9375rem] leading-snug text-text2 line-clamp-3">{g.definition}</dd></div>{/each}</dl>
+          <p class="mt-4 mb-0"><a href="/glossary" class="btn">All {c.glossary} terms →</a></p>
+        </div>
+        <div>
+          <h3 class="text-xl mb-3">From the historical atlas</h3>
+          <ul class="m-0 p-0 list-none grid gap-2">{#each data.history as m}<li class="panel rounded-lg p-4"><span class="mono-label !text-[13px]">{m.year}</span><span class="mt-1 block font-semibold">{m.title}</span></li>{/each}</ul>
+          <p class="mt-4 mb-0"><a href="/history" class="btn">All {c.milestones} milestones →</a></p>
+        </div>
+      </div>
+    </section>
+
     {#if data.featured.length}
-    <section aria-labelledby="ft"><div class="mb-6"><p class="mono-label m-0 mb-1">08</p><h2 id="ft" class="text-3xl">Start with a technology</h2></div><div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">{#each data.featured as t}<TechCard {t} />{/each}</div></section>
+    <section aria-labelledby="ft"><div class="mb-6"><p class="mono-label m-0 mb-1">11</p><h2 id="ft" class="text-3xl">Start with a technology</h2><p class="mt-2 max-w-3xl text-text2">Five well-connected entries are a reasonable place to begin following the graph.</p></div><div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">{#each data.featured as t}<TechCard {t} />{/each}</div></section>
     {/if}
+
+    <section aria-labelledby="lim" class="panel rounded-lg p-6 md:p-10">
+      <p class="mono-label m-0 mb-1">12</p><h2 id="lim" class="text-3xl">What this atlas does not claim</h2>
+      <ul class="mt-4 mb-0 grid gap-3 sm:grid-cols-2 max-w-4xl text-text2">
+        <li>No benchmarks, adoption figures or "who uses it" claims.</li>
+        <li>No current version unless it was read from a registry or release page, with the date.</li>
+        <li>No optional integration presented as a hard dependency.</li>
+        <li>No logos: each technology is shown by a monogram in its category colour.</li>
+      </ul>
+      <p class="mt-5 mb-0"><a href="/about" class="btn">Read the full account of sources and limits →</a></p>
+    </section>
   </div>
 </main>

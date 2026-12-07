@@ -1,0 +1,118 @@
+{
+  "slug": "gcc-vs-clang",
+  "title": "GCC vs Clang",
+  "items": ["gcc", "clang"],
+  "summary": "GCC is the GNU Project's collection of compiler front ends and libraries; Clang is a C language family front end and tooling infrastructure for LLVM. Both compile the same C family code through GCC-compatible command-line drivers, but they differ in architecture and licensing.",
+  "as_of": "2026-12-07",
+  "rows": [
+    {
+      "criterion": "Purpose",
+      "values": {
+        "gcc": "The GNU Compiler Collection includes front ends for C, C++, Objective-C, Objective-C++, Fortran, Ada, Go, D, Modula-2, COBOL, Rust and Algol 68, plus libraries for those languages (GCC home).",
+        "clang": "The Clang project provides a language front end and tooling infrastructure for the C language family for the LLVM project, with a GCC-compatible clang driver and an MSVC-compatible clang-cl driver (Clang home)."
+      }
+    },
+    {
+      "criterion": "Architecture",
+      "values": {
+        "gcc": "A compiler collection: separate language front ends share the GCC back end and runtime libraries; invoking gcc normally does preprocessing, compilation, assembly and linking (GCC manual, Invoking GCC).",
+        "clang": "A library-based front end: Clang's features page names libraries for parsing, ASTs, semantic analysis and libcodegen lowering the AST to LLVM IR for optimization and code generation."
+      }
+    },
+    {
+      "criterion": "Language",
+      "values": {
+        "gcc": "The GCC home page lists C, C++, Objective-C, Objective-C++, Fortran, Ada, Go, D, Modula-2, COBOL, Rust and Algol 68 front ends; C++ programs are invoked through g++ (Invoking GCC).",
+        "clang": "Wikipedia describes Clang as a front end for C, C++, Objective-C and Objective-C++ and for frameworks including OpenMP, OpenCL, CUDA, SYCL and HIP; it supports most GCC flags and extensions."
+      }
+    },
+    {
+      "criterion": "Performance considerations",
+      "values": {
+        "gcc": "The GCC manual documents optimization and command options but no benchmark is asserted here; a comparison would have to measure compile time, peak memory and the run time of binaries built with matching flags on the same target.",
+        "clang": "Clang's Features and Goals page lists fast compilation and low memory use as project goals and points to external benchmarks; no numbers are claimed here, and the same sources, flags, target and hardware would have to be measured."
+      }
+    },
+    {
+      "criterion": "Complexity",
+      "values": {
+        "gcc": "A single toolchain covering many languages and native/cross targets; the GCC home page describes regular releases intended to work on a variety of native and cross targets.",
+        "clang": "Clang supplies the front end and driver while LLVM supplies the optimizer and code generation; the features page describes a deliberately library-based design so tools can reuse ASTs and diagnostics."
+      }
+    },
+    {
+      "criterion": "Ecosystem",
+      "values": {
+        "gcc": "Wikipedia calls GCC a key component of the GNU toolchain used for most GNU-related projects and the Linux kernel; the project publishes manuals for each front end and a steering committee guides major decisions.",
+        "clang": "The LLVM documentation index describes a compiler infrastructure supporting compilers, JIT applications and related projects; Clang's features page highlights expressive diagnostics, a static analyzer and reusable libraries for building tools."
+      }
+    },
+    {
+      "criterion": "Deployment",
+      "values": {
+        "gcc": "Sources are distributed through the project's Git repository and weekly snapshots, with releases and manuals published by the GNU Project (GCC home); it is installed as a compiler toolchain on a build machine.",
+        "clang": "The LLVM releases download page is linked from the Clang home page, and Clang is distributed with the LLVM project; both clang and clang-cl drivers are provided for command-line use."
+      }
+    },
+    {
+      "criterion": "Scalability",
+      "values": {
+        "gcc": "Scalability here means breadth of supported languages, targets and cross-compilation rather than a distributed service; the GCC home page explicitly aims at a variety of native and cross targets.",
+        "clang": "Scalability is about reusing the front end as a library across many programs and targets: LLVM documentation describes infrastructure supporting industrial-strength compilers and specialized JIT applications, and Clang's features page mentions whole-program analysis tools."
+      }
+    },
+    {
+      "criterion": "Maintenance",
+      "values": {
+        "gcc": "Active: the GCC 16 release page records GCC 16.2 on 7 August 2026 and GCC 16.1 on 30 April 2026, and the documentation index lists manuals for the 16.2 release.",
+        "clang": "Active: Clang publishes in-progress release notes for the upcoming Clang 24, and the LLVM documentation index shows LLVM 24.0.0git release notes and a 2003-2026 copyright."
+      }
+    },
+    {
+      "criterion": "Licensing",
+      "values": {
+        "gcc": "Wikipedia states the FSF distributes GCC as free software under the GNU General Public License; the GCC source tree's COPYING3 file contains the GNU General Public License version 3 text.",
+        "clang": "The clang/LICENSE.TXT file in the LLVM project states the LLVM Project is under the Apache License v2.0 with LLVM Exceptions; the Clang features page also lists an LLVM 'Apache 2' license as a goal."
+      }
+    },
+    {
+      "criterion": "Use cases",
+      "values": {
+        "gcc": "Building GNU/Linux systems and the kernel, cross-compiling to many targets, and compiling projects that need one of the many front ends listed on the GCC home page (Wikipedia, GCC home).",
+        "clang": "C family compilation where GCC-compatible flags matter, projects that want expressive diagnostics or a static analyzer, and tools that embed Clang's AST and libraries (Clang features page, Wikipedia)."
+      }
+    }
+  ],
+  "choose": {
+    "gcc": [
+      "You need a front end for a language such as Fortran, Ada, Go, D or Rust in the same collection",
+      "Your target platform or existing GNU toolchain is built and documented around GCC",
+      "You need a toolchain whose licence is the GNU General Public License"
+    ],
+    "clang": [
+      "You want a C family front end whose libraries can be embedded in IDEs or analysis tools",
+      "You want diagnostics and a static analyzer alongside a GCC-compatible command-line driver",
+      "Your build or downstream tooling is organised around LLVM IR and the Apache-2.0-with-LLVM-Exceptions licence"
+    ]
+  },
+  "balance_note": "This comparison describes documented architecture, licences and release activity; it does not measure compile speed, memory use, the quality of generated code, diagnostics coverage or target-by-target language support. Both are moving projects, and the Clang features page's own performance statements are project goals rather than a benchmark run here. Clang targets GCC command-line compatibility, so the two are often alternatives within one build system rather than mutually exclusive components of a toolchain; a project can build with either on the same source tree.",
+  "sources": [
+    { "title": "GCC, the GNU Compiler Collection", "url": "https://gcc.gnu.org/", "kind": "official", "accessed": "2026-12-07" },
+    { "title": "GCC online documentation", "url": "https://gcc.gnu.org/onlinedocs/", "kind": "official", "accessed": "2026-12-07" },
+    { "title": "GCC 16 Release Series", "url": "https://gcc.gnu.org/gcc-16/", "kind": "official", "accessed": "2026-12-07" },
+    { "title": "GCC: Invoking GCC", "url": "https://gcc.gnu.org/onlinedocs/gcc/Invoking-GCC.html", "kind": "official", "accessed": "2026-12-07" },
+    { "title": "GCC COPYING3", "url": "https://raw.githubusercontent.com/gcc-mirror/gcc/master/COPYING3", "kind": "repository", "accessed": "2026-12-07" },
+    { "title": "GNU Compiler Collection, Wikipedia REST summary", "url": "https://en.wikipedia.org/api/rest_v1/page/summary/GNU_Compiler_Collection", "kind": "wikipedia", "accessed": "2026-12-07" },
+    { "title": "Clang C Language Family Frontend for LLVM", "url": "https://clang.llvm.org/", "kind": "official", "accessed": "2026-12-07" },
+    { "title": "Clang: Features and Goals", "url": "https://clang.llvm.org/features.html", "kind": "official", "accessed": "2026-12-07" },
+    { "title": "Clang (In-Progress) Release Notes", "url": "https://clang.llvm.org/docs/ReleaseNotes.html", "kind": "official", "accessed": "2026-12-07" },
+    { "title": "LLVM documentation index", "url": "https://llvm.org/docs/", "kind": "official", "accessed": "2026-12-07" },
+    { "title": "clang LICENSE.TXT", "url": "https://raw.githubusercontent.com/llvm/llvm-project/main/clang/LICENSE.TXT", "kind": "repository", "accessed": "2026-12-07" },
+    { "title": "Clang, Wikipedia REST summary", "url": "https://en.wikipedia.org/api/rest_v1/page/summary/Clang", "kind": "wikipedia", "accessed": "2026-12-07" }
+  ],
+  "uncertain": [
+    "Technology records for group AA were not present in the checkout while this file was written; licence and maintenance rows were checked against the fetched official licences and release pages instead.",
+    "Whether GCC's runtime libraries are covered by the GCC Runtime Library Exception was not verified; the licensing row states only the GPL version 3 text in COPYING3.",
+    "Implementation languages of GCC and Clang, exact release cadences and any compile-time or generated-code benchmarks were not verified and are not asserted."
+  ]
+}

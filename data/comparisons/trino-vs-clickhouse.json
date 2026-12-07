@@ -1,0 +1,121 @@
+{
+  "slug": "trino-vs-clickhouse",
+  "title": "Trino vs ClickHouse",
+  "items": ["trino", "clickhouse"],
+  "summary": "Trino is a distributed SQL query engine that reads heterogeneous external data sources through connectors; ClickHouse is a column-oriented SQL database that stores its own data in table engines. Both serve analytical SQL, but one is a query layer and the other is storage plus execution.",
+  "as_of": "2026-12-07",
+  "rows": [
+    {
+      "criterion": "Purpose",
+      "values": {
+        "trino": "The Trino overview calls it a distributed SQL query engine designed to query large data sets distributed over one or more heterogeneous data sources; its use-cases page describes OLAP-style aggregation and reporting.",
+        "clickhouse": "The ClickHouse README calls it an open-source column-oriented database management system that allows generating analytical data reports in real time; the MergeTree docs cover table clauses such as ENGINE, ORDER BY and PARTITION BY."
+      }
+    },
+    {
+      "criterion": "Architecture",
+      "values": {
+        "trino": "A coordinator accepts queries and manages query execution while workers run tasks; the concepts page describes a tree of stages, splits supplied by connectors and operators that consume, transform and produce data.",
+        "clickhouse": "A server hosts databases and tables bound to table engines; the MergeTree engine documentation describes engines designed for high ingest rates and large volumes, with a sparse primary-key index of marks and granules and data-skipping indexes."
+      }
+    },
+    {
+      "criterion": "Language",
+      "values": {
+        "trino": "Trino exposes a SQL language and statement syntax documented in the Trino manual; the README describes it as a standard Maven project requiring Java 25.0.1 or newer to build.",
+        "clickhouse": "ClickHouse presents SQL over column-oriented tables with many input and output formats; Wikipedia calls it an open-source column-oriented DBMS for online analytical processing using SQL queries in real time."
+      }
+    },
+    {
+      "criterion": "Performance considerations",
+      "values": {
+        "trino": "Depends on the workload: query latency is affected by the connector, the remote source and the distributed plan, so the same queries against the same sources, cluster size and data formats would have to be measured. No benchmark is asserted.",
+        "clickhouse": "Depends on the workload: the MergeTree docs describe sparse indexes and skipping granules of rows, so scans that touch few columns differ from ones that need most of them. Equal data, schema, compression settings and hardware would have to be measured."
+      }
+    },
+    {
+      "criterion": "Complexity",
+      "values": {
+        "trino": "You configure catalog properties files under etc/catalog to mount connectors, a coordinator and workers with discovery service settings, plus Java options; the docs include tuning, metrics with OpenMetrics and a client REST API.",
+        "clickhouse": "You operate a database server: table engines, sorting keys, partitions, compression codecs and (for clusters) replication and sharding are part of the design; the README points to a tutorial that sets up and queries a small cluster."
+      }
+    },
+    {
+      "criterion": "Ecosystem",
+      "values": {
+        "trino": "The Trino manual lists connectors including ClickHouse, MySQL, PostgreSQL, SQL Server, Hive, Iceberg and Kafka, plus SQL user-defined functions, a client REST API and example HTTP and JDBC connectors.",
+        "clickhouse": "The ClickHouse docs cover integrations for Kafka and PostgreSQL, formats such as Arrow, Parquet, CSV and JSON, ClickHouse Keeper for coordination, and system tables; the README lists ClickHouse Cloud, a tutorial, a blog and community Slack and Telegram channels."
+      }
+    },
+    {
+      "criterion": "Deployment",
+      "values": {
+        "trino": "The documentation index offers deploying Trino, running it in a Docker container, and running it on Kubernetes with Helm; the deployment page documents coordinator-only versus worker scheduling and launcher options.",
+        "clickhouse": "The README shows a shell install command, points to a managed ClickHouse Cloud service and a tutorial for a small cluster; the docs' deployment-and-scaling terminology page covers architecture, replication, sharding and cluster setup."
+      }
+    },
+    {
+      "criterion": "Scalability",
+      "values": {
+        "trino": "Scaling means more workers and more splits: the coordinator queries a connector for the list of splits available for a table, keeps track of which machines run which tasks, and the deployment docs advise against scheduling work on the coordinator in larger clusters.",
+        "clickhouse": "Scaling means a replicated and sharded cluster: the ClickHouse documentation covers a Distributed table engine, replication, sharding and ClickHouse Keeper for coordination, while the terminology guide treats cluster setup as a deployment topic."
+      }
+    },
+    {
+      "criterion": "Maintenance",
+      "values": {
+        "trino": "Active: the documentation site is labelled Trino 484 Documentation, the README notes reproducible builds as of version 449, and the Wikipedia summary describes an open-source distributed SQL query engine.",
+        "clickhouse": "Active: the repository README lists monthly release and community calls with 2026 dates, including a 26.9 call in September 2026, and the LICENSE carries a 2016-2026 copyright."
+      }
+    },
+    {
+      "criterion": "Licensing",
+      "values": {
+        "trino": "Apache License 2.0: the LICENSE file in the trinodb/trino repository contains the Apache License version 2.0, and Wikipedia likewise says Trino is released under the Apache License.",
+        "clickhouse": "Apache License 2.0: the repository README carries an Apache 2.0 licence badge and the LICENSE file contains the Apache License version 2.0, matching the technology record."
+      }
+    },
+    {
+      "criterion": "Use cases",
+      "values": {
+        "trino": "Federated SQL over a data lake and several databases at once, and OLAP aggregation and reporting where the data stays in existing storage systems (Wikipedia summary, use-cases page).",
+        "clickhouse": "Real-time analytical reporting over continuously ingested event, log or trace data, and SQL aggregation over columnar tables held in the database's own MergeTree-family engines (README, technology record)."
+      }
+    }
+  ],
+  "choose": {
+    "trino": [
+      "Your data lives in several systems and you want one SQL query layer with connectors",
+      "You want to query files in a data lake without loading them into a new database",
+      "You are building OLAP reports and aggregations over terabytes or petabytes of existing data"
+    ],
+    "clickhouse": [
+      "You want a database that stores the analytical table data itself in columnar parts",
+      "Continuous ingest and fast scans or aggregations over a few columns are the main workload",
+      "You want an engine family with configurable sorting keys, partitions, TTL and compression"
+    ]
+  },
+  "balance_note": "This comparison is about different layers, so it does not settle which one answers a given query faster: query latency for Trino depends on the underlying connector and remote system, while ClickHouse performance depends on the table engine, schema, compression and hardware. It does not benchmark either system, does not compare costs of managed offerings and does not cover other query engines or columnar databases. The two can be combined: the Trino documentation lists a ClickHouse connector, so a Trino cluster can query a ClickHouse server rather than replace it.",
+  "sources": [
+    { "title": "Trino documentation", "url": "https://trino.io/docs/current/", "kind": "official", "accessed": "2026-12-07" },
+    { "title": "Trino overview", "url": "https://trino.io/docs/current/overview.html", "kind": "official", "accessed": "2026-12-07" },
+    { "title": "Trino concepts", "url": "https://trino.io/docs/current/overview/concepts.html", "kind": "official", "accessed": "2026-12-07" },
+    { "title": "Trino use cases", "url": "https://trino.io/docs/current/overview/use-cases.html", "kind": "official", "accessed": "2026-12-07" },
+    { "title": "Trino deployment", "url": "https://trino.io/docs/current/installation/deployment.html", "kind": "official", "accessed": "2026-12-07" },
+    { "title": "Trino README", "url": "https://raw.githubusercontent.com/trinodb/trino/master/README.md", "kind": "repository", "accessed": "2026-12-07" },
+    { "title": "Trino LICENSE", "url": "https://raw.githubusercontent.com/trinodb/trino/master/LICENSE", "kind": "repository", "accessed": "2026-12-07" },
+    { "title": "Trino (SQL query engine), Wikipedia REST summary", "url": "https://en.wikipedia.org/api/rest_v1/page/summary/Trino_(SQL_query_engine)", "kind": "wikipedia", "accessed": "2026-12-07" },
+    { "title": "ClickHouse documentation", "url": "https://clickhouse.com/docs", "kind": "official", "accessed": "2026-12-07" },
+    { "title": "MergeTree table engine", "url": "https://clickhouse.com/docs/engines/table-engines/mergetree-family/mergetree", "kind": "official", "accessed": "2026-12-07" },
+    { "title": "ClickHouse deployment and scaling terminology", "url": "https://clickhouse.com/docs/architecture/introduction", "kind": "official", "accessed": "2026-12-07" },
+    { "title": "ClickHouse README", "url": "https://raw.githubusercontent.com/ClickHouse/ClickHouse/master/README.md", "kind": "repository", "accessed": "2026-12-07" },
+    { "title": "ClickHouse LICENSE", "url": "https://raw.githubusercontent.com/ClickHouse/ClickHouse/master/LICENSE", "kind": "repository", "accessed": "2026-12-07" },
+    { "title": "ClickHouse, Wikipedia REST summary", "url": "https://en.wikipedia.org/api/rest_v1/page/summary/ClickHouse", "kind": "wikipedia", "accessed": "2026-12-07" }
+  ],
+  "uncertain": [
+    "Technology records for group AB were not present in the checkout while this file was written; the Trino licensing and maintenance rows were checked against the fetched LICENSE, README and documentation instead.",
+    "ClickHouse's build tooling and the claim that its table engines hold column files were taken from the existing ClickHouse technology record for context rather than a page fetched in this session.",
+    "No query benchmarks, ingest-rate measurements or managed-service prices were verified; both performance rows state what would have to be measured.",
+    "Current release version numbers for Trino and ClickHouse were not checked against a registry or release page in this session."
+  ]
+}

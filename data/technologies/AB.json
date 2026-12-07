@@ -1,0 +1,1608 @@
+[
+ {
+  "slug": "smtp",
+  "name": "SMTP",
+  "category": "networking",
+  "subcategory": "mail transfer protocol",
+  "summary": "SMTP is an Internet standard protocol for sending and relaying email, specified by RFC 5321 as a text command and reply dialog over a reliable ordered stream.",
+  "description": "SMTP is an Internet standards-track protocol for electronic mail transmission. RFC 5321 specifies the base protocol, consolidating and updating earlier documents, and covers extension mechanisms and contemporary best practices. Mail servers and other message transfer agents use it to send and receive messages; user-level clients normally use it only to submit outgoing mail for relaying, on port 465 or 587 per RFC 8314. It sits at the application layer and requires only a reliable ordered data stream channel: RFC 5321 discusses TCP specifically while noting that other transports are possible. Relaying between servers is distinct from message submission, and the domain name system supplies MX records for routing; RFC 5321 requires SMTP systems to look up MX RRs first. Extensions added after the original specification include ESMTP capability discovery, authentication, 8-bit and internationalized content, and STARTTLS for TLS protection. Retrieval is a separate concern, handled by access protocols such as IMAP and POP.",
+  "origin_history": "Wikipedia traces SMTP's origins to 1980 and to ARPANET mail concepts dating back to 1971, including an earlier proposal to carry network mail over FTP. Jon Postel and Suzanne Sluizer published RFC 772 in 1980 as a replacement for FTP-based mail; RFC 780 of May 1981 removed FTP references, and Postel published RFC 788, Simple Mail Transfer Protocol, in November 1981. RFC 821 by Postel followed in August 1982 and replaced RFC 788. Sendmail, shipped with 4.1cBSD in 1983, was among the first mail transfer agents to implement SMTP. RFC 1869 defined ESMTP in 1995, and RFC 5321 by J. Klensin was published in October 2008, obsoleting RFC 2821. RFC 8314, from January 2018, recommends TLS for submission and access.",
+  "core_concepts": [
+   {
+    "term": "Envelope and message",
+    "explanation": "MAIL FROM gives the return address and RCPT TO names recipients; DATA carries the header and body, so the envelope can differ from what the recipient sees."
+   },
+   {
+    "term": "Mail transfer agent and message submission",
+    "explanation": "RFC 5321 covers both transport between servers and use as a submission protocol for clients; server relay commonly uses port 25, submission uses 587 or 465."
+   },
+   {
+    "term": "MX records",
+    "explanation": "RFC 5321 says SMTP systems must resolve a destination domain to MX resource records, with an implicit MX rule and address records as a fallback."
+   },
+   {
+    "term": "ESMTP extensions",
+    "explanation": "A client announces EHLO and the server lists supported extensions; extensions cover authentication, larger or binary content, internationalization and TLS."
+   },
+   {
+    "term": "STARTTLS and implicit TLS",
+    "explanation": "RFC 3207 describes an extension allowing a server and client to switch an established session to TLS; RFC 8314 recommends TLS for submission and access."
+   },
+   {
+    "term": "Store and forward",
+    "explanation": "A receiving server accepts responsibility for a message and may queue or relay it onward, so the two ends need not hold an end-to-end session."
+   }
+  ],
+  "architecture": "The protocol is a client-server conversation over a reliable ordered stream. An SMTP client opens a connection, the server sends a greeting, and the client issues commands as text lines to which the server replies with three-digit status codes and human-readable text. RFC 5321 separates the SMTP client and server roles from the mail transport and submission roles; a message transfer agent can act as both a server and a client while relaying. Routing uses DNS MX records and a set of relay rules rather than a central directory. Extension discovery through EHLO lets endpoints negotiate optional capabilities such as AUTH, 8BITMIME, SMTPUTF8 and STARTTLS on top of the unchanged command and reply model. TLS can be negotiated inside the session or used from the start on a dedicated port.",
+  "how_it_works": "The client establishes a TCP connection, reads the server's 220 greeting, and sends EHLO (or HELO for the original form). MAIL FROM declares the reverse path, one or more RCPT TO commands declare forward paths, and DATA begins the message, which ends with a line containing only a period; the server answers each with a numeric reply. Extensions change this sequence: EHLO returns a capability list, AUTH may authenticate the client, and STARTTLS upgrades the connection before further commands. For delivery to a remote domain, RFC 5321 directs the sender to resolve MX records and to try the listed hosts in order, applying an implicit MX rule when no MX exists. A server that accepts a message takes responsibility for it and can queue it, deliver locally or relay it to another server; QUIT closes the session. Replies distinguish positive completion, intermediate and negative outcomes, so a client can retry or report failure.",
+  "applications": [
+   "Relaying email between mail servers on the Internet",
+   "Submitting outgoing messages from a mail client to a submission server",
+   "Delivering automated notifications from applications and services",
+   "Store-and-forward mail routing inside an organisation"
+  ],
+  "advantages": [
+   "A small text command and reply format is straightforward to implement and debug",
+   "EHLO extension discovery lets new capabilities be added without replacing the base dialog",
+   "DNS MX records allow a domain to advertise and change its mail exchangers independently",
+   "Separate relay and submission roles allow different policies and ports for clients and servers"
+  ],
+  "limitations": [
+   "The original design had no authentication and used unencrypted 7-bit ASCII text",
+   "Unauthenticated open relays facilitated spoofing and spam, so operators now restrict relaying",
+   "STARTTLS negotiated on a cleartext session is optional in many deployments unless policy requires it",
+   "SMTP only moves mail; retrieval and mailbox management need a separate protocol such as IMAP"
+  ],
+  "ecosystem": "SMTP is an IETF standards-track protocol: RFC 5321 is the base specification and a family of RFCs supplies extensions, including RFC 3207 for STARTTLS, RFC 8314 for TLS on submission and access, and RFC 6409 for message submission. Wikipedia lists port 25 for server-to-server traffic and 587 or 465 for submission. Implementations include standalone mail transfer agents and mail clients, and Wireshark ships an SMTP display filter reference for inspecting sessions. A common community convention is to combine an SMTP submission service with IMAP for retrieval; the protocols themselves do not require that pairing.",
+  "alternatives": [],
+  "example_code": {
+   "language": "text",
+   "caption": "Shortened wire dialog from the SMTP transport example in Wikipedia's SMTP article.",
+   "code": "S: 220 smtp.example.com ESMTP Postfix\nC: HELO relay.example.org\nS: 250 Hello relay.example.org, I am glad to meet you\nC: MAIL FROM:<bob@example.org>\nS: 250 OK\nC: RCPT TO:<alice@example.com>\nS: 250 OK\nC: DATA\nS: 354 End data with <CR><LF>.<CR><LF>\nC: Subject: Test message\nC:\nC: Hello Alice.\nC: .\nS: 250 OK: queued as 12345\nC: QUIT\nS: 221 Bye"
+  },
+  "configuration_example": null,
+  "learning_resources": [
+   {
+    "title": "RFC 5321: Simple Mail Transfer Protocol",
+    "url": "https://www.rfc-editor.org/rfc/rfc5321.txt"
+   },
+   {
+    "title": "RFC 8314: Use of TLS for Email Submission and Access",
+    "url": "https://www.rfc-editor.org/rfc/rfc8314.txt"
+   },
+   {
+    "title": "Simple Mail Transfer Protocol (Wikipedia)",
+    "url": "https://en.wikipedia.org/wiki/Simple_Mail_Transfer_Protocol"
+   }
+  ],
+  "meta": {
+   "first_release": "1981",
+   "maintenance_status": "standard-stable",
+   "license": "IETF RFC",
+   "primary_language": null,
+   "official_url": "https://www.rfc-editor.org/rfc/rfc5321.txt",
+   "documentation_url": "https://www.rfc-editor.org/rfc/rfc5321.txt",
+   "repository_url": null,
+   "deployment_models": [
+    "store-and-forward mail transfer agents relaying between servers",
+    "message submission server for mail user agents",
+    "protocol extensions negotiated with EHLO"
+   ]
+  },
+  "sources": [
+   {
+    "title": "RFC 5321: Simple Mail Transfer Protocol",
+    "url": "https://www.rfc-editor.org/rfc/rfc5321.txt",
+    "kind": "standard",
+    "accessed": "2026-12-07"
+   },
+   {
+    "title": "RFC 821: Simple Mail Transfer Protocol",
+    "url": "https://www.rfc-editor.org/rfc/rfc821.txt",
+    "kind": "standard",
+    "accessed": "2026-12-07"
+   },
+   {
+    "title": "RFC 8314: Use of TLS for Email Submission and Access",
+    "url": "https://www.rfc-editor.org/rfc/rfc8314.txt",
+    "kind": "standard",
+    "accessed": "2026-12-07"
+   },
+   {
+    "title": "Simple Mail Transfer Protocol (Wikipedia)",
+    "url": "https://en.wikipedia.org/wiki/Simple_Mail_Transfer_Protocol",
+    "kind": "wikipedia",
+    "accessed": "2026-12-07"
+   }
+  ],
+  "uncertain": [
+   "The Wikipedia infobox dates the introduction to November 1981 from RFC 788; RFC 821 is dated August 1982, so the exact first publication date depends on the definition used.",
+   "RFC 5321 says transports other than TCP are possible, though TCP is the one it specifies."
+  ],
+  "versions": [],
+  "as_of": "2026-12-07"
+ },
+ {
+  "slug": "imap",
+  "name": "IMAP",
+  "category": "networking",
+  "subcategory": "email retrieval and mailbox access protocol",
+  "summary": "IMAP is an Internet standard protocol that lets an email client access and manipulate messages and mailboxes on a remote server over TCP/IP.",
+  "description": "IMAP is an Internet standard protocol used by email clients to retrieve email messages from a mail server over a TCP/IP connection. The current version is IMAP4rev2, defined by RFC 9051, which obsoletes RFC 3501 (IMAP4rev1). Unlike a protocol that simply downloads a mailbox, IMAP was designed to permit complete management of an email box by multiple clients, so clients generally leave messages on the server until explicitly deleted. Remote message folders behave much like local folders, and the protocol supports resynchronisation for an offline client. A server typically listens on port 143; IMAP over TLS, sometimes called IMAPS, is assigned port 993. RFC 8314 recommends TLS for email submission and access and updates RFC 3501 among others. Messages are addressed by sequence numbers and unique identifiers, and clients can fetch MIME body parts, mark message state, search on the server and create or rename mailboxes. Commands carry tags so that responses to concurrent commands can be matched.",
+  "origin_history": "Wikipedia says IMAP was designed by Mark Crispin in 1986 as a remote access mailbox protocol, in contrast to the widely used POP. The original Interim Mail Access Protocol was implemented as a Xerox Lisp Machine client and TOPS-20 server, but no copies survive; its syntax lacked command/response tagging. IMAP2, defined in RFC 1064 in July 1988 and updated by RFC 1176 in 1990, introduced tagging and was the first publicly distributed version. RFC 1203 described IMAP3 in 1991 but was reclassified as Historic in 1993. An IETF IMAP Working Group took over the IMAP2bis design and renamed it IMAP4. RFC 3501 by M. Crispin specified IMAP4rev1 in March 2003; RFC 9051, edited by A. Melnikov and B. Leiba, published IMAP4rev2 in August 2021.",
+  "core_concepts": [
+   {
+    "term": "Mailboxes and server-side state",
+    "explanation": "Messages normally stay on the server so several clients can manage the same mailbox; flags such as Seen and Deleted record message state."
+   },
+   {
+    "term": "Tagged commands",
+    "explanation": "Each client command starts with a tag and the matching completion response repeats that tag, which lets responses be associated with commands."
+   },
+   {
+    "term": "Sequence numbers and UIDs",
+    "explanation": "Messages can be addressed by their position in a mailbox or by unique identifiers, together with a UIDVALIDITY value reported by the server."
+   },
+   {
+    "term": "MIME body parts and partial fetch",
+    "explanation": "IMAP4 can expose the MIME structure of a message and fetch selected body sections instead of the whole message."
+   },
+   {
+    "term": "Connected and disconnected modes",
+    "explanation": "Clients may stay connected and fetch content on demand, or keep a local cache and resynchronise with the server later."
+   },
+   {
+    "term": "IDLE and unsolicited responses",
+    "explanation": "The server can send responses between commands and during an IDLE command to report new mail or changes made by other clients."
+   }
+  ],
+  "architecture": "IMAP is a client-server, application-layer protocol carried over TCP. RFC 9051 distinguishes cleartext sessions on port 143 from implicit TLS on port 993, and requires implementations to support STARTTLS; it also names authentication options such as AUTH=GSSAPI in the CAPABILITY response. A session begins with server capability information, moves through authentication, then a selected mailbox, and finally finishes with logout. The mailbox is the unit of selection, and within it messages have both sequence numbers and unique identifiers. The wire format uses tagged commands, untagged server data and completion results, which supports asynchronous notifications as well as request/response exchanges. Extension discovery via CAPABILITY allows servers to advertise optional features.",
+  "how_it_works": "A client opens a TCP connection and receives an OK greeting, then issues CAPABILITY or LOGIN/AUTHENTICATE with a tag such as a001. After authentication it SELECTs or EXAMINEs a mailbox; the server replies with untagged EXISTS, FLAGS, RECENT and UIDVALIDITY information plus a tagged completion. FETCH retrieves message data or individual MIME body sections, STORE changes flags, SEARCH runs a server-side search, and commands such as CREATE, RENAME and APPEND manage mailboxes. UID-prefixed variants use stable identifiers rather than sequence numbers. Between commands the server can send unsolicited updates, including new message counts, and the IDLE extension lets it push changes while a client waits. RFC 9051 requires STARTTLS support, and RFC 8314 recommends TLS for access; with implicit TLS the session begins encrypted on port 993. LOGOUT ends the session.",
+  "applications": [
+   "Accessing a mailbox from multiple email clients and devices",
+   "Server-side search and selective retrieval of MIME message parts",
+   "Keeping message flags and folders synchronised across clients",
+   "Offline mail clients resynchronising after reconnecting"
+  ],
+  "advantages": [
+   "Server-side mailboxes and flags let several clients manage one mailbox consistently",
+   "Selected MIME parts can be fetched without downloading whole messages",
+   "Unsolicited responses and IDLE report changes made by other clients",
+   "CAPABILITY and tagged commands provide an extension mechanism and unambiguous responses"
+  ],
+  "limitations": [
+   "Messages normally remain on the server, so mailbox storage and server availability matter",
+   "Wikipedia's disadvantages section notes added complexity and higher server resource use, and says searching massive mailboxes can consume large amounts of server resources",
+   "Cleartext port 143 needs STARTTLS or a separate implicit TLS port to protect credentials",
+   "IMAP only retrieves and manages mail; sending requires a separate submission protocol"
+  ],
+  "ecosystem": "IMAP is standardised by the IETF: RFC 9051 is the current specification, RFC 3501 the widely deployed IMAP4rev1, and RFC 8314 covers TLS for mail access. Wikipedia's infobox lists TCP ports 143 and 993 and notes that virtually all modern email clients and servers support IMAP alongside POP3; webmail providers such as Gmail and Outlook.com are named as supporting both. Wireshark publishes an IMAP display filter reference for examining sessions. A common community convention is to pair IMAP access with SMTP submission and with TLS protection, but the specification itself treats TLS as a separate negotiation.",
+  "alternatives": [],
+  "example_code": {
+   "language": "text",
+   "caption": "Opening lines of the sample IMAP4rev1 connection in section 8 of RFC 3501.",
+   "code": "S:   * OK IMAP4rev1 Service Ready\nC:   a001 login mrc secret\nS:   a001 OK LOGIN completed\nC:   a002 select inbox\nS:   * 18 EXISTS\nS:   * FLAGS (\\Answered \\Flagged \\Deleted \\Seen \\Draft)\nS:   * 2 RECENT\nS:   a002 OK [READ-WRITE] SELECT completed\nC:   a003 fetch 12 full"
+  },
+  "configuration_example": null,
+  "learning_resources": [
+   {
+    "title": "RFC 9051: IMAP Version 4rev2",
+    "url": "https://www.rfc-editor.org/rfc/rfc9051.txt"
+   },
+   {
+    "title": "RFC 3501: IMAP Version 4rev1",
+    "url": "https://www.rfc-editor.org/rfc/rfc3501.txt"
+   },
+   {
+    "title": "Internet Message Access Protocol (Wikipedia)",
+    "url": "https://en.wikipedia.org/wiki/Internet_Message_Access_Protocol"
+   }
+  ],
+  "meta": {
+   "first_release": "1988",
+   "maintenance_status": "standard-stable",
+   "license": "IETF RFC",
+   "primary_language": null,
+   "official_url": "https://www.rfc-editor.org/rfc/rfc9051.txt",
+   "documentation_url": "https://www.rfc-editor.org/rfc/rfc9051.txt",
+   "repository_url": null,
+   "deployment_models": [
+    "mail access service on a mail server",
+    "server-side mailbox and message state for multiple clients",
+    "cleartext or TLS-protected client sessions"
+   ]
+  },
+  "sources": [
+   {
+    "title": "RFC 9051: Internet Message Access Protocol - Version 4rev2",
+    "url": "https://www.rfc-editor.org/rfc/rfc9051.txt",
+    "kind": "standard",
+    "accessed": "2026-12-07"
+   },
+   {
+    "title": "RFC 3501: IMAP Version 4rev1",
+    "url": "https://www.rfc-editor.org/rfc/rfc3501.txt",
+    "kind": "standard",
+    "accessed": "2026-12-07"
+   },
+   {
+    "title": "RFC 8314: Use of TLS for Email Submission and Access",
+    "url": "https://www.rfc-editor.org/rfc/rfc8314.txt",
+    "kind": "standard",
+    "accessed": "2026-12-07"
+   },
+   {
+    "title": "Internet Message Access Protocol (Wikipedia)",
+    "url": "https://en.wikipedia.org/wiki/Internet_Message_Access_Protocol",
+    "kind": "wikipedia",
+    "accessed": "2026-12-07"
+   },
+   {
+    "title": "RFC 1064: Interactive Mail Access Protocol - Version 2",
+    "url": "https://www.rfc-editor.org/rfc/rfc1064.txt",
+    "kind": "standard",
+    "accessed": "2026-12-07"
+   }
+  ],
+  "uncertain": [
+   "Wikipedia says IMAP was designed in 1986; first_release uses 1988, the year of RFC 1064 and the first publicly distributed version.",
+   "Port numbers and POP3 comparison come from Wikipedia's article and infobox, not from the RFC text itself."
+  ],
+  "versions": [],
+  "as_of": "2026-12-07"
+ },
+ {
+  "slug": "ftp",
+  "name": "FTP",
+  "category": "networking",
+  "subcategory": "file transfer protocol",
+  "summary": "FTP is a standard client-server protocol for transferring computer files, using separate control and data connections; RFC 959 is the current specification.",
+  "description": "FTP is a standard communication protocol for transferring computer files between a server and a client over a computer network. It uses a client-server model with separate control and data connections. RFC 959 by J. Postel and J. Reynolds, published in October 1985, is described by Wikipedia as the current specification; its stated objectives include sharing files, shielding users from differences in host file storage systems, and transferring data reliably and efficiently. The control connection follows the Telnet protocol conventions, carries commands and three-digit replies, and remains open for the session; a data connection is opened for each transfer. In active mode the client listens and tells the server with PORT, and the server connects back from its port 20; in passive mode the client sends PASV and opens the data connection itself, which works better with NAT and firewalls. Users may authenticate with a plain-text username and password or connect anonymously when the server permits it.",
+  "origin_history": "Wikipedia credits Abhay Bhushan, who wrote the original specification published as RFC 114 on 16 April 1971, and says FTP ran on NCP, the predecessor of TCP/IP, until 1980. It was replaced by a TCP/IP version in RFC 765 (June 1980) and then RFC 959 (October 1985), which remains the current specification. RFC 959 lists new optional commands including CDUP, MKD, RMD, PWD, STOU and SYST and says it is compatible with the previous edition. Later standards amend it: Wikipedia names RFC 1579 for firewall-friendly passive mode, RFC 2228 for security extensions, and RFC 2428 for IPv6 and extended passive mode. RFC 4217, published in October 2005, describes securing FTP with TLS using the RFC 2228 extensions.",
+  "core_concepts": [
+   {
+    "term": "Control and data connections",
+    "explanation": "Commands and three-digit replies travel over a long-lived control connection; file data and directory listings use a separate data connection."
+   },
+   {
+    "term": "Active and passive mode",
+    "explanation": "PORT has the server connect back to a client port, while PASV has the server supply an address and port to which the client connects."
+   },
+   {
+    "term": "Data types and modes",
+    "explanation": "RFC 959 defines representation types such as ASCII and binary, structures and transfer modes; TYPE and MODE commands select the parameters."
+   },
+   {
+    "term": "Anonymous login",
+    "explanation": "Wikipedia says users normally authenticate with a plain-text username and password, but a server may allow anonymous access."
+   },
+   {
+    "term": "Reply codes",
+    "explanation": "Three-digit server replies indicate success, failure, or an incomplete reply; the second digit groups replies by syntax, connections, authentication or file system."
+   },
+   {
+    "term": "FTPS and SFTP",
+    "explanation": "FTPS adds TLS to FTP using the RFC 2228 extensions, whereas the SSH File Transfer Protocol is a separate protocol carried over SSH."
+   }
+  ],
+  "architecture": "RFC 959 describes a user protocol interpreter, a server protocol interpreter and data transfer processes on each side. The user initiates the control connection; commands specify the data connection parameters (data port, transfer mode, representation type and structure) and the file operation wanted, while the server returns standard replies. A data connection is full duplex and need not exist for the whole session. Wikipedia notes that the two-connection design dates back to NCP, a simplex protocol requiring two port addresses, and was retained for compatibility after TCP became duplex. Ports 21 for control and 20 for active-mode data are given in Wikipedia's infobox. RFC 4217 layers TLS negotiation onto this model using the RFC 2228 security extensions, and RFC 2428 extends passive mode for IPv6.",
+  "how_it_works": "A client opens a TCP control connection to the server and receives a 220 service-ready reply. It sends USER, then PASS if the server answers 331, and receives 230 when logged in. Before a transfer the client sets TYPE and chooses a data connection: PORT declares a local port for active mode, or PASV asks the server for an address and port to which the client connects. STOR, RETR and LIST then trigger transfer over the data connection, with replies such as 150 and 226 marking its start and successful completion; a separate interrupt on the control connection can abort a transfer. Three-digit codes and optional text describe the outcome of each command. With FTPS, the client negotiates protection with the RFC 2228 commands before credentials or file data are sent. QUIT closes the control connection.",
+  "applications": [
+   "Publishing and downloading files on a public anonymous server",
+   "Automated batch upload of files between organisations",
+   "Transferring files in legacy enterprise and embedded workflows",
+   "Serving files from the ftp:// scheme in older clients"
+  ],
+  "advantages": [
+   "Separate control and data connections allow commands and transfers to be managed independently",
+   "Passive mode makes client-side NAT and firewall traversal practical",
+   "Plain-text commands and numeric replies are simple to inspect and automate",
+   "Anonymous access allows public distribution without per-user accounts"
+  ],
+  "limitations": [
+   "Plain-text credentials and file data are exposed unless TLS is negotiated with FTPS",
+   "Two connections and embedded addresses in PORT or PASV complicate NAT and firewall configuration",
+   "Wikipedia says Google Chrome and Firefox removed FTP support in 2021",
+   "FTPS and SFTP are different protocols, so clients and servers must agree on which one is used"
+  ],
+  "ecosystem": "FTP is an IETF standard: RFC 959 is the base specification and RFC 4217 specifies TLS protection built on the RFC 2228 extensions; Wikipedia lists RFC 1579, RFC 2228 and RFC 2428 as amendments. Wikipedia notes that the first clients were command-line programs and that command-line FTP still ships with most Windows and Unix-like systems; dedicated graphical clients, automation tools and HTML editors have since added support. Wireshark publishes an FTP display filter reference for inspecting sessions. The ftp:// URI scheme and anonymous public archives are community conventions layered on the protocol.",
+  "alternatives": [
+   "http",
+   "nfs",
+   "ssh"
+  ],
+  "example_code": {
+   "language": "text",
+   "caption": "FTP login and passive-mode transfer using commands and reply codes from RFC 959.",
+   "code": "S: 220 Service ready for new user.\nC: USER anonymous\nS: 331 User name okay, need password.\nC: PASS guest@example.com\nS: 230 User logged in, proceed.\nC: PASV\nS: 227 Entering Passive Mode (h1,h2,h3,h4,p1,p2).\nC: RETR readme.txt\nS: 150 File status okay; about to open data connection.\nS: 226 Closing data connection.\nC: QUIT\nS: 221 Service closing control connection."
+  },
+  "configuration_example": null,
+  "learning_resources": [
+   {
+    "title": "RFC 959: File Transfer Protocol",
+    "url": "https://www.rfc-editor.org/rfc/rfc959.txt"
+   },
+   {
+    "title": "RFC 4217: Securing FTP with TLS",
+    "url": "https://www.rfc-editor.org/rfc/rfc4217.txt"
+   },
+   {
+    "title": "File Transfer Protocol (Wikipedia)",
+    "url": "https://en.wikipedia.org/wiki/File_Transfer_Protocol"
+   }
+  ],
+  "meta": {
+   "first_release": "1971",
+   "maintenance_status": "standard-stable",
+   "license": "IETF RFC",
+   "primary_language": null,
+   "official_url": "https://www.rfc-editor.org/rfc/rfc959.txt",
+   "documentation_url": "https://www.rfc-editor.org/rfc/rfc959.txt",
+   "repository_url": null,
+   "deployment_models": [
+    "anonymous or authenticated file server process",
+    "client-initiated active or passive data connections",
+    "TLS-protected FTPS sessions"
+   ]
+  },
+  "sources": [
+   {
+    "title": "RFC 959: File Transfer Protocol",
+    "url": "https://www.rfc-editor.org/rfc/rfc959.txt",
+    "kind": "standard",
+    "accessed": "2026-12-07"
+   },
+   {
+    "title": "RFC 4217: Securing FTP with TLS",
+    "url": "https://www.rfc-editor.org/rfc/rfc4217.txt",
+    "kind": "standard",
+    "accessed": "2026-12-07"
+   },
+   {
+    "title": "File Transfer Protocol (Wikipedia)",
+    "url": "https://en.wikipedia.org/wiki/File_Transfer_Protocol",
+    "kind": "wikipedia",
+    "accessed": "2026-12-07"
+   }
+  ],
+  "uncertain": [
+   "first_release uses the 1971 date of RFC 114 as reported by Wikipedia; the current TCP/IP specification is RFC 959 from 1985.",
+   "Browser support removals and port assignments are taken from Wikipedia rather than a primary browser source."
+  ],
+  "versions": [],
+  "as_of": "2026-12-07"
+ },
+ {
+  "slug": "ldap",
+  "name": "LDAP",
+  "category": "networking",
+  "subcategory": "directory access protocol",
+  "summary": "LDAP is an Internet protocol for querying and updating distributed directory services that follow the X.500 data and service models.",
+  "description": "LDAP is an Internet protocol for accessing directory information services that act in accordance with X.500 data and service models. Wikipedia describes it as a lightweight subset of the X.500 standards, particularly the X.511 Directory Access Protocol, designed to run over TCP/IP instead of the OSI stack. The LDAPv3 technical specification is a family of RFCs whose road map is RFC 4510; RFC 4511 describes the protocol elements, encodings and semantics, RFC 4513 covers authentication and TLS, and other documents define information models, distinguished names, filters, syntaxes and a schema for user applications. A common use is a central place to store usernames and passwords so many applications can validate users, and Wikipedia says it is the basis for Microsoft's Active Directory. Directory entries are sets of attributes governed by a schema, each identified by a Distinguished Name. A client sends operation requests such as Bind, Search, Compare, Add, Modify and Delete; responses may arrive in any order. Sessions normally use TCP port 389, with port 636 used for LDAP over TLS/SSL.",
+  "origin_history": "Wikipedia says telecommunications companies' directory requirements culminated in the X.500 specification produced by the ITU in the 1980s, with X.500 directories accessed through DAP over OSI. LDAP was originally intended as a lightweight alternative for accessing X.500 directories over the simpler TCP/IP stack, borrowing from the DIXIE and Directory Assistance Service protocols. It was created around 1993 by Tim Howes of the University of Michigan, Steve Kille of Isode Limited, Colin Robbins of Nexor and Wengyik Yeong of Performance Systems International; early on it was called Lightweight Directory Browsing Protocol. Mark Wahl, Howes and Kille began LDAPv3 work under the IETF in 1996; LDAPv3 was first published in 1997 and added extensibility and SASL. The current technical specification series, including RFC 4510 and RFC 4511, was published in June 2006.",
+  "core_concepts": [
+   {
+    "term": "Distinguished Name",
+    "explanation": "An entry's DN is unique in the tree and consists of a Relative Distinguished Name plus the parent DN; dn is not an attribute of the entry."
+   },
+   {
+    "term": "Entries, attributes and schema",
+    "explanation": "An entry is a set of attributes; each attribute has a type and one or more values, and a schema defines attribute types and object classes."
+   },
+   {
+    "term": "Bind and authentication states",
+    "explanation": "Bind authenticates and selects the protocol version; RFC 4513 details simple name/password Bind, anonymous and unauthenticated states, and SASL Bind."
+   },
+   {
+    "term": "Search filters",
+    "explanation": "RFC 4515 defines a string representation of search filters, and RFC 4510 lists it as part of the LDAP technical specification."
+   },
+   {
+    "term": "StartTLS",
+    "explanation": "RFC 4513 details establishing TLS with the StartTLS extended operation, an LDAPv3 alternative to an SSL tunnel on port 636."
+   },
+   {
+    "term": "Referrals",
+    "explanation": "A server may hold only a subtree and return a referral or continuation reference pointing the client to another server; some servers support chaining."
+   }
+  ],
+  "architecture": "RFC 4511 models a protocol session between a client and a Directory System Agent (server). Requests and responses are LDAPMessage protocol data units encoded with ASN.1 and Basic Encoding Rules and mapped directly onto a TCP bytestream; clients must be able to contact a server on any valid TCP port, with 389 recommended. Except in a few cases the client need not wait for a response before sending another request, and the server may return responses in any order. RFC 4511 lists layers including the connection, TLS, SASL and LDAP message layers. A server holds a subtree of the directory information tree and can refer clients to other servers. RFC 4510's road map supplies companion specifications for information models, string representations, syntaxes and the user-application schema.",
+  "how_it_works": "A client connects to a DSA and issues a Bind request to authenticate and state the LDAP version; simple Bind can be anonymous, unauthenticated or name/password, while SASL Bind can negotiate other mechanisms. RFC 4513 notes that X.509 certificates and Kerberos tickets are examples of authentication credentials that a negotiated mechanism may use. StartTLS may then establish a TLS layer before further operations. A Search request names a base DN, a scope and a filter expressed with RFC 4515 syntax plus the attributes wanted; the server returns matching entries as responses and ends with a completion result. Add, Delete, Modify and Modify DN change entries, Compare tests an attribute value, Abandon cancels an earlier request, and an Extended Operation provides a generic framework. LDAP rarely defines ordering: Wikipedia notes that servers may return attributes and values in any order.",
+  "applications": [
+   "Centralised authentication and user account lookup for applications",
+   "Corporate email and organisational directories",
+   "Directory-backed configuration for identity providers",
+   "Hierarchical lookup of users, systems, networks and services"
+  ],
+  "advantages": [
+   "A TCP/IP protocol avoids the heavier OSI stack required by X.500 DAP",
+   "Schema, distinguished names and search filters are standardised across separate RFCs",
+   "StartTLS and SASL mechanisms add security without changing the message layer",
+   "Referrals let a distributed directory be split across servers"
+  ],
+  "limitations": [
+   "Wikipedia says LDAP rarely defines ordering, so clients cannot rely on result ordering",
+   "The protocol is BER-encoded ASN.1, and LDIF is a separate text representation for directory data",
+   "Wikipedia says LDAPS on port 636 was common in LDAPv2 but never standardised and is deprecated",
+   "Referrals or server-side chaining put extra work on clients or servers"
+  ],
+  "ecosystem": "LDAPv3 is maintained as an IETF technical specification with a road map in RFC 4510; companion RFCs cover the protocol, information models, authentication, distinguished names, filters, URLs, syntaxes and schema. Wikipedia lists TCP and UDP port 389 and port 636 for LDAPS, and names Active Directory as a well-known implementation. RFC 4513 details StartTLS and SASL, and the Keycloak server administration guide documents LDAP user federation. Wireshark provides an LDAP display filter reference. LDIF files for importing entries and organising trees with dc and ou attributes are common community conventions rather than protocol requirements.",
+  "alternatives": [],
+  "example_code": {
+   "language": "text",
+   "caption": "LDIF representation of an entry, from Wikipedia's LDAP article.",
+   "code": "dn: cn=John Doe,dc=example,dc=com\ncn: John Doe\ngivenName: John\nsn: Doe\nmail: john@example.com\nobjectClass: inetOrgPerson\nobjectClass: organizationalPerson\nobjectClass: person\nobjectClass: top"
+  },
+  "configuration_example": null,
+  "learning_resources": [
+   {
+    "title": "RFC 4510: LDAP Technical Specification Road Map",
+    "url": "https://www.rfc-editor.org/rfc/rfc4510.txt"
+   },
+   {
+    "title": "RFC 4511: LDAP - The Protocol",
+    "url": "https://www.rfc-editor.org/rfc/rfc4511.txt"
+   },
+   {
+    "title": "Lightweight Directory Access Protocol (Wikipedia)",
+    "url": "https://en.wikipedia.org/wiki/Lightweight_Directory_Access_Protocol"
+   }
+  ],
+  "meta": {
+   "first_release": "1993",
+   "maintenance_status": "standard-stable",
+   "license": "IETF RFC",
+   "primary_language": null,
+   "official_url": "https://www.rfc-editor.org/rfc/rfc4510.txt",
+   "documentation_url": "https://www.rfc-editor.org/rfc/rfc4511.txt",
+   "repository_url": null,
+   "deployment_models": [
+    "client to Directory System Agent over TCP",
+    "distributed directory subtrees connected by referrals",
+    "TLS or SASL protected sessions"
+   ]
+  },
+  "sources": [
+   {
+    "title": "RFC 4510: LDAP Technical Specification Road Map",
+    "url": "https://www.rfc-editor.org/rfc/rfc4510.txt",
+    "kind": "standard",
+    "accessed": "2026-12-07"
+   },
+   {
+    "title": "RFC 4511: LDAP - The Protocol",
+    "url": "https://www.rfc-editor.org/rfc/rfc4511.txt",
+    "kind": "standard",
+    "accessed": "2026-12-07"
+   },
+   {
+    "title": "RFC 4513: LDAP Authentication Methods and Security Mechanisms",
+    "url": "https://www.rfc-editor.org/rfc/rfc4513.txt",
+    "kind": "standard",
+    "accessed": "2026-12-07"
+   },
+   {
+    "title": "Lightweight Directory Access Protocol (Wikipedia)",
+    "url": "https://en.wikipedia.org/wiki/Lightweight_Directory_Access_Protocol",
+    "kind": "wikipedia",
+    "accessed": "2026-12-07"
+   }
+  ],
+  "uncertain": [
+   "The 1993 introduction year is from Wikipedia's infobox and history section, which describes the authors' work as circa 1993; LDAPv3 was first published in 1997."
+  ],
+  "versions": [],
+  "as_of": "2026-12-07"
+ },
+ {
+  "slug": "kerberos",
+  "name": "Kerberos",
+  "category": "security",
+  "subcategory": "network authentication protocol",
+  "summary": "Kerberos is a ticket-based network authentication protocol that uses a trusted third party and symmetric-key cryptography to provide mutual authentication.",
+  "description": "Kerberos is a computer-network authentication protocol based on tickets that lets nodes communicating over a non-secure network prove their identity to one another. Wikipedia says its designers aimed it primarily at a client-server model and that it provides mutual authentication: both the user and the server verify each other. Messages are protected against eavesdropping and replay attacks, and the protocol builds on symmetric-key cryptography with a trusted third party, optionally using public-key cryptography in certain phases. RFC 4120 says Kerberos verifies the identities of principals on an open network without relying on host operating system assertions, host addresses or physical security of all hosts, assuming packets can be read, modified and inserted at will; it bases its model in part on the Needham-Schroeder trusted third-party protocol. The trusted third party is the key distribution centre (KDC), which issues a ticket-granting ticket and then service tickets.",
+  "origin_history": "Wikipedia says MIT developed Kerberos in 1986 to protect network services provided by Project Athena, and RFC 4120 credits the design of Versions 1 through 4 to Steve Miller and Clifford Neuman with Jerome Saltzer and Jeffrey Schiller. Wikipedia says the first version was primarily designed by Miller and Neuman based on the earlier Needham-Schroeder symmetric-key protocol, that versions 1 through 3 were experimental and not released outside MIT, and that version 4, the first public version, appeared on 24 January 1989. Neuman and John Kohl published version 5 in 1993; RFC 1510 specified it, and RFC 4120 by C. Neuman, T. Yu, S. Hartman and K. Raeburn obsoleted RFC 1510 in July 2005. Wikipedia notes that MIT formed the Kerberos Consortium in 2007. The MIT site lists krb5-1.22.3 as the current release and provides documentation.",
+  "core_concepts": [
+   {
+    "term": "Principal and realm",
+    "explanation": "RFC 4120 defines realm and principal names as basic types; a principal is a user or network service whose identity is verified."
+   },
+   {
+    "term": "Key distribution centre",
+    "explanation": "The KDC combines an Authentication Server and a Ticket-Granting Service and holds the shared keys of principals."
+   },
+   {
+    "term": "Tickets and session keys",
+    "explanation": "A ticket-granting ticket is obtained at login and exchanged for a service ticket; each ticket carries a session key for the client and the other party."
+   },
+   {
+    "term": "Authenticator",
+    "explanation": "A client sends a fresh authenticator containing its identity and a timestamp encrypted with the session key to show recent possession of that key."
+   },
+   {
+    "term": "Pre-authentication",
+    "explanation": "Wikipedia describes modern clients encrypting a current timestamp with the key derived from the password to prove knowledge of it before tickets are issued."
+   },
+   {
+    "term": "Message exchanges",
+    "explanation": "RFC 4120 names the Authentication Service, Ticket-Granting Service and Client/Server exchanges, plus KRB_SAFE, KRB_PRIV and KRB_CRED message specifications."
+   }
+  ],
+  "architecture": "RFC 4120 specifies Version 5 of the protocol with ASN.1 Distinguished Encoding Rules, basic types such as Realm, PrincipalName, KerberosTime and KerberosFlags, and detailed message specifications. Its architecture centres on a trusted KDC with an Authentication Server and a Ticket-Granting Service; the coordinator of this trust is a realm with its own principal database. Clients, application servers and the KDC exchange KRB_AS_REQ/REP, KRB_TGS_REQ/REP and KRB_AP_REQ/REP messages, with tickets and authenticators carrying encrypted session keys. RFC 4120's transport section says KDCs should listen on port 88, clients should try UDP first and switch to TCP when needed. Wikipedia describes the client's password being converted to a symmetric key with a one-way hash or key derivation function, with optional PKINIT public-key credentials.",
+  "how_it_works": "At login the client asks the Authentication Server for a ticket-granting ticket; Wikipedia describes pre-authentication as an encrypted timestamp proving the user knows the password. The AS returns a client/TGS session key encrypted under the client's key and a TGT encrypted under the TGS key, so the client can decrypt only the first part. When a service is needed, the client presents the TGT and an authenticator to the TGS, naming the service's principal; the TGS checks the ticket and returns a service ticket encrypted with the service's key plus a client/server session key. The client then sends that ticket and a new authenticator to the service. Because the timestamps are bounded and the authenticator is fresh, replay is limited, and an optional KRB_AP_REP lets the service prove itself back to the client. RFC 4120 defines encryption and checksum specifications and error messages for these exchanges.",
+  "applications": [
+   "Single sign-on to network services within an organisation",
+   "Mutual authentication between clients and application servers",
+   "Authentication integrated with directory services such as Active Directory",
+   "Secure service-to-service authentication using keytabs"
+  ],
+  "advantages": [
+   "Mutual authentication lets the client verify the server as well as the reverse",
+   "Long-term passwords and keys are not sent across the network during authentication",
+   "Time-stamped authenticators and tickets protect against replay and eavesdropping",
+   "RFC 4120 assumes an open network and does not trust host addresses or operating systems"
+  ],
+  "limitations": [
+   "A trusted KDC is required and its availability affects all authentication",
+   "RFC 4120 requires each host to have a loosely synchronised clock, typically on the order of five minutes, for replay detection",
+   "Service principals and shared keys must be registered with the KDC before use",
+   "Public-key use is described as an extension rather than the core symmetric-key design"
+  ],
+  "ecosystem": "Kerberos V5 is an IETF standards-track specification in RFC 4120, with companion RFCs named by Wikipedia for encryption and checksum specifications, AES encryption and GSS-API. MIT publishes the reference implementation, documentation for kinit and krb5.conf, and release information; Wikipedia describes an implementation under copyright permissions similar to BSD and lists a Kerberos Consortium formed in 2007. Wikipedia's protocol section mentions PKINIT and Active Directory, and RFC 4513 lists Kerberos tickets as an example of LDAP authentication credentials. Wireshark includes a Kerberos display filter reference. Realm naming conventions and keytab files are common operational practice.",
+  "alternatives": [
+   "oauth",
+   "saml",
+   "ldap"
+  ],
+  "example_code": {
+   "language": "shell",
+   "caption": "Obtain an initial ticket-granting ticket with kinit, documented in the MIT Kerberos user commands.",
+   "code": "kinit alice@EXAMPLE.COM"
+  },
+  "configuration_example": {
+   "file": "krb5.conf",
+   "language": "text",
+   "caption": "Sections and settings documented in the MIT Kerberos krb5.conf reference.",
+   "code": "[libdefaults]\n    default_realm = EXAMPLE.COM\n\n[realms]\n    EXAMPLE.COM = {\n        kdc = kdc.example.com\n    }"
+  },
+  "learning_resources": [
+   {
+    "title": "RFC 4120: The Kerberos Network Authentication Service (V5)",
+    "url": "https://www.rfc-editor.org/rfc/rfc4120.txt"
+   },
+   {
+    "title": "MIT Kerberos: The Network Authentication Protocol",
+    "url": "https://web.mit.edu/kerberos/"
+   },
+   {
+    "title": "MIT Kerberos kinit documentation",
+    "url": "https://web.mit.edu/kerberos/krb5-latest/doc/user/user_commands/kinit.html"
+   },
+   {
+    "title": "Kerberos (Wikipedia)",
+    "url": "https://en.wikipedia.org/wiki/Kerberos_(protocol)"
+   }
+  ],
+  "meta": {
+   "first_release": "1989",
+   "maintenance_status": "standard-stable",
+   "license": "IETF RFC",
+   "primary_language": "C",
+   "official_url": "https://www.rfc-editor.org/rfc/rfc4120.txt",
+   "documentation_url": "https://web.mit.edu/kerberos/",
+   "repository_url": null,
+   "deployment_models": [
+    "client-server authentication with a trusted key distribution centre",
+    "realm with a principal and key database",
+    "client sessions using UDP or TCP transport to the KDC"
+   ]
+  },
+  "sources": [
+   {
+    "title": "RFC 4120: The Kerberos Network Authentication Service (V5)",
+    "url": "https://www.rfc-editor.org/rfc/rfc4120.txt",
+    "kind": "standard",
+    "accessed": "2026-12-07"
+   },
+   {
+    "title": "Kerberos (protocol) (Wikipedia)",
+    "url": "https://en.wikipedia.org/wiki/Kerberos_(protocol)",
+    "kind": "wikipedia",
+    "accessed": "2026-12-07"
+   },
+   {
+    "title": "MIT Kerberos home",
+    "url": "https://web.mit.edu/kerberos/",
+    "kind": "official",
+    "accessed": "2026-12-07"
+   },
+   {
+    "title": "MIT Kerberos krb5.conf documentation",
+    "url": "https://web.mit.edu/kerberos/krb5-latest/doc/admin/conf_files/krb5_conf.html",
+    "kind": "official",
+    "accessed": "2026-12-07"
+   }
+  ],
+  "uncertain": [
+   "first_release is the date Wikipedia gives for Kerberos version 4, the first public version; MIT began development in 1986.",
+   "The MIT implementation's copyright permissions are described by Wikipedia as similar to BSD; no LICENSE file was read, so the license field names the IETF RFC specification.",
+   "current version not verified"
+  ],
+  "versions": [],
+  "as_of": "2026-12-07"
+ },
+ {
+  "slug": "webauthn",
+  "name": "WebAuthn",
+  "category": "security",
+  "subcategory": "web authentication standard",
+  "summary": "WebAuthn is a W3C standard defining a browser API for creating and using public-key credentials scoped to a relying party.",
+  "description": "WebAuthn is a web standard published by the W3C. Its Level 2 Recommendation defines an API enabling web applications to create and use strong, attested, scoped public-key credentials in order to authenticate users; it also describes the functional model for conformant authenticators, including signature and attestation behaviour. Wikipedia describes it as part of the FIDO2 project of the FIDO Alliance and W3C, and says the credentials are commonly known as passkeys. A credential is created by and bound to an authenticator, and scoped to a WebAuthn Relying Party; the user agent mediates access to authenticators to preserve user privacy, and authenticators must obtain user consent. Two ceremonies are defined: registration, in which a new credential is created, and authentication, in which a signature proves possession of the private key. The Relying Party Identifier is a valid domain string, and a credential can only be used with the entity identified by the RP ID with which it was registered.",
+  "origin_history": "Wikipedia's infobox gives 2013 as the year started and 2019 as the first publication, with the Web Authentication Working Group as committee and the FIDO2 project as organisation, and says WebAuthn is effectively backward compatible with FIDO U2F because both use the CTAP protocol. The Level 1 specification was published as a W3C Recommendation on 4 March 2019, and Level 2 followed as a W3C Recommendation on 8 April 2021, edited within the Web Authentication Working Group. Wikipedia says a Level 3 specification progressed through Candidate Recommendation Snapshots during 2026 and that W3C proposed advancing it to full Recommendation in July 2026. The Level 2 document lists earlier drafts and the Level 1 Recommendation as previous versions, and its status section invites feedback through the working group's GitHub issues and mailing list archives.",
+  "core_concepts": [
+   {
+    "term": "Relying Party and RP ID",
+    "explanation": "The WebAuthn Relying Party is the web application; its RP ID is a valid domain string, and credentials are scoped to it."
+   },
+   {
+    "term": "Authenticator",
+    "explanation": "A device or program that creates credentials and signs assertions; Wikipedia distinguishes platform authenticators built into an OS from roaming hardware authenticators."
+   },
+   {
+    "term": "Registration and authentication ceremonies",
+    "explanation": "Registration calls navigator.credentials.create() with a publicKey argument; authentication calls navigator.credentials.get() to obtain an assertion."
+   },
+   {
+    "term": "Attestation",
+    "explanation": "Authenticators give cryptographic proof of their properties to Relying Parties, and servers store the credential public key with the attestation information."
+   },
+   {
+    "term": "User consent and user verification",
+    "explanation": "The Level 2 abstract says authenticators must ensure no operation happens without user consent; Wikipedia describes biometrics or a PIN as common verification methods."
+   },
+   {
+    "term": "Secure context",
+    "explanation": "The Level 2 specification says user agents expose the API only in secure contexts, which for web contexts means a secure transport such as TLS."
+   }
+  ],
+  "architecture": "The W3C specification separates several roles: the WebAuthn Relying Party (a web application and its server), the client or user agent that exposes the JavaScript API, and the authenticator that holds private keys and performs signing. The client passes the Relying Party's origin and RP ID to the authenticator for each operation, which is part of the security model; separating origin from RP ID lets one Relying Party maintain several origins. Interfaces are defined with Web IDL, including PublicKeyCredential and extensions to CredentialCreationOptions and CredentialRequestOptions. Authenticators may be implemented in software, in secure hardware on a device or off device, and Wikipedia notes that hardware roaming authenticators use the FIDO Client to Authenticator Protocol over USB, Bluetooth Low Energy or NFC.",
+  "how_it_works": "At registration the Relying Party script calls navigator.credentials.create({publicKey: ...}) with a server-generated challenge, RP information, user information and accepted public-key credential parameters; the spec's example uses COSE algorithm identifiers such as -7 for ES256 and -257 for RS256. The client locates an authenticator, which obtains user consent, generates a key pair and returns an attested credential; the server stores the credential public key and credential ID. At authentication, navigator.credentials.get() supplies a fresh challenge, the authenticator selects a credential scoped to the RP ID and signs the assertion, and the server verifies it against the stored public key. Because credentials are scoped to the RP ID, an authenticator only offers credentials registered on the same website, which Wikipedia identifies as the basis of phishing resistance. Operations can be aborted using AbortController, and client extensions can be requested by the Relying Party.",
+  "applications": [
+   "Passwordless sign-in to a web application",
+   "Two-factor or step-up authentication for an existing account",
+   "Sign-in with a platform authenticator such as Windows Hello, Android or Apple Keychain",
+   "Sign-in with a roaming hardware security key or a phone as authenticator"
+  ],
+  "advantages": [
+   "Public-key credentials replace shared passwords on the server with a stored public key",
+   "Credentials scoped to an RP ID resist phishing because an authenticator only offers matching credentials",
+   "The standard permits many authenticator types instead of prescribing how keys are stored",
+   "Attestation gives Relying Parties cryptographic proof of authenticator properties"
+  ],
+  "limitations": [
+   "Wikipedia says most sites implementing WebAuthn still keep passwords in some capacity",
+   "A compatible authenticator is required, and lost non-synced authenticators need a recovery path",
+   "The API is only exposed in secure contexts, so web deployments need TLS",
+   "Server-side credential registration and signature verification must be implemented correctly"
+  ],
+  "ecosystem": "WebAuthn is a W3C Recommendation produced by the Web Authentication Working Group within the FIDO2 project; Wikipedia lists current and previous editors from several browser, platform and security vendors and names CTAP as the protocol used by hardware authenticators. The Level 2 document sits alongside base standards such as the WHATWG Encoding Standard and the File API, and its status section points to working group issues and mailing list archives. Wikipedia names platform authenticators including Android, Apple Keychain and Windows Hello, and says WebAuthn is effectively backward compatible with U2F. The Keycloak server administration guide documents WebAuthn support and says Keycloak works as a WebAuthn Relying Party. Passkeys are the common community name for credentials.",
+  "alternatives": [
+   "oauth",
+   "saml",
+   "kerberos"
+  ],
+  "example_code": {
+   "language": "javascript",
+   "caption": "Registration call following the W3C Level 2 specification's sample flow.",
+   "code": "const credential = await navigator.credentials.create({\n  publicKey: {\n    challenge: new Uint8Array([21, 31, 105]),\n    rp: { name: \"Example Corporation\" },\n    user: { id: new Uint8Array([1, 2, 3, 4]), name: \"a@example.com\", displayName: \"A\" },\n    pubKeyCredParams: [{ type: \"public-key\", alg: -7 }]\n  }\n});"
+  },
+  "configuration_example": null,
+  "learning_resources": [
+   {
+    "title": "W3C Web Authentication Level 2 Recommendation",
+    "url": "https://www.w3.org/TR/webauthn-2/"
+   },
+   {
+    "title": "W3C Web Authentication Level 1 Recommendation",
+    "url": "https://www.w3.org/TR/2019/REC-webauthn-1-20190304/"
+   },
+   {
+    "title": "WebAuthn (Wikipedia)",
+    "url": "https://en.wikipedia.org/wiki/WebAuthn"
+   }
+  ],
+  "meta": {
+   "first_release": "2019",
+   "maintenance_status": "standard-stable",
+   "license": "W3C Recommendation",
+   "primary_language": null,
+   "official_url": "https://www.w3.org/TR/webauthn-2/",
+   "documentation_url": "https://www.w3.org/TR/webauthn-2/",
+   "repository_url": null,
+   "deployment_models": [
+    "browser API in a web application backed by a Relying Party server",
+    "platform authenticator built into the device operating system",
+    "roaming authenticator connected over USB, Bluetooth Low Energy or NFC"
+   ]
+  },
+  "sources": [
+   {
+    "title": "W3C Web Authentication Level 2 Recommendation",
+    "url": "https://www.w3.org/TR/webauthn-2/",
+    "kind": "specification",
+    "accessed": "2026-12-07"
+   },
+   {
+    "title": "W3C Web Authentication Level 1 Recommendation",
+    "url": "https://www.w3.org/TR/2019/REC-webauthn-1-20190304/",
+    "kind": "specification",
+    "accessed": "2026-12-07"
+   },
+   {
+    "title": "WebAuthn (Wikipedia)",
+    "url": "https://en.wikipedia.org/wiki/WebAuthn",
+    "kind": "wikipedia",
+    "accessed": "2026-12-07"
+   }
+  ],
+  "uncertain": [
+   "first_release uses the Level 1 Recommendation date of 4 March 2019; Wikipedia's infobox lists 2013 as year started.",
+   "Wikipedia reports Level 3 activity during 2026; no Level 3 document was read."
+  ],
+  "versions": [],
+  "as_of": "2026-12-07"
+ },
+ {
+  "slug": "zeromq",
+  "name": "ZeroMQ",
+  "category": "distributed",
+  "subcategory": "asynchronous messaging library",
+  "summary": "ZeroMQ is an asynchronous messaging library that gives applications socket-like message queues and patterns without requiring a dedicated broker.",
+  "description": "ZeroMQ (also spelled ØMQ, 0MQ or ZMQ) is an asynchronous messaging library aimed at distributed or concurrent applications. Wikipedia says it provides a message queue but, unlike message-oriented middleware, can run without a dedicated message broker; the zero in the name stands for zero broker. Its API resembles Berkeley sockets, while the zeromq.org site describes it as looking like an embeddable networking library but acting like a concurrency framework: sockets carry atomic messages over transports including in-process, inter-process, TCP and multicast, and can be connected N-to-N with patterns. The libzmq README says the lightweight messaging kernel extends standard socket interfaces with asynchronous message queues, multiple messaging patterns, subscription filtering and seamless access to several transport protocols.",
+  "origin_history": "Wikipedia says iMatix CEO Pieter Hintjens registered the zeromq.org domain in May 2007 and started the project with Martin Sustrik, its architect and lead developer until December 2011; the project is now developed by a large community of contributors with iMatix holding the domain and trademarks. In March 2010 Hintjens announced iMatix would leave the AMQP workgroup and not support AMQP/1.0 in favour of ZeroMQ. Wikipedia records a 2012 fork called Crossroads I/O, Sustrik's nanomsg rewrite, a pure Java port JeroMQ, and a 2013 draft of ZMTP 3.0 that brought extensible security mechanisms, followed by CurveZMQ in the core library. The community mostly uses the Collective Code Construction Contract as a development contract. Wikipedia lists a stable release 4.3.5 dated 9 October 2023.",
+  "core_concepts": [
+   {
+    "term": "Socket patterns",
+    "explanation": "Wikipedia lists request-reply for service buses and task distribution, publish-subscribe for data distribution, push-pull for pipelines, and exclusive pair for a special low-level case."
+   },
+   {
+    "term": "Atomic messages",
+    "explanation": "The zeromq.org site says sockets carry whole atomic messages rather than byte streams; Wikipedia says each message is an opaque blob of data."
+   },
+   {
+    "term": "Transports",
+    "explanation": "zeromq.org lists inproc, IPC, TCP, UDP, TIPC, multicast and WebSocket; Wikipedia names TCP, PGM reliable multicast, IPC and inter-thread communication."
+   },
+   {
+    "term": "ZMTP",
+    "explanation": "The ZeroMQ Message Transfer Protocol defines command and message framing, connection metadata, extensible security mechanisms and rules for backward interoperability."
+   },
+   {
+    "term": "Subscription filtering",
+    "explanation": "Wikipedia says delivery to a subscriber can be filtered automatically by the leading string of the message blob."
+   },
+   {
+    "term": "Brokerless topology",
+    "explanation": "Each socket can represent a many-to-many connection between endpoints, so applications can connect directly without a dedicated message broker."
+   }
+  ],
+  "architecture": "The libzmq README calls the core a lightweight messaging kernel mainly written in C++98 with some optional C++11 fragments, built with autotools or CMake. Sockets generalise IP and Unix domain sockets: each implements one messaging pattern and a corresponding network topology, and is optimised for message-wise granularity. The site describes asynchronous I/O engines in a small library, and Wikipedia says the internal threading model and automatic message batching are the reason for its throughput. The wire protocol is ZMTP, so independent implementations can speak directly to ZeroMQ sockets; Wikipedia says a growing number of projects implement ZMTP rather than the full library. The distribution is a library linked into an application, not a standalone server process.",
+  "how_it_works": "An application creates a context and sockets of the required pattern, then binds one endpoint and connects others using endpoint strings such as tcp://*:5555 or tcp://localhost:5555 in the zeromq.org Hello World example. zmq_send and zmq_recv transfer whole message parts; a ZMQ_REP socket receives a request and sends a reply while the matching ZMQ_REQ socket sends a request and waits for the reply. Other patterns distribute differently: publish-subscribe filters by subscription prefix, push-pull spreads work in a fan-out or fan-in pipeline, and exclusive pair connects two sockets privately. The core library queues messages, performs I/O on its own threads, batches messages and reconnects according to the transport. ZMTP supplies framing, metadata, security mechanisms and compatibility rules for the resulting connections, so endpoints in different languages can interoperate.",
+  "applications": [
+   "Connecting concurrent components inside one process or across processes",
+   "Publish-subscribe distribution of data to many consumers",
+   "Task distribution pipelines for parallel workers",
+   "Request-reply communication between services without a broker"
+  ],
+  "advantages": [
+   "Socket patterns encode common topologies without a separate message broker",
+   "Atomic messages and asynchronous I/O simplify concurrent application design",
+   "Several transports and many language bindings are available from one core library",
+   "ZMTP allows independent implementations to interoperate with ZeroMQ sockets"
+  ],
+  "limitations": [
+   "Brokerless patterns mean the application must handle discovery, persistence and delivery guarantees itself",
+   "Each socket type implements one pattern, so topology choices constrain later changes",
+   "Wikipedia says messages are opaque blobs and leaves serialisation to the application",
+   "The core library is C++98 with optional C++11 fragments, so building it needs autotools or CMake"
+  ],
+  "ecosystem": "zeromq.org publishes documentation, a download page, a licensing page and The Guide, described on the site as explaining ØMQ with diagrams and examples in many languages. The libzmq repository README documents supported platforms, build systems and CI matrices, and the repository LICENSE is Mozilla Public License Version 2.0. Wikipedia lists third-party bindings and native ports such as JeroMQ, NetMQ and zmq.rs, plus related projects nanomsg and NNG; it says the community mostly follows the Collective Code Construction Contract. zeromq.org's Get Started page offers the same Hello World example across many language and binding combinations. Language-specific bindings are community conventions around the libzmq core.",
+  "alternatives": [
+   "rabbitmq",
+   "kafka",
+   "activemq",
+   "amqp",
+   "nats"
+  ],
+  "example_code": {
+   "language": "c",
+   "caption": "Request-reply client from the zeromq.org Get Started Hello World example.",
+   "code": "#include <zmq.h>\n#include <stdio.h>\nint main(void) {\n  void *ctx = zmq_ctx_new();\n  void *s = zmq_socket(ctx, ZMQ_REQ);\n  zmq_connect(s, \"tcp://localhost:5555\");\n  char buf[10];\n  zmq_send(s, \"Hello\", 5, 0);\n  zmq_recv(s, buf, 10, 0);\n  zmq_close(s);\n  zmq_ctx_destroy(ctx);\n  return 0;\n}"
+  },
+  "configuration_example": null,
+  "learning_resources": [
+   {
+    "title": "ZeroMQ home",
+    "url": "https://zeromq.org/"
+   },
+   {
+    "title": "ZeroMQ Get Started",
+    "url": "https://zeromq.org/get-started/"
+   },
+   {
+    "title": "The ZeroMQ Guide",
+    "url": "https://zguide.zeromq.org/"
+   },
+   {
+    "title": "libzmq README",
+    "url": "https://raw.githubusercontent.com/zeromq/libzmq/master/README.md"
+   }
+  ],
+  "meta": {
+   "first_release": "2007",
+   "maintenance_status": "community-maintained",
+   "license": "MPL-2.0",
+   "primary_language": "C++",
+   "official_url": "https://zeromq.org/",
+   "documentation_url": "https://zeromq.org/get-started/",
+   "repository_url": "https://raw.githubusercontent.com/zeromq/libzmq/master/README.md",
+   "deployment_models": [
+    "library embedded in an application process",
+    "in-process, IPC or TCP connections between sockets",
+    "brokerless N-to-N socket topologies"
+   ]
+  },
+  "sources": [
+   {
+    "title": "ZeroMQ home",
+    "url": "https://zeromq.org/",
+    "kind": "official",
+    "accessed": "2026-12-07"
+   },
+   {
+    "title": "ZeroMQ Get Started",
+    "url": "https://zeromq.org/get-started/",
+    "kind": "official",
+    "accessed": "2026-12-07"
+   },
+   {
+    "title": "libzmq README",
+    "url": "https://raw.githubusercontent.com/zeromq/libzmq/master/README.md",
+    "kind": "repository",
+    "accessed": "2026-12-07"
+   },
+   {
+    "title": "libzmq LICENSE",
+    "url": "https://raw.githubusercontent.com/zeromq/libzmq/master/LICENSE",
+    "kind": "repository",
+    "accessed": "2026-12-07"
+   },
+   {
+    "title": "ZeroMQ (Wikipedia)",
+    "url": "https://en.wikipedia.org/wiki/ZeroMQ",
+    "kind": "wikipedia",
+    "accessed": "2026-12-07"
+   }
+  ],
+  "uncertain": [
+   "first_release uses 2007, when Wikipedia says the domain was registered and the project started; no first release date for the library itself was verified.",
+   "current version not verified",
+   "maintenance_status is set to community-maintained because Wikipedia describes a large contributor community; recent commit activity was not checked."
+  ],
+  "versions": [],
+  "as_of": "2026-12-07"
+ },
+ {
+  "slug": "activemq",
+  "name": "Apache ActiveMQ",
+  "category": "distributed",
+  "subcategory": "message broker",
+  "summary": "Apache ActiveMQ is an open-source Java message broker supporting JMS and several wire protocols including AMQP, MQTT, STOMP and OpenWire.",
+  "description": "Apache ActiveMQ is an open-source message broker written in Java together with a full Java Message Service client. The project site describes it as a multi-protocol, Java-based broker that lets clients written in JavaScript, C, C++, Python, .NET and other languages connect, integrating applications over AMQP, exchanging messages between web applications with STOMP over WebSockets, managing IoT devices with MQTT, and supporting existing JMS infrastructure. The README lists Jakarta Messaging 3.1.0, JMS 2.0 and JMS 1.1, AMQP, MQTT, HTTP/WS and STOMP, plus a network of brokers, scheduling, and advanced features. The site says ActiveMQ Classic offers partial Jakarta Messaging 3.1 and JMS 2.0 support with full JMS 1.1 support including JNDI, high availability using shared storage, a familiar JMS addressing model, networks of brokers for distributing load, and KahaDB and JDBC persistence options. It is most commonly deployed as a standalone process but can be embedded in an application for a small footprint.",
+  "origin_history": "Wikipedia says the ActiveMQ project was originally created by its founders from LogicBlaze in 2004 as an open-source broker hosted by CodeHaus, and that the code and trademark were donated to the Apache Software Foundation in 2007, where the founders continued development with the Apache community. It also describes Artemis as another broker under the ActiveMQ umbrella based on the HornetQ codebase donated by the JBoss community in 2015. The official site lists ActiveMQ 6.4.0 as a new milestone starting the 6.4.x series, with the news entry dated 27 October 2026, alongside 6.3.3 and 5.19.12 maintenance releases. Wikipedia's infobox credits the Apache Software Foundation as developer and lists the Apache License 2.0. The site describes the project as part of The Apache Software Foundation with mailing lists, an issue tracker and a contributor community.",
+  "core_concepts": [
+   {
+    "term": "JMS API and addressing",
+    "explanation": "The site says ActiveMQ Classic has full JMS 1.1 support plus partial Jakarta Messaging 3.1 and JMS 2.0, with a familiar JMS-based addressing model."
+   },
+   {
+    "term": "Multi-protocol transports",
+    "explanation": "The README lists AMQP, MQTT, HTTP/WS and STOMP; Wikipedia also names OpenWire, REST and WebSockets."
+   },
+   {
+    "term": "Persistence",
+    "explanation": "The site lists KahaDB and JDBC options, and Wikipedia says any database can act as a JMS persistence provider alongside memory, cache and journal persistence."
+   },
+   {
+    "term": "Network of brokers",
+    "explanation": "Wikipedia describes it as a horizontal scaling mechanism, and the site says connected master brokers can move messages between nodes in the background."
+   },
+   {
+    "term": "High availability",
+    "explanation": "The site names high availability using shared storage; Wikipedia describes filesystem or database row-level locking and replication with Apache ZooKeeper."
+   },
+   {
+    "term": "Standalone and embedded deployment",
+    "explanation": "The site says standalone deployment is most common for resource isolation, but a small-footprint configuration can embed the broker in an application."
+   }
+  ],
+  "architecture": "ActiveMQ is a broker process with pluggable transport connectors and persistence adapters. The official XML reference shows a broker element with a transportConnectors section containing transportConnector entries such as a tcp URI on 0.0.0.0:61616, and a startup command using an xbean configuration file. Clients connect over one of the supported wire protocols; the JMS addressing model exposes queues and topics. The site names KahaDB and JDBC persistence options, shared-storage high availability and networks of brokers for load distribution, and the README names scheduling. Wikipedia says ActiveMQ Classic can be paired in master-slave configurations so a slave takes over if the master fails, and notes that the broker can use Apache ZooKeeper for replication. Enterprise Integration Patterns are supported through Apache Camel routes deployed on the broker, according to the project site.",
+  "how_it_works": "The broker is started with ./bin/activemq console or ./bin/activemq start after a JDK is installed; the README says JDK 17 or newer is needed and that it can be built with Maven. Its XML configuration defines the broker and its transport connectors, and clients connect to those URIs using JMS or one of the cross-language protocols. Producers send messages to queues or topics; the broker accepts them, persists them according to the configured adapter and delivers them to consumers. A network of brokers moves messages between nodes to balance consumer demand, while shared-storage or replication configurations provide failover. Management and message scheduling are provided by the broker itself, and optional Camel routes implement integration patterns. Docker images are listed in the README for container deployment.",
+  "applications": [
+   "Asynchronous messaging between Java applications using JMS",
+   "Cross-language messaging over AMQP, MQTT or STOMP",
+   "IoT device messaging with MQTT",
+   "Enterprise integration with broker networks and Apache Camel routes"
+  ],
+  "advantages": [
+   "One broker supports several client protocols and languages",
+   "KahaDB and JDBC persistence options fit different operational setups",
+   "Shared storage and networks of brokers provide high availability and load distribution",
+   "The broker can run standalone or embedded in an application"
+  ],
+  "limitations": [
+   "The site describes only partial Jakarta Messaging 3.1 and JMS 2.0 support, with full JMS 1.1",
+   "The README requires JDK 17 or newer to run the broker",
+   "Wikipedia says the Apache project offers limited voluntary support",
+   "Artemis is a separate broker under the same umbrella, so features do not automatically apply to both"
+  ],
+  "ecosystem": "Apache ActiveMQ is an Apache Software Foundation project with documentation, mailing lists, an issue tracker, downloads and Docker images. The official site separates ActiveMQ Classic from Artemis and lists news for the 6.x and 5.x release series, and it names Apache Camel integration and Enterprise Integration Patterns. Wikipedia lists usage in Apache ServiceMix, Mule, Apache Camel and Apache CXF, and describes ZooKeeper replication. The README documents cross-language clients, Maven builds and the transport protocol list; the site's XML reference documents broker configuration. Community conventions include KahaDB-backed standalone deployments and master-slave pairs.",
+  "alternatives": [
+   "rabbitmq",
+   "kafka",
+   "zeromq",
+   "nats",
+   "pulsar"
+  ],
+  "example_code": {
+   "language": "shell",
+   "caption": "Starting the broker in the foreground, from the Apache ActiveMQ README.",
+   "code": "./bin/activemq console"
+  },
+  "configuration_example": {
+   "file": "conf/activemq.xml",
+   "language": "xml",
+   "caption": "Broker with a TCP transport connector, from the official ActiveMQ XML reference.",
+   "code": "<broker xmlns=\"http://activemq.apache.org/schema/core\" brokerName=\"brokerB1\" destroyApplicationContextOnStop=\"true\">\n  <transportConnectors>\n    <transportConnector name=\"tcp\" uri=\"tcp://0.0.0.0:61616\"/>\n  </transportConnectors>\n</broker>"
+  },
+  "learning_resources": [
+   {
+    "title": "Apache ActiveMQ home",
+    "url": "https://activemq.apache.org/"
+   },
+   {
+    "title": "ActiveMQ XML reference",
+    "url": "https://activemq.apache.org/xml-reference"
+   },
+   {
+    "title": "ActiveMQ documentation index",
+    "url": "https://activemq.apache.org/components/classic/documentation"
+   },
+   {
+    "title": "Apache ActiveMQ README",
+    "url": "https://raw.githubusercontent.com/apache/activemq/main/README.md"
+   }
+  ],
+  "meta": {
+   "first_release": "2004",
+   "maintenance_status": "active",
+   "license": "Apache-2.0",
+   "primary_language": "Java",
+   "official_url": "https://activemq.apache.org/",
+   "documentation_url": "https://activemq.apache.org/components/classic/documentation",
+   "repository_url": "https://raw.githubusercontent.com/apache/activemq/main/README.md",
+   "deployment_models": [
+    "standalone broker process",
+    "broker embedded in an application",
+    "network of brokers with shared storage or replication"
+   ]
+  },
+  "sources": [
+   {
+    "title": "Apache ActiveMQ home",
+    "url": "https://activemq.apache.org/",
+    "kind": "official",
+    "accessed": "2026-12-07"
+   },
+   {
+    "title": "Apache ActiveMQ README",
+    "url": "https://raw.githubusercontent.com/apache/activemq/main/README.md",
+    "kind": "repository",
+    "accessed": "2026-12-07"
+   },
+   {
+    "title": "ActiveMQ XML reference",
+    "url": "https://activemq.apache.org/xml-reference",
+    "kind": "official",
+    "accessed": "2026-12-07"
+   },
+   {
+    "title": "Apache ActiveMQ (Wikipedia)",
+    "url": "https://en.wikipedia.org/wiki/Apache_ActiveMQ",
+    "kind": "wikipedia",
+    "accessed": "2026-12-07"
+   }
+  ],
+  "uncertain": [
+   "current version not verified",
+   "first_release uses the 2004 creation date from Wikipedia's history section; no first release tag was checked.",
+   "The site and Wikipedia describe both ActiveMQ Classic and Artemis; this record follows the Classic broker."
+  ],
+  "versions": [],
+  "as_of": "2026-12-07"
+ },
+ {
+  "slug": "dbt",
+  "name": "dbt",
+  "category": "databases",
+  "subcategory": "data transformation framework",
+  "summary": "dbt is an open-source command-line framework that turns SQL select statements and YAML configuration into modular models in a data platform.",
+  "description": "dbt enables data analysts and engineers to transform data already inside a warehouse, lake or query engine using software-engineering practices. The dbt Developer Hub describes the framework as a language and an engine: the language is what users write in a project (SQL select statements, Jinja templating, YAML configs, tests), and the engine compiles the project, executes its transformation graph and produces metadata. A model is primarily a select statement saved as a .sql file; dbt handles turning models into tables and views in the data platform, and the ref function expresses dependencies between models, so execution order follows the resulting graph. Wikipedia places dbt as the T in ELT: it does not extract or load data. The Developer Hub says the current generation of the engine, v2, is written in Rust and understands SQL dialects natively, while v1 is the original Python-based generation; the repository README describes v2 as a ground-up rewrite distributed as a single binary.",
+  "origin_history": "Wikipedia says dbt started at RJMetrics in 2016 as a way to add basic transformation capabilities to Stitch, letting analysts contribute to transformations following software-engineering practices, and that it was open source from the beginning. Wikipedia's infobox lists a release date of 3 December 2021 and dbt Labs as developer; in 2018 the team then called Fishtown Analytics released a commercial product on top of dbt Core. Wikipedia says dbt Labs acquired SDF Labs in January 2025, a startup working on SQL compilation and static analysis. The current repository README says dbt v1 development has moved to the 1.latest branch and that main contains Apache 2.0 source for dbt v2.0, a Rust rewrite, while the dbt Developer Hub describes v2 as the current default generation. PyPI metadata lists the dbt-core package and Python classifiers for the v1 line.",
+  "core_concepts": [
+   {
+    "term": "Models",
+    "explanation": "A model is a single .sql file containing a final select statement; the Developer Hub says projects can have multiple models that reference each other."
+   },
+   {
+    "term": "ref and the transformation graph",
+    "explanation": "The ref function names another model, and the engine uses those references to build a dependency graph and determine execution order."
+   },
+   {
+    "term": "Jinja, YAML and tests",
+    "explanation": "The Developer Hub lists SQL select statements, Jinja templating, YAML configs and tests as parts of the dbt language."
+   },
+   {
+    "term": "Adapters",
+    "explanation": "The supported data platforms page says dbt connects to SQL-speaking platforms with a dedicated adapter plugin; dbt v2 ships adapters with the binary."
+   },
+   {
+    "term": "profiles.yml",
+    "explanation": "The connection profiles doc says this file stores connection credentials, target definitions, a default target and execution settings for command-line use."
+   },
+   {
+    "term": "dbt engine and versions",
+    "explanation": "The Developer Hub says the engine compiles projects, executes the transformation graph and produces metadata; v2 is Rust-based and v1 Python-based."
+   }
+  ],
+  "architecture": "The Developer Hub describes a project as a directory containing a .yml project configuration and .sql or .py model files. The engine parses and compiles the project into a graph of models connected by ref calls, then runs that graph against a data platform through an adapter. Generated artifacts such as manifest.json record metadata; the README says v2 also produces Parquet artifacts while retaining JSON ones for compatibility. Connection details for local runs live in profiles.yml, whose profile name matches the one in dbt_project.yml. The supported data platforms page lists adapter lifecycle states, with Snowflake, BigQuery, Databricks, Redshift, DuckDB and ClickHouse among the v2 entries. dbt platform accounts add scheduling, CI/CD and documentation hosting, while local use is a CLI or editor workflow.",
+  "how_it_works": "A developer writes models as select statements with ref calls, declares properties and tests in YAML, and configures a profile with the target data platform's credentials. On a command such as dbt run the engine parses the project, compiles the Jinja and SQL into statements for the adapter's dialect, and walks the dependency graph in order so upstream models are materialised as tables or views before downstream ones. The Developer Hub says models produce objects in the warehouse without the data leaving it. Test and documentation commands use the same graph and the artifacts the engine produces, and the dbt platform can schedule these runs. The README says v2 is stricter at parse time, produces Parquet artifacts and needs no Python runtime, whereas v1 adapters are Python modules installed separately through pip.",
+  "applications": [
+   "Building layered SQL transformation models in a warehouse",
+   "Adding tests and documentation to analytics code",
+   "Applying version control, modularity and CI/CD to data transformations",
+   "Generating lineage and artifacts for a data project"
+  ],
+  "advantages": [
+   "Analysts who know SQL can build transformations without writing boilerplate DDL",
+   "ref builds an explicit dependency graph and determines execution order",
+   "Adapters let one project style target several SQL-speaking platforms",
+   "Version control, tests, documentation and CI/CD are part of the documented workflow"
+  ],
+  "limitations": [
+   "dbt transforms data already loaded into a platform; Wikipedia says it does not extract or load",
+   "Transformations run in the target platform, so the platform's SQL dialect and resources apply",
+   "The v1 and v2 generations differ in implementation language and adapter installation",
+   "Local command-line use requires a profiles.yml with connection credentials"
+  ],
+  "ecosystem": "dbt Labs publishes the Developer Hub with introduction, supported data platforms, model, profile and adapter documentation, plus courses and community resources. The README points to a Community Slack, a Discourse forum, an issues tracker and a contributing guide, and the Developer Hub mentions the dbt VS Code extension and the dbt platform. PyPI distributes the dbt-core package for the Python-based generation; its metadata lists supported Python versions. The supported data platforms page says adapters are maintained by dbt Labs, partners and community members, and the profiles documentation explains how to keep credentials out of version control with environment variables. Staging model names such as stg_customers in the SQL models documentation reflect a community convention.",
+  "alternatives": [
+   "airflow",
+   "spark",
+   "trino"
+  ],
+  "example_code": {
+   "language": "sql",
+   "caption": "A model using ref, following the SQL models documentation's example structure.",
+   "code": "with customers as (\n    select * from {{ ref('stg_customers') }}\n),\norders as (\n    select * from {{ ref('stg_orders') }}\n)\nselect customers.customer_id, count(orders.order_id) as order_count\nfrom customers left join orders on customers.customer_id = orders.customer_id\ngroup by customers.customer_id"
+  },
+  "configuration_example": {
+   "file": "~/.dbt/profiles.yml",
+   "language": "yaml",
+   "caption": "Profile format from the dbt Developer Hub's About profiles.yml page.",
+   "code": "my_project_profile:\n  target: dev\n  outputs:\n    dev:\n      type: snowflake\n      account: abc123\n      user: username\n      password: password\n      database: database\n      schema: dev_schema\n      warehouse: warehouse\n      threads: 4"
+  },
+  "learning_resources": [
+   {
+    "title": "What is dbt?",
+    "url": "https://docs.getdbt.com/docs/introduction"
+   },
+   {
+    "title": "Supported data platforms",
+    "url": "https://docs.getdbt.com/docs/supported-data-platforms"
+   },
+   {
+    "title": "About dbt models",
+    "url": "https://docs.getdbt.com/docs/build/models"
+   },
+   {
+    "title": "About profiles.yml",
+    "url": "https://docs.getdbt.com/docs/core/connect-data-platform/connection-profiles"
+   }
+  ],
+  "meta": {
+   "first_release": "2016",
+   "maintenance_status": "active",
+   "license": "Apache-2.0",
+   "primary_language": "Rust",
+   "official_url": "https://docs.getdbt.com/docs/introduction",
+   "documentation_url": "https://docs.getdbt.com/docs/introduction",
+   "repository_url": "https://raw.githubusercontent.com/dbt-labs/dbt-core/main/README.md",
+   "deployment_models": [
+    "local command line or editor with profiles.yml",
+    "scheduled runs in the dbt platform",
+    "CI/CD pipelines running the CLI or engine"
+   ]
+  },
+  "sources": [
+   {
+    "title": "What is dbt? (dbt Developer Hub)",
+    "url": "https://docs.getdbt.com/docs/introduction",
+    "kind": "official",
+    "accessed": "2026-12-07"
+   },
+   {
+    "title": "Supported data platforms (dbt Developer Hub)",
+    "url": "https://docs.getdbt.com/docs/supported-data-platforms",
+    "kind": "official",
+    "accessed": "2026-12-07"
+   },
+   {
+    "title": "dbt-core README",
+    "url": "https://raw.githubusercontent.com/dbt-labs/dbt-core/main/README.md",
+    "kind": "repository",
+    "accessed": "2026-12-07"
+   },
+   {
+    "title": "dbt-core LICENSE",
+    "url": "https://raw.githubusercontent.com/dbt-labs/dbt-core/main/LICENSE",
+    "kind": "repository",
+    "accessed": "2026-12-07"
+   },
+   {
+    "title": "Data build tool (Wikipedia)",
+    "url": "https://en.wikipedia.org/wiki/Data_build_tool",
+    "kind": "wikipedia",
+    "accessed": "2026-12-07"
+   },
+   {
+    "title": "pypi.org dbt-core metadata",
+    "url": "https://pypi.org/pypi/dbt-core/json",
+    "kind": "other",
+    "accessed": "2026-12-07"
+   }
+  ],
+  "uncertain": [
+   "first_release follows Wikipedia's 2016 origin at RJMetrics; Wikipedia's infobox instead lists 3 December 2021 as a release date.",
+   "current version not verified",
+   "primary_language follows the Developer Hub's Rust-based v2 generation; the v1 generation and dbt-core PyPI package are Python."
+  ],
+  "versions": [],
+  "as_of": "2026-12-07"
+ },
+ {
+  "slug": "trino",
+  "name": "Trino",
+  "category": "databases",
+  "subcategory": "distributed SQL query engine",
+  "summary": "Trino is an open-source distributed SQL query engine for querying large data sets across one or more heterogeneous data sources through connectors.",
+  "description": "Trino is an open-source distributed SQL query engine designed to query large data sets distributed over one or more heterogeneous data sources. Wikipedia says it can query data lakes holding row-oriented CSV or JSON files and column-oriented ORC or Parquet files on storage systems such as HDFS, AWS S3, Google Cloud Storage and Azure Blob Storage using the Hive and Iceberg table formats, and that it can run federated queries across MySQL, PostgreSQL, Cassandra, Kafka, MongoDB and Elasticsearch. The official documentation describes a cluster with one coordinator and zero or more workers: the coordinator parses statements, plans queries and manages worker nodes, while workers execute tasks, fetch data from connectors and exchange intermediate results. Access to data sources is configured in catalogs, and the connector documentation describes catalog properties files that select a connector. Trino is written in Java, adheres to ANSI SQL, supports separation of compute and storage and can be deployed on premises or in the cloud, according to Wikipedia.",
+  "origin_history": "Wikipedia says that in January 2019 the original creators of Presto, Martin Traverso, Dain Sundstrom and David Phillips, created a fork of the Presto project, initially keeping the name Presto and using the PrestoSQL handle, while announcing the Presto Software Foundation. In December 2020 PrestoSQL was rebranded as Trino, and the foundation, codebase and other assets were renamed. Wikipedia says Presto and Trino were originally designed at Facebook by those authors and Eric Hwang to let analysts run interactive queries on a large Hadoop-based data warehouse, and that Trino shares its first six years of development with Presto. The project site calls it a fast distributed SQL query engine for big data analytics and the project is released under the Apache License; the repository LICENSE file contains the Apache License text. The README points to development and contribution guides and documents reproducible builds.",
+  "core_concepts": [
+   {
+    "term": "Coordinator and workers",
+    "explanation": "The concepts documentation says a cluster has one coordinator, which parses, plans and manages, and workers that execute tasks and fetch data."
+   },
+   {
+    "term": "Connectors and catalogs",
+    "explanation": "The connectors page says connectors give access to different data sources by configuring catalogs with connector-specific properties in catalog properties files."
+   },
+   {
+    "term": "Stages, tasks and splits",
+    "explanation": "The concepts documentation says the coordinator builds a logical model of stages, translated into connected tasks across workers; understanding stages and splits helps write efficient queries."
+   },
+   {
+    "term": "Federated query",
+    "explanation": "Wikipedia describes queries over tables in different data sources, such as MySQL, PostgreSQL, Cassandra, Kafka, MongoDB and Elasticsearch."
+   },
+   {
+    "term": "Separation of compute and storage",
+    "explanation": "Wikipedia says Trino supports the separation of compute and storage and can be deployed on premises or in the cloud."
+   },
+   {
+    "term": "ANSI SQL and SPI",
+    "explanation": "Wikipedia says Trino adheres to ANSI SQL; the coordinator interacts with the service provider interface to obtain tables, statistics and other information."
+   }
+  ],
+  "architecture": "The Trino concepts documentation describes a distributed query engine processing data in parallel across servers, with each node running Trino in one JVM instance and further parallelism through threads. Clients submit SQL to the coordinator, which creates a logical model of stages and turns it into tasks on workers; workers advertise themselves to a discovery server in the coordinator, fetch data through connectors and exchange intermediate data with each other. Coordinators, workers and clients communicate over a REST API. Wikipedia calls this a distributed MPP architecture and says the coordinator interacts with a service provider interface for table and statistics metadata. Catalogs configured with connector properties files define which data sources are visible; the connectors documentation lists dozens of them. Wikipedia says Trino is written in Java, and the README lists Java 25.0.1+ and Docker among build requirements.",
+  "how_it_works": "A client submits a SQL statement to the coordinator over its client protocol. The coordinator parses, analyses, optimises and plans the query using metadata obtained from the connector SPI, then schedules connected stages as tasks on the workers. Workers pull splits of data from the configured connectors and process rows through pipelined operators on multiple threads, exchanging intermediate data with other workers; the coordinator fetches results and returns them to the client. Wikipedia says Trino first distributes work either by ad-hoc partitioning or by relying on existing partitions in the underlying store. Configuration is per catalog: the PostgreSQL connector documentation shows a file etc/catalog/example.properties with connector.name=postgresql and a JDBC connection URL, credentials and optional secrets. Query execution is stateful and orchestrated by the coordinator.",
+  "applications": [
+   "Interactive analytics over data lake files in ORC or Parquet",
+   "Federated queries joining data across different database systems",
+   "Querying object storage through Hive or Iceberg table formats",
+   "Business intelligence access to large distributed data sets"
+  ],
+  "advantages": [
+   "Federated connectors query data in place without a separate copy step",
+   "Coordinator and worker MPP architecture parallelises queries across the cluster",
+   "The connectors page lists a wide range of data sources and table formats",
+   "Wikipedia says it supports separation of compute and storage and on-premises or cloud deployment"
+  ],
+  "limitations": [
+   "Each data source needs a configured connector and catalog",
+   "Query processing depends on workers, the coordinator and the availability of the underlying sources",
+   "The README lists Java 25.0.1+ and Docker as build requirements for the project",
+   "Wikipedia notes that vendor products built on Trino may be heavily customised"
+  ],
+  "ecosystem": "The trino.io site publishes documentation, client drivers, an ecosystem page, a community Slack and the Trino Software Foundation; the README points to development, contribution and security guides and says the project supports reproducible builds. The official documentation includes an overview, installation, connectors, SQL language and release notes sections, and the site offers the book Trino: The Definitive Guide. The connectors page names many connectors including BigQuery, Cassandra, ClickHouse, Druid, DuckDB, Elasticsearch, Hive, Iceberg, Kafka, MongoDB, MySQL, PostgreSQL, Redis, Snowflake and SQL Server. Wikipedia names Amazon Athena and Starburst Galaxy among products built on Trino. Community conventions include catalog-per-source configuration and using Trino for federated analytics.",
+  "alternatives": [
+   "snowflake",
+   "druid",
+   "spark",
+   "clickhouse"
+  ],
+  "example_code": {
+   "language": "sql",
+   "caption": "Query form shown in the Trino PostgreSQL connector documentation.",
+   "code": "SELECT * FROM example_table;"
+  },
+  "configuration_example": {
+   "file": "etc/catalog/example.properties",
+   "language": "properties",
+   "caption": "PostgreSQL catalog configuration from the Trino connector documentation.",
+   "code": "connector.name=postgresql\nconnection-url=jdbc:postgresql://example.net:5432/database\nconnection-user=root\nconnection-password=secret"
+  },
+  "learning_resources": [
+   {
+    "title": "Trino documentation",
+    "url": "https://trino.io/docs/current/"
+   },
+   {
+    "title": "Trino concepts",
+    "url": "https://trino.io/docs/current/overview/concepts.html"
+   },
+   {
+    "title": "Trino connectors",
+    "url": "https://trino.io/docs/current/connector.html"
+   },
+   {
+    "title": "Trino home",
+    "url": "https://trino.io/"
+   }
+  ],
+  "meta": {
+   "first_release": "2019",
+   "maintenance_status": "active",
+   "license": "Apache-2.0",
+   "primary_language": "Java",
+   "official_url": "https://trino.io/",
+   "documentation_url": "https://trino.io/docs/current/",
+   "repository_url": "https://raw.githubusercontent.com/trinodb/trino/master/README.md",
+   "deployment_models": [
+    "cluster with a coordinator and worker nodes",
+    "on-premises deployment",
+    "cloud deployment querying object storage"
+   ]
+  },
+  "sources": [
+   {
+    "title": "Trino home",
+    "url": "https://trino.io/",
+    "kind": "official",
+    "accessed": "2026-12-07"
+   },
+   {
+    "title": "Trino documentation",
+    "url": "https://trino.io/docs/current/",
+    "kind": "official",
+    "accessed": "2026-12-07"
+   },
+   {
+    "title": "Trino concepts",
+    "url": "https://trino.io/docs/current/overview/concepts.html",
+    "kind": "official",
+    "accessed": "2026-12-07"
+   },
+   {
+    "title": "Trino connectors",
+    "url": "https://trino.io/docs/current/connector.html",
+    "kind": "official",
+    "accessed": "2026-12-07"
+   },
+   {
+    "title": "trinodb/trino README",
+    "url": "https://raw.githubusercontent.com/trinodb/trino/master/README.md",
+    "kind": "repository",
+    "accessed": "2026-12-07"
+   },
+   {
+    "title": "trinodb/trino LICENSE",
+    "url": "https://raw.githubusercontent.com/trinodb/trino/master/LICENSE",
+    "kind": "repository",
+    "accessed": "2026-12-07"
+   },
+   {
+    "title": "Trino (SQL query engine) (Wikipedia)",
+    "url": "https://en.wikipedia.org/wiki/Trino_(SQL_query_engine)",
+    "kind": "wikipedia",
+    "accessed": "2026-12-07"
+   }
+  ],
+  "uncertain": [
+   "first_release uses January 2019, when Wikipedia says the Presto fork began; the Trino name was adopted in December 2020.",
+   "current version not verified"
+  ],
+  "versions": [],
+  "as_of": "2026-12-07"
+ },
+ {
+  "slug": "snowflake",
+  "name": "Snowflake",
+  "category": "databases",
+  "subcategory": "cloud data platform",
+  "summary": "Snowflake is a cloud data platform delivered as a self-managed service, with separate storage and virtual warehouse compute for SQL analytics.",
+  "description": "Snowflake is a cloud-based data platform provided as a self-managed service. Its key concepts documentation says the platform combines data storage, processing and analytic solutions, that there is no hardware or software for the customer to install or manage, and that upgrades, maintenance and tuning are handled by Snowflake using public cloud infrastructure. The architecture is described as a hybrid of shared-disk and shared-nothing designs: a central data repository is accessible to all compute nodes, while queries run on massively parallel processing compute clusters where each node stores part of the data set locally. Three layers are named: database storage, compute and cloud services. Data loaded into Snowflake tables is reorganised into an optimised, compressed, columnar format divided into micro-partitions; a virtual warehouse is an independent cluster of compute resources that processes SQL statements.",
+  "origin_history": "Wikipedia says Snowflake Inc. was founded on 23 July 2012 in San Mateo, California, by Benoît Dageville, Thierry Cruanes and Marcin Żukowski, with Dageville and Cruanes formerly data architects at Oracle and Żukowski a co-founder of Vectorwise. Mike Speiser of Sutter Hill Ventures, which provided early funding, was the first CEO; the company came out of stealth mode in October 2014. Wikipedia says its first product, the cloud data warehouse, launched in June 2015, and that it has run on AWS since 2014, Azure since 2018 and Google Cloud Platform since 2019. Wikipedia lists later additions including Snowpark in 2020, Unistore in 2021, the Native App Framework and Cortex in 2023, and Openflow in 2025. The company is headquartered in Menlo Park according to Wikipedia; its documentation site is © 2026 Snowflake, Inc.",
+  "core_concepts": [
+   {
+    "term": "Virtual warehouse",
+    "explanation": "The key concepts documentation defines it as an independent cluster of compute resources that processes SQL statements and can run Java, Python or Scala code through Snowpark."
+   },
+   {
+    "term": "Micro-partitions",
+    "explanation": "All data in Snowflake tables is automatically divided into contiguous units of storage called micro-partitions, with organisation, compression and metadata managed by Snowflake."
+   },
+   {
+    "term": "Three architecture layers",
+    "explanation": "Database storage holds persisted data, compute uses MPP clusters, and cloud services coordinate activities from sign-in to query dispatch."
+   },
+   {
+    "term": "Table types",
+    "explanation": "The key concepts page lists Snowflake tables, Apache Iceberg tables with customer-managed external cloud storage, and hybrid tables for structured and semi-structured data."
+   },
+   {
+    "term": "Self-managed service",
+    "explanation": "The documentation says Snowflake handles maintenance, upgrades and tuning and cannot be installed locally or on private cloud infrastructure."
+   },
+   {
+    "term": "Snowpark",
+    "explanation": "Wikipedia says Snowpark, introduced in 2020, enables data pipelines and business logic in Java, Scala and Python inside Snowflake."
+   }
+  ],
+  "architecture": "Snowflake's documented architecture has database storage, compute and cloud services layers. The central data repository holds data in an internally optimised, compressed, columnar format in cloud storage, with micro-partitions and metadata managed by the service; structured, semi-structured and unstructured data are supported. Compute consists of virtual warehouses, each an independent MPP cluster that does not share resources with other warehouses, so one warehouse does not affect the performance of another. The cloud services layer coordinates sign-in, query dispatch and other activities across components. Wikipedia describes the platform as separating compute from storage for scalable, on-demand analytics, and the documentation says it uses public cloud infrastructure for virtual compute instances and persistent storage. Apache Iceberg tables keep data and metadata in external cloud storage outside Snowflake.",
+  "how_it_works": "Customers connect to a Snowflake account and submit SQL to a virtual warehouse. The cloud services layer coordinates the request and dispatches the query; the warehouse's MPP compute nodes process the relevant micro-partitions from central storage, with each node holding a local portion of the data set, and results are returned to the client. Data can be loaded with COPY INTO <table>, Snowpipe for continuous file loading, Snowpipe Streaming for row-level ingestion, or connectors built on Apache NiFi, as listed in the key concepts documentation. Virtual warehouses can be created and sized with SQL; the CREATE WAREHOUSE reference gives a syntax with object properties such as WAREHOUSE_SIZE. Because compute and storage are separate, warehouses can be resized or suspended independently of the stored data. Wikipedia says the platform also supports data sharing and workloads such as business intelligence, streaming analytics and machine learning.",
+  "applications": [
+   "Cloud data warehousing and SQL analytics",
+   "Data engineering pipelines ingesting and transforming data",
+   "Business intelligence over structured and semi-structured data",
+   "Sharing live query-ready datasets through a marketplace"
+  ],
+  "advantages": [
+   "The documentation says there is no hardware or software for the customer to install, configure or manage",
+   "Independent virtual warehouses do not share compute resources, isolating workloads",
+   "Micro-partitions, compression and storage metadata are managed by the service",
+   "Wikipedia says the platform runs on AWS, Azure and Google Cloud Platform"
+  ],
+  "limitations": [
+   "The documentation says Snowflake cannot be installed locally or on private cloud infrastructure",
+   "It is a commercial service with credentials and account administration rather than a self-hosted binary",
+   "Iceberg tables place data and metadata in external cloud storage the customer manages",
+   "Compute is organised into virtual warehouses that must be created and sized"
+  ],
+  "ecosystem": "The Snowflake documentation site organises getting-started material, user guides, developer guides, SQL reference, release notes and tutorials; its front page highlights connecting to Snowflake, loading data, Snowpark, the Snowflake CLI, the Native App Framework and a tutorial for getting started with dbt Projects on Snowflake. Wikipedia names integrations with tools such as Tableau and Power BI and says Snowpark supports Java, Scala and Python; the key concepts documentation also mentions Snowpark Connect for Spark. Wikipedia describes Snowpipe for continuous ingestion, the Snowflake Marketplace and a Native App Framework. The documentation site publishes an index for AI agents, release notes and behaviour change logs. Community conventions include sizing warehouses per workload and separating ingestion from analytics.",
+  "alternatives": [
+   "postgresql",
+   "trino",
+   "clickhouse",
+   "druid"
+  ],
+  "example_code": {
+   "language": "sql",
+   "caption": "Virtual warehouse creation using syntax and properties from the Snowflake CREATE WAREHOUSE reference.",
+   "code": "CREATE WAREHOUSE my_wh WITH WAREHOUSE_SIZE = XSMALL;"
+  },
+  "configuration_example": null,
+  "learning_resources": [
+   {
+    "title": "Snowflake Documentation",
+    "url": "https://docs.snowflake.com/"
+   },
+   {
+    "title": "Snowflake key concepts and architecture",
+    "url": "https://docs.snowflake.com/en/user-guide/intro-key-concepts"
+   },
+   {
+    "title": "CREATE WAREHOUSE reference",
+    "url": "https://docs.snowflake.com/en/sql-reference/sql/create-warehouse"
+   },
+   {
+    "title": "Snowflake Inc. (Wikipedia)",
+    "url": "https://en.wikipedia.org/wiki/Snowflake_Inc."
+   }
+  ],
+  "meta": {
+   "first_release": "2015",
+   "maintenance_status": "active",
+   "license": "proprietary",
+   "primary_language": null,
+   "official_url": "https://docs.snowflake.com/",
+   "documentation_url": "https://docs.snowflake.com/",
+   "repository_url": null,
+   "deployment_models": [
+    "self-managed service on public cloud infrastructure",
+    "virtual warehouses for SQL compute",
+    "external cloud storage with Apache Iceberg tables"
+   ]
+  },
+  "sources": [
+   {
+    "title": "Snowflake Documentation",
+    "url": "https://docs.snowflake.com/",
+    "kind": "official",
+    "accessed": "2026-12-07"
+   },
+   {
+    "title": "Snowflake key concepts and architecture",
+    "url": "https://docs.snowflake.com/en/user-guide/intro-key-concepts",
+    "kind": "official",
+    "accessed": "2026-12-07"
+   },
+   {
+    "title": "CREATE WAREHOUSE reference",
+    "url": "https://docs.snowflake.com/en/sql-reference/sql/create-warehouse",
+    "kind": "official",
+    "accessed": "2026-12-07"
+   },
+   {
+    "title": "Snowflake Inc. (Wikipedia)",
+    "url": "https://en.wikipedia.org/wiki/Snowflake_Inc.",
+    "kind": "wikipedia",
+    "accessed": "2026-12-07"
+   }
+  ],
+  "uncertain": [
+   "first_release uses June 2015, when Wikipedia says the first product launched; the company was founded in 2012.",
+   "The license is described as proprietary from the commercial self-managed service and the documentation copyright notice; no license file was read.",
+   "current version not verified"
+  ],
+  "versions": [],
+  "as_of": "2026-12-07"
+ },
+ {
+  "slug": "wireshark",
+  "name": "Wireshark",
+  "category": "networking",
+  "subcategory": "network protocol analyzer",
+  "summary": "Wireshark is a free and open-source packet analyzer that captures network traffic and decodes hundreds of protocols through dissectors and display filters.",
+  "description": "Wireshark is free and open-source packet analyzer software used for network analysis and troubleshooting, protocol development and education. Wikipedia says it understands the encapsulation structure of networking protocols, parsing and displaying fields and their meanings, and that it uses pcap to capture packets from a live interface or reads a saved capture file. The official site calls it a network protocol analyzer offering deep inspection of hundreds of protocols and says the license is the GNU General Public License; Wikipedia's infobox gives GPL-2.0-or-later. Wikipedia says current releases use the Qt widget toolkit for the graphical interface and that TShark is a terminal-based version distributed with it. Captured data can be refined with a display filter, plug-ins can dissect new protocols, and native capture formats are libpcap and pcapng, allowing exchange with other tools. The User's Guide documents related command-line tools including tshark, tcpdump, dumpcap, editcap and mergecap.",
+  "origin_history": "Wikipedia says Wireshark was originally named Ethereal and was renamed in May 2006 because of trademark issues. Its history section says Gerald Combs was working for a small internet service provider in the late 1990s where commercial analyzers did not run on the company's Solaris and Linux systems, so he began writing Ethereal and released the first version on 14 July 1998. When Combs moved to CACE Technologies in 2006 he still held copyright on most of the source but not the Ethereal trademark, so he used the Subversion repository contents as the basis for the Wireshark repository. Wikipedia says Riverbed Technology became the primary sponsor in 2010, Sysdig took over in 2022, and the Wireshark Foundation was established in 2023. The official site says Wireshark is maintained by the Wireshark Foundation and lists news from 2026; its User's Guide is version 5.1.0.",
+  "core_concepts": [
+   {
+    "term": "Dissectors",
+    "explanation": "Wikipedia says Wireshark understands protocol encapsulation and parses and displays fields; plug-ins can be created to dissect new protocols."
+   },
+   {
+    "term": "Display filters",
+    "explanation": "Wikipedia says data display can be refined using a display filter; the official documentation site publishes display filter reference pages per protocol."
+   },
+   {
+    "term": "Capture and capture filters",
+    "explanation": "Wikipedia says pcap is used to capture packets; the tshark usage page documents -f for a libpcap capture filter and -i for an interface."
+   },
+   {
+    "term": "Promiscuous and monitor mode",
+    "explanation": "Wikipedia says Wireshark can put network interfaces into promiscuous mode and, with libpcap 1.0.0 or later, wireless interfaces into monitor mode."
+   },
+   {
+    "term": "Capture file formats",
+    "explanation": "Wikipedia names libpcap and pcapng as native formats and says captures from other analyzers can also be read."
+   },
+   {
+    "term": "TShark and command-line tools",
+    "explanation": "Wikipedia describes TShark as the terminal version; the User's Guide documents tshark, dumpcap, editcap, mergecap and other companion tools."
+   }
+  ],
+  "architecture": "Wireshark is a desktop application with a Qt-based graphical interface and a companion terminal program, TShark. Wikipedia says packet capture goes through pcap, so it can only capture on network types pcap supports, and that capture from a live interface or a file feeds a dissection pipeline that decodes protocol layers into fields. Display filters select which packets are shown, and plug-in dissectors extend protocol coverage. The official documentation site publishes display filter reference pages listing protocol fields, plus a User's Guide whose appendix covers related command-line tools and folders. The User's Guide's tshark section documents options for interfaces, capture filters, reading a file with -r and applying a display filter with -Y. Wikipedia notes that the large number of dissectors is itself a security consideration when capturing untrusted traffic.",
+  "how_it_works": "A capture is started on an interface (or read from a saved file) using pcap; capture filters in libpcap syntax limit what is recorded, while display filters in Wireshark syntax narrow the view after dissection. For each frame Wireshark walks the protocol layers, handing bytes to dissectors that expose named fields; the display filter reference for a protocol lists those field names. The GUI shows a packet list, a decoded detail tree and the raw bytes, and supports sorting and filtering. tshark performs the same analysis on the terminal: its documented usage includes -r <infile> to read a capture, -Y <display filter> to filter the display and -2 for a two-pass analysis. Wikipedia says captures can be edited or converted with command-line tools such as editcap, and that promiscuous mode sees traffic visible on the interface but not necessarily all traffic on a switch.",
+  "applications": [
+   "Troubleshooting network and application protocol problems",
+   "Inspecting protocol behaviour during software development",
+   "Analysing suspicious traffic in network security work",
+   "Teaching networking with saved packet traces"
+  ],
+  "advantages": [
+   "Wikipedia says it understands the structure of many protocols and displays field meanings",
+   "Display filters and per-protocol filter references make large captures navigable",
+   "A GUI and a terminal version share the same dissectors and capture formats",
+   "libpcap and pcapng files can be exchanged with other capture tools"
+  ],
+  "limitations": [
+   "Wikipedia says capture is limited to the network types pcap supports",
+   "Capturing raw traffic typically requires elevated privileges on many platforms",
+   "Wikipedia notes that the huge number of dissectors creates a security risk if a dissector has a bug",
+   "Promiscuous mode on a switch port does not necessarily show all network traffic"
+  ],
+  "ecosystem": "The wireshark.org site provides downloads, release notes, a User's Guide, a FAQ, certifications, SharkFest events, a wiki, sample captures, display filter reference pages and developer guides; its documentation page lists the User's Guide, Wiki and Sample Captures resources. Wikipedia says the project is maintained by the Wireshark Foundation and names community mailing lists and a developer guide; the site lists an Ask Wireshark forum, Discord and a blog. The User's Guide documents companion tools such as tshark, tcpdump, dumpcap, capinfos, editcap and mergecap. Official display filter references exist for SMTP, IMAP, FTP, LDAP, Kerberos, DNS, TLS and TCP. Sharing pcapng captures and display filters is common community practice.",
+  "alternatives": [],
+  "example_code": {
+   "language": "shell",
+   "caption": "Read a capture and apply a display filter with tshark, using documented options and the SMTP filter reference.",
+   "code": "tshark -r capture.pcap -Y \"smtp\""
+  },
+  "configuration_example": null,
+  "learning_resources": [
+   {
+    "title": "Wireshark home",
+    "url": "https://www.wireshark.org/"
+   },
+   {
+    "title": "Wireshark Documentation",
+    "url": "https://www.wireshark.org/docs/"
+   },
+   {
+    "title": "Wireshark User's Guide",
+    "url": "https://www.wireshark.org/docs/wsug_html_chunked/"
+   },
+   {
+    "title": "tshark: Terminal-based Wireshark",
+    "url": "https://www.wireshark.org/docs/wsug_html_chunked/AppToolstshark.html"
+   },
+   {
+    "title": "Wireshark (Wikipedia)",
+    "url": "https://en.wikipedia.org/wiki/Wireshark"
+   }
+  ],
+  "meta": {
+   "first_release": "1998-07-14",
+   "maintenance_status": "active",
+   "license": "GPL-2.0-or-later",
+   "primary_language": "C",
+   "official_url": "https://www.wireshark.org/",
+   "documentation_url": "https://www.wireshark.org/docs/",
+   "repository_url": null,
+   "deployment_models": [
+    "graphical desktop analyzer on a workstation",
+    "terminal analysis with TShark",
+    "offline analysis of saved capture files"
+   ]
+  },
+  "sources": [
+   {
+    "title": "Wireshark home",
+    "url": "https://www.wireshark.org/",
+    "kind": "official",
+    "accessed": "2026-12-07"
+   },
+   {
+    "title": "Wireshark Documentation",
+    "url": "https://www.wireshark.org/docs/",
+    "kind": "official",
+    "accessed": "2026-12-07"
+   },
+   {
+    "title": "Wireshark User's Guide",
+    "url": "https://www.wireshark.org/docs/wsug_html_chunked/",
+    "kind": "official",
+    "accessed": "2026-12-07"
+   },
+   {
+    "title": "tshark: Terminal-based Wireshark",
+    "url": "https://www.wireshark.org/docs/wsug_html_chunked/AppToolstshark.html",
+    "kind": "official",
+    "accessed": "2026-12-07"
+   },
+   {
+    "title": "Wireshark (Wikipedia)",
+    "url": "https://en.wikipedia.org/wiki/Wireshark",
+    "kind": "wikipedia",
+    "accessed": "2026-12-07"
+   }
+  ],
+  "uncertain": [
+   "The first release date is for Ethereal, the project's original name, as reported by Wikipedia; the rename to Wireshark happened in 2006.",
+   "Wikipedia's article and the official site list different stable release numbers; current version not verified."
+  ],
+  "versions": [],
+  "as_of": "2026-12-07"
+ }
+]

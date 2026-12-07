@@ -1,0 +1,117 @@
+{
+  "slug": "zeromq-vs-kafka",
+  "title": "ZeroMQ vs Kafka",
+  "items": ["zeromq", "kafka"],
+  "summary": "ZeroMQ is an embeddable messaging library that gives applications socket-like message patterns without a dedicated broker. Kafka is a distributed event streaming platform with brokers that durably store partitioned topics. They solve different problems in the messaging space.",
+  "as_of": "2026-12-07",
+  "rows": [
+    {
+      "criterion": "Purpose",
+      "values": {
+        "zeromq": "The ZeroMQ site describes it as an embeddable networking library that acts like a concurrency framework, giving sockets that carry atomic messages across in-process, inter-process, TCP and other transports.",
+        "kafka": "The Apache Kafka introduction calls it an event streaming platform combining publishing and subscribing to streams of events, storing them durably and reliably, and processing them as they occur or retrospectively."
+      }
+    },
+    {
+      "criterion": "Architecture",
+      "values": {
+        "zeromq": "Wikipedia says a ZeroMQ system can run without a dedicated message broker and its API resembles Berkeley sockets; the ZeroMQ guide says it delivers whole messages with simple framing and imposes no format on the message blobs.",
+        "kafka": "Kafka is a distributed system of servers and clients communicating over a TCP network protocol; some servers are brokers forming the storage layer, others run Kafka Connect, and events are organised into topics that are partitioned and replicated."
+      }
+    },
+    {
+      "criterion": "Language",
+      "values": {
+        "zeromq": "The ZeroMQ site says it has many language APIs and runs on most operating systems; the libzmq README says the messaging kernel is mainly written in C++98 with some optional C++11 fragments.",
+        "kafka": "The Kafka README requires Java to build and says the project is built and tested with Java versions 17 and 25; the introduction lists clients for Java and Scala, Go, Python, C/C++ and other languages plus REST APIs."
+      }
+    },
+    {
+      "criterion": "Performance considerations",
+      "values": {
+        "zeromq": "Depends on the workload: the guide describes asynchronous I/O and a library with no broker hop, but throughput and latency would have to be measured for the same message sizes, socket pattern, transport and machines. No benchmark is asserted.",
+        "kafka": "Depends on the workload: the design page explains Kafka relies on the filesystem and page cache and uses linear writes, but batch size, partition count, replication and acknowledgements all matter, so the same producer/consumer setup would have to be measured."
+      }
+    },
+    {
+      "criterion": "Complexity",
+      "values": {
+        "zeromq": "There is no broker to deploy for a brokerless pattern, but the application must choose socket types, connections and message framing itself; the ZeroMQ site lists patterns such as pub-sub, push-pull, client-server and request-reply.",
+        "kafka": "You operate a cluster of brokers plus optional Kafka Connect workers, choose topic partition counts and retention, and manage replication; the introduction lists five core Java/Scala APIs including Admin, Producer, Consumer, Streams and Connect."
+      }
+    },
+    {
+      "criterion": "Ecosystem",
+      "values": {
+        "zeromq": "The ZeroMQ site lists transports including inproc, IPC, TCP, UDP, TIPC, multicast and WebSocket, many language bindings and a guide with 60-plus diagrams and examples in many languages; the libzmq project can be built with autotools or CMake.",
+        "kafka": "The Kafka introduction describes Kafka Connect for import and export connectors, Kafka Streams for stream processing, command-line tooling, and community clients and connectors; the design documentation covers replication, log compaction, quotas and transactions."
+      }
+    },
+    {
+      "criterion": "Deployment",
+      "values": {
+        "zeromq": "It is a library linked into your processes: the libzmq README documents prebuilt binary packages for some platforms and building from source, and the get-started page shows binding or connecting sockets to endpoints such as tcp://localhost:5555.",
+        "kafka": "The introduction says Kafka can be deployed on bare metal, virtual machines and containers, on-premises or in the cloud, self-managed or through managed services offered by vendors."
+      }
+    },
+    {
+      "criterion": "Scalability",
+      "values": {
+        "zeromq": "Scaling is a property of the pattern and the application: the guide's socket-scalability example shows one server socket sending to many clients, and the site lists N-to-N socket connections with fan-out and task-distribution patterns.",
+        "kafka": "Scaling is a property of the cluster: topics are partitioned across brokers so clients read and write from many brokers at once, and partitions are replicated for fault tolerance; the introduction notes a common production replication factor of 3."
+      }
+    },
+    {
+      "criterion": "Maintenance",
+      "values": {
+        "zeromq": "The ZeroMQ site carries a 2026 copyright and the libzmq README documents release-stable and release-draft package channels; no specific release date or version was verified for this comparison.",
+        "kafka": "Active: the Kafka documentation is labelled 4.4.X with an introduction page last modified 22 October 2026, and the repository README describes CI workflows running on trunk."
+      }
+    },
+    {
+      "criterion": "Licensing",
+      "values": {
+        "zeromq": "The libzmq LICENSE file is the Mozilla Public License version 2.0, whose Exhibit A notice names MPL 2.0; the ZeroMQ site itself is credited to the ZeroMQ authors.",
+        "kafka": "Apache License 2.0: the LICENSE file in the apache/kafka repository contains the Apache License version 2.0, matching the Apache-2.0 licence in the technology record."
+      }
+    },
+    {
+      "criterion": "Use cases",
+      "values": {
+        "zeromq": "In-process, inter-process or network message passing inside a distributed or concurrent application, fan-out, request-reply and task distribution where the application owns routing and delivery semantics (ZeroMQ site, Wikipedia).",
+        "kafka": "An event backbone and data pipeline: log and metrics aggregation, change-data-capture streams through connectors, and stream processing with Kafka Streams or an external engine (technology record, Kafka introduction)."
+      }
+    }
+  ],
+  "choose": {
+    "zeromq": [
+      "You want a small library linked into your own processes rather than a cluster to operate",
+      "Your topology fits socket patterns such as request-reply, pub-sub or push-pull",
+      "You need transports like inproc or IPC alongside TCP in the same application model"
+    ],
+    "kafka": [
+      "You need events retained on disk and replayable by many independent consumers",
+      "You need partitioned, replicated topics with ordering guarantees within a partition",
+      "You want connectors and stream-processing libraries around a shared event backbone"
+    ]
+  },
+  "balance_note": "This comparison does not measure throughput or latency, and it does not rank the two: one is a library, the other a broker-based platform, so a benchmark would compare different systems and different guarantees. It does not cover RabbitMQ, NATS or other brokers, and it does not assess durability or delivery semantics that an application would have to build on top of ZeroMQ. They can be used together in one architecture, for example an application using ZeroMQ sockets internally and publishing events into a Kafka topic, but no such specific deployment is asserted here.",
+  "sources": [
+    { "title": "ZeroMQ home", "url": "https://zeromq.org/", "kind": "official", "accessed": "2026-12-07" },
+    { "title": "ZeroMQ get started", "url": "https://zeromq.org/get-started/", "kind": "official", "accessed": "2026-12-07" },
+    { "title": "ZeroMQ guide, chapter 1", "url": "https://zguide.zeromq.org/docs/chapter1/", "kind": "official", "accessed": "2026-12-07" },
+    { "title": "libzmq README", "url": "https://raw.githubusercontent.com/zeromq/libzmq/master/README.md", "kind": "repository", "accessed": "2026-12-07" },
+    { "title": "libzmq LICENSE", "url": "https://raw.githubusercontent.com/zeromq/libzmq/master/LICENSE", "kind": "repository", "accessed": "2026-12-07" },
+    { "title": "ZeroMQ, Wikipedia REST summary", "url": "https://en.wikipedia.org/api/rest_v1/page/summary/ZeroMQ", "kind": "wikipedia", "accessed": "2026-12-07" },
+    { "title": "Apache Kafka introduction", "url": "https://kafka.apache.org/44/getting-started/introduction", "kind": "official", "accessed": "2026-12-07" },
+    { "title": "Apache Kafka design", "url": "https://kafka.apache.org/44/design/design/", "kind": "official", "accessed": "2026-12-07" },
+    { "title": "Apache Kafka README", "url": "https://raw.githubusercontent.com/apache/kafka/trunk/README.md", "kind": "repository", "accessed": "2026-12-07" },
+    { "title": "Apache Kafka LICENSE", "url": "https://raw.githubusercontent.com/apache/kafka/trunk/LICENSE", "kind": "repository", "accessed": "2026-12-07" }
+  ],
+  "uncertain": [
+    "Technology records for group AB were not present in the checkout while this file was written; the ZeroMQ licensing and maintenance rows were checked against the fetched libzmq LICENSE, README and project site instead.",
+    "No ZeroMQ release date or current version was verified, so its maintenance row describes site and package-channel evidence without claiming a release cadence.",
+    "Kafka use-case examples such as change-data-capture streams come from the existing Kafka technology record rather than a page fetched in this session.",
+    "No throughput, latency or durability benchmark was run or consulted; both performance rows state what would have to be measured."
+  ]
+}

@@ -1262,7 +1262,7 @@
    "maintenance_status": "active",
    "license": "LGPL-2.1 or LGPL-3",
    "primary_language": "C++",
-   "official_url": "https://ceph.io/",
+   "official_url": "https://docs.ceph.com/en/latest/",
    "documentation_url": "https://docs.ceph.com/en/latest/architecture/",
    "repository_url": "https://github.com/ceph/ceph",
    "deployment_models": [
@@ -1307,7 +1307,7 @@
   "uncertain": [
    "First release date is the first major stable release (Argonaut 0.48) in the Wikipedia release history; development began earlier.",
    "Current version not verified.",
-   "Official site https://ceph.io/ returned HTTP 500 when fetched, so this URL comes from the Wikipedia infobox and the documentation.",
+   "Official site https://ceph.io/ returned HTTP 500 when fetched, so the official documentation site is used as the official URL; the homepage URL comes from the Wikipedia infobox and the documentation.",
    "The license is stated as LGPL-2.1 or LGPL-3 in the repository COPYING file; some directories have other licenses."
   ],
   "versions": [],

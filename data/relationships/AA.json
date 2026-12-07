@@ -1,0 +1,659 @@
+[
+ {
+  "source": "llvm",
+  "target": "clang",
+  "type": "INTEGRATES_WITH",
+  "description": "The LLVM overview lists Clang as an LLVM-native C/C++/Objective-C compiler built on the core libraries; a frontend is an optional part of the umbrella project.",
+  "requirement": "optional",
+  "evidence": "https://llvm.org/",
+  "confidence": "verified"
+ },
+ {
+  "source": "llvm",
+  "target": "cpp",
+  "type": "BUILT_WITH",
+  "description": "Wikipedia's LLVM infobox lists C++ as the implementation language of the project.",
+  "requirement": "required",
+  "evidence": "https://en.wikipedia.org/wiki/LLVM",
+  "confidence": "documented"
+ },
+ {
+  "source": "llvm",
+  "target": "rust",
+  "type": "INTEGRATES_WITH",
+  "description": "Wikipedia's LLVM article lists Rust among the languages with frontends developed for LLVM, so rustc is an external consumer of the core libraries.",
+  "requirement": "optional",
+  "evidence": "https://en.wikipedia.org/wiki/LLVM",
+  "confidence": "documented"
+ },
+ {
+  "source": "llvm",
+  "target": "webassembly",
+  "type": "COMPILES_TO",
+  "description": "Wikipedia's LLVM article states LLVM supports WebAssembly as a target, enabling compiled programs to run in WebAssembly environments.",
+  "requirement": "optional",
+  "evidence": "https://en.wikipedia.org/wiki/LLVM",
+  "confidence": "documented"
+ },
+ {
+  "source": "llvm",
+  "target": "gcc",
+  "type": "ALTERNATIVE_TO",
+  "description": "Wikipedia's Clang article records that LLVM originally intended to use the GCC front end before building its own, so GCC and LLVM are alternative compiler-toolchain bases.",
+  "requirement": "conceptual",
+  "evidence": "https://en.wikipedia.org/wiki/Clang",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "gcc",
+  "target": "c",
+  "type": "BUILT_WITH",
+  "description": "Wikipedia's GCC infobox lists C and C++ as the compiler's implementation languages.",
+  "requirement": "required",
+  "evidence": "https://en.wikipedia.org/wiki/GNU_Compiler_Collection",
+  "confidence": "documented"
+ },
+ {
+  "source": "gcc",
+  "target": "cpp",
+  "type": "IMPLEMENTS",
+  "description": "The GCC home page lists a C++ front end and the libstdc++ library; gcc's command options manual says C++ programs are compiled with the g++ driver.",
+  "requirement": "required",
+  "evidence": "https://gcc.gnu.org/",
+  "confidence": "verified"
+ },
+ {
+  "source": "gcc",
+  "target": "linux-kernel",
+  "type": "INTEGRATES_WITH",
+  "description": "Wikipedia calls GCC a key component of the GNU toolchain used for most projects related to GNU and the Linux kernel.",
+  "requirement": "common-combination",
+  "evidence": "https://en.wikipedia.org/wiki/GNU_Compiler_Collection",
+  "confidence": "documented"
+ },
+ {
+  "source": "gcc",
+  "target": "clang",
+  "type": "ALTERNATIVE_TO",
+  "description": "Wikipedia describes Clang as a drop-in replacement for GCC supporting most of its flags and unofficial language extensions.",
+  "requirement": "conceptual",
+  "evidence": "https://en.wikipedia.org/wiki/Clang",
+  "confidence": "documented"
+ },
+ {
+  "source": "gcc",
+  "target": "gdb",
+  "type": "INTEGRATES_WITH",
+  "description": "GCC's debugging options manual says -g produces debug information GDB can work with and -ggdb produces information specifically for use by GDB.",
+  "requirement": "optional",
+  "evidence": "https://gcc.gnu.org/onlinedocs/gcc/Debugging-Options.html",
+  "confidence": "verified"
+ },
+ {
+  "source": "gcc",
+  "target": "go",
+  "type": "IMPLEMENTS",
+  "description": "The GCC home page lists Go among the language front ends included in the collection, alongside libraries for these languages.",
+  "requirement": "optional",
+  "evidence": "https://gcc.gnu.org/",
+  "confidence": "verified"
+ },
+ {
+  "source": "gcc",
+  "target": "make",
+  "type": "DEPENDS_ON",
+  "description": "Wikipedia's Make article states that GNU Make is required for building GCC since version 3.4.",
+  "requirement": "required",
+  "evidence": "https://en.wikipedia.org/wiki/Make_(software)",
+  "confidence": "documented"
+ },
+ {
+  "source": "clang",
+  "target": "llvm",
+  "type": "DEPENDS_ON",
+  "description": "The Clang home page calls Clang a language front-end and tooling infrastructure for the LLVM project; Wikipedia says it operates in tandem with the LLVM compiler back end.",
+  "requirement": "required",
+  "evidence": "https://clang.llvm.org/",
+  "confidence": "verified"
+ },
+ {
+  "source": "clang",
+  "target": "c",
+  "type": "IMPLEMENTS",
+  "description": "The Clang home page lists C among the languages in the C language family handled by the front end.",
+  "requirement": "required",
+  "evidence": "https://clang.llvm.org/",
+  "confidence": "verified"
+ },
+ {
+  "source": "clang",
+  "target": "cpp",
+  "type": "IMPLEMENTS",
+  "description": "The Clang home page lists C++ among the languages handled and the features page names a single unified parser for C, Objective C, C++ and Objective C++.",
+  "requirement": "required",
+  "evidence": "https://clang.llvm.org/features.html",
+  "confidence": "verified"
+ },
+ {
+  "source": "clang",
+  "target": "gcc",
+  "type": "ALTERNATIVE_TO",
+  "description": "Wikipedia says Clang acts as a drop-in replacement for GCC, supporting most of its compiling flags and unofficial language extensions.",
+  "requirement": "conceptual",
+  "evidence": "https://en.wikipedia.org/wiki/Clang",
+  "confidence": "documented"
+ },
+ {
+  "source": "clang",
+  "target": "cuda",
+  "type": "INTEGRATES_WITH",
+  "description": "The Clang home page lists CUDA among the languages and frameworks for which the project provides a front end.",
+  "requirement": "optional",
+  "evidence": "https://clang.llvm.org/",
+  "confidence": "verified"
+ },
+ {
+  "source": "clang",
+  "target": "linux-kernel",
+  "type": "INTEGRATES_WITH",
+  "description": "Wikipedia's Clang timeline records that Clang/LLVM can compile a working modified Linux kernel and later a working Android Linux kernel.",
+  "requirement": "optional",
+  "evidence": "https://en.wikipedia.org/wiki/Clang",
+  "confidence": "documented"
+ },
+ {
+  "source": "cargo",
+  "target": "rust",
+  "type": "DEPENDS_ON",
+  "description": "The Cargo Book defines Cargo as the Rust package manager and its guide says Cargo invokes rustc with the correct parameters to build a package.",
+  "requirement": "required",
+  "evidence": "https://doc.rust-lang.org/cargo/guide/why-cargo-exists.html",
+  "confidence": "verified"
+ },
+ {
+  "source": "cargo",
+  "target": "git",
+  "type": "INTEGRATES_WITH",
+  "description": "The Cargo reference documents a git key in [dependencies] so a crate can depend on a library located in a git repository.",
+  "requirement": "optional",
+  "evidence": "https://doc.rust-lang.org/cargo/reference/specifying-dependencies.html",
+  "confidence": "verified"
+ },
+ {
+  "source": "cargo",
+  "target": "pip",
+  "type": "ALTERNATIVE_TO",
+  "description": "Cargo is the package manager for Rust packages while pip is the package installer for Python packages; the equivalence is conceptual across ecosystems.",
+  "requirement": "conceptual",
+  "evidence": "https://doc.rust-lang.org/cargo/",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "cargo",
+  "target": "npm",
+  "type": "ALTERNATIVE_TO",
+  "description": "Cargo's guide introduces a package manager and two metadata files above a compiler; npm plays the analogous role for JavaScript packages.",
+  "requirement": "conceptual",
+  "evidence": "https://doc.rust-lang.org/cargo/guide/why-cargo-exists.html",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "cargo",
+  "target": "make",
+  "type": "ALTERNATIVE_TO",
+  "description": "Wikipedia's Rust article calls Cargo Rust's build system and package manager; Make is a dependency-based build automation tool, so they are alternative build drivers.",
+  "requirement": "conceptual",
+  "evidence": "https://en.wikipedia.org/wiki/Rust_(programming_language)",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "pip",
+  "target": "python",
+  "type": "DEPENDS_ON",
+  "description": "The pip documentation calls pip the package installer for Python and the PyPI metadata requires Python 3.10 or newer.",
+  "requirement": "required",
+  "evidence": "https://pip.pypa.io/en/stable/",
+  "confidence": "verified"
+ },
+ {
+  "source": "pip",
+  "target": "python",
+  "type": "BUILT_WITH",
+  "description": "Wikipedia's pip infobox lists Python as its implementation language and describes it as a package manager written in Python.",
+  "requirement": "required",
+  "evidence": "https://en.wikipedia.org/wiki/Pip_(package_manager)",
+  "confidence": "documented"
+ },
+ {
+  "source": "pip",
+  "target": "pytest",
+  "type": "INTEGRATES_WITH",
+  "description": "The pytest getting-started guide documents installing pytest into a virtual environment with pip install -U pytest; the test framework is an optional consumer.",
+  "requirement": "optional",
+  "evidence": "https://docs.pytest.org/en/stable/getting-started.html",
+  "confidence": "verified"
+ },
+ {
+  "source": "pip",
+  "target": "selenium",
+  "type": "INTEGRATES_WITH",
+  "description": "Selenium's WebDriver getting-started guide documents pip install selenium for its Python bindings, an optional install path.",
+  "requirement": "optional",
+  "evidence": "https://www.selenium.dev/documentation/webdriver/getting_started/",
+  "confidence": "verified"
+ },
+ {
+  "source": "pip",
+  "target": "cargo",
+  "type": "ALTERNATIVE_TO",
+  "description": "pip installs Python packages from an index while Cargo manages Rust packages from a registry; the parallel is conceptual, not a dependency.",
+  "requirement": "conceptual",
+  "evidence": "https://pip.pypa.io/en/stable/",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "pip",
+  "target": "npm",
+  "type": "ALTERNATIVE_TO",
+  "description": "Both are package installers for their respective language ecosystems, so they are conceptual alternatives rather than interchangeable tools.",
+  "requirement": "conceptual",
+  "evidence": "https://pip.pypa.io/en/stable/cli/pip_install/",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "make",
+  "target": "c",
+  "type": "BUILT_WITH",
+  "description": "Wikipedia's Make infobox lists C as the implementation language of the original tool.",
+  "requirement": "required",
+  "evidence": "https://en.wikipedia.org/wiki/Make_(software)",
+  "confidence": "documented"
+ },
+ {
+  "source": "make",
+  "target": "bash",
+  "type": "INTEGRATES_WITH",
+  "description": "The GNU Make home page says the makefile specifies shell commands to compute each non-source file, and the manual has a chapter on choosing the shell.",
+  "requirement": "optional",
+  "evidence": "https://www.gnu.org/software/make/",
+  "confidence": "verified"
+ },
+ {
+  "source": "make",
+  "target": "gcc",
+  "type": "INTEGRATES_WITH",
+  "description": "Wikipedia's Make article gives an example makefile that requires the gcc compiler and GNU Make, and says GNU Make is required to build GCC.",
+  "requirement": "common-combination",
+  "evidence": "https://en.wikipedia.org/wiki/Make_(software)",
+  "confidence": "documented"
+ },
+ {
+  "source": "make",
+  "target": "ninja",
+  "type": "ALTERNATIVE_TO",
+  "description": "The Ninja manual says that if you are familiar with Make, Ninja is very similar, while Ninja's site explains its different low-level design.",
+  "requirement": "conceptual",
+  "evidence": "https://ninja-build.org/manual.html",
+  "confidence": "documented"
+ },
+ {
+  "source": "make",
+  "target": "meson",
+  "type": "ALTERNATIVE_TO",
+  "description": "Meson's home page describes an open source build system with its own DSL; Make and Meson are alternative build-definition systems.",
+  "requirement": "conceptual",
+  "evidence": "https://mesonbuild.com/",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "make",
+  "target": "linux-kernel",
+  "type": "INTEGRATES_WITH",
+  "description": "Wikipedia's Make article states that GNU Make is required for building the Linux kernel, among other software systems.",
+  "requirement": "common-combination",
+  "evidence": "https://en.wikipedia.org/wiki/Make_(software)",
+  "confidence": "documented"
+ },
+ {
+  "source": "ninja",
+  "target": "cpp",
+  "type": "BUILT_WITH",
+  "description": "Wikipedia's Ninja infobox lists C++ and Python as implementation languages and gives Apache 2.0 as the license.",
+  "requirement": "required",
+  "evidence": "https://en.wikipedia.org/wiki/Ninja_(build_system)",
+  "confidence": "documented"
+ },
+ {
+  "source": "ninja",
+  "target": "python",
+  "type": "BUILT_WITH",
+  "description": "Wikipedia's Ninja infobox lists Python alongside C++, and the repository README says Ninja can be built via a custom generator script written in Python.",
+  "requirement": "optional",
+  "evidence": "https://raw.githubusercontent.com/ninja-build/ninja/master/README.md",
+  "confidence": "documented"
+ },
+ {
+  "source": "ninja",
+  "target": "cmake",
+  "type": "INTEGRATES_WITH",
+  "description": "CMake's Ninja generator documentation says it generates a build.ninja file into the build tree; the Ninja manual likewise lists CMake as a generator.",
+  "requirement": "optional",
+  "evidence": "https://cmake.org/cmake/help/latest/generator/Ninja.html",
+  "confidence": "verified"
+ },
+ {
+  "source": "ninja",
+  "target": "meson",
+  "type": "INTEGRATES_WITH",
+  "description": "Meson's quickstart says Ninja is needed only when using the Ninja backend and the Meson tutorial builds its sample project with ninja in the build directory.",
+  "requirement": "optional",
+  "evidence": "https://mesonbuild.com/Quick-guide.html",
+  "confidence": "verified"
+ },
+ {
+  "source": "ninja",
+  "target": "llvm",
+  "type": "INTEGRATES_WITH",
+  "description": "The Ninja home page says Ninja is used to build Google Chrome, parts of Android and LLVM, and can be used via CMake's Ninja backend.",
+  "requirement": "optional",
+  "evidence": "https://ninja-build.org/",
+  "confidence": "verified"
+ },
+ {
+  "source": "ninja",
+  "target": "make",
+  "type": "ALTERNATIVE_TO",
+  "description": "The Ninja manual says Ninja is very similar to Make while describing a build file of rules and build statements, so they are alternative build systems.",
+  "requirement": "conceptual",
+  "evidence": "https://ninja-build.org/manual.html",
+  "confidence": "documented"
+ },
+ {
+  "source": "meson",
+  "target": "python",
+  "type": "DEPENDS_ON",
+  "description": "Meson's quickstart lists Python 3 as a requirement and Wikipedia's infobox gives Python as the implementation language.",
+  "requirement": "required",
+  "evidence": "https://mesonbuild.com/Quick-guide.html",
+  "confidence": "verified"
+ },
+ {
+  "source": "meson",
+  "target": "ninja",
+  "type": "DEPENDS_ON",
+  "description": "Meson's quickstart says Ninja is only needed if you use the Ninja backend, since Meson can also generate native Visual Studio and Xcode project files.",
+  "requirement": "optional",
+  "evidence": "https://mesonbuild.com/Quick-guide.html",
+  "confidence": "verified"
+ },
+ {
+  "source": "meson",
+  "target": "gcc",
+  "type": "INTEGRATES_WITH",
+  "description": "The Meson home page lists GCC among the compilers supported by its multiplatform support, and its tutorial shows a C project configured with the native C compiler.",
+  "requirement": "optional",
+  "evidence": "https://mesonbuild.com/",
+  "confidence": "verified"
+ },
+ {
+  "source": "meson",
+  "target": "clang",
+  "type": "INTEGRATES_WITH",
+  "description": "The Meson home page lists Clang among the compilers covered by its multiplatform support.",
+  "requirement": "optional",
+  "evidence": "https://mesonbuild.com/",
+  "confidence": "verified"
+ },
+ {
+  "source": "meson",
+  "target": "rust",
+  "type": "INTEGRATES_WITH",
+  "description": "The Meson home page lists Rust among its supported languages, and the manual index has a chapter on working with Rust in Meson.",
+  "requirement": "optional",
+  "evidence": "https://mesonbuild.com/Manual.html",
+  "confidence": "verified"
+ },
+ {
+  "source": "meson",
+  "target": "make",
+  "type": "ALTERNATIVE_TO",
+  "description": "Meson's home page presents a build system with a non-Turing-complete DSL, while Make's home page describes rules in a makefile; they are alternative build definitions.",
+  "requirement": "conceptual",
+  "evidence": "https://mesonbuild.com/",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "meson",
+  "target": "cmake",
+  "type": "ALTERNATIVE_TO",
+  "description": "CMake's Ninja generator and Meson's quickstart both describe generating build files for a separate low-level build tool, so the two are conceptual alternatives.",
+  "requirement": "conceptual",
+  "evidence": "https://cmake.org/cmake/help/latest/generator/Ninja.html",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "pytest",
+  "target": "python",
+  "type": "DEPENDS_ON",
+  "description": "The PyPI metadata for pytest requires Python 3.10 or newer and Wikipedia's infobox gives Python as its implementation language.",
+  "requirement": "required",
+  "evidence": "https://pypi.org/pypi/pytest/json",
+  "confidence": "verified"
+ },
+ {
+  "source": "pytest",
+  "target": "python",
+  "type": "BUILT_WITH",
+  "description": "Wikipedia's pytest infobox lists Python as the implementation language of the testing framework.",
+  "requirement": "required",
+  "evidence": "https://en.wikipedia.org/wiki/Pytest",
+  "confidence": "documented"
+ },
+ {
+  "source": "pytest",
+  "target": "pip",
+  "type": "INTEGRATES_WITH",
+  "description": "The pytest getting-started guide documents pip install -U pytest in a virtual environment as one of its install methods.",
+  "requirement": "optional",
+  "evidence": "https://docs.pytest.org/en/stable/getting-started.html",
+  "confidence": "verified"
+ },
+ {
+  "source": "pytest",
+  "target": "github-actions",
+  "type": "INTEGRATES_WITH",
+  "description": "pytest's CI Pipelines explanation says pytest can detect when it is in a CI environment and adapt some behaviours; a hosted CI runner is a common combination.",
+  "requirement": "common-combination",
+  "evidence": "https://docs.pytest.org/en/stable/explanation/ci.html",
+  "confidence": "common-practice"
+ },
+ {
+  "source": "pytest",
+  "target": "jest",
+  "type": "ALTERNATIVE_TO",
+  "description": "Wikipedia describes pytest as a framework for unit, integration, end-to-end and functional Python tests; Jest is a JavaScript test runner, so the comparison is conceptual.",
+  "requirement": "conceptual",
+  "evidence": "https://en.wikipedia.org/wiki/Pytest",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "pytest",
+  "target": "selenium",
+  "type": "INTEGRATES_WITH",
+  "description": "Wikipedia's pytest article lists end-to-end tests among the kinds of tests it supports; browser automation with Selenium is an optional way to supply such tests.",
+  "requirement": "optional",
+  "evidence": "https://en.wikipedia.org/wiki/Pytest",
+  "confidence": "common-practice"
+ },
+ {
+  "source": "cypress",
+  "target": "nodejs",
+  "type": "DEPENDS_ON",
+  "description": "Cypress's installation guide lists Node.js 22.x, 24.x and >=26.x among its system requirements, and the npm package declares matching engines.",
+  "requirement": "required",
+  "evidence": "https://docs.cypress.io/app/get-started/install-cypress",
+  "confidence": "verified"
+ },
+ {
+  "source": "cypress",
+  "target": "javascript",
+  "type": "BUILT_WITH",
+  "description": "Wikipedia's Cypress infobox lists JavaScript as its implementation language and describes a framework for web application testing.",
+  "requirement": "required",
+  "evidence": "https://en.wikipedia.org/wiki/Cypress_(software)",
+  "confidence": "documented"
+ },
+ {
+  "source": "cypress",
+  "target": "npm",
+  "type": "INTEGRATES_WITH",
+  "description": "Cypress's installation guide documents npm install cypress --save-dev as an install command and lists yarn, pnpm and bun alternatives.",
+  "requirement": "optional",
+  "evidence": "https://docs.cypress.io/app/get-started/install-cypress",
+  "confidence": "verified"
+ },
+ {
+  "source": "cypress",
+  "target": "github-actions",
+  "type": "INTEGRATES_WITH",
+  "description": "Cypress's continuous integration guide says Cypress runs in any CI provider including GitHub Actions, and documents an official Cypress GitHub Action.",
+  "requirement": "common-combination",
+  "evidence": "https://docs.cypress.io/app/continuous-integration/overview",
+  "confidence": "verified"
+ },
+ {
+  "source": "cypress",
+  "target": "selenium",
+  "type": "ALTERNATIVE_TO",
+  "description": "Wikipedia's Cypress article says Cypress has been compared to Selenium, and both are frameworks for browser-based testing of web applications.",
+  "requirement": "conceptual",
+  "evidence": "https://en.wikipedia.org/wiki/Cypress_(software)",
+  "confidence": "documented"
+ },
+ {
+  "source": "cypress",
+  "target": "playwright",
+  "type": "ALTERNATIVE_TO",
+  "description": "Wikipedia's Cypress article lists Playwright (software) under See also for web testing tools; both run browser-driven end-to-end tests, a conceptual alternative.",
+  "requirement": "conceptual",
+  "evidence": "https://en.wikipedia.org/wiki/Cypress_(software)",
+  "confidence": "conceptual"
+ },
+ {
+  "source": "selenium",
+  "target": "http",
+  "type": "COMMUNICATES_WITH",
+  "description": "The W3C WebDriver specification requires remote ends to provide an HTTP compliant wire protocol whose endpoints map to commands.",
+  "requirement": "required",
+  "evidence": "https://www.w3.org/TR/webdriver/",
+  "confidence": "verified"
+ },
+ {
+  "source": "selenium",
+  "target": "java",
+  "type": "INTEGRATES_WITH",
+  "description": "Wikipedia's infobox lists Java for Selenium Server and official Java support; the getting-started guide shows a Java dependency declaration.",
+  "requirement": "optional",
+  "evidence": "https://www.selenium.dev/documentation/webdriver/getting_started/",
+  "confidence": "documented"
+ },
+ {
+  "source": "selenium",
+  "target": "python",
+  "type": "INTEGRATES_WITH",
+  "description": "Selenium's getting-started guide documents pip install selenium and its documentation home page shows a Python WebDriver script.",
+  "requirement": "optional",
+  "evidence": "https://www.selenium.dev/documentation/webdriver/getting_started/",
+  "confidence": "verified"
+ },
+ {
+  "source": "selenium",
+  "target": "javascript",
+  "type": "INTEGRATES_WITH",
+  "description": "Wikipedia's infobox lists JavaScript (Node.js) among officially supported bindings and the documentation shows a JavaScript driver script.",
+  "requirement": "optional",
+  "evidence": "https://en.wikipedia.org/wiki/Selenium_(software)",
+  "confidence": "documented"
+ },
+ {
+  "source": "selenium",
+  "target": "rust",
+  "type": "BUILT_WITH",
+  "description": "Selenium's documentation says Selenium Manager, used by default by the bindings for driver and browser management, is a command-line tool implemented in Rust.",
+  "requirement": "optional",
+  "evidence": "https://www.selenium.dev/documentation/",
+  "confidence": "verified"
+ },
+ {
+  "source": "selenium",
+  "target": "maven",
+  "type": "INTEGRATES_WITH",
+  "description": "Selenium's getting-started guide shows a Maven pom.xml dependency for selenium-java as one way to add the Java library.",
+  "requirement": "optional",
+  "evidence": "https://www.selenium.dev/documentation/webdriver/getting_started/",
+  "confidence": "verified"
+ },
+ {
+  "source": "selenium",
+  "target": "cypress",
+  "type": "ALTERNATIVE_TO",
+  "description": "Wikipedia's Cypress article says Cypress has been compared to Selenium; both automate web application testing but through different mechanisms.",
+  "requirement": "conceptual",
+  "evidence": "https://en.wikipedia.org/wiki/Cypress_(software)",
+  "confidence": "documented"
+ },
+ {
+  "source": "gdb",
+  "target": "c",
+  "type": "BUILT_WITH",
+  "description": "Wikipedia's GDB infobox lists C, C++ and Python as implementation languages of the debugger.",
+  "requirement": "required",
+  "evidence": "https://en.wikipedia.org/wiki/GNU_Debugger",
+  "confidence": "documented"
+ },
+ {
+  "source": "gdb",
+  "target": "python",
+  "type": "INTEGRATES_WITH",
+  "description": "GDB's manual says GDB can be extended using Python when configured with --with-python, and the GDB home page lists Python enhancements in its release notes.",
+  "requirement": "optional",
+  "evidence": "https://sourceware.org/gdb/current/onlinedocs/gdb.html/Python.html",
+  "confidence": "verified"
+ },
+ {
+  "source": "gdb",
+  "target": "gcc",
+  "type": "INTEGRATES_WITH",
+  "description": "GCC's debugging options state that -g produces debugging information GDB can work with, -ggdb produces information specifically for GDB and -gdwarf selects DWARF.",
+  "requirement": "optional",
+  "evidence": "https://gcc.gnu.org/onlinedocs/gcc/Debugging-Options.html",
+  "confidence": "verified"
+ },
+ {
+  "source": "gdb",
+  "target": "cpp",
+  "type": "INTEGRATES_WITH",
+  "description": "The GDB home page lists C++ among the languages GDB supports and Wikipedia lists C++ among its implementation languages.",
+  "requirement": "optional",
+  "evidence": "https://www.gnu.org/software/gdb/",
+  "confidence": "verified"
+ },
+ {
+  "source": "gdb",
+  "target": "rust",
+  "type": "INTEGRATES_WITH",
+  "description": "The GDB home page lists Rust among the languages GDB supports, alongside C, C++, Go and others.",
+  "requirement": "optional",
+  "evidence": "https://www.gnu.org/software/gdb/",
+  "confidence": "verified"
+ },
+ {
+  "source": "gdb",
+  "target": "windows",
+  "type": "RUNS_ON",
+  "description": "The GDB home page says GDB can run on most popular UNIX and Microsoft Windows variants as well as Mac OS X; Windows is one of the supported platforms.",
+  "requirement": "optional",
+  "evidence": "https://www.gnu.org/software/gdb/",
+  "confidence": "verified"
+ }
+]
