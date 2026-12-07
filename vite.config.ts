@@ -9,7 +9,6 @@ export default defineConfig({
     tailwindcss(),
     sveltekit({
       alias: { $lib: 'src/lib' },
-      params: 'src/params.ts',
       preprocess: [vitePreprocess()],
       // a plain static site on Shadw/Vercel: the generated folder is committed, so the host needs no build step
       adapter: adapter({ pages: 'site', assets: 'site', fallback: undefined, precompress: false, strict: true }),

@@ -22,6 +22,14 @@
   ]);
   const arch = $derived(data.arch);
   const labelOf = (t: string) => t.toLowerCase().replace(/_/g, ' ');
+  let q = $state('');
+  const groups = $derived(
+    CATEGORIES.map((key) => ({
+      key,
+      items: data.index.filter((t) => t.category === key && (!q.trim() || t.name.toLowerCase().includes(q.trim().toLowerCase())))
+    })).filter((g) => g.items.length)
+  );
+  const shown = $derived(groups.reduce((n, g) => n + g.items.length, 0));
   const facets = [
     { label: 'What it is', text: 'A one-sentence summary, a subcategory and a longer explanation of where the technology sits.' },
     { label: 'Where it came from', text: 'Origin and history, first release, maintenance status and the licence as written by the project.' },
@@ -39,9 +47,9 @@
     <div class="page grid items-center gap-x-10 gap-y-5 py-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:py-10">
       <div>
         <p class="mono-label m-0 mb-3">{c.technologies} technologies · {c.relationships} recorded relationships</p>
-        <h1 id="hero-h" class="text-[clamp(2.3rem,5.4vw,4.4rem)] leading-[1.02]">The technology ecosystem, mapped.</h1>
-        <p class="mt-4 max-w-xl text-[clamp(1.02rem,1.5vw,1.2rem)] leading-snug text-text2">From programming languages and frameworks to operating systems, networks and distributed infrastructure. Each entry is sourced and dated; every connection says what kind of relationship it is and where the evidence came from. <a href="/about" class="text-accent underline underline-offset-4">How this was made, and what it leaves out</a>.</p>
-        <p class="mt-5 mb-0 flex flex-wrap gap-3"><a href="/map" class="btn btn-primary">Explore the map</a><a href="/stacks" class="btn">Browse technology stacks</a></p>
+        <h1 id="hero-h" class="text-[clamp(2.3rem,5.4vw,4.4rem)] leading-[1.02]">Every technology, <span class="text-accent">and how it connects.</span></h1>
+        <p class="mt-4 max-w-xl text-[clamp(1.02rem,1.5vw,1.2rem)] leading-snug text-text2">A sourced reference to {c.technologies} technologies and {c.relationships} evidenced links. Read what a thing is, how it works, and where each claim came from. <a href="/about" class="text-accent underline underline-offset-4">How this was made, and what it leaves out</a>.</p>
+        <p class="mt-5 mb-0 flex flex-wrap gap-3"><a href="#index" class="btn btn-primary">Browse all {c.technologies} technologies</a><a href="/map" class="btn">Explore the map</a></p>
       </div>
       <div>
         <div class="panel rounded-lg p-2"><HeroGraph hero={data.hero} perCat={data.perCat} /></div>
@@ -57,7 +65,32 @@
     </ul></div></div>
   </section>
 
+  <section id="index" aria-labelledby="idx" class="border-b hair bg-bg2">
+    <div class="page py-12 md:py-16">
+      <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+        <div><p class="mono-label m-0 mb-2">The complete index</p><h2 id="idx" class="text-3xl md:text-4xl">All {c.technologies} technologies</h2>
+          <p class="mt-3 mb-0 max-w-2xl text-text2">Every entry in the atlas, grouped by category and sorted by name. Filter to find one, or open any name to read its sourced record.</p></div>
+        <a href="/technologies" class="btn">Open the full directory →</a>
+      </div>
+      <label class="block max-w-md"><span class="mono-label mb-1 block">Filter by name</span><input bind:value={q} type="search" placeholder="Try “database”, “rust” or “proxy”" class="min-h-[44px] w-full rounded-md border hair bg-panel px-3 text-text placeholder:text-muted" /></label>
+      <p class="mt-3 mb-6 text-[0.9375rem] text-muted" aria-live="polite">Showing {shown} of {c.technologies} technologies{#if q.trim()} matching “{q.trim()}”{/if}.</p>
+      {#if groups.length}
+        <div class="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+          {#each groups as g}
+            <div class="panel rounded-lg p-4" style="border-top: 3px solid {colorOf(g.key)}">
+              <h3 class="flex items-center gap-2 text-lg font-semibold" style="color: {colorOf(g.key)}"><CatIcon category={g.key} size={17} />{CAT[g.key].label}<span class="mono-label ml-auto !text-[13px] !text-text2">{g.items.length}</span></h3>
+              <ul class="m-0 mt-3 p-0 list-none flex flex-wrap gap-1.5" aria-label={CAT[g.key].label}>
+                {#each g.items as t}<li><a href="/technologies/{t.slug}" class="inline-flex min-h-[44px] items-center rounded-md border hair bg-bg px-2.5 text-[0.9375rem] no-underline text-text hover:border-accent">{t.name}</a></li>{/each}
+              </ul>
+            </div>
+          {/each}
+        </div>
+      {:else}<p class="text-text2">No technology matches that filter. <button type="button" class="btn !min-h-[44px]" onclick={() => (q = '')}>Clear the filter</button></p>{/if}
+    </div>
+  </section>
+
   <div class="page grid gap-20 py-16">
+    <div class="max-w-3xl"><p class="mono-label m-0 mb-2">A guided tour</p><h2 class="text-3xl">How to read the atlas</h2><p class="mt-3 mb-0 text-text2">The index above lists every entry. What follows explains how the atlas is put together: the shape of a record, the rules for a link, and the tools for exploring stacks, architectures, comparisons, lessons and history.</p></div>
     <section aria-labelledby="eco">
       <div class="mb-6 flex flex-wrap items-end justify-between gap-3"><div><p class="mono-label m-0 mb-1">01</p><h2 id="eco" class="text-3xl">Browse by category</h2></div><a href="/technologies" class="btn">All technologies →</a></div>
       <p class="mt-0 mb-6 max-w-3xl text-text2">{CATEGORIES.length} categories, from programming languages and frontend frameworks to operating systems, networks and distributed systems. Each one leads to a filtered list of sourced entries.</p>
@@ -74,7 +107,7 @@
 
     <section aria-labelledby="ent">
       <div class="mb-6 flex flex-wrap items-end justify-between gap-3"><div><p class="mono-label m-0 mb-1">02</p><h2 id="ent" class="text-3xl">What an entry tells you</h2></div><a href="/technologies/{data.entry.slug}" class="btn">Read the {data.entry.name} entry →</a></div>
-      <p class="mt-0 mb-6 max-w-3xl text-text2">Every technology uses the same shape, so you always know where to look. The {data.entry.name} entry, for example, explains {data.entry.concepts.join(', ')}, cites {data.entry.sources} fetched sources and records {data.entry.uncertain} points it could not verify.</p>
+      <p class="mt-0 mb-6 max-w-3xl text-text2">One shape for every entry, so you always know where to look. The {data.entry.name} entry, for example, explains {data.entry.concepts.join(', ')}, cites {data.entry.sources} fetched sources and records {data.entry.uncertain} points it could not verify.</p>
       <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {#each facets as f}<div class="panel rounded-lg p-4"><span class="block font-semibold">{f.label}</span><span class="mt-2 block text-[0.9375rem] leading-snug text-text2">{f.text}</span></div>{/each}
       </div>
@@ -83,7 +116,7 @@
     {#if data.edges.length}
     <section aria-labelledby="edg">
       <div class="mb-6 flex flex-wrap items-end justify-between gap-3"><div><p class="mono-label m-0 mb-1">03</p><h2 id="edg" class="text-3xl">Connections, typed and evidenced</h2></div><a href="/map" class="btn">Open the technology map →</a></div>
-      <p class="mt-0 mb-6 max-w-3xl text-text2">A link between two technologies says what kind of link it is, whether it is required or optional, and how confident the evidence is. An optional integration is never drawn as a dependency. Here are five real edges.</p>
+      <p class="mt-0 mb-6 max-w-3xl text-text2">Each link says what kind of relationship it is, whether it is required, and how confident the evidence is. An optional integration is never drawn as a dependency. Five real edges, as they appear in the map.</p>
       <div class="grid gap-3 sm:grid-cols-2">
         {#each data.edges as e}
           <div class="panel rounded-lg p-4">
@@ -100,7 +133,7 @@
     {#if data.stacks.length}
     <section aria-labelledby="stk">
       <div class="mb-6 flex flex-wrap items-end justify-between gap-3"><div><p class="mono-label m-0 mb-1">04</p><h2 id="stk" class="text-3xl">Named technology stacks</h2></div><a href="/stacks" class="btn">All stacks →</a></div>
-      <p class="mt-0 mb-6 max-w-3xl text-text2">Classic and modern combinations described as documented sets of layers, components and data flows. These are named stacks, not a ranking of how widely they are used.</p>
+      <p class="mt-0 mb-6 max-w-3xl text-text2">Documented combinations of layers, components and data flows, classic and modern. The names are conventions, not a ranking of how widely they are used.</p>
       <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {#each data.stacks as s}
           <a href="/stacks/{s.slug}" class="panel rounded-lg p-4 no-underline text-text"><span class="mono-label !text-[13px]">{s.kind}</span><span class="mt-1 block text-xl font-semibold">{s.name}</span><span class="mt-2 block text-[0.9375rem] text-text2 line-clamp-3">{s.summary}</span><span class="mt-3 block text-[13px] text-muted">{s.parts.join(' · ')}</span></a>
@@ -120,7 +153,7 @@
 
     <section aria-labelledby="bld" class="panel rounded-lg p-6 md:p-10">
       <p class="mono-label m-0 mb-1">06</p><h2 id="bld" class="text-3xl">Build your own stack</h2>
-      <p class="mt-3 max-w-3xl text-text2">Pick a technology for each of {LAYERS.length} layers, from language and framework to database, runtime, cloud and monitoring. The builder draws the architecture, warns where a choice needs something you have not chosen, suggests complements from evidenced relationships and explains why, then exports SVG or PNG.</p>
+      <p class="mt-3 max-w-3xl text-text2">Fill {LAYERS.length} layers — language, framework, database, runtime, cloud, monitoring and more. The builder draws the result, flags missing requirements, suggests complements from evidenced relationships and explains why, then exports SVG or PNG.</p>
       <p class="mt-5 mb-0 flex flex-wrap gap-3"><a href="/builder" class="btn btn-primary">Open the stack builder</a><a href="/builder?preset=sveltekit-go" class="btn">Start from SvelteKit + Go</a></p>
     </section>
 

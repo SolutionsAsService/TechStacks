@@ -11,6 +11,12 @@
   const STATUS: Record<string, string> = { active: 'Actively maintained', 'maintenance-mode': 'Maintenance mode', 'community-maintained': 'Community-maintained', discontinued: 'Discontinued', 'standard-stable': 'Stable standard', unknown: 'Status not verified' };
   const REQ: Record<string, string> = { required: 'required', optional: 'optional', 'common-combination': 'common combination', convention: 'community convention', historical: 'historical', conceptual: 'conceptual' };
   const typeLabel = (x: string) => x.replace(/_/g, ' ').toLowerCase();
+  const relationGroups = $derived([
+    { label: 'Depends on, built with, runs on', rows: data.dependencies },
+    { label: 'Used by', rows: data.usedBy },
+    { label: 'Integrations', rows: data.integrations },
+    { label: 'Compatible with and lineage', rows: data.compatible }
+  ]);
   const toc = [['what', 'What it is'], ['history', 'Origin and history'], ['concepts', 'Core concepts'], ['architecture', 'Architecture'], ['works', 'How it works'], ['use', 'Applications'], ['tradeoffs', 'Advantages and limitations'], ['ecosystem', 'Ecosystem'], ['relations', 'Relationships'], ['code', 'Example code'], ['learn', 'Learning and documentation'], ['sources', 'Sources']];
 </script>
 
@@ -45,11 +51,11 @@
       <h2 class="text-2xl mb-2">Relationships</h2>
       <p class="mt-0 mb-5 text-text2 text-[0.9375rem]">Each edge states how it is evidenced. Optional links and common combinations are labelled as such, never presented as required.</p>
       {#if data.ego.length}<div class="panel rounded-lg p-3 mb-6 hidden md:block"><EgoGraph center={t.slug} name={t.name} category={t.category} neighbors={data.ego} /></div>{/if}
-      {#each [['Depends on, built with, runs on', data.dependencies], ['Used by', data.usedBy], ['Integrations', data.integrations], ['Compatible with and lineage', data.compatible]] as [label, rows]}
-        {#if (rows as any[]).length}
-          <h3 class="text-lg mt-6 mb-2">{label}</h3>
+      {#each relationGroups as group}
+        {#if group.rows.length}
+          <h3 class="text-lg mt-6 mb-2">{group.label}</h3>
           <ul class="m-0 p-0 list-none grid gap-2">
-            {#each rows as r}
+            {#each group.rows as r}
               <li class="panel rounded-lg p-3">
                 <p class="m-0 flex flex-wrap items-center gap-x-3 gap-y-1">
                   {#if r.linked}<a href="/technologies/{r.other}" class="font-semibold no-underline tap" style="color: {colorOf(r.otherCat)}">{r.otherName}</a>{:else}<span class="font-semibold">{r.otherName}</span>{/if}

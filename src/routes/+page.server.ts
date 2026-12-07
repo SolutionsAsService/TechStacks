@@ -19,6 +19,7 @@ export const load = () => {
   const history = Array.from({ length: 6 }, (_, i) => milestones[Math.round((i * (milestones.length - 1)) / 5)]).map((m) => ({ id: m.id, year: m.year, title: m.title }));
   return {
     hero: heroData, counts: c, perCat,
+    index: technologies.map((t) => ({ slug: t.slug, name: t.name, category: t.category })).sort((a, b) => a.name.localeCompare(b.name)),
     stacks: allStacks.slice(0, 12).map((s) => ({ slug: s.slug, name: s.name, summary: s.summary, kind: s.kind, parts: s.components.slice(0, 5).map((x) => nameOf(x.technology)) })),
     arch: arch ? { slug: arch.slug, name: arch.name, summary: arch.summary, nodes: arch.diagram.nodes, layout: layoutOf(`arch:${arch.slug}`), names, cats } : null,
     comparisons: allComparisons.slice(0, 10).map((x) => ({ slug: x.slug, title: x.title, summary: x.summary })),

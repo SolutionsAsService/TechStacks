@@ -50,7 +50,7 @@ code, pre, kbd { font-family: var(--font-mono); }
 /* long URLs and identifiers wrap instead of widening the page */
 .prose-sa a, .prose-sa code, .prose-sa li, .prose-sa p { overflow-wrap: anywhere; }
 .prose-sa table { display: block; max-width: 100%; overflow-x: auto; }
-main code { overflow-wrap: anywhere; }
+main p, main li, main dd, main dt, main code { overflow-wrap: anywhere; }
 
 /* phone: links that stand alone in a list or table cell get a 44px tap height (inline links inside a sentence keep their line) */
 @media (max-width: 767px) { main li > a, main td > a, main dt > a, main dd > a, .tap { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; } }

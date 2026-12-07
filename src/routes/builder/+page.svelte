@@ -17,8 +17,8 @@
   let cmpWith = $state<number>(-1);
   let msg = $state('');
   let stacksIdx: Record<string, { name: string; slugs: string[] }> = {};
-  let svgEl: SVGSVGElement;
-  let drag: { slug: string; dx: number; dy: number } | null = null;
+  let svgEl = $state<SVGSVGElement>();
+  let drag = $state<{ slug: string; dx: number; dy: number } | null>(null);
 
   const names = $derived(new Map(graph?.nodes.map((n) => [n.slug, n]) ?? []));
   const lay = $derived(laneLayout(project));
@@ -48,7 +48,7 @@
 
   const add = (s: string) => { project = withItem(project, s); selected = s; };
   const remove = (s: string) => { project = withoutItem(project, s); if (selected === s) selected = null; };
-  function pt(e: PointerEvent) { const r = svgEl.getScreenCTM()!.inverse(); const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(r); return { x: p.x, y: p.y }; }
+  function pt(e: PointerEvent) { const r = svgEl!.getScreenCTM()!.inverse(); const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(r); return { x: p.x, y: p.y }; }
   function down(e: PointerEvent, slug: string) {
     const p = pt(e); const cur = pos.get(slug)!; drag = { slug, dx: p.x - cur.x, dy: p.y - cur.y }; (e.currentTarget as Element).setPointerCapture(e.pointerId);
     if (connectFrom && connectFrom !== slug) { project = { ...project, links: [...project.links, { from: connectFrom, to: slug }] }; connectFrom = null; msg = 'Connection added.'; }

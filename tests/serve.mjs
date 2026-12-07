@@ -9,8 +9,8 @@ export function serve(port = 4180) {
     const s = createServer(async (rq, rs) => {
       let p = normalize(decodeURIComponent(new URL(rq.url, 'http://x').pathname)).replace(/^(\.\.[/\\])+/, '');
       const tries = [p, p + '.html', join(p, 'index.html'), p + '/_payload.json'];
-      for (const t of tries) { try { const f = join(root, t); const st = await stat(f); if (st.isFile()) { rs.writeHead(200, { 'content-type': T[extname(f)] ?? 'application/octet-stream' }); rs.end(await readFile(f)); return; } } catch {} }
-      try { rs.writeHead(404, { 'content-type': 'text/html' }); rs.end(await readFile(join(root, '404.html'))); } catch { rs.writeHead(404); rs.end('404'); }
+      for (const t of tries) { try { const f = join(root, t); const st = await stat(f); if (st.isFile()) { const body = await readFile(f); if (rs.headersSent) return; rs.writeHead(200, { 'content-type': T[extname(f)] ?? 'application/octet-stream' }); rs.end(body); return; } } catch {} }
+      try { if (rs.headersSent) return; const body = await readFile(join(root, '404.html')); rs.writeHead(404, { 'content-type': 'text/html' }); rs.end(body); } catch { if (!rs.headersSent) rs.writeHead(404); rs.end('404'); }
     }).listen(port, () => res(s));
   });
 }

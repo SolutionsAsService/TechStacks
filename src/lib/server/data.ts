@@ -20,12 +20,13 @@ export const allStacks = stacks as Stack[];
 export const allArchitectures = archs as Architecture[];
 export const allInfraDiagrams = infraDiagrams as InfraDiagram[];
 export const allInfraTopics = infraTopics as InfraTopic[];
-export const allComparisons = comparisons as Comparison[];
+// generated JSON has literal-typed keys and criteria, so the cast goes through unknown
+export const allComparisons = comparisons as unknown as Comparison[];
 export const allGlossary = glossary as GlossaryTerm[];
 export const historyData = history as HistoryFile;
 export const allLessons = lessons as { slug: string; title: string; level: 'beginner' | 'intermediate' | 'advanced'; summary: string; minutes: number; technologies: string[]; glossary: string[]; further_reading: { title: string; url: string }[]; order: number; words: number }[];
-export const heroData = hero as { w: number; h: number; centers: { category: string; x: number; y: number }[]; nodes: { slug: string; name: string; category: string; x: number; y: number }[]; edges: { s: string; t: string; type: string }[] };
-export const layoutOf = (key: string) => (layouts as Record<string, { w: number; h: number; nodes: { id: string; x: number; y: number; w: number; h: number }[]; edges: { id: string; from: string; to: string; label: string; points: [number, number][] }[] }>)[key] ?? null;
+export const heroData = hero as { w: number; h: number; centers: { category: string; x: number; y: number; r: number; count: number }[]; nodes: { slug: string; name: string; category: string; x: number; y: number }[]; edges: { s: string; t: string; type: string }[] };
+export const layoutOf = (key: string) => (layouts as unknown as Record<string, { w: number; h: number; nodes: { id: string; x: number; y: number; w: number; h: number }[]; edges: { id: string; from: string; to: string; label: string; points: [number, number][] }[] }>)[key] ?? null;
 
 const bySlugMap = new Map(technologies.map((t) => [t.slug, t]));
 export const tech = (slug: string) => bySlugMap.get(slug) ?? null;

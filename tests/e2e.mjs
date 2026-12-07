@@ -6,7 +6,7 @@ import { serve } from './serve.mjs';
 const req = createRequire(import.meta.url);
 let pw; try { pw = req('playwright'); } catch { pw = createRequire(execSync('npm root -g').toString().trim() + '/')('playwright'); }
 const { chromium } = pw;
-const port = 4181; const server = await serve(port); const base = `http://localhost:${port}`;
+const port = Number(process.env.E2E_PORT ?? 4181); const server = await serve(port); const base = `http://localhost:${port}`;
 const xml = await (await fetch(base + '/sitemap.xml')).text();
 const routes = [...xml.matchAll(/<loc>https:\/\/techstacks\.shadw\.app([^<]*)<\/loc>/g)].map((m) => m[1] || '/');
 const browser = await chromium.launch({ args: ['--no-sandbox'] });

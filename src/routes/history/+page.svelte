@@ -28,10 +28,11 @@
   let dom = $state<(typeof DOMAINS)[number][0]>('linux');
   const lin = $derived(data.lineage[dom] as any);
   let hot = $state<string | null>(null);
-  let host: SVGSVGElement;
+  let host = $state<SVGSVGElement>();
   onMount(async () => {
     const [{ zoom }, { select }, { zoomIdentity }] = await Promise.all([import('d3-zoom'), import('d3-selection'), import('d3-zoom'), import('d3-transition')]);
     const z = zoom<SVGSVGElement, unknown>().scaleExtent([1, 8]).translateExtent([[0, 0], [W, mH]]).extent([[0, 0], [W, mH]]).on('zoom', (e) => { k = e.transform.k; tx = e.transform.x; });
+    if (!host) return;
     select(host).call(z);
     (host as any).__z = { z, select, zoomIdentity };
   });
